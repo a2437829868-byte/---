@@ -14,8 +14,8 @@ def overview(store):
     a = store.appointments
     print(f"{store.world['name']} · 都{store.world['capital']} · 天子姓{store.world['imperial_surname']}")
     print(f"政区：{len(store.world['provinces'])} 州 / {len(store.commanderies)} 郡 / 人口 {fmt(sum(p['population'] for p in store.world['provinces']))}")
-    print(f"人物：{len(store.people)} 人 / 实任 {260 - len(a['unassigned'])} 席 / 未任 {len(a['unassigned'])} 人")
-    print(f"官制：中央三省六部 {len(store.appointments['court'])} 席，州牧 13 席，郡守 143 席；属官 468 席空缺待补")
+    print(f"人物：{len(store.people)} 人 / 实任 {len(store.people) - len(a['unassigned'])} 席 / 未任 {len(a['unassigned'])} 人")
+    print(f"官制：中央三省六部 {len(store.appointments['court'])} 席，州牧 13 席，郡守 143 席；州郡属官 611 席，驻防将领 {len(a['posts'])} 席")
     print("六维：" + "、".join(store.people[0]["dims"]) + "；行政能力=前五维加权，预期寿命由体质决定")
 
 
@@ -23,7 +23,7 @@ def provinces(store):
     for p in store.world["provinces"]:
         name = p["name"]
         seat = store.appointments["provinces"][name]["州牧"]
-        print(f"{name}\t{p['commanderies']}郡\t{fmt(p['population'])}人\t州牧 {seat['name']}（{seat['actor']}，行政 {seat['admin']}）")
+        print(f"{name}\t{p['commanderies']}郡\t{fmt(p['population'])}人\t州牧 {seat['name']}（{seat['actor']}，行政 {seat['admin']}）\t州司马 {store.appointments['provinces'][name]['州司马']['name']}")
 
 
 def commanderies(store, province=None):
@@ -31,7 +31,7 @@ def commanderies(store, province=None):
         if province and not key.startswith(province + "/"):
             continue
         holder = store.appointments["commanderies"][key]
-        print(f"{key}\t{r['name']}\t{fmt(int(r['population']))}人\t{r['geography']}\t郡守 {holder['name']}（{holder['actor']}，行政 {holder['admin']}）")
+        print(f"{key}\t{r['name']}\t{fmt(int(r['population']))}人\t{r['geography']}\t郡守 {holder['name']}（{holder['actor']}，行政 {holder['admin']}）\t郡尉 {store.appointments['staff'][key]['郡尉']['name']} 驻军 {store.appointments['staff'][key]['郡尉']['troops']}")
 
 
 def person(store, key):

@@ -73,12 +73,13 @@ COURT_OFFICES = (
 PROVINCE_OFFICES = (
     ("州牧", "正五品", "治理州政|考察郡守|举荐官员"),
     ("州长史", "正七品", "州府行政"),
-    ("州司马", "正八品", "协调州务"),
+    ("州司马", "正八品", "统领州兵|守备州境"),
     ("州录事参军", "正九品", "督办公文"),
 )
 
 COMMANDERY_OFFICES = (
     ("郡守", "正七品", "治理郡政|督核郡籍"),
+    ("郡尉", "从七品", "统领郡兵|郡城守备"),
     ("郡丞", "正九品", "协理郡政"),
     ("郡功曹", "从九品", "考核属吏"),
     ("郡主簿", "从九品", "管理郡档"),
@@ -86,7 +87,7 @@ COMMANDERY_OFFICES = (
 
 
 def office_catalog():
-    """返回完整官制目录（含属官插槽，首版仅填主官）。"""
+    """返回完整官制目录（含州郡属官与关桥渡口）。"""
     result = []
     for office_id, name, org, grade, rights in COURT_OFFICES:
         result.append(dict(id=office_id, name=name, org=org, level="中央",
@@ -99,4 +100,7 @@ def office_catalog():
         result.append(dict(id=f"郡/{name}", name=name, org="郡府", level="郡",
                            grade=grade, rights=rights.split("|"),
                            primary=(name == "郡守")))
+    for name in ('关将','桥尉','渡尉'):
+        result.append(dict(id='要津/'+name,name=name,org='守备',level='要津',grade='从八品',
+                           rights=['守备驻地','管制通行'],primary=True))
     return result

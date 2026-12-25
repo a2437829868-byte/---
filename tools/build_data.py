@@ -147,6 +147,8 @@ def main():
     }
     appointments = assign_offices(people, zhonghua)
 
+    from core.staff import fill
+    fill(people,appointments,commanderies)
     data = ROOT / "data"
     (data / "zhonghua.json").write_text(
         json.dumps(simplified, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

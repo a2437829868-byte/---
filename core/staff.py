@@ -1,0 +1,57 @@
+"""Deterministic appointments and local garrisons for the thirteen provinces."""
+import json
+import random
+from pathlib import Path
+from . import rules
+
+ROOT = Path(__file__).resolve().parents[1]
+GATES = ['萧关','大散关','武关','潼关','剑门关','井陉关','雁门关','玉门关','夔门','榆关']
+
+def fill(people, a, counties):
+    rng = random.Random(806)
+    pool = sorted((p for p in people.values() if not p['office']), key=lambda p:(p['admin'],p['id']))
+    names = {p['name'] for p in people.values()}
+    provinces = list(a['provinces'])
+    def recruit(role, area, level, troops=0):
+        if pool and not troops:
+            p = pool.pop()
+        else:
+            while True:
+                name = (rng.choice('周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏窦章苏潘葛范彭鲁韦马方任袁柳史唐薛雷贺倪顾孟黄杜陆程裴李崔卢萧高')
+                        +rng.choice('子文伯景明世仲承思彦元绍知延云季弘怀长清守少建修怀敬允道德靖')
+                        +rng.choice('远衡靖衡平信谦宁德安廉直诚方义和昭泽贤武肃朗穆义简忠达毅宣光礼然渊峻威之仁璋恭仪恪迁'))
+                if name not in names:break
+            names.add(name)
+            age=rng.randint(24,56)
+            dims={k:rng.randint(38,91) for k in rules.SIX_DIMS}
+            if troops:
+                for key in ['体质','意志']:dims[key]=rng.randint(63,95)
+            home=rng.choice(provinces)
+            pid=f'P{len(people)+1:04d}'
+            p=people[pid]=dict(id=pid,name=name,sex='男',age=age,birth_day=-age*365-rng.randrange(365),
+                home=home,origin_location=home,kind='武' if troops else '文',dims=dims,
+                admin=rules.admin_ability(dims),life_expectancy=rules.life_expectancy(dims),
+                remaining_years=rules.remaining_years(dims,age))
+        p.update(office=role,area=area)
+        seat=dict(office=role,level=level,area=area,actor=p['id'],name=p['name'],admin=p['admin'])
+        if troops:
+            horses=round(troops*rng.uniform(.06,.29))
+            seat.update(troops=troops,horses=horses)
+            p.update(troops=troops,horses=horses)
+        return seat
+    for name,prov in a['provinces'].items():
+        for role,*_ in rules.PROVINCE_OFFICES[1:]:
+            prov[role]=recruit(role,name,'州',rng.randrange(35,85)*100 if role=='州司马' else 0)
+    a['staff']={}
+    for key,county in counties.items():
+        n=round(int(county['population'])*rng.uniform(.001,.0025)/50)*50
+        a['staff'][key]={role:recruit(role,key,'郡',max(n,300) if role=='郡尉' else 0)
+                         for role,*_ in rules.COMMANDERY_OFFICES[1:]}
+    network=json.loads((ROOT/'ui/routes.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
+    a['posts']={}
+    for i,name in enumerate(GATES+[post[0] for post in network['posts']]):
+        role='关将' if i<10 else '桥尉' if name.endswith('桥') else '渡尉'
+        soldiers=rng.randrange(10,37)*100 if i<10 else rng.randrange(4,19)*20
+        a['posts'][name]=recruit(role,name,'要津',soldiers)
+    a['unassigned']=[]
+    assert not pool

@@ -38,8 +38,8 @@ class Store:
                         if k.startswith(p["name"] + "/"))
             if total != p["population"]:
                 raise ValueError(f"{p['name']}郡人口合计不符")
-        if len(self.people) != 260 or len(self.by_name) != 260:
-            raise ValueError("初始人物应为 260 人且姓名唯一")
+        if len(self.people) != len(self.by_id) or len(self.people) != len(self.by_name):
+            raise ValueError("人物编号、姓名必须唯一")
         for p in self.people:
             if set(p["dims"]) != set(rules.SIX_DIMS):
                 raise ValueError(f"{p['id']} 六维属性不符")
@@ -49,15 +49,23 @@ class Store:
                 raise ValueError(f"{p['id']} 行政能力与公式不符")
             if p["life_expectancy"] != rules.life_expectancy(p["dims"]):
                 raise ValueError(f"{p['id']} 预期寿命与公式不符")
-        assigned = [x["actor"] for x in self.appointments["court"]]
-        assigned += [v["州牧"]["actor"] for v in self.appointments["provinces"].values()]
-        assigned += [v["actor"] for v in self.appointments["commanderies"].values()]
-        if len(assigned) != 178 or len(set(assigned)) != 178:
-            raise ValueError("实任席位数或唯一性不符")
-        if set(assigned) & set(self.appointments["unassigned"]):
-            raise ValueError("实任与未任名单重叠")
-        if len(assigned) + len(self.appointments["unassigned"]) != 260:
-            raise ValueError("人物分配总数不符")
+        a = self.appointments
+        seats = list(a["court"])+list(a["commanderies"].values())+list(a["posts"].values())
+        if len(a["court"])!=22 or set(a["staff"])!=expected or set(a["commanderies"])!=expected:
+            raise ValueError("官缺未补齐")
+        for province in provinces:
+            seats.extend(a["provinces"][province["name"]][n] for n,*_ in rules.PROVINCE_OFFICES)
+        for key in expected:
+            seats.extend(a["staff"][key][n] for n,*_ in rules.COMMANDERY_OFFICES[1:])
+        assigned = [s["actor"] for s in seats]
+        if len(set(assigned)) != len(seats) or set(assigned)!=set(self.by_id) or a["unassigned"]:
+            raise ValueError("官员任命重复或存在空缺")
+        for seat in seats:
+            p=self.by_id[seat["actor"]]
+            if any(p[k]!=seat[k] for k in ("name","office","area")):
+                raise ValueError("任官数据不一致")
+            if seat["office"] in ("州司马","郡尉","关将","桥尉","渡尉") and not 0<seat["horses"]<=seat["troops"]:
+                raise ValueError("驻军数据不符")
         if any(o["level"] in ("县", "乡") for o in self.catalog):
             raise ValueError("官制目录不得含县乡层级")
 

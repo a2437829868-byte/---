@@ -20,8 +20,8 @@ class BaselineTest(unittest.TestCase):
 
     def test_people_and_six_dims(self):
         s = self.store
-        self.assertEqual(len(s.people), 260)
-        self.assertEqual(len(s.by_name), 260)
+        self.assertEqual(len(s.people), 789 + len(s.appointments["posts"]))
+        self.assertEqual(len(s.by_name), len(s.people))
         for p in s.people:
             self.assertEqual(set(p["dims"]), set(rules.SIX_DIMS))
             self.assertEqual(p["admin"], rules.admin_ability(p["dims"]))
@@ -34,7 +34,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(len(a["court"]), 22)
         self.assertEqual(len(a["provinces"]), 13)
         self.assertEqual(len(a["commanderies"]), 143)
-        self.assertEqual(len(a["unassigned"]), 82)
+        self.assertEqual(len(a["unassigned"]), 0)
         self.assertEqual(a["court"][0]["actor"], "P0001")
         self.assertEqual(a["court"][0]["name"], "周承钧")
         self.assertEqual(next(x for x in a["court"] if x["office"] == "户部尚书")["actor"], "P0002")
@@ -42,9 +42,46 @@ class BaselineTest(unittest.TestCase):
         assigned += [v["州牧"]["actor"] for v in a["provinces"].values()]
         assigned += [v["actor"] for v in a["commanderies"].values()]
         self.assertEqual(len(set(assigned)), 178)
+        for name,prov in a["provinces"].items():
+            assigned.extend(prov[n]["actor"] for n,*_ in rules.PROVINCE_OFFICES[1:])
+            self.assertGreater(prov["州司马"]["troops"],0)
+        for key in s.commanderies:
+            assigned.extend(a["staff"][key][n]["actor"] for n,*_ in rules.COMMANDERY_OFFICES[1:])
+            self.assertGreater(a["staff"][key]["郡尉"]["troops"],0)
+        assigned.extend(post["actor"] for post in a["posts"].values())
+        self.assertEqual(len(assigned),len(set(assigned)))
+        self.assertEqual(set(assigned),set(s.by_id))
         self.assertFalse(set(assigned) & set(a["unassigned"]))
         for p in s.people:
             self.assertEqual(bool(p["office"]), p["id"] in set(assigned))
+
+    def test_roads_and_garrisons(self):
+        import json
+        from core.store import ROOT
+        from core.staff import GATES
+        def payload(file):
+            return json.loads((ROOT/'ui'/file).read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
+        net=payload('routes.js')
+        self.assertEqual(payload('map-data.js')['appointments'],self.store.appointments)
+        posts=GATES+[p[0] for p in net['posts']]
+        self.assertEqual(set(posts),set(self.store.appointments['posts']))
+        edges={i:set() for i in range(144+len(posts))}
+        for a,b,major,line in net['paths']:
+            self.assertGreater(len(line),1)
+            edges[a].add(b)
+            edges[b].add(a)
+        for i in range(154,len(edges)):
+            self.assertEqual(len(edges[i]),2)
+        for mask in range(16):
+            forbidden={144+i for i in range(4) if mask & (1<<i)}
+            reached={143}
+            queue=[143]
+            while queue:
+                x=queue.pop()
+                for y in edges[x]-forbidden-reached:
+                    reached.add(y)
+                    queue.append(y)
+            self.assertEqual(reached & set(range(143)),set(range(17,25)) if mask==15 else set(range(143)))
 
     def test_office_catalog(self):
         catalog = self.store.catalog
