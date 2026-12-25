@@ -57,7 +57,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <div class="trip"><select id="from" aria-label="起点"></select>至<select id="to" aria-label="终点"></select><button id="findRoute">查路</button><button id="clearRoute">清除</button></div>
 <div id="itinerary"></div>
 <div class="trip"><select id="posts" aria-label="关隘桥梁渡口"></select></div><div class="trip"><button id="reopen" title="解除所有封关">全开</button><div id="closures"></div></div>
-<small>实线 官道　虚线 支路　朱线 所选路线　点关楼、舟船或桥梁查看驻防</small></div>
+<small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼、舟船或桥梁查看驻防</small></div>
 <div id="legend" class="float"><b>十三州舆图</b><br>★ 长安　● 郡治<br>滚轮缩放 · 拖动平移</div>
 <div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" title="全图复位" aria-label="全图复位">⌖</button></div>
 <aside hidden id="directory"><div class="row"><h2>十三州</h2><button data-close>×</button></div></aside>
@@ -110,25 +110,25 @@ function el(tag,attrs,parent=svg){
  parent.append(n);return n;
 }
 const px=([x,y])=>[(x-94)*38,(43-y)*42];
-const path=pts=>'M'+pts.map(px).join('L');
+
 // Shared boundaries in projected atlas coordinates. Adjacent provinces traverse the same line in opposite directions.
 const nodes={X:[40,50],Y:[1041,78],Z:[1152,239],A:[367,158],B:[463,166],C:[749,96],D:[948,161],E:[960,247],F:[1000,326],G:[1015,431],H:[768,665],I:[484,676],J:[290,299],K:[510,314],L:[412,351],M:[646,316],N:[702,318],O:[878,337],P:[824,396],Q:[578,443],R:[714,514],S:[822,467],U:[542,447],V:[329,344]};
 const lines={
  AB:[382,198,409,191,432,211,452,194],
- BC:[483,125,480,86,499,67,552,75,567,38,636,17,697,26,728,53],
- CY:[785,73,797,19,842,-8,862,1,895,-44,942,-73,975,-50,969,-5,1008,22,1036,41],YD:[1078,99,1118,85,1102,120,1076,141,1054,155,1028,189,1005,198,1012,172,1013,151,1003,138,993,143,982,132,965,131],
+ BC:[487,136,509,92,546,84,563,53,602,49,648,11,663,32,714,22,722,66],
+ CY:[782,61,803,10,835,18,875,-17,884,-55,923,-43,969,-89,1002,-68,982,-3,1026,9,1014,46],YD:[1078,99,1118,85,1102,120,1076,141,1054,155,1028,189,1005,198,1012,172,1013,151,1003,138,993,143,982,132,965,131],
  DE:[946,185,952,193,937,206,946,219,956,223],
  EZ:[967,259,988,267,1007,255,1015,234,1038,216,1048,219,1053,227,1068,223,1080,227,1093,221,1103,230,1125,224,1136,236],ZF:[1149,247,1136,250,1132,262,1116,267,1106,260,1091,277,1075,283,1058,300,1047,298,1033,309,1025,301,1030,293,1019,295,1018,305],
  FG:[991,337,1037,357,1055,390,1045,401,1054,423],
- GH:[1033,452,1010,475,1027,499,994,529,1004,567,983,593,1013,634,994,669,966,690,941,661,921,690,900,676,870,709,842,676,806,687],
- HI:[746,696,704,684,658,722,615,700,560,720,551,684,516,697],
- IV:[456,648,417,668,385,633,342,642,309,680,268,697,217,683,208,653,169,630,183,599,176,547,236,506,226,459,242,433,239,397,267,379,280,360],
+ GH:[1036,448,1010,469,1009,488,979,497,1003,505,1019,500,1013,526,992,543,1000,561,966,577,974,586,953,602,957,621,930,629,922,651,890,657,866,682,859,667,844,669,835,690,805,697,789,715,783,692],
+ HI:[752,670,732,698,708,687,687,708,669,703,663,735,648,759,636,745,641,720,616,696,578,699,558,678,536,686,526,704,505,714],
+ IV:[453,672,423,645,391,654,358,641,337,669,297,714,266,702,254,671,208,686,215,646,179,626,195,578,168,540,206,521,220,482,208,453,246,427,237,390,273,382,280,359],
  VJ:[316,322,301,317],
- JX:[254,250,231,271,185,242,167,216,176,195,149,174,136,148,98,132,65,108,35,111,20,86],XA:[80,18,126,36,155,60,190,59,234,106,279,114,301,145,340,131],
+ JX:[254,250,231,271,185,242,167,216,176,195,149,174,136,148,98,132,65,108,29,111,9,71],XA:[62,9,136,34,172,74,213,69,232,109,277,101,303,133,330,123],
  AJ:[355,179,310,202,324,235,287,260],
  BK:[474,210,458,226,492,258,514,289],
- CD:[780,122,814,116,845,158,882,154,914,178],
- CM:[740,146,760,172,723,209,739,235,699,281,665,282],
+ CD:[772,119,803,123,837,146,858,131,894,161,924,168],
+ CM:[749,137,726,170,734,212,719,239,705,271,667,284],
  DO:[918,189,910,223,905,258,870,274,882,293,875,309,879,326],
  OP:[876,351,858,361,837,367],
  OF:[898,340,919,331,944,320,976,335],
@@ -141,12 +141,12 @@ const lines={
  RH:[752,532,761,570,786,591,761,621],
  RQ:[665,496,632,468,602,471],
  QU:[],
- UI:[521,483,525,536,476,568,495,615],
- UL:[505,397,470,403,451,369],
+ UI:[515,474,501,509,514,540,484,581,497,622],
+ UL:[523,420,493,411,470,403,448,379],
  LV:[388,366,353,342],
  LK:[460,348,478,325],
- KM:[551,331,570,316,604,326],
- MQ:[633,356,610,378,591,403]
+ KM:[547,326,576,313,608,324],
+ MQ:[633,356,616,390,596,414]
 };
 const provinceOrder=['凉州','雍州','直隶','并州','幽州','冀州','青州','兖州','徐州','豫州','益州','荆州','扬州'];
 const rings=['JXA','ABKLVJ','LKMQU','BCMK','CYD','CMNOD','DEZFO','NOP','POFGS','MNPSRQ','VLUI','UQRHI','RSGH'];
@@ -170,7 +170,7 @@ for(const [id,flat] of Object.entries(lines)){
  const a=[nodes[id[0]]];
  for(let j=0;j<flat.length;j+=2)a.push(flat.slice(j,j+2));
  a.push(nodes[id[1]]);
- state=878+id.charCodeAt(0)*131+id.charCodeAt(1);edges[id]=edge(a,.135);
+ state=878+id.charCodeAt(0)*131+id.charCodeAt(1);edges[id]=edge(a,"XABCYDEZFGHIVJX".includes(id) ? .155 : .095);
  edges[id[1]+id[0]]=edges[id].slice().reverse();
 }
 function chain(ids){
@@ -207,7 +207,33 @@ el('rect',{x:-5500,y:-5500,width:11000,height:11000,fill:'url(#wash)'},beyond);
 el('path',{d:coast,fill:'#efd8a2'});
 const clip=el('clipPath',{id:'land'});el('path',{d:coast},clip);
 const terrain=el('g',{'clip-path':'url(#land)','pointer-events':'none'});
-// Deterministic shaded relief. Elevation and vegetation are decorative only.
+// The same spines drive the shaded relief and the impassable summit polygons.
+const ridges=[
+ ['祁连山',[[96,121],[136,144],[174,171],[209,184],[252,219],[305,250]]],
+ ['陇山',[[330,214],[347,249],[391,274],[407,288],[436,314],[452,341]]],
+ ['六盘山',[[426,192],[455,210],[475,244],[495,268],[502,305]]],
+ ['北山',[[413,349],[463,343],[502,319],[546,325],[580,315],[624,326],[640,343]]],
+ ['秦岭',[[323,350],[382,363],[420,357],[450,382],[470,403],[492,411],[530,422],[564,439],[596,413],[612,389],[629,365]]],
+ ['大巴山',[[333,421],[386,439],[418,457],[458,466],[502,486],[528,497]]],
+ ['巫山',[[518,476],[500,512],[514,540],[488,578],[498,611],[476,652]]],
+ ['岷山',[[290,373],[310,420],[326,450],[315,501],[281,547],[251,596],[265,676]]],
+ ['横断山',[[243,432],[269,472],[241,518],[229,563],[208,609]]],
+ ['大凉山',[[301,572],[316,611],[348,634],[399,623],[456,651]]],
+ ['吕梁山',[[614,167],[601,200],[603,245],[619,281],[603,310]]],
+ ['太行山',[[748,98],[750,135],[724,173],[734,212],[719,239],[705,271],[668,285],[648,317]]],
+ ['恒山',[[539,160],[590,154],[608,127],[643,145],[679,158],[715,174]]],
+ ['燕山',[[773,119],[813,129],[836,142],[862,132],[897,156],[936,164],[969,132],[976,89],[1012,74]]],
+ ['阴山',[[504,102],[547,93],[571,63],[623,49],[667,61],[724,50]]],
+ ['泰山',[[847,322],[877,307],[901,276],[924,271]]],
+ ['沂蒙山',[[930,327],[951,340],[979,342]]],
+ ['伏牛山',[[601,424],[627,436],[647,431],[669,440]]],
+ ['大别山',[[699,496],[732,504],[766,487],[815,491]]],
+ ['武陵山',[[514,589],[547,615],[561,650],[594,673]]],
+ ['南岭',[[529,665],[582,678],[620,674],[653,689],[707,663],[750,677],[786,684]]],
+ ['罗霄山',[[738,533],[761,567],[773,610],[755,649]]],
+ ['武夷山',[[849,682],[882,633],[894,595],[911,571],[929,548]]],
+ ['会稽山',[[931,529],[955,546],[989,538]]]
+];
 function relief(){
  const canvas=document.createElement('canvas'),w=canvas.width=2816,h=canvas.height=1728;
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(w,h),data=img.data;
@@ -221,17 +247,24 @@ function relief(){
   return (grid[n]*(1-a)+grid[(n+1)&65535]*a)*(1-b)+(grid[(n+256)&65535]*(1-a)+grid[(n+257)&65535]*a)*b;
  }
  const heights=new Float32Array(w*h);
- ctx.lineWidth=34;ctx.lineCap='round';ctx.lineJoin='round';ctx.filter='blur(21px)';
  ctx.translate(256,96);
- for(const m of T.mountains)ctx.stroke(new Path2D(path(m.pts)));
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [width,blur,opacity] of [[50,18,.55],[18,6,.7],[5,2,.9]]){
+  ctx.lineWidth=width;ctx.filter='blur('+blur+'px)';ctx.globalAlpha=opacity;
+  for(const [,pts] of ridges)ctx.stroke(new Path2D(outline(pts)));
+ }
  const mask=ctx.getImageData(0,0,1408,864).data;
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
-  const ridge=mask[4*((y>>1)*1408+(x>>1))+3]/155;
+  const u=x/2-256,v=y/2-96;
   const f=noise(x/220,y/220),a=noise(x/64,y/64),b=noise(x/24,y/24),c=noise(x/9,y/9);
-  const arid=Math.max(0,1.38-x/1360-y/1200),forest=Math.min(1,Math.max(0,(f*.6+a*.25+b*.15+y/h*.26-.46-arid)*3));
-  const z=heights[i]=(ridge+.12+forest*.3)*(Math.abs(a-.5)*40+Math.abs(b-.5)*18+c*6+noise(x/4,y/4)*3);
-  const shade=((heights[i-w-1]||z)-z)*12+rand()*13-6+f*15-ridge*31;
-  data[i*4]=225+shade-forest*83+arid*13;data[i*4+1]=207+shade-forest*39-arid*15;data[i*4+2]=157+shade-forest*32-arid*50;data[i*4+3]=255;
+  const mx=Math.min(1407,Math.max(0,Math.floor(x/2+(a-.5)*17)));
+  const my=Math.min(863,Math.max(0,Math.floor(y/2+(b-.5)*15)));
+  const ridge=mask[4*(my*1408+mx)+3]/255;
+  const arid=Math.max(0,Math.min(1,1.52-u/400-v/380));
+  const forest=Math.min(1,Math.max(0,(f*.36+a*.18+b*.09+y/h*.46-.38-arid)*2+ridge*.38));
+  const z=heights[i]=(.08+ridge*1.4+forest*.1)*(Math.abs(a-.5)*63+Math.abs(b-.5)*31+c*8+noise(x/4,y/4)*4);
+  const shade=Math.min(48,Math.max(-78,((heights[i-w-1]||z)-z)*10))+rand()*12-6+f*17-ridge*36;
+  data[i*4]=225+shade-forest*92+arid*13;data[i*4+1]=207+shade-forest*43-arid*15;data[i*4+2]=157+shade-forest*26-arid*50;data[i*4+3]=255;
  }
  ctx.putImageData(img,0,0);
  el('image',{href:canvas.toDataURL('image/jpeg',.91),width:1408,height:864,x:-256,y:-96},terrain);
@@ -254,43 +287,49 @@ const ranges=[
  [[1061,2],[1053,26],[1108,-27],[1161,-26]],
  [[-47,714],[59,677],[126,719],[182,769],[210,854]]
 ];
+// Jagged silhouettes with ink hatching. Keep the first path as the routing footprint.
+function drawPeak(parent,x,y,h,snow){
+ const peak=el('g',{class:'summit',transform:'translate('+x+' '+y+') scale('+h/10+')'},parent);
+ const crest='M-11 5L-8 2L-6 1L-4 -3L-3 -2L0 -8L2 -5L3 -2L6 0L7 3L11 5';
+ el('path',{d:crest+'L3 4L0 5L-5 4Z',fill:snow?'#dfd9bd':'#c3bf90'},peak);
+ el('path',{d:'M0 -8L2 -5L3 -2L6 0L7 3L11 5L3 4L0 5L2 2L-1 0L1 -3Z',fill:'#344c41'},peak);
+ el('path',{d:crest+'M-1 -4L-5 3M-5 0L-8 4M1 0L-2 4M4 0L6 3',fill:'none',stroke:'#423f2b','stroke-width':.65},peak);
+ if(snow)el('path',{d:'M-3 -2L0 -8L3 -2L1 -3L0 -1L-1 -4Z',fill:'#fff7dd'},peak);
+}
 for(const ridge of ranges){
- const g=el('g',{opacity:.65},beyond);
- for(const [x,y] of edge(ridge,.19).filter((_,i)=>i%4===0)){
-  const h=5+random()*16;
-  const peak=el('g',{transform:'translate('+x+' '+(y+random()*17)+') scale('+h/10+')'},g);
-  el('path',{d:'M-12 5L-4 -2L0 -7L5 -2L12 5L0 3Z',fill:'#d9c391'},peak);
-  el('path',{d:'M0 -7L5 -2L12 5L0 3L2 1L-1 -2Z',fill:'#4e4f39'},peak);
- }
+ const g=el('g',{opacity:.45},beyond);
+ for(const [x,y] of edge(ridge,.19).filter((_,i)=>i%4===0))drawPeak(g,x,y+random()*12,6+random()*11,true);
 }
 for(const [x,y,rx,ry] of [[60,458,24,10],[95,440,11,5],[-53,177,26,9],[415,106,21,6],[726,20,15,5],[111,633,9,5]]){
  const pts=Array.from({length:16},(_,i)=>[x+Math.cos(i*.393)*rx*(.7+random()*.5),y+Math.sin(i*.393)*ry*(.7+random()*.5)]);
  el('path',{d:outline(edge([...pts,pts[0]]))+'Z',fill:'#477f80',stroke:'#ccbc8a'},beyond);
 }
+// Sparse dune crests and grass tufts mark the arid corridor and northern pasture.
+const brush=el('g',{'stroke-linecap':'round',fill:'none'},terrain);
+state=977;
+for(const [cx,cy,rx,ry,count,dry] of [[132,74,99,50,65,true],[253,158,60,47,24,true],[557,203,45,70,92,false],[928,40,84,77,100,false]]){
+ let marks='';
+ for(let i=0;i<count;i++){
+  const angle=random()*Math.PI*2,r=Math.sqrt(random()),x=cx+rx*r*Math.cos(angle),y=cy+ry*r*Math.sin(angle);
+  marks+='M'+x.toFixed(1)+' '+y.toFixed(1)+(dry?'q6 -4 13 -1m-8 2q2 -1 4 0':'l-2 -2m3 2v-3m1 3l2 -2');
+ }
+ el('path',{d:marks,stroke:dry?'#a56222':'#486643',opacity:dry ? .34 : .41,'stroke-width':.85},brush);
+}
 for(const [width,color] of [[8,'#51342055'],[4,'#ffdfa5'],[2.2,'#6b3826']])
  el('path',{d:coast,fill:'none',stroke:color,'stroke-width':width,'stroke-linejoin':'round','pointer-events':'none'});
 
-// Small ink peaks follow the supplied mountain chains.
-for(const m of T.mountains){
- const pts=m.pts.map(px);
- const g=el('g',{opacity:.64},terrain);
+state=381;
+for(const [name,pts] of ridges){
+ const g=el('g',{opacity:.65},terrain);
  for(let i=1;i<pts.length;i++){
-  const [x,y]=pts[i-1],[u,v]=pts[i],n=Math.ceil(Math.hypot(u-x,v-y)/13);
+  const [x,y]=pts[i-1],[u,v]=pts[i],n=Math.ceil(Math.hypot(u-x,v-y)/10);
   for(let j=0;j<n;j++){
-   const a=x+(u-x)*j/n,b=y+(v-y)*j/n+Math.sin(a)*5,h=8+4*Math.cos(b*7);
-   const peak=el('g',{class:'summit',transform:'translate('+a+' '+b+') scale('+h/10+')'},g);
-   el('path',{d:'M-12 5L-6 0L-3 -2L0 -7L5 -2L7 1L12 5L0 3Z',fill:'#e7d5a4'},peak);
-   el('path',{d:'M0 -7L5 -2L7 1L12 5L0 3L2 1L-1 -2Z',fill:'#665b40'},peak);
-   el('path',{d:'M-12 5L-6 0L-3 -2L0 -7L5 -2L7 1L12 5',fill:'none',stroke:'#5d503a'},peak);
+   drawPeak(g,x+(u-x)*j/n,y+(v-y)*j/n+random()*8-4,5+random()*7,name==='祁连山'||name==='岷山');
   }
  }
 }
-// Hand-drawn channels, with tributaries meeting the main stem at shared coordinates.
-for(const [x,y] of [[105,120],[127,131],[152,155],[166,166],[189,178],[201,185],[213,196],[228,199],[463,386],[481,410],[498,427],[509,429],[540,433],[556,437],[582,452],[597,439],[606,414],[616,398],[631,381],[510,327],[534,330],[550,326],[567,320],[580,324]]){
- const g=el('g',{class:'summit',transform:'translate('+x+' '+y+')',opacity:.72},terrain);
- el('path',{d:'M-16 6L-6 -3L-2 -10L6 -2L10 0L15 6L-1 3Z',fill:'#ddc99c'},g);
- el('path',{d:'M-2 -10L6 -2L10 0L15 6L-1 3L2 0L-2 -3Z',fill:'#685836'},g);
-}
+// Each tributary terminates on a sampled main channel.
+
 const channels=[
  [1.4,'M262 234 C281 231 267 251 294 249 S310 276 332 273 Q341 269 352 289 T382 297'],
  [2.4,'M382 297 C414 309 403 266 425 266 S443 218 470 222 C494 223 472 192 502 187 S499 143 519 141 C535 131 525 114 546 115 S566 122 594 110 Q613 104 627 127 C641 136 616 151 630 170'],
@@ -305,9 +344,9 @@ const channels=[
  [4.8,'M820 520 C839 505 851 532 867 516 Q876 504 887 504 C901 501 902 475 921 481 S943 475 958 484 Q974 494 994 476 L1036 466'],
  [2.3,'M958 484 C975 471 975 462 992 466 L1028 450 M994 476 Q1008 481 1029 485'],
  [1.8,'M358 395 Q390 389 407 407 T448 421 C474 435 499 417 524 447 C545 471 573 456 601 477 S626 505 654 509 Q673 508 687 529 T717 546'],
- [1.5,'M319 427 C316 459 355 455 344 486 Q341 513 365 525 T402 564 M431 441 C416 468 450 480 442 501 T443 549 M739 667 Q710 634 692 638 T672 587 M810 642 C844 618 812 592 823 566 T820 520'],
+ [1.5,'M330 440 C315 469 349 457 340 493 Q331 525 354 567 M460 474 C478 500 456 520 443 549 M739 667 Q710 634 692 638 T672 587 M810 642 C844 618 812 592 823 566 T820 520'],
  [1.9,'M641 427 Q662 419 679 432 T721 429 C754 416 764 439 786 429 S815 448 838 434 Q867 424 893 437 T941 416 C966 398 986 422 1017 405 L1052 392'],
- [1.2,'M749 367 Q746 392 766 399 T786 429 M865 366 Q884 380 894 366 T924 344 L956 336']
+ [1.2,'M749 367 Q746 392 766 399 T786 429 M865 366 Q884 380 894 366 T924 344 L1006 328']
 ];
 // Small asymmetric bends between fixed tributary junctions.
 function meander(d){
@@ -322,29 +361,54 @@ function meander(d){
  const end=path.getPointAtLength(len);path.remove();
  return outline([...pts,[end.x,end.y]]);
 }
+const streams=[];
+function joinChannel(pt){
+ let best=pt,dist=13;
+ for(const line of streams)for(const q of line){
+  const d=Math.hypot(pt[0]-q[0],pt[1]-q[1]);
+  if(d<dist){best=q;dist=d}
+ }
+ return best;
+}
 for(const [width,channel] of channels){
- const d=channel.slice(1).split('M').map(part=>meander('M'+part)).join('');
+ const d=channel.slice(1).split('M').map(part=>{
+  const line=meander('M'+part).slice(1).split('L').map(pt=>pt.split(',').map(Number));
+  line[0]=joinChannel(line[0]);line[line.length-1]=joinChannel(line.at(-1));
+  streams.push(line);
+  return outline(line);
+ }).join('');
  for(const [stroke,sw] of [['#ecdfb7',width+1],['#35798b',width],['#80b6b6',width*.42]])
  el('path',{class:sw===width?'watercourse':'bank',d,stroke,'stroke-width':sw,'stroke-linecap':'round',fill:'none'},terrain);
 }
 for(const d of ['M663 590q-14 2 -15 14q5 -5 10 -2t5 12q7 1 9 -10q10 4 12 1t-4 -12l-8 -6Z','M820 520q3 9 -9 18q9 5 5 9t-11 16q7 1 17 -7q3 10 9 9q5 -4 -2 -20l-6 -5Z','M944 508q4 -3 13 -6q11 3 8 12l-9 6q-3 -7 -12 -3Z'])
  el('path',{class:'lake',d,fill:'#59999f',stroke:'#376e7b'},terrain);
-const waterNames=[['河西走廊',158,95],['大河',552,108],['大河',798,298],['渭水',495,368],['汾水',680,243],['大江',459,539],['大江',874,499],['汉水',562,463],['淮水',863,434]];
+const waterNames=[['河西走廊',174,86],['洞庭',662,620],['鄱阳',851,545],['太湖',946,524],['大河',552,108],['大河',798,298],['渭水',495,368],['汾水',680,243],['大江',459,539],['大江',874,499],['汉水',562,463],['淮水',863,434]];
 // Paint each internal boundary once so dashes line up at every zoom.
 for(const id of Object.keys(lines).slice(Object.keys(lines).indexOf('AJ'))){
  el('path',{d:outline(edges[id]),fill:'none',stroke:'#533e26','stroke-width':1.45,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','pointer-events':'none'});
 }
-const centers=Object.fromEntries(Object.keys(regions).map((n,i)=>[n,[[270,173],[397,259],[538,378],[595,204],[918,72],[811,228],[999,288],[786,356],[926,391],[689,417],[329,520],[630,585],[889,560]][i]]));
+const centers=Object.fromEntries(Object.keys(regions).map((n,i)=>[n,[[270,173],[397,259],[531,371],[559,207],[918,72],[811,228],[999,288],[786,356],[926,391],[689,417],[345,514],[599,595],[889,560]][i]]));
+// In commandery ID order. Valley towns and ferry approaches are placed together with the roads.
 const seats={
- 凉州:[[306,192],[227,152],[157,106],[94,80],[286,223],[223,220],[185,152],[245,192]],
- 青州:[[1048,269],[984,283],[1001,309],[890,317],[1106,244],[945,283],[1064,243],[1027,255],[1003,275],[928,255],[995,294]]
+ 凉州:[[303,178],[227,145],[154,102],[94,76],[276,224],[214,220],[177,149],[245,189]],
+ 雍州:[[409,306],[371,279],[476,289],[391,226],[433,227],[442,259],[341,311],[366,315],[451,309]],
+ 直隶:[[545,389],[590,335],[474,363],[527,349],[606,354],[510,383],[574,339],[570,402]],
+ 并州:[[661,224],[684,263],[654,172],[590,282],[607,82],[695,138],[653,299],[650,260]],
+ 幽州:[[846,107],[805,91],[869,54],[909,83],[882,95],[1008,123],[1070,130],[956,-16],[945,125]],
+ 冀州:[[818,276],[808,228],[746,264],[825,167],[870,196],[856,248],[870,226],[782,254],[901,222],[759,286],[760,171],[792,154],[779,294],[758,213]],
+ 青州:[[975,285],[1034,277],[1077,255],[1053,284],[1008,305],[912,299],[954,259],[998,279],[1007,296],[937,314],[1110,245]],
+ 兖州:[[739,338],[800,367],[759,353],[770,331],[820,326],[825,357],[805,386],[726,327],[795,334],[857,345],[779,377],[756,377]],
+ 徐州:[[878,376],[1026,384],[898,400],[968,396],[855,419],[856,382],[936,418],[994,371],[932,371],[910,349]],
+ 豫州:[[693,399],[703,441],[714,366],[727,394],[768,418],[740,414],[658,378],[646,418],[779,436],[689,481],[766,459],[682,380],[656,451],[729,464],[621,410]],
+ 益州:[[381,524],[372,494],[360,589],[416,579],[438,431],[409,477],[449,513],[483,535],[395,578],[289,462],[282,617],[304,541]],
+ 荆州:[[590,456],[583,538],[733,561],[694,608],[553,576],[595,649],[681,681],[625,510],[555,490],[637,568],[638,631],[539,536],[661,547]],
+ 扬州:[[970,495],[971,526],[921,486],[785,517],[824,472],[790,605],[850,620],[850,559],[890,543],[795,654],[941,495],[950,462],[957,565],[920,580]]
 };
 const provinces={},points=[],labels=el('g',{'pointer-events':'none'});
 for(const name of provinceOrder){
- const p=T.provinces[name];
  provinces[name]=el('path',{class:'prov-shape','data-prov':name,d:outline(regions[name])+'Z'});
- p.commanderies.forEach((pt,i)=>{
-  const key=name+'/'+(i+1),[x,y]=seats[name]?.[i]||px(pt);
+ seats[name].forEach(([x,y],i)=>{
+  const key=name+'/'+(i+1);
   points.push({key,x,y});
  });
 }
@@ -354,44 +418,46 @@ for(const p of points){
 }
 const gates=[
  ['萧关',510,314,'北通安定、陇右'],['大散关',470,403,'西接蜀道，南下汉中'],['武关',578,443,'东南出商洛，通南阳'],['潼关',633,356,'东出河渭，通中原'],
- ['剑门关',450,466,'蜀道北段'],['井陉关',734,212,'太行东麓'],['雁门关',519,191,'并州北道'],['玉门关',64,65,'敦煌西北 · 河西西口'],['夔门',514,547,'巴蜀东口'],['榆关',973,105,'辽西走廊']
+ ['剑门关',421,458,'蜀道北段'],['井陉关',734,212,'太行东麓'],['雁门关',643,145,'并州北道'],['玉门关',64,65,'河西西口 · 西行商道的边境终点，封关只影响进出此关的路线'],['夔门',514,540,'巴蜀东口'],['榆关',979,116,'辽西走廊']
 ];
 // Indices 0–142 are county seats in provinceOrder, followed by the capital, gates and frontier posts.
 const trunks=[
-[151,3,2,1,0,11,12,8,9,10,144,20,143],
-[143,19,17,24,145,109,148,105,104,152,116,123,127,96,92,94,93],
-[143,22,21,23,18,147,95,93,78,67,69,74,75,68,73,77,76,59,57,61,64,63,60],
-[17,146,103,101,124,120,117,116,128,125,126,118,122,119,138,130,133,142,139,135],
-[13,25,150,27,26,28,44,54,55,53,51,33,36,35,41],
-[28,29,30,149,55,43,49,46,48,45],
-[33,37,34,41,153,39],
-[95,100,89,92,91,102,90,99,97,72,82,81,85,83,129,132,135],
-[72,73,84,79,87,86,80],
-[105,112,110,111,107,106],
-[44,50,47,71,68],
-[25,31,32,30]
+ [151,3,2,1,0,11,12,13,10,144,20,143],
+ [143,17,22,145,108,148,109,105,104,112,107,111,152,127,117,128,118,132,131,139,129],
+ [143,23,18,21,147,95,91,74,67,69,78,77,73,84,79,81,85,140,131],
+ [17,24,146,116,123,117,120,121,126,119,122],
+ [10,28,31,32,25,27,150,29],
+ [25,30,34,37,36,41,153,38,39],
+ [25,149,55,43,46,50],
+ [44,55,52,53,34,33,37],
+ [116,101,89,92,93,97,99,133,132],[136,135,138],
+ [54,71,61,56,63,57,58,66],
+ [104,106,114,115,113],
+ [125,119],[131,137,142,141,130,129]
 ];
 const branches=[
-[5,6,2],[1,7,5],[7,4,0],[4,8],[16,15,12],[8,16],[11,13,14,9],[13,27],[10,26],
-[20,24],[20,21],[40,33],[40,37],[38,35],[38,46],[38,33],[52,51],[52,55],[52,53],[42,49],[42,47],[42,48],[54,50],[47,43],
-[62,60],[56,63],[56,58,66,64],[65,57],[57,66],[56,66],[58,79],[70,71],[70,69],[70,75],[77,59],[74,68],[67,72],[76,84],[82,88,85],[84,87],[99,83],[91,94],[96,98,89],[97,78],[89,101],[100,103],[95,44],
-[108,113,114,110],[108,112],[105,115,112],[115,104],[104,110],[120,127],[123,121,119],[121,138],[123,128],[119,126],[130,129],[131,142],[131,134,140,141],[134,137,136],[137,133],[138,136],[141,136]
+ [3,6,2],[1,7,6,5],[7,4,0],[4,9,8,16,10],[14,15,8],[14,108],[9,11],[8,13],[19,22],[20,23],[21,24],
+ [29,30,27],[26,31],[26,44],[34,35,40,36],[35,37],[33,36],[33,45,53],[52,45,46,48,47,42,51,44],[43,49,44],[49,42],[47,50],[51,54,42],[70,75,71,72,73],[69,75,68,77],[68,72,76,61],[74,100,95],[91,92],[95,89],[96,89],[103,96],[101,98,102,99],[101,90,102],[94,93],[94,92],[97,83,81],
+ [61,62,56,65,88,79],[63,64,60,59,58],[59,57],[64,57],[87,88],[87,86,80,82,85],[87,81],[84,83],
+ [109,110,111],[104,115],[124,116],[124,127],[123,128],[125,128],[120,126],[119,118],[121,122],[136,137],[134,138],[134,135,142],[139,130],[131,129],[20,19],[26,25],[98,128],[85,133],[78,92],[9,14]
 ];
 const sites=[...points.map(p=>[CM[p.key].name,p.x,p.y]),['长安',...px(T.capital)],...gates,...window.ROUTES.posts];
 const summits=terrain.querySelectorAll('.summit');
-for(const i of window.ROUTES.exclude)summits[i].style.opacity=0;
+for(const i of window.ROUTES.exclude)if(summits[i])summits[i].style.opacity=0;
 const roads=el('g',{'pointer-events':'none'}),forts=el('g',{});
 svg.insertBefore(roads,points[0].dot);
+// Border trail is a cartographic indication only. The route graph ends at Yumen.
+el('path',{d:'M64 65Q50 55 37 59T-9 45L-33 48',fill:'none',stroke:'#694724','stroke-dasharray':'3 5','stroke-width':2},roads);
 const links=sites.map(()=>[]),segments=[];
 let showRoads=false,route=[],blocked=new Set();
 for(const [a,b,major,coords] of window.ROUTES.paths){
  const lineEl=el('path',{d:outline(coords),fill:'none','stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke'},roads);
- const cost=lineEl.getTotalLength();
+ const cost=lineEl.getTotalLength()*(major?1:1.35);
  links[a].push([b,cost]);links[b].push([a,cost]);
  segments.push({a,b,lineEl,major});
 }
-function shortest(start,end){
- if(blocked.has(start)||blocked.has(end))return [];
+function shortest(start,end,closed=blocked){
+ if(closed.has(start)||closed.has(end))return [];
  const dist=sites.map(()=>Infinity),prev=[],left=new Set(sites.map((_,i)=>i));
  dist[start]=0;
  while(left.size){
@@ -399,7 +465,7 @@ function shortest(start,end){
   for(const i of left)if(a<0||dist[i]<dist[a])a=i;
   if(a===end||!isFinite(dist[a]))break;
   left.delete(a);
-  for(const [b,w] of links[a])if(!blocked.has(b)&&dist[a]+w<dist[b]){
+  for(const [b,w] of links[a])if(!closed.has(b)&&dist[a]+w<dist[b]){
    dist[b]=dist[a]+w;prev[b]=a;
   }
  }
@@ -414,10 +480,17 @@ for(const id of ['from','to']){
  $(id).onchange=traceRoute;
 }
 $('to').value=104;
+function routeCost(path){
+ return path.slice(1).reduce((total,v,j)=>total+links[path[j]].find(([n])=>n===v)[1],0);
+}
 function traceRoute(){
  const a=+$('from').value,b=+$('to').value;
  route=shortest(a,b);
- $('itinerary').textContent=route.length?route.map(i=>sites[i][0]).join(' → '):'道路阻断，无法抵达';
+ const effort=routeCost(route);
+ const base=blocked.size&&route.length?routeCost(shortest(a,b,new Set())):effort;
+ const change=base&&effort>base+.01?'（绕行 +'+Math.round((effort/base-1)*1000)/10+'%）':'';
+ $('itinerary').scrollTop=0;
+ $('itinerary').textContent=route.length?'通行成本 '+Math.round(effort)+change+' · '+route.map(i=>sites[i][0]).join(' → '):'道路阻断，无法抵达';
  paintRoads();
  if($('statusRoute'))$('statusRoute').textContent='当前路线　'+$('itinerary').textContent;
  render();
@@ -558,8 +631,9 @@ function render(){
  if(w>=630||k>1.5)label(x+13/s,y,'长安',16,'#942c16',true,'start');
  drawForts(label);
  const small=w<630;
+ if(showRoads&&!small&&!names)label(-47,42,'西行商道',13,'#604521');
  if(!small&&!names){
-  for(const [x,y,title] of [[417,39,'北  原'],[47,356,'西  陲'],[105,683,'南  岭'],[1140,442,'东  海'],[718,766,'南  海']]){
+  for(const [x,y,title] of [[417,39,'北  原'],[47,356,'西  陲'],[105,683,'西  南'],[1140,442,'东  海'],[718,766,'南  海']]){
    if(label(x,y,title,17,'#fff0c4'))labels.lastChild.style.stroke='#29483b88';
   }
  }
@@ -569,18 +643,22 @@ function render(){
  }
  for(const p of points){
   p.dot.setAttribute('r',(p.key===selected?6:names?3.7:small?1.5:2.8)/s);
-  if(names)boxes.push([p.x*s-4,p.y*s-4,p.x*s+4,p.y*s+4]);
+  if(!small||names)boxes.push([p.x*s-4,p.y*s-4,p.x*s+4,p.y*s+4]);
  }
  if(names)for(const p of points){
   const str=CM[p.key].name;
   for(const [dx,dy] of [[7,0],[-7-str.length*13,0],[-str.length*6.5,-15],[-str.length*6.5,15]])
    if(label(p.x+dx/s,p.y+dy/s,str,13,'#392d20'))break;
  }
- if(!small&&!showRoads&&!names&&terrain.style.display!=='none')for(const [n,x,y] of waterNames)label(x,y,n,14,y===40||x<200?'#735126':'#21566d');
+ if(!small&&!showRoads&&!names&&terrain.style.display!=='none')for(const [n,x,y] of waterNames){
+  for(const [dx,dy] of [[0,0],[0,-14],[0,14],[21,0],[-21,0]]){
+   if(label(x+dx/s,y+dy/s,n,14,x<200?'#735126':'#21566d'))break;
+  }
+ }
  if(!small&&!showRoads&&terrain.style.display!=='none'&&!names)
- for(const a of T.mountains){
-  const [u,v]=px(a.pts[Math.floor(a.pts.length/2)]);
-  label(u,v+10/s,a.name,13,'#755535');
+ for(const [name,pts] of ridges){
+  const [u,v]=pts[Math.floor(pts.length/2)];
+  label(u,v+10/s,name,13,'#755535');
  }
 }
 function openPanel(id){

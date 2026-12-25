@@ -22,7 +22,7 @@ with sync_playwright() as browser:
           const p=el.getPointAtLength(i*len/n).matrixTransform(matrix);
           return [+p.x.toFixed(3),+p.y.toFixed(3)]})
       }
-      return {realm,regions,sites:sites.slice(0,154),trunks,branches,
+      return {realm,regions,keys:points.map(p=>p.key),sites:sites.slice(0,154),trunks,branches,
         peaks:[...terrain.querySelectorAll('.summit')].map(g=>sample(g.firstChild)),
         rivers:[...terrain.querySelectorAll('.watercourse')].map(el=>el.getAttribute('d').split('M').slice(1).map(s=>s.split('L').map(pt=>pt.split(',').map(Number)))),
         lakes:[...terrain.querySelectorAll('.lake')].map(sample)}
@@ -38,20 +38,26 @@ assert realm.symmetric_difference(unary_union(list(regions.values()))).area<.01
 capital=regions['直隶']
 sites=model['sites']
 xy=[tuple(p[1:3]) for p in sites]
+for key,pt in zip(model['keys'],xy):
+    assert regions[key.split('/')[0]].covers(Point(pt)), key
 water_names=['大河']*5+['渭水','汾水']+['大江']*5+['汉水','大江','淮水','济水']
-rivers=[(('泾水' if i==6 and j==0 else '济水' if i==15 and j==1 else '泗水' if i==15 else water_names[i]),LineString(pts)) for i,parts in enumerate(model['rivers']) for j,pts in enumerate(parts)]
+tributaries={6:['泾水','汾水'],13:['岷水','嘉陵水','湘水','赣水'],15:['泗水','济水']}
+rivers=[(tributaries[i][j] if i in tributaries else water_names[i],LineString(pts))
+        for i,parts in enumerate(model['rivers']) for j,pts in enumerate(parts)]
 water=unary_union([r for _,r in rivers])
 peaks=[Polygon(p).buffer(0) for p in model['peaks']]
 lakes=unary_union([Polygon(p).buffer(0) for p in model['lakes']])
 print('Water, peaks, sites',len(rivers),len(peaks),len(sites))
 exclude=[i for i,p in enumerate(peaks) if any(p.distance(Point(c))<(12 if j in range(144,154) else 4) for j,c in enumerate(xy)) or p.intersects(water)]
 # Low saddles at the Qinling, Yanshan and Qilian approaches.
-for a,b in [(17,24),(24,145),(33,37),(4,0),(40,33)]:
+for a,b in [(30,34),(52,34),(26,44),(14,108),(4,0),(5,6),(9,11),(113,105),(116,101),(98,128),(120,121),(133,132),(135,142)]:
     saddle=LineString([xy[a],xy[b]])
     exclude.extend(i for i,p in enumerate(peaks) if i not in exclude and p.distance(saddle)<2.5)
 mountains=unary_union([p for i,p in enumerate(peaks) if i not in exclude])
 print('Pass or valley gaps',len(exclude),'land conflicts',[(i,s[0]) for i,s in enumerate(sites) if not realm.covers(Point(xy[i])) or lakes.contains(Point(xy[i]))])
-print('wet seats',[(i,s[0]) for i,s in enumerate(sites) if water.distance(Point(xy[i]))<2])
+for i,c in enumerate(xy):
+    assert realm.covers(Point(c)) and not lakes.contains(Point(c)), sites[i][0]
+    assert water.distance(Point(c))>=2, sites[i][0]
 # Terrain costs on the same projected grid as the SVG. No roads through summits,
 # lakes or the imperial boundary. Restrict the capital basin to the four passes.
 def raster(shape):
@@ -160,7 +166,7 @@ for group in ['trunks','branches']:
             for stop,name,pt in sorted(cuts,key=lambda c:c[0])+[(path.length,None,None)]:
                 nxt=b
                 if pt:
-                    kind='渡' if name in ('大河','大江','淮水','汉水') else '桥'
+                    kind='渡' if name in ('大河','大江','淮水','汉水','岷水','嘉陵水','湘水','赣水') else '桥'
                     label=sites[a][0].removesuffix('郡')+name+kind
                     if any(site[0]==label for site in result['posts']):label=sites[b][0].removesuffix('郡')+name+kind
                     if any(site[0]==label for site in result['posts']):
