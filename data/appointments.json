@@ -1,0 +1,1659 @@
+{
+  "court": [
+    {
+      "office": "皇帝",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0001",
+      "name": "周承钧",
+      "admin": 51
+    },
+    {
+      "office": "中书令",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0178",
+      "name": "周元峻",
+      "admin": 83
+    },
+    {
+      "office": "中书侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0040",
+      "name": "沈景远",
+      "admin": 81
+    },
+    {
+      "office": "中书舍人",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0075",
+      "name": "柳彦文",
+      "admin": 76
+    },
+    {
+      "office": "侍中",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0163",
+      "name": "郑仲宁",
+      "admin": 76
+    },
+    {
+      "office": "门下侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0240",
+      "name": "卢行之",
+      "admin": 76
+    },
+    {
+      "office": "给事中",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0193",
+      "name": "高令安",
+      "admin": 75
+    },
+    {
+      "office": "尚书令",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0031",
+      "name": "萧知正",
+      "admin": 74
+    },
+    {
+      "office": "尚书左仆射",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0139",
+      "name": "林文宁",
+      "admin": 74
+    },
+    {
+      "office": "尚书右仆射",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0005",
+      "name": "许伯义",
+      "admin": 73
+    },
+    {
+      "office": "吏部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0105",
+      "name": "韩行平",
+      "admin": 73
+    },
+    {
+      "office": "吏部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0140",
+      "name": "钟文平",
+      "admin": 73
+    },
+    {
+      "office": "户部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0002",
+      "name": "谢怀瑾",
+      "admin": 57
+    },
+    {
+      "office": "户部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0232",
+      "name": "夏知礼",
+      "admin": 73
+    },
+    {
+      "office": "礼部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0205",
+      "name": "钟景宁",
+      "admin": 72
+    },
+    {
+      "office": "礼部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0245",
+      "name": "贺玄之",
+      "admin": 72
+    },
+    {
+      "office": "兵部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0214",
+      "name": "赵彦济",
+      "admin": 71
+    },
+    {
+      "office": "兵部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0229",
+      "name": "唐怀正",
+      "admin": 69
+    },
+    {
+      "office": "刑部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0112",
+      "name": "白景衡",
+      "admin": 68
+    },
+    {
+      "office": "刑部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0120",
+      "name": "蒋怀昭",
+      "admin": 68
+    },
+    {
+      "office": "工部尚书",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0144",
+      "name": "李仲之",
+      "admin": 68
+    },
+    {
+      "office": "工部侍郎",
+      "level": "中央",
+      "area": "全国",
+      "actor": "P0252",
+      "name": "范启羽",
+      "admin": 68
+    }
+  ],
+  "provinces": {
+    "直隶": {
+      "population": 12000000,
+      "commanderies": 8,
+      "region": "长安京畿、渭河中游",
+      "resources": [
+        "麦",
+        "粟",
+        "麻",
+        "木材"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "直隶",
+        "actor": "P0028",
+        "name": "崔景衡",
+        "admin": 67
+      }
+    },
+    "豫州": {
+      "population": 18000000,
+      "commanderies": 15,
+      "region": "颍汝、淮北平原",
+      "resources": [
+        "麦",
+        "粟",
+        "大豆",
+        "桑蚕"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "豫州",
+        "actor": "P0186",
+        "name": "周知和",
+        "admin": 66
+      }
+    },
+    "兖州": {
+      "population": 15000000,
+      "commanderies": 12,
+      "region": "济水、濮水沿岸",
+      "resources": [
+        "粟",
+        "麦",
+        "麻",
+        "桑蚕"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "兖州",
+        "actor": "P0228",
+        "name": "卢文正",
+        "admin": 64
+      }
+    },
+    "雍州": {
+      "population": 8000000,
+      "commanderies": 9,
+      "region": "渭河上游、陇山及北地",
+      "resources": [
+        "马",
+        "牛",
+        "羊",
+        "粟"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "雍州",
+        "actor": "P0050",
+        "name": "卢行文",
+        "admin": 62
+      }
+    },
+    "凉州": {
+      "population": 4000000,
+      "commanderies": 8,
+      "region": "河西走廊、河湟谷地",
+      "resources": [
+        "马",
+        "羊",
+        "牧草",
+        "麦"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "凉州",
+        "actor": "P0034",
+        "name": "顾仲衡",
+        "admin": 61
+      }
+    },
+    "冀州": {
+      "population": 17000000,
+      "commanderies": 14,
+      "region": "太行山东麓、河北平原",
+      "resources": [
+        "粟",
+        "麦",
+        "铁矿",
+        "麻"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "冀州",
+        "actor": "P0084",
+        "name": "顾明之",
+        "admin": 60
+      }
+    },
+    "青州": {
+      "population": 13000000,
+      "commanderies": 11,
+      "region": "齐地、胶东沿海",
+      "resources": [
+        "海盐",
+        "鱼",
+        "桑蚕",
+        "麦"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "青州",
+        "actor": "P0019",
+        "name": "钟伯钧",
+        "admin": 59
+      }
+    },
+    "徐州": {
+      "population": 11000000,
+      "commanderies": 10,
+      "region": "泗水、淮河下游",
+      "resources": [
+        "麦",
+        "稻",
+        "鱼",
+        "海盐"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "徐州",
+        "actor": "P0179",
+        "name": "周行峻",
+        "admin": 59
+      }
+    },
+    "并州": {
+      "population": 6000000,
+      "commanderies": 8,
+      "region": "汾河谷地、雁门",
+      "resources": [
+        "铁矿",
+        "羊",
+        "马",
+        "粟"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "并州",
+        "actor": "P0133",
+        "name": "陆景钧",
+        "admin": 58
+      }
+    },
+    "幽州": {
+      "population": 7000000,
+      "commanderies": 9,
+      "region": "燕山南北、渤海北岸",
+      "resources": [
+        "马",
+        "牛",
+        "鱼",
+        "海盐"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "幽州",
+        "actor": "P0253",
+        "name": "顾知德",
+        "admin": 58
+      }
+    },
+    "荆州": {
+      "population": 14000000,
+      "commanderies": 13,
+      "region": "江汉平原、洞庭湖区",
+      "resources": [
+        "稻",
+        "鱼",
+        "漆",
+        "木材"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "荆州",
+        "actor": "P0123",
+        "name": "陆仲宁",
+        "admin": 57
+      }
+    },
+    "扬州": {
+      "population": 13000000,
+      "commanderies": 14,
+      "region": "江淮、江东与吴越",
+      "resources": [
+        "稻",
+        "鱼",
+        "海盐",
+        "铜矿"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "扬州",
+        "actor": "P0153",
+        "name": "谢启之",
+        "admin": 56
+      }
+    },
+    "益州": {
+      "population": 12000000,
+      "commanderies": 12,
+      "region": "成都平原、巴蜀山地",
+      "resources": [
+        "稻",
+        "井盐",
+        "桑蚕",
+        "木材"
+      ],
+      "州牧": {
+        "office": "州牧",
+        "level": "州",
+        "area": "益州",
+        "actor": "P0167",
+        "name": "王弘正",
+        "admin": 55
+      }
+    }
+  },
+  "commanderies": {
+    "直隶/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/1",
+      "actor": "P0058",
+      "name": "顾清和",
+      "admin": 67
+    },
+    "直隶/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/2",
+      "actor": "P0110",
+      "name": "顾弘礼",
+      "admin": 67
+    },
+    "直隶/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/3",
+      "actor": "P0199",
+      "name": "陈景修",
+      "admin": 67
+    },
+    "直隶/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/4",
+      "actor": "P0051",
+      "name": "贺彦和",
+      "admin": 66
+    },
+    "直隶/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/5",
+      "actor": "P0087",
+      "name": "郑玄远",
+      "admin": 66
+    },
+    "直隶/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/6",
+      "actor": "P0114",
+      "name": "谢知德",
+      "admin": 66
+    },
+    "直隶/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/7",
+      "actor": "P0132",
+      "name": "贺清安",
+      "admin": 66
+    },
+    "直隶/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "直隶/8",
+      "actor": "P0169",
+      "name": "赵守德",
+      "admin": 66
+    },
+    "豫州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/1",
+      "actor": "P0204",
+      "name": "谢知钧",
+      "admin": 66
+    },
+    "豫州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/2",
+      "actor": "P0210",
+      "name": "蒋元衡",
+      "admin": 66
+    },
+    "豫州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/3",
+      "actor": "P0233",
+      "name": "钟仲昭",
+      "admin": 66
+    },
+    "豫州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/4",
+      "actor": "P0064",
+      "name": "李元玉",
+      "admin": 65
+    },
+    "豫州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/5",
+      "actor": "P0104",
+      "name": "徐仲昭",
+      "admin": 65
+    },
+    "豫州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/6",
+      "actor": "P0149",
+      "name": "顾令钧",
+      "admin": 65
+    },
+    "豫州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/7",
+      "actor": "P0203",
+      "name": "裴玄峻",
+      "admin": 65
+    },
+    "豫州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/8",
+      "actor": "P0256",
+      "name": "夏守安",
+      "admin": 65
+    },
+    "豫州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/9",
+      "actor": "P0009",
+      "name": "叶知峻",
+      "admin": 64
+    },
+    "豫州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/10",
+      "actor": "P0011",
+      "name": "赵玄礼",
+      "admin": 64
+    },
+    "豫州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/11",
+      "actor": "P0025",
+      "name": "王怀诚",
+      "admin": 64
+    },
+    "豫州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/12",
+      "actor": "P0073",
+      "name": "韩怀玉",
+      "admin": 64
+    },
+    "豫州/13": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/13",
+      "actor": "P0109",
+      "name": "赵文玉",
+      "admin": 64
+    },
+    "豫州/14": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/14",
+      "actor": "P0129",
+      "name": "王弘平",
+      "admin": 64
+    },
+    "豫州/15": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "豫州/15",
+      "actor": "P0207",
+      "name": "李文安",
+      "admin": 64
+    },
+    "兖州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/1",
+      "actor": "P0003",
+      "name": "裴行简",
+      "admin": 63
+    },
+    "兖州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/2",
+      "actor": "P0039",
+      "name": "卢玄宁",
+      "admin": 63
+    },
+    "兖州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/3",
+      "actor": "P0049",
+      "name": "程守德",
+      "admin": 63
+    },
+    "兖州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/4",
+      "actor": "P0116",
+      "name": "王伯钧",
+      "admin": 63
+    },
+    "兖州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/5",
+      "actor": "P0173",
+      "name": "周明羽",
+      "admin": 63
+    },
+    "兖州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/6",
+      "actor": "P0196",
+      "name": "裴弘渊",
+      "admin": 63
+    },
+    "兖州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/7",
+      "actor": "P0219",
+      "name": "沈元文",
+      "admin": 63
+    },
+    "兖州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/8",
+      "actor": "P0247",
+      "name": "钟仲平",
+      "admin": 63
+    },
+    "兖州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/9",
+      "actor": "P0004",
+      "name": "韩景之",
+      "admin": 62
+    },
+    "兖州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/10",
+      "actor": "P0015",
+      "name": "陆秉济",
+      "admin": 62
+    },
+    "兖州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/11",
+      "actor": "P0022",
+      "name": "程守文",
+      "admin": 62
+    },
+    "兖州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "兖州/12",
+      "actor": "P0027",
+      "name": "高弘安",
+      "admin": 62
+    },
+    "雍州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/1",
+      "actor": "P0090",
+      "name": "唐伯峻",
+      "admin": 62
+    },
+    "雍州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/2",
+      "actor": "P0092",
+      "name": "韩玄安",
+      "admin": 62
+    },
+    "雍州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/3",
+      "actor": "P0118",
+      "name": "钟清宁",
+      "admin": 62
+    },
+    "雍州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/4",
+      "actor": "P0159",
+      "name": "郑文之",
+      "admin": 62
+    },
+    "雍州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/5",
+      "actor": "P0184",
+      "name": "周景诚",
+      "admin": 62
+    },
+    "雍州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/6",
+      "actor": "P0202",
+      "name": "顾伯羽",
+      "admin": 62
+    },
+    "雍州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/7",
+      "actor": "P0211",
+      "name": "李知正",
+      "admin": 62
+    },
+    "雍州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/8",
+      "actor": "P0213",
+      "name": "韩秉之",
+      "admin": 62
+    },
+    "雍州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "雍州/9",
+      "actor": "P0244",
+      "name": "夏明敬",
+      "admin": 62
+    },
+    "凉州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/1",
+      "actor": "P0035",
+      "name": "赵文远",
+      "admin": 61
+    },
+    "凉州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/2",
+      "actor": "P0142",
+      "name": "卢启宁",
+      "admin": 61
+    },
+    "凉州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/3",
+      "actor": "P0222",
+      "name": "沈怀宁",
+      "admin": 61
+    },
+    "凉州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/4",
+      "actor": "P0223",
+      "name": "赵景安",
+      "admin": 61
+    },
+    "凉州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/5",
+      "actor": "P0036",
+      "name": "卢景峻",
+      "admin": 60
+    },
+    "凉州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/6",
+      "actor": "P0045",
+      "name": "叶怀之",
+      "admin": 60
+    },
+    "凉州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/7",
+      "actor": "P0069",
+      "name": "林元羽",
+      "admin": 60
+    },
+    "凉州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "凉州/8",
+      "actor": "P0072",
+      "name": "杜文礼",
+      "admin": 60
+    },
+    "冀州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/1",
+      "actor": "P0098",
+      "name": "叶行诚",
+      "admin": 60
+    },
+    "冀州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/2",
+      "actor": "P0111",
+      "name": "苏元玉",
+      "admin": 60
+    },
+    "冀州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/3",
+      "actor": "P0126",
+      "name": "王怀宁",
+      "admin": 60
+    },
+    "冀州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/4",
+      "actor": "P0138",
+      "name": "萧景远",
+      "admin": 60
+    },
+    "冀州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/5",
+      "actor": "P0148",
+      "name": "卢文平",
+      "admin": 60
+    },
+    "冀州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/6",
+      "actor": "P0152",
+      "name": "李清羽",
+      "admin": 60
+    },
+    "冀州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/7",
+      "actor": "P0158",
+      "name": "陆伯衡",
+      "admin": 60
+    },
+    "冀州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/8",
+      "actor": "P0160",
+      "name": "沈行文",
+      "admin": 60
+    },
+    "冀州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/9",
+      "actor": "P0165",
+      "name": "赵知诚",
+      "admin": 60
+    },
+    "冀州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/10",
+      "actor": "P0234",
+      "name": "王弘宁",
+      "admin": 60
+    },
+    "冀州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/11",
+      "actor": "P0236",
+      "name": "李清峻",
+      "admin": 60
+    },
+    "冀州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/12",
+      "actor": "P0238",
+      "name": "蒋景之",
+      "admin": 60
+    },
+    "冀州/13": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/13",
+      "actor": "P0259",
+      "name": "陆知正",
+      "admin": 60
+    },
+    "冀州/14": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "冀州/14",
+      "actor": "P0014",
+      "name": "陆知济",
+      "admin": 59
+    },
+    "青州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/1",
+      "actor": "P0030",
+      "name": "顾令修",
+      "admin": 59
+    },
+    "青州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/2",
+      "actor": "P0074",
+      "name": "裴景礼",
+      "admin": 59
+    },
+    "青州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/3",
+      "actor": "P0080",
+      "name": "萧文峻",
+      "admin": 59
+    },
+    "青州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/4",
+      "actor": "P0101",
+      "name": "白怀峻",
+      "admin": 59
+    },
+    "青州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/5",
+      "actor": "P0106",
+      "name": "许知安",
+      "admin": 59
+    },
+    "青州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/6",
+      "actor": "P0108",
+      "name": "林守远",
+      "admin": 59
+    },
+    "青州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/7",
+      "actor": "P0115",
+      "name": "赵令和",
+      "admin": 59
+    },
+    "青州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/8",
+      "actor": "P0121",
+      "name": "王启昭",
+      "admin": 59
+    },
+    "青州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/9",
+      "actor": "P0125",
+      "name": "萧怀安",
+      "admin": 59
+    },
+    "青州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/10",
+      "actor": "P0136",
+      "name": "蒋文修",
+      "admin": 59
+    },
+    "青州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "青州/11",
+      "actor": "P0166",
+      "name": "柳彦玉",
+      "admin": 59
+    },
+    "徐州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/1",
+      "actor": "P0201",
+      "name": "萧清修",
+      "admin": 59
+    },
+    "徐州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/2",
+      "actor": "P0007",
+      "name": "赵文和",
+      "admin": 58
+    },
+    "徐州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/3",
+      "actor": "P0008",
+      "name": "杜怀远",
+      "admin": 58
+    },
+    "徐州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/4",
+      "actor": "P0018",
+      "name": "沈明远",
+      "admin": 58
+    },
+    "徐州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/5",
+      "actor": "P0044",
+      "name": "陆行济",
+      "admin": 58
+    },
+    "徐州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/6",
+      "actor": "P0052",
+      "name": "白秉济",
+      "admin": 58
+    },
+    "徐州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/7",
+      "actor": "P0059",
+      "name": "杜令衡",
+      "admin": 58
+    },
+    "徐州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/8",
+      "actor": "P0067",
+      "name": "苏怀渊",
+      "admin": 58
+    },
+    "徐州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/9",
+      "actor": "P0127",
+      "name": "沈清昭",
+      "admin": 58
+    },
+    "徐州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "徐州/10",
+      "actor": "P0128",
+      "name": "蒋景礼",
+      "admin": 58
+    },
+    "并州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/1",
+      "actor": "P0151",
+      "name": "许守正",
+      "admin": 58
+    },
+    "并州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/2",
+      "actor": "P0168",
+      "name": "顾景玉",
+      "admin": 58
+    },
+    "并州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/3",
+      "actor": "P0175",
+      "name": "周玄之",
+      "admin": 58
+    },
+    "并州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/4",
+      "actor": "P0182",
+      "name": "周明义",
+      "admin": 58
+    },
+    "并州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/5",
+      "actor": "P0192",
+      "name": "范怀之",
+      "admin": 58
+    },
+    "并州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/6",
+      "actor": "P0220",
+      "name": "韩元衡",
+      "admin": 58
+    },
+    "并州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/7",
+      "actor": "P0230",
+      "name": "韩怀昭",
+      "admin": 58
+    },
+    "并州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "并州/8",
+      "actor": "P0250",
+      "name": "范秉敬",
+      "admin": 58
+    },
+    "幽州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/1",
+      "actor": "P0255",
+      "name": "陈明平",
+      "admin": 58
+    },
+    "幽州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/2",
+      "actor": "P0257",
+      "name": "钟清玉",
+      "admin": 58
+    },
+    "幽州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/3",
+      "actor": "P0043",
+      "name": "石守谦",
+      "admin": 57
+    },
+    "幽州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/4",
+      "actor": "P0055",
+      "name": "李守之",
+      "admin": 57
+    },
+    "幽州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/5",
+      "actor": "P0065",
+      "name": "苏令修",
+      "admin": 57
+    },
+    "幽州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/6",
+      "actor": "P0070",
+      "name": "徐启玉",
+      "admin": 57
+    },
+    "幽州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/7",
+      "actor": "P0076",
+      "name": "陆仲修",
+      "admin": 57
+    },
+    "幽州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/8",
+      "actor": "P0099",
+      "name": "沈伯昭",
+      "admin": 57
+    },
+    "幽州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "幽州/9",
+      "actor": "P0100",
+      "name": "卢明济",
+      "admin": 57
+    },
+    "荆州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/1",
+      "actor": "P0141",
+      "name": "唐启敬",
+      "admin": 57
+    },
+    "荆州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/2",
+      "actor": "P0150",
+      "name": "林景宁",
+      "admin": 57
+    },
+    "荆州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/3",
+      "actor": "P0177",
+      "name": "周行宁",
+      "admin": 57
+    },
+    "荆州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/4",
+      "actor": "P0200",
+      "name": "林文平",
+      "admin": 57
+    },
+    "荆州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/5",
+      "actor": "P0221",
+      "name": "赵清诚",
+      "admin": 57
+    },
+    "荆州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/6",
+      "actor": "P0241",
+      "name": "陆秉衡",
+      "admin": 57
+    },
+    "荆州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/7",
+      "actor": "P0258",
+      "name": "白元远",
+      "admin": 57
+    },
+    "荆州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/8",
+      "actor": "P0021",
+      "name": "唐玄远",
+      "admin": 56
+    },
+    "荆州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/9",
+      "actor": "P0026",
+      "name": "裴景义",
+      "admin": 56
+    },
+    "荆州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/10",
+      "actor": "P0083",
+      "name": "王弘远",
+      "admin": 56
+    },
+    "荆州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/11",
+      "actor": "P0095",
+      "name": "裴景安",
+      "admin": 56
+    },
+    "荆州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/12",
+      "actor": "P0097",
+      "name": "柳守峻",
+      "admin": 56
+    },
+    "荆州/13": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "荆州/13",
+      "actor": "P0102",
+      "name": "陈明玉",
+      "admin": 56
+    },
+    "扬州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/1",
+      "actor": "P0161",
+      "name": "许清和",
+      "admin": 56
+    },
+    "扬州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/2",
+      "actor": "P0185",
+      "name": "周知远",
+      "admin": 56
+    },
+    "扬州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/3",
+      "actor": "P0187",
+      "name": "周知渊",
+      "admin": 56
+    },
+    "扬州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/4",
+      "actor": "P0194",
+      "name": "赵怀羽",
+      "admin": 56
+    },
+    "扬州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/5",
+      "actor": "P0195",
+      "name": "钟守德",
+      "admin": 56
+    },
+    "扬州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/6",
+      "actor": "P0225",
+      "name": "李景之",
+      "admin": 56
+    },
+    "扬州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/7",
+      "actor": "P0231",
+      "name": "苏守远",
+      "admin": 56
+    },
+    "扬州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/8",
+      "actor": "P0047",
+      "name": "陈弘德",
+      "admin": 55
+    },
+    "扬州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/9",
+      "actor": "P0054",
+      "name": "叶清钧",
+      "admin": 55
+    },
+    "扬州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/10",
+      "actor": "P0057",
+      "name": "郑景平",
+      "admin": 55
+    },
+    "扬州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/11",
+      "actor": "P0089",
+      "name": "高怀玉",
+      "admin": 55
+    },
+    "扬州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/12",
+      "actor": "P0103",
+      "name": "贺怀济",
+      "admin": 55
+    },
+    "扬州/13": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/13",
+      "actor": "P0131",
+      "name": "郑玄衡",
+      "admin": 55
+    },
+    "扬州/14": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "扬州/14",
+      "actor": "P0155",
+      "name": "陈景玉",
+      "admin": 55
+    },
+    "益州/1": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/1",
+      "actor": "P0181",
+      "name": "周文远",
+      "admin": 55
+    },
+    "益州/2": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/2",
+      "actor": "P0216",
+      "name": "郑玄之",
+      "admin": 55
+    },
+    "益州/3": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/3",
+      "actor": "P0243",
+      "name": "王伯诚",
+      "admin": 55
+    },
+    "益州/4": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/4",
+      "actor": "P0260",
+      "name": "钟文正",
+      "admin": 55
+    },
+    "益州/5": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/5",
+      "actor": "P0023",
+      "name": "周定边",
+      "admin": 54
+    },
+    "益州/6": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/6",
+      "actor": "P0024",
+      "name": "陈令羽",
+      "admin": 54
+    },
+    "益州/7": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/7",
+      "actor": "P0077",
+      "name": "贺明礼",
+      "admin": 54
+    },
+    "益州/8": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/8",
+      "actor": "P0078",
+      "name": "陈玄礼",
+      "admin": 54
+    },
+    "益州/9": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/9",
+      "actor": "P0079",
+      "name": "范行羽",
+      "admin": 54
+    },
+    "益州/10": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/10",
+      "actor": "P0086",
+      "name": "陈仲德",
+      "admin": 54
+    },
+    "益州/11": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/11",
+      "actor": "P0096",
+      "name": "卢文钧",
+      "admin": 54
+    },
+    "益州/12": {
+      "office": "郡守",
+      "level": "郡",
+      "area": "益州/12",
+      "actor": "P0183",
+      "name": "周元之",
+      "admin": 54
+    }
+  },
+  "unassigned": [
+    "P0189",
+    "P0227",
+    "P0246",
+    "P0010",
+    "P0038",
+    "P0041",
+    "P0046",
+    "P0091",
+    "P0093",
+    "P0146",
+    "P0170",
+    "P0197",
+    "P0224",
+    "P0254",
+    "P0032",
+    "P0071",
+    "P0124",
+    "P0147",
+    "P0162",
+    "P0215",
+    "P0218",
+    "P0226",
+    "P0053",
+    "P0082",
+    "P0094",
+    "P0135",
+    "P0156",
+    "P0157",
+    "P0164",
+    "P0174",
+    "P0176",
+    "P0206",
+    "P0208",
+    "P0012",
+    "P0037",
+    "P0068",
+    "P0143",
+    "P0171",
+    "P0180",
+    "P0190",
+    "P0198",
+    "P0237",
+    "P0248",
+    "P0061",
+    "P0119",
+    "P0137",
+    "P0191",
+    "P0239",
+    "P0242",
+    "P0013",
+    "P0107",
+    "P0122",
+    "P0134",
+    "P0154",
+    "P0188",
+    "P0006",
+    "P0016",
+    "P0020",
+    "P0033",
+    "P0056",
+    "P0060",
+    "P0130",
+    "P0209",
+    "P0017",
+    "P0063",
+    "P0066",
+    "P0172",
+    "P0212",
+    "P0249",
+    "P0251",
+    "P0042",
+    "P0062",
+    "P0085",
+    "P0235",
+    "P0117",
+    "P0048",
+    "P0217",
+    "P0088",
+    "P0145",
+    "P0029",
+    "P0081",
+    "P0113"
+  ]
+}
