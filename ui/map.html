@@ -3,79 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>庙堂与江湖 · 简化版｜主地图与初始人物</title>
+<title>庙堂与江湖 · 简化版｜中华帝国舆图</title>
 <style>
-  :root{--navy:#1b365d;--navy2:#244a7a;--blue:#2b6cb0;--line:#d8e1ec;--bg:#f2f5f9;--card:#fff;--text:#1f2937;--muted:#607087;--soft:#eaf1f8}
+  :root{--ink:#3a2c1a;--ink2:#5c4630;--paper:#f0e2c4;--paper2:#e6d3ae;--red:#9c2b1e;--line:#cbb184}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","微软雅黑",-apple-system,sans-serif;font-size:13px;line-height:1.6}
-  header{background:var(--navy);color:#fff;padding:16px 26px}
-  header h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.5px}
-  header p{margin:4px 0 0;color:#c8d8ec;font-size:12px}
-  .wrap{max-width:1600px;margin:0 auto;padding:16px 22px 40px}
+  html,body{margin:0;padding:0;background:#2b2118;color:#2b2118;font-family:"Microsoft YaHei","微软雅黑",-apple-system,sans-serif;font-size:13px;line-height:1.6}
+  header{background:linear-gradient(90deg,#2e2216,#4a3826);color:#f0e2c4;padding:16px 26px;border-bottom:3px solid #8a6a3a}
+  header h1{margin:0;font-size:20px;font-weight:600;letter-spacing:2px;font-family:"STKaiti","KaiTi","楷体",serif}
+  header p{margin:4px 0 0;color:#c8b48a;font-size:12px}
+  .wrap{max-width:1680px;margin:0 auto;padding:16px 22px 40px}
   .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
-  .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);padding:10px 14px;border-radius:6px}
-  .stat b{display:block;font-size:19px;color:var(--navy);font-weight:600}
-  .stat span{color:var(--muted);font-size:12px}
-  .grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:14px;align-items:start}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-  .panel h2{margin:0;background:var(--navy2);color:#fff;font-size:14px;font-weight:600;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-  .panel h2 .mini{font-size:11px;font-weight:400;color:#c8d8ec}
-  .sub{padding:8px 14px;color:var(--muted);font-size:12px;background:var(--soft);border-bottom:1px solid var(--line)}
-  #map{width:100%;height:640px}
-  .mapbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--soft);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-  .mapbar button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;color:var(--navy)}
-  .mapbar button:hover,.mapbar button.on{border-color:var(--blue);background:#dfeaf7}
-  .detail{padding:14px;max-height:640px;overflow:auto}
-  .detail h3{margin:0 0 8px;font-size:15px;color:var(--navy);font-weight:600}
-  .kv{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;color:var(--muted);font-size:12px}
-  .kv b{color:var(--text);font-weight:600}
+  .stat{background:var(--paper);border:1px solid #b89b6e;border-top:3px solid var(--red);padding:10px 14px;border-radius:4px}
+  .stat b{display:block;font-size:19px;color:var(--ink);font-weight:600}
+  .stat span{color:#7a6448;font-size:12px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(360px,1fr);gap:14px;align-items:start}
+  .panel{background:var(--paper);border:1px solid #b89b6e;border-radius:4px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .panel h2{margin:0;background:linear-gradient(90deg,#3a2c1a,#5c4630);color:#f0e2c4;font-size:14px;font-weight:600;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-family:"STKaiti","KaiTi","楷体",serif;letter-spacing:1px}
+  .panel h2 .mini{font-size:11px;font-weight:400;color:#c8b48a;letter-spacing:0}
+  .sub{padding:8px 14px;color:#7a6448;font-size:12px;background:#e8d8b4;border-bottom:1px solid var(--line)}
+  .mapbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#e8d8b4;border-top:1px solid var(--line);font-size:12px;color:#7a6448}
+  .mapbar button{background:var(--paper);border:1px solid #b89b6e;border-radius:3px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+  .mapbar button:hover,.mapbar button.on{border-color:var(--red);background:#f5e8cc;color:var(--red)}
+  .detail{padding:14px;max-height:660px;overflow:auto}
+  .detail h3{margin:0 0 8px;font-size:15px;color:var(--ink);font-weight:600;font-family:"STKaiti","KaiTi","楷体",serif}
+  .kv{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;color:#7a6448;font-size:12px}
+  .kv b{color:var(--ink);font-weight:600}
   table{width:100%;border-collapse:collapse}
-  th{background:var(--navy2);color:#fff;text-align:left;font-weight:500;padding:7px 9px;font-size:12px;white-space:nowrap}
-  td{padding:6px 9px;border-bottom:1px solid #e8edf4;vertical-align:middle}
-  tbody tr:hover{background:#f3f8fd}
+  th{background:#5c4630;color:#f0e2c4;text-align:left;font-weight:500;padding:7px 9px;font-size:12px;white-space:nowrap}
+  td{padding:6px 9px;border-bottom:1px solid #d9c9a4;vertical-align:middle}
+  tbody tr:hover{background:#f5e8cc}
   tbody tr.click{cursor:pointer}
   .num{text-align:right;font-variant-numeric:tabular-nums}
-  .tag{display:inline-block;background:var(--soft);color:var(--navy2);border-radius:3px;padding:1px 6px;font-size:11px}
-  .bar{height:6px;background:#e4ebf3;border-radius:3px;overflow:hidden;min-width:68px}
-  .bar i{display:block;height:100%;background:var(--blue)}
-  .tools{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
-  .tools input{flex:1;max-width:340px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
-  .tools select{padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
-  .tools span{color:var(--muted);font-size:12px}
+  .tag{display:inline-block;background:#e8d8b4;color:#5c4630;border-radius:3px;padding:1px 6px;font-size:11px}
+  .bar{height:6px;background:#d9c9a4;border-radius:3px;overflow:hidden;min-width:68px}
+  .bar i{display:block;height:100%;background:var(--red)}
+  .tools{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#e8d8b4;border-bottom:1px solid var(--line)}
+  .tools input{flex:1;max-width:340px;padding:6px 10px;border:1px solid #b89b6e;border-radius:3px;font-family:inherit;font-size:13px;background:#f5e8cc}
+  .tools select{padding:6px 10px;border:1px solid #b89b6e;border-radius:3px;font-family:inherit;font-size:13px;background:#f5e8cc}
+  .tools span{color:#7a6448;font-size:12px}
   .scroll{max-height:420px;overflow:auto}
   .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;margin:10px 0}
   .dim{display:grid;grid-template-columns:44px 1fr 30px;gap:8px;align-items:center}
-  .dim span{color:var(--muted)}
+  .dim span{color:#7a6448}
   .dim b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-  .pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#d9e8f8;color:var(--navy);font-size:11px}
-  .pill.empty{background:#eef1f5;color:var(--muted)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#e8d8b4;color:var(--ink);font-size:11px}
+  .pill.empty{background:#d9c9a4;color:#7a6448}
   .section{margin-top:14px}
+  #atlas{display:block;width:100%;height:auto;background:#e6d3ae;cursor:grab}
+  #atlas:active{cursor:grabbing}
+  .prov-shape{cursor:pointer;transition:fill-opacity .15s}
+  .prov-shape:hover{fill-opacity:.38}
+  .prov-shape.active{fill-opacity:.45;stroke:#9c2b1e;stroke-width:2.4}
+  .cmd-dot{cursor:pointer}
+  .cmd-dot:hover circle{r:5.5}
+  .cmd-dot.active circle{fill:#9c2b1e;r:6;stroke-width:2}
+  text{user-select:none;pointer-events:none}
+  .lbl-cmd{font-size:10.5px;fill:#3a2c1a;font-family:"STKaiti","KaiTi","楷体",serif}
+  .lbl-prov{font-size:26px;fill:#6b2016;font-family:"STKaiti","KaiTi","楷体",serif;letter-spacing:4px;opacity:.85}
+  .lbl-cmd.dim{opacity:.28}
+  .lbl-prov.dim{opacity:.3}
+  .legend{font-size:11px;fill:#5c4630;font-family:"Microsoft YaHei",sans-serif}
 </style>
-<script>
-  window._TMapSecurityConfig = {
-    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
-  };
-</script>
-<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
 </head>
 <body>
 <header>
-  <h1>庙堂与江湖 · 简化版｜主地图与初始人物</h1>
-  <p>中华帝国十三州一百四十三郡 · 真实地形骨架 + 架空州郡地名 · 中央三省六部 / 州牧 / 郡守</p>
+  <h1>中华帝国十三州舆图</h1>
+  <p>手绘架空舆图 · 一十三州 / 一百四十三郡 · 都城长安 · 州郡治所与山川形胜</p>
 </header>
 <div class="wrap">
   <div class="stats" id="stats"></div>
   <div class="grid">
     <div class="panel">
-      <h2>主地图 · 十三州与一百四十三郡 <span class="mini">点击州徽或郡点查看职官</span></h2>
-      <div class="sub">底图仅保留真实地形、水系与海岸线骨架（已隐藏现代地名）；州名、郡名、州域轮廓均为架空设定，非真实历史郡治与政区边界</div>
-      <div id="map"></div>
+      <h2>舆图全览 · 点击州域或郡治查看职官 <span class="mini">滚轮缩放 · 拖拽平移</span></h2>
+      <div class="sub">纯手绘架空地图：海岸、山脉、水系、州界均为虚构设定，非真实地理边界；州郡名沿用《庙堂与江湖》世界观</div>
+      <svg id="atlas" viewBox="0 0 1160 880" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="mapbar">
         <button id="btnReset">全图复位</button>
-        <button id="btnNames">全部郡名</button>
-        <button id="btnProvinces">只看州治</button>
-        <button id="btnAll">显示州郡</button>
-        <span>深蓝徽章 = 州牧驻地 ｜ 浅蓝圆点 = 郡守驻地 ｜ 默认显示当前州郡名</span>
+        <button id="btnNames" class="on">全部郡名</button>
+        <button id="btnProvinces">只看州名</button>
+        <button id="btnRelief" class="on">山川明暗</button>
+        <span>朱星 = 都城长安 ｜ 墨点 = 郡治 ｜ 朱框 = 当前选中</span>
       </div>
     </div>
     <div class="panel">
@@ -110,174 +117,281 @@
   </div>
 </div>
 <script src="map-data.js"></script>
+<script src="atlas.js"></script>
 <script>
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
+const T = window.ATLAS;
 const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
-const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#1b365d;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
+const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#6b2016;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
 
 document.getElementById('stats').innerHTML = [
   ['13', '州'], ['143', '郡'], [fmt(150000000), '开局人口'], ['260', '初始人物'],
   [String(260 - A.unassigned.length), '实任主官'], [String(A.unassigned.length), '未任候选']
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
-const ANCHORS = {
-  '直隶': {lat:34.34, lng:108.94, spread:1.3},
-  '豫州': {lat:33.70, lng:113.60, spread:2.1},
-  '兖州': {lat:35.50, lng:116.20, spread:1.6},
-  '雍州': {lat:35.50, lng:106.30, spread:1.5},
-  '凉州': {lat:37.90, lng:102.20, spread:2.4},
-  '冀州': {lat:38.20, lng:115.20, spread:1.9},
-  '青州': {lat:36.70, lng:118.40, spread:1.5},
-  '徐州': {lat:34.10, lng:117.30, spread:1.4},
-  '并州': {lat:37.80, lng:112.40, spread:1.5},
-  '幽州': {lat:40.10, lng:116.40, spread:1.9},
-  '荆州': {lat:30.60, lng:112.20, spread:2.1},
-  '扬州': {lat:31.80, lng:119.40, spread:1.9},
-  '益州': {lat:30.60, lng:104.20, spread:2.1}
-};
-const POINTS = {}, CMD_LABELS = {}, PROV_LABELS = {}, OUTLINES = {};
-for (const p of W.provinces) {
-  const a = ANCHORS[p.name], n = p.commanderies;
-  const cols = Math.ceil(Math.sqrt(n * 1.35)), rows = Math.ceil(n / cols);
-  POINTS[p.name] = {lat: a.lat, lng: a.lng};
-  PROV_LABELS[p.name] = {id: 'L:' + p.name, styleId: 'prov', lat: a.lat, lng: a.lng, content: p.name};
-  const pts = [];
-  for (let i = 1; i <= n; i++) {
-    const r = Math.floor((i - 1) / cols), c = (i - 1) % cols;
-    const pt = {
-      lat: +(a.lat + (r - (rows - 1) / 2) * (a.spread / Math.max(rows, 1))).toFixed(4),
-      lng: +(a.lng + (c - (cols - 1) / 2) * (a.spread / Math.max(cols, 1))).toFixed(4)
-    };
-    const key = p.name + '/' + i;
-    POINTS[key] = pt;
-    pts.push([pt.lng, pt.lat]);
-    CMD_LABELS[key] = {id: 'N:' + key, styleId: 'cmd', lat: pt.lat, lng: pt.lng, content: CM[key].name};
-  }
-  OUTLINES[p.name] = hull(pts, 0.22);
-}
-function hull(points, pad){
-  const pts = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (pts.length < 3) return pts;
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [], upper = [];
-  for (const p of pts) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop(); lower.push(p); }
-  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop(); upper.push(p); }
-  lower.pop(); upper.pop();
-  const ring = lower.concat(upper);
-  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cy = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-  return ring.map(([x, y]) => {
-    const d = Math.hypot(x - cx, y - cy) || 1;
-    return [+(x + (x - cx) / d * pad).toFixed(4), +(y + (y - cy) / d * pad).toFixed(4)];
-  });
-}
-const svgURI = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-const provIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#1b365d" stroke="#ffffff" stroke-width="3"/><circle cx="22" cy="22" r="12" fill="#2b6cb0"/><path d="M22 14l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6-4.1-3.9 5.6-.7z" fill="#ffffff"/></svg>');
-const cmdIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="#63a4e8" stroke="#ffffff" stroke-width="2"/></svg>');
-const cmdActiveIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#d97706" stroke="#ffffff" stroke-width="2.5"/></svg>');
+/* ---------- 投影与画布 ---------- */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('atlas');
+const VB = {w: 1160, h: 880};
+const LNG0 = 94.6, LAT0 = 44.4;
+const KX = 38, KY = 42;
+const px = (lng, lat) => [(lng - LNG0) * KX, (LAT0 - lat) * KY];
+const fmtPath = pts => pts.map(([lng, lat], i) => {
+  const [x, y] = px(lng, lat);
+  return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+}).join(' ');
 
-let map, markers, labels, cmdLabels, outlineLayer, activeOutline, infoWindow;
-let showAllNames = false, currentProvince = '直隶';
-if (typeof TMap !== 'undefined') {
-  map = new TMap.Map('map', {
-    center: new TMap.LatLng(34.8, 112.5),
-    zoom: 4.6, minZoom: 3, maxZoom: 12,
-    baseMap: {type: 'vector', features: ['base']}
-  });
-  outlineLayer = new TMap.MultiPolyline({
-    id: 'dynasty-outlines', map: map,
-    styles: {ring: new TMap.PolylineStyle({color: 'rgba(43,108,176,0.55)', width: 2, borderWidth: 0, lineCap: 'round'})},
-    geometries: W.provinces.map(p => ({id: 'O:' + p.name, styleId: 'ring',
-      paths: OUTLINES[p.name].map(([lng, lat]) => new TMap.LatLng(lat, lng))}))
-  });
-  activeOutline = new TMap.MultiPolyline({
-    id: 'dynasty-active-outline', map: map,
-    styles: {hot: new TMap.PolylineStyle({color: 'rgba(27,54,93,0.95)', width: 3, borderWidth: 0, lineCap: 'round'})},
-    geometries: []
-  });
-  const geoms = [];
-  for (const p of W.provinces) {
-    const pt = POINTS[p.name], g = A.provinces[p.name]['州牧'];
-    geoms.push({id: 'P:' + p.name, styleId: 'prov', position: new TMap.LatLng(pt.lat, pt.lng),
-      properties: {title: p.name + ' · 州牧 ' + g.name, kind: 'prov', key: p.name}});
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(n);
+  return n;
+}
+
+/* ---------- 羊皮纸与海波纹理 ---------- */
+const defs = el('defs', {});
+defs.innerHTML = `
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="3"/>
+  </filter>
+  <pattern id="waves" width="46" height="28" patternUnits="userSpaceOnUse">
+    <path d="M0 14 Q11 6 23 14 T46 14" fill="none" stroke="#8aa8a0" stroke-width="1.4" opacity=".5"/>
+    <path d="M0 22 Q11 14 23 22 T46 22" fill="none" stroke="#8aa8a0" stroke-width="1.1" opacity=".35"/>
+  </pattern>
+  <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+    <stop offset="0%" stop-color="#f2e4c4"/>
+    <stop offset="72%" stop-color="#e8d3a8"/>
+    <stop offset="100%" stop-color="#c9a874"/>
+  </radialGradient>
+  <linearGradient id="landFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#efe0bd"/>
+    <stop offset="100%" stop-color="#e2cda0"/>
+  </linearGradient>`;
+
+el('rect', {x: 0, y: 0, width: VB.w, height: VB.h, fill: 'url(#vignette)'});
+el('rect', {x: 0, y: 0, width: VB.w, height: VB.h, fill: 'url(#waves)'});
+
+/* ---------- 陆地 ---------- */
+el('path', {
+  d: fmtPath(T.land) + ' Z', fill: 'url(#landFill)', stroke: '#6b4a28',
+  'stroke-width': 2.6, 'stroke-linejoin': 'round', filter: 'url(#rough)'
+});
+
+/* ---------- 州域 ---------- */
+const provColors = {
+  '直隶': '#d8a94e', '豫州': '#c9b06a', '兖州': '#b8c47e', '雍州': '#c9a06a',
+  '凉州': '#d0b878', '冀州': '#a8c0a0', '青州': '#98b8b0', '徐州': '#c0b088',
+  '并州': '#c4a888', '幽州': '#90b0a8', '荆州': '#b0c898', '扬州': '#a8c0c0', '益州': '#c8b890'
+};
+const layerProv = el('g', {});
+const layerMtn = el('g', {opacity: .85});
+const layerRiver = el('g', {});
+const layerLabels = el('g', {});
+const layerCmd = el('g', {});
+const layerDecor = el('g', {});
+
+const provShapes = {}, labelEls = {};
+for (const name of Object.keys(T.provinces)) {
+  const ring = T.provinces[name].ring;
+  const p = el('path', {
+    d: fmtPath(ring) + ' Z',
+    fill: provColors[name] || '#d8c090', 'fill-opacity': .22,
+    stroke: '#5c4630', 'stroke-width': 1.5, 'stroke-dasharray': '7 3 2 3',
+    'stroke-linejoin': 'round', class: 'prov-shape', 'data-prov': name
+  }, layerProv);
+  provShapes[name] = p;
+}
+
+/* ---------- 山脉 ---------- */
+function drawMountain(m) {
+  const g = el('g', {}, layerMtn);
+  const pts = m.pts;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = px(pts[i][0], pts[i][1]);
+    const [x2, y2] = px(pts[i + 1][0], pts[i + 1][1]);
+    const seg = Math.hypot(x2 - x1, y2 - y1);
+    const n = Math.max(2, Math.round(seg / 26));
+    for (let j = 0; j < n; j++) {
+      const t = j / n, t2 = (j + 1) / n;
+      const ax = x1 + (x2 - x1) * t, ay = y1 + (y2 - y1) * t;
+      const bx = x1 + (x2 - x1) * t2, by = y1 + (y2 - y1) * t2;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L, ny = dx / L;
+      const h = 11 + (j % 3) * 3.5;
+      el('path', {
+        d: `M${ax.toFixed(1)} ${ay.toFixed(1)} L${(mx + nx * h).toFixed(1)} ${(my + ny * h).toFixed(1)} L${bx.toFixed(1)} ${by.toFixed(1)}`,
+        fill: 'none', stroke: '#6b4a28', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }, g);
+      el('path', {
+        d: `M${ax.toFixed(1)} ${ay.toFixed(1)} L${(mx + nx * h * 0.55).toFixed(1)} ${(my + ny * h * 0.55).toFixed(1)}`,
+        fill: 'none', stroke: '#8a6a3a', 'stroke-width': 1.0, opacity: .7
+      }, g);
+    }
   }
-  for (const key of Object.keys(CM)) {
-    const pt = POINTS[key], h = A.commanderies[key], r = CM[key];
-    geoms.push({id: 'C:' + key, styleId: 'cmd', position: new TMap.LatLng(pt.lat, pt.lng),
-      properties: {title: r.name + ' · 郡守 ' + h.name, kind: 'cmd', key: key}});
+  const [lx, ly] = px(...pts[Math.floor(pts.length / 2)]);
+  el('text', {x: lx + 8, y: ly - 12, class: 'legend', 'font-size': 11, fill: '#6b4a28', opacity: .8}, g).textContent = m.name + '（山）';
+}
+T.mountains.forEach(drawMountain);
+
+/* ---------- 水系 ---------- */
+T.rivers.forEach(r => {
+  const d = r.pts.map(([lng, lat], i) => {
+    const [x, y] = px(lng, lat);
+    if (i === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    const [x0, y0] = px(r.pts[i - 1][0], r.pts[i - 1][1]);
+    const cx = (x0 + x) / 2 + (i % 2 ? 14 : -14), cy = (y0 + y) / 2 + (i % 2 ? -10 : 10);
+    return `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+  el('path', {d, fill: 'none', stroke: '#4a7a96', 'stroke-width': r.w, 'stroke-linecap': 'round', opacity: .8}, layerRiver);
+  el('path', {d, fill: 'none', stroke: '#7aacbe', 'stroke-width': r.w * 0.45, 'stroke-linecap': 'round', opacity: .7}, layerRiver);
+  const mid = r.pts[Math.floor(r.pts.length / 2)];
+  const [tx, ty] = px(mid[0], mid[1]);
+  el('text', {x: tx + 6, y: ty - 6, class: 'legend', 'font-size': 11, fill: '#3a6a86', 'font-style': 'italic'}, layerRiver).textContent = r.name;
+});
+
+/* ---------- 都城 ---------- */
+{
+  const [x, y] = px(T.capital[0], T.capital[1]);
+  const star = 'M' + Array.from({length: 10}, (_, i) => {
+    const ang = -Math.PI / 2 + i * Math.PI / 5;
+    const rad = i % 2 === 0 ? 11 : 5;
+    return `${(x + rad * Math.cos(ang)).toFixed(1)} ${(y + rad * Math.sin(ang)).toFixed(1)}`;
+  }).join(' L') + ' Z';
+  el('path', {d: star, fill: '#9c2b1e', stroke: '#5c140c', 'stroke-width': 1.2}, layerDecor);
+  el('text', {x: x + 14, y: y + 5, 'font-size': 15, fill: '#9c2b1e', 'font-family': 'STKaiti,KaiTi,serif', 'font-weight': 'bold'}, layerDecor)
+    .textContent = '都城 · 长安';
+}
+
+/* ---------- 郡治点与地名 ---------- */
+const cmdPoints = [];
+for (const [pname, pdata] of Object.entries(T.provinces)) {
+  pdata.commanderies.forEach((pt, idx) => {
+    const key = pname + '/' + (idx + 1);
+    const rec = CM[key];
+    if (!rec) return;
+    const [x, y] = px(pt[0], pt[1]);
+    const g = el('g', {class: 'cmd-dot', 'data-cmd': key}, layerCmd);
+    el('circle', {cx: x, cy: y, r: 3.6, fill: '#3a2c1a', stroke: '#f0e2c4', 'stroke-width': 1.3}, g);
+    cmdPoints.push({key, name: rec.name, x, y});
+  });
+}
+const placed = [];
+function placeLabel(x, y, text, cls, size) {
+  const w = text.length * size * 0.95 + 6, h = size + 4;
+  const cands = [
+    [x + 7, y + 4], [x - 7 - w, y + 4], [x + 7, y - h + 4], [x - 7 - w, y - h + 4],
+    [x + 7, y - h / 2 + 4], [x - 7 - w, y - h / 2 + 4], [x - w / 2, y - h + 2], [x - w / 2, y + h]
+  ];
+  for (const [lx, ly] of cands) {
+    const box = [lx - 2, ly - h + 2, lx + w, ly + 4];
+    if (box[0] < 4 || box[2] > VB.w - 4 || box[1] < 4 || box[3] > VB.h - 4) continue;
+    if (placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
+    placed.push(box);
+    const t = el('text', {x: lx, y: ly, class: cls, 'font-size': size}, layerLabels);
+    t.textContent = text;
+    return t;
   }
-  markers = new TMap.MultiMarker({
-    id: 'dynasty-points', map: map, isStopPropagation: true,
-    styles: {
-      prov: new TMap.MarkerStyle({width: 40, height: 40, anchor: {x: 20, y: 20}, src: provIcon}),
-      cmd: new TMap.MarkerStyle({width: 16, height: 16, anchor: {x: 8, y: 8}, src: cmdIcon}),
-      active: new TMap.MarkerStyle({width: 22, height: 22, anchor: {x: 11, y: 11}, src: cmdActiveIcon})
-    },
-    geometries: geoms
-  });
-  labels = new TMap.MultiLabel({
-    id: 'dynasty-prov-labels', map: map, isStopPropagation: true,
-    styles: {
-      prov: new TMap.LabelStyle({color: '#ffffff', size: 13, offset: {x: 0, y: -30},
-        backgroundColor: 'rgba(27,54,93,0.94)', padding: '3px 9px', borderRadius: 4,
-        alignment: 'center', verticalAlignment: 'middle'})
-    },
-    geometries: W.provinces.map(p => {
-      const o = PROV_LABELS[p.name];
-      return {id: o.id, styleId: o.styleId, position: new TMap.LatLng(o.lat, o.lng), content: o.content};
-    })
-  });
-  cmdLabels = new TMap.MultiLabel({
-    id: 'dynasty-cmd-labels', map: map, isStopPropagation: true,
-    styles: {
-      cmd: new TMap.LabelStyle({color: '#1b365d', size: 11, offset: {x: 0, y: 14},
-        backgroundColor: 'rgba(255,255,255,0.92)', padding: '1px 4px', borderRadius: 3,
-        borderWidth: 1, borderColor: '#c8d8ec',
-        alignment: 'center', verticalAlignment: 'middle'})
-    },
-    geometries: []
-  });
-  infoWindow = new TMap.InfoWindow({map: map, position: new TMap.LatLng(34.8, 112.5), offset: {x: 0, y: -22}});
-  infoWindow.close();
-  markers.on('click', evt => {
-    const g = evt.geometry; if (!g) return;
-    const prop = g.properties;
-    if (prop.kind === 'prov') showProvince(prop.key, true);
-    else showCommandery(prop.key, true);
-    infoWindow.setPosition(g.position);
-    infoWindow.setContent(`<div style="font-family:Microsoft YaHei,sans-serif;font-size:12px;color:#1b365d"><b>${esc(prop.title)}</b></div>`);
-    infoWindow.open();
-    map.easeTo({center: g.position, zoom: prop.kind === 'prov' ? 5.6 : 6.8});
-  });
-  labels.on('click', evt => {
-    if (evt.geometry && evt.geometry.id.startsWith('L:')) showProvince(evt.geometry.id.slice(2), true);
-  });
-  document.getElementById('btnReset').onclick = () => {
-    infoWindow.close(); map.easeTo({center: new TMap.LatLng(34.8, 112.5), zoom: 4.6});
-  };
-  document.getElementById('btnNames').onclick = e => {
-    showAllNames = !showAllNames;
-    e.target.classList.toggle('on', showAllNames);
-    refreshLabels();
-  };
-  document.getElementById('btnProvinces').onclick = () => markers.setGeometries(geoms.filter(g => g.properties.kind === 'prov'));
-  document.getElementById('btnAll').onclick = () => markers.setGeometries(geoms);
+  const t = el('text', {x: x + 6, y: y + 3, class: cls, 'font-size': size, opacity: .8}, layerLabels);
+  t.textContent = text;
+  placed.push([x + 4, y - 8, x + w, y + 6]);
+  return t;
 }
-function refreshLabels(){
-  if (!cmdLabels) return;
-  const list = showAllNames ? Object.keys(CMD_LABELS) : Object.keys(CMD_LABELS).filter(k => k.startsWith(currentProvince + '/'));
-  cmdLabels.setGeometries(list.map(k => {
-    const o = CMD_LABELS[k];
-    return {id: o.id, styleId: o.styleId, position: new TMap.LatLng(o.lat, o.lng), content: o.content};
-  }));
+cmdPoints.sort((a, b) => a.y - b.y || a.x - b.x);
+for (const c of cmdPoints) {
+  labelEls[c.key] = placeLabel(c.x, c.y, c.name, 'lbl-cmd', 10.5);
 }
-function highlight(key){
-  if (!markers) return;
-  markers.setGeometries(markers.getGeometries().map(g => Object.assign({}, g, {styleId: g.id === 'C:' + key ? 'active' : g.properties.kind})));
+for (const [pname, pdata] of Object.entries(T.provinces)) {
+  const [cx, cy0] = px(pdata.centroid[0], pdata.centroid[1]);
+  const cy = pname === '直隶' ? cy0 - 42 : cy0;  // 避开长安星标
+  const t = el('text', {
+    x: cx, y: cy, class: 'lbl-prov', 'text-anchor': 'middle',
+    'font-size': 26, stroke: '#f0e2c4', 'stroke-width': 3.5, 'paint-order': 'stroke'
+  }, layerLabels);
+  t.textContent = pname;
+  labelEls['P:' + pname] = t;
 }
-function showProvince(name, fromMap){
+
+/* ---------- 罗盘 / 图例 / 比例尺 / 题记 ---------- */
+{
+  const cx = 1075, cy = 88;
+  el('circle', {cx, cy, r: 34, fill: '#f0e2c4', stroke: '#6b4a28', 'stroke-width': 1.6, opacity: .92}, layerDecor);
+  el('circle', {cx, cy, r: 27, fill: 'none', stroke: '#8a6a3a', 'stroke-width': .8}, layerDecor);
+  for (let i = 0; i < 8; i++) {
+    const ang = i * Math.PI / 4;
+    const r1 = i % 2 === 0 ? 26 : 16;
+    el('path', {
+      d: `M${cx} ${cy} L${(cx + r1 * Math.sin(ang)).toFixed(1)} ${(cy - r1 * Math.cos(ang)).toFixed(1)}`,
+      stroke: '#6b4a28', 'stroke-width': i % 2 === 0 ? 1.6 : .9
+    }, layerDecor);
+  }
+  el('path', {d: `M${cx} ${cy - 26} L${cx - 5} ${cy - 4} L${cx} ${cy - 9} L${cx + 5} ${cy - 4} Z`, fill: '#9c2b1e'}, layerDecor);
+  el('text', {x: cx, y: cy - 32, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b2016', 'font-family': 'STKaiti,KaiTi,serif'}, layerDecor).textContent = '北';
+
+  const lx = 40, ly = 800;
+  el('rect', {x: lx - 12, y: ly - 34, width: 210, height: 118, fill: '#f0e2c4', stroke: '#8a6a3a', 'stroke-width': 1.2, opacity: .92}, layerDecor);
+  el('text', {x: lx, y: ly - 12, 'font-size': 13, fill: '#3a2c1a', 'font-family': 'STKaiti,KaiTi,serif', 'font-weight': 'bold'}, layerDecor).textContent = '图例';
+  el('path', {d: `M${lx} ${ly + 8} l7 -11 l7 11 z`, fill: '#9c2b1e'}, layerDecor);
+  el('text', {x: lx + 22, y: ly + 12, class: 'legend'}, layerDecor).textContent = '都城长安';
+  el('circle', {cx: lx + 7, cy: ly + 32, r: 3.6, fill: '#3a2c1a'}, layerDecor);
+  el('text', {x: lx + 22, y: ly + 36, class: 'legend'}, layerDecor).textContent = '郡治（143）';
+  el('path', {d: `M${lx} ${ly + 52} h14`, stroke: '#4a7a96', 'stroke-width': 2.4}, layerDecor);
+  el('text', {x: lx + 22, y: ly + 56, class: 'legend'}, layerDecor).textContent = '江河水系';
+  el('path', {d: `M${lx} ${ly + 72} l5 -8 l5 8 l5 -8 l5 8`, fill: 'none', stroke: '#6b4a28', 'stroke-width': 1.4}, layerDecor);
+  el('text', {x: lx + 42, y: ly + 76, class: 'legend'}, layerDecor).textContent = '山脉';
+
+  const sx = 920, sy = 830;
+  el('path', {d: `M${sx} ${sy} h120`, stroke: '#3a2c1a', 'stroke-width': 2}, layerDecor);
+  el('path', {d: `M${sx} ${sy - 5} v10 M${sx + 60} ${sy - 4} v8 M${sx + 120} ${sy - 5} v10`, stroke: '#3a2c1a', 'stroke-width': 1.6}, layerDecor);
+  el('text', {x: sx + 60, y: sy - 10, 'text-anchor': 'middle', class: 'legend'}, layerDecor).textContent = '约五百里';
+
+  el('rect', {x: 380, y: 22, width: 340, height: 62, fill: '#f0e2c4', stroke: '#6b2016', 'stroke-width': 2, opacity: .92}, layerDecor);
+  el('rect', {x: 386, y: 28, width: 328, height: 50, fill: 'none', stroke: '#9c2b1e', 'stroke-width': .8}, layerDecor);
+  el('text', {x: 550, y: 56, 'text-anchor': 'middle', 'font-size': 26, fill: '#6b2016', 'font-family': 'STKaiti,KaiTi,serif', 'letter-spacing': 6}, layerDecor)
+    .textContent = '中华帝国全图';
+  el('text', {x: 550, y: 76, 'text-anchor': 'middle', 'font-size': 11, fill: '#7a6448'}, layerDecor)
+    .textContent = '周氏承天 · 十三州一百四十三郡 · 开局一百五十万口';
+}
+
+/* ---------- 交互 ---------- */
+let currentProvince = '直隶', showAllNames = true;
+
+function updateLabels() {
+  for (const c of cmdPoints) {
+    const t = labelEls[c.key];
+    if (!t) continue;
+    const active = currentProvince && c.key.startsWith(currentProvince + '/');
+    t.classList.toggle('dim', showAllNames ? !!currentProvince && !active : !active);
+    t.style.display = (showAllNames || active) ? '' : 'none';
+  }
+  for (const name of Object.keys(T.provinces)) {
+    const t = labelEls['P:' + name];
+    if (t) t.classList.toggle('dim', !!currentProvince && currentProvince !== name);
+  }
+}
+function setActiveProvince(name) {
   currentProvince = name;
+  for (const [n, p] of Object.entries(provShapes)) p.classList.toggle('active', n === name);
+  updateLabels();
+}
+function setActiveCmd(key) {
+  for (const g of layerCmd.querySelectorAll('.cmd-dot')) {
+    g.classList.toggle('active', g.dataset.cmd === key);
+  }
+}
+
+svg.addEventListener('click', e => {
+  const cmd = e.target.closest('.cmd-dot');
+  if (cmd) { showCommandery(cmd.dataset.cmd); return; }
+  const prov = e.target.closest('.prov-shape');
+  if (prov) { showProvince(prov.dataset.prov); return; }
+});
+
+function showProvince(name) {
+  setActiveProvince(name); setActiveCmd(null);
   const p = W.provinces.find(x => x.name === name), g = A.provinces[name]['州牧'];
   const rows = Object.entries(CM).filter(([k]) => k.startsWith(name + '/')).map(([k, r]) => {
     const h = A.commanderies[k];
@@ -288,68 +402,55 @@ function showProvince(name, fromMap){
     `<h3>${name}（${p.commanderies} 郡）</h3>
      <div class="kv"><span>地理：${esc(p.region)}</span><span>人口：<b>${fmt(p.population)}</b></span><span>州牧：<b>${esc(g.name)}</b>（${g.actor}，行政 ${g.admin}）</span></div>
      <table><thead><tr><th>郡名</th><th class="num">人口</th><th>郡守</th><th class="num">行政能力</th></tr></thead><tbody>${rows}</tbody></table>`;
-  if (activeOutline) activeOutline.setGeometries([{id: 'A:' + name, styleId: 'hot',
-    paths: OUTLINES[name].map(([lng, lat]) => new TMap.LatLng(lat, lng))}]);
-  refreshLabels(); highlight(null);
-  if (!fromMap && map && POINTS[name]) {
-    map.easeTo({center: new TMap.LatLng(POINTS[name].lat, POINTS[name].lng), zoom: 5.6});
-    infoWindow.close();
-  }
 }
-function showCommandery(key, fromMap){
+function showCommandery(key) {
   const r = CM[key], h = A.commanderies[key], p = BY[h.actor];
   currentProvince = key.split('/')[0];
+  setActiveProvince(currentProvince); setActiveCmd(key);
   document.getElementById('detailTitle').textContent = r.name + ' · 郡守档案';
   document.getElementById('detail').innerHTML =
     `<h3>${esc(r.name)}（${key}）</h3>
      <div class="kv"><span>所属州：<b>${currentProvince}</b></span><span>人口：<b>${fmt(Number(r.population))}</b></span><span>地理：${esc(r.geography)}</span><span>郡守：<b>${esc(h.name)}</b>（${h.actor}）</span></div>
      ${personCard(p)}`;
-  if (activeOutline) activeOutline.setGeometries([{id: 'A:' + currentProvince, styleId: 'hot',
-    paths: OUTLINES[currentProvince].map(([lng, lat]) => new TMap.LatLng(lat, lng))}]);
-  refreshLabels(); highlight(key);
-  if (!fromMap && map && POINTS[key]) {
-    map.easeTo({center: new TMap.LatLng(POINTS[key].lat, POINTS[key].lng), zoom: 6.8});
-    infoWindow.close();
-  }
 }
-function personCard(p){
-  const dims = Object.entries(p.dims).map(([k,v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
-  return `<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>籍贯：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office?'':'empty'}">${esc(p.office||'未任')}</span></span><span>辖区：${esc(p.area||'—')}</span></div>
+function personCard(p) {
+  const dims = Object.entries(p.dims).map(([k, v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
+  return `<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>籍贯：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')}</span></span><span>辖区：${esc(p.area || '—')}</span></div>
     <div class="kv"><span>行政能力：<b>${p.admin} / 100</b></span><span>预期寿命：<b>${p.life_expectancy} 岁</b></span><span>余寿估计：<b>${p.remaining_years} 岁</b></span></div>
     <div class="dims">${dims}</div>`;
 }
-function renderPeople(){
+function renderPeople() {
   const q = document.getElementById('q').value.trim().toLowerCase(), f = document.getElementById('f').value;
   const list = D.people.filter(p => {
     if (f === '1' && !p.office) return false;
     if (f === '0' && p.office) return false;
     if (!q) return true;
-    return [p.id,p.name,p.home,p.kind,p.office||'',p.area||''].join(' ').toLowerCase().includes(q);
+    return [p.id, p.name, p.home, p.kind, p.office || '', p.area || ''].join(' ').toLowerCase().includes(q);
   });
   document.getElementById('cnt').textContent = `显示 ${list.length} / 260 人`;
   document.getElementById('people').innerHTML = list.map(p =>
-    `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office?`<span class="pill">${esc(p.office)}</span>`:'<span class="pill empty">未任</span>'}</td><td>${esc(p.area||'—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(p.dims).map(([k,v])=>k+v).join(' ')}</td></tr>`
+    `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office ? `<span class="pill">${esc(p.office)}</span>` : '<span class="pill empty">未任</span>'}</td><td>${esc(p.area || '—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(p.dims).map(([k, v]) => k + v).join(' ')}</td></tr>`
   ).join('');
 }
 document.getElementById('court').innerHTML = A.court.map(c => {
   const o = D.catalog.find(x => x.name === c.office && x.level === '中央') || {};
-  return `<tr><td>${esc(c.office.split('/')[0])}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(o.grade||'')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc((o.rights||[]).join('|'))}</td></tr>`;
+  return `<tr><td>${esc(c.office.split('/')[0])}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(o.grade || '')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc((o.rights || []).join('|'))}</td></tr>`;
 }).join('');
 document.getElementById('detail').addEventListener('click', e => {
   const p = e.target.closest('[data-person]');
-  if (p){ showPerson(p.dataset.person); e.preventDefault(); return; }
+  if (p) { showPerson(p.dataset.person); e.preventDefault(); return; }
   const a = e.target.closest('[data-area]'); if (a) showCommandery(a.dataset.area);
 });
 document.getElementById('people').addEventListener('click', e => {
   const p = e.target.closest('[data-person]'); if (p) showPerson(p.dataset.person);
 });
 document.getElementById('court').addEventListener('click', e => {
-  const p = e.target.closest('[data-person]'); if (p){ showPerson(p.dataset.person); e.preventDefault(); }
+  const p = e.target.closest('[data-person]'); if (p) { showPerson(p.dataset.person); e.preventDefault(); }
 });
-function showPerson(id){
+function showPerson(id) {
   const p = BY[id]; if (!p) return;
   document.getElementById('detailTitle').textContent = `${p.name} · 人物档案`;
-  document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button id="btnBack">返回州郡视图</button></p>`;
+  document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button id="btnBack" style="background:#f0e2c4;border:1px solid #b89b6e;border-radius:3px;padding:5px 12px;cursor:pointer">返回州郡视图</button></p>`;
   const back = document.getElementById('btnBack');
   if (back) back.onclick = () => {
     const prov = p.area && p.area.split('/')[0];
@@ -357,10 +458,62 @@ function showPerson(id){
     else if (p.area && CM[p.area]) showCommandery(p.area);
     else showProvince('直隶');
   };
-  document.querySelector('.grid').scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector('.grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-document.getElementById('q').addEventListener('input', renderPeople);
-document.getElementById('f').addEventListener('change', renderPeople);
+
+/* 缩放平移 */
+let view = {x: 0, y: 0, k: 1};
+function applyView() {
+  svg.setAttribute('viewBox', `${view.x} ${view.y} ${VB.w / view.k} ${VB.h / view.k}`);
+}
+document.getElementById('btnReset').onclick = () => {
+  view = {x: 0, y: 0, k: 1}; applyView();
+  setActiveCmd(null); showProvince('直隶');
+};
+document.getElementById('btnNames').onclick = e => {
+  showAllNames = !showAllNames;
+  e.target.classList.toggle('on', showAllNames);
+  updateLabels();
+};
+document.getElementById('btnProvinces').onclick = () => {
+  showAllNames = false;
+  document.getElementById('btnNames').classList.remove('on');
+  updateLabels();
+};
+document.getElementById('btnRelief').onclick = e => {
+  const on = layerMtn.getAttribute('opacity') > .5;
+  layerMtn.setAttribute('opacity', on ? .12 : .85);
+  layerRiver.setAttribute('opacity', on ? .45 : 1);
+  e.target.classList.toggle('on', !on);
+};
+
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = svg.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / rect.width * (VB.w / view.k) + view.x;
+  const my = (e.clientY - rect.top) / rect.height * (VB.h / view.k) + view.y;
+  const k2 = Math.min(4, Math.max(1, view.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+  view.x = mx - (mx - view.x) * (view.k / k2);
+  view.y = my - (my - view.y) * (view.k / k2);
+  view.k = k2;
+  applyView();
+}, {passive: false});
+
+let drag = null;
+svg.addEventListener('mousedown', e => {
+  if (e.target.closest('.cmd-dot') || e.target.closest('.prov-shape')) return;
+  drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y};
+});
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const rect = svg.getBoundingClientRect();
+  const scale = (VB.w / view.k) / rect.width;
+  view.x = drag.vx - (e.clientX - drag.x) * scale;
+  view.y = drag.vy - (e.clientY - drag.y) * scale;
+  applyView();
+});
+window.addEventListener('mouseup', () => drag = null);
+
 showProvince('直隶');
 renderPeople();
 </script>
