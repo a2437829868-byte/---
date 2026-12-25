@@ -150,10 +150,17 @@ def main():
     from core.staff import fill
     fill(people,appointments,commanderies)
     data = ROOT / "data"
+    land = json.loads((data / "land-endowments.json").read_text(encoding="utf8"))
+    for k, row in commanderies.items(): row["population"] = str(land[k]["population"])
+    for p in simplified["provinces"]:
+        p["population"] = sum(x["population"] for k, x in land.items() if k.startswith(p["name"]+"/"))
+        appointments["provinces"][p["name"]]["population"] = p["population"]
     (data / "zhonghua.json").write_text(
         json.dumps(simplified, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    shutil.copyfile(Path(sys.argv[1]) / "data" / "commanderies.csv", data / "commanderies.csv")
+    with (data / "commanderies.csv").open("w", encoding="utf8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(next(iter(commanderies.values()))))
+        writer.writeheader(); writer.writerows(commanderies.values())
     (data / "people.json").write_text(
         json.dumps(list(people.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

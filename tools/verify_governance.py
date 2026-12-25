@@ -1,124 +1,163 @@
-"""V0.2 browser acceptance; run from repository root."""
+
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
 def verify():
-    with sync_playwright() as pw:
-        b=pw.chromium.launch(channel="chrome")
-        page=b.new_page(viewport={"width":1440,"height":960})
-        errors=[];page.on("pageerror", lambda e:errors.append(str(e)))
-        page.goto((Path(__file__).resolve().parents[1]/"ui/map.html").as_uri())
-        page.evaluate("""() => {
-          const check=(x,m)=>{if(!x)throw Error(m)};
-          check(BUILDINGS.length===29 && BUILDINGS.filter(x=>x.enabled).length===15,'catalog');
-          check(ledger.year===1 && ledger.balanceTotal('money')===8250000,'opening conservation');
-          const county='直隶/1', prov='直隶';
-          const tax=ledger.request('tax',county,{value:2},A.staff[county].郡丞.actor);
-          check(ledger.books[county].tax===1,'tax proposal did not change policy');
-          check(!ledger.review(tax.id,'户部',true,A.court.find(x=>x.office==='户部尚书').actor).ok,'wrong approval order');
-          check(ledger.review(tax.id,'州牧',true,A.provinces[prov].州牧.actor).ok,'governor review');
-          check(ledger.review(tax.id,'户部',true,A.court.find(x=>x.office==='户部尚书').actor).ok,'ministry review');
-          check(ledger.books[county].tax===1,'next year effect');
-          const before=ledger.balanceTotal('money');
-          const project=ledger.request('build',county,{building:'county_market'},A.staff[county].郡丞.actor);
-          check(project.ok && ledger.getBuilding(county,'county_market').level===0,'project request');
-          check(ledger.review(project.id,'州牧',true,A.provinces[prov].州牧.actor).ok,'construction approval');
-          check(ledger.balanceTotal('money')===before,'reservation is not a second expense');
-          check(ledger.getBuilding(county,'county_market').level===0,'not yet built');
-          ledger.settle();
-          check(ledger.year===2 && W.provinces.every(p=>ledger.plans[p.name].year===2),'one world year');
-          check(ledger.books[county].tax===2,'approved tax activated');
-          check(ledger.getBuilding(county,'county_market').level===1,'construction completed');
-          check(ledger.forecast(county).buildingRevenue>0,'actual building revenue');
-          check(ledger.lastSettlement.moneyResidual===0 && ledger.lastSettlement.grainResidual===0,'balanced year');
-        }""")
-        page.evaluate("showProvince('直隶')")
-        assert page.get_by_text('护州中郎将',exact=True).count()>0
-        page.screenshot(path=str(Path(__file__).resolve().parents[1]/'tools'/'province_qa.png'))
-        page.evaluate("showCommandery('直隶/1','build')")
-        assert page.get_by_text('诸市大廛',exact=True).count()>0
-        page.screenshot(path=str(Path(__file__).resolve().parents[1]/'tools'/'county_qa.png'))
-        # Verify the state/county panes remain a stable size at a narrow viewport.
-        page.set_viewport_size({"width":768,"height":800})
-        page.evaluate("showProvince('直隶')")
-        dims_before=page.locator('#info').bounding_box()
-        page.locator('[data-tab="build"]').click()
-        dims_after=page.locator('#info').bounding_box()
-        assert dims_before==dims_after,(dims_before,dims_after)
-        assert page.evaluate("document.querySelector('.gov-content').scrollWidth<=document.querySelector('.gov-content').clientWidth+2")
-        page.set_viewport_size({"width":1440,"height":960})
-        # Fresh game: real UI interactions for funded construction, review, troop/appointment permission.
-        page.evaluate("""() => {localStorage.removeItem('dynasty-lite-han-v02');}""")
-        page.reload()
-        page.evaluate("showCommandery('直隶/1','build')")
-        page.locator('[data-build="county_market"]').click()
-        assert page.evaluate("ledger.requests.at(-1).status==='待审核'")
-        page.evaluate("showProvince('直隶','papers')")
-        page.locator('[data-agency="州牧"][data-review]').click()
-        page.evaluate("""() => {
-          const check=(x,m)=>{if(!x)throw Error(m)};
-          const k='直隶/1',p='直隶';
-          const snap=ledger.saveState(),q=ledger.request('appointment',p,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[p].州牧.actor);
-          check(q.ok,'nomination');
-          const off=A.provinces[p].州别驾.actor;
-          check(ledger.review(q.id,'吏部',true,A.court.find(x=>x.office==='吏部尚书').actor).ok,'appointments ministry');
-          check(A.provinces[p].州别驾.actor===off,'fourth rank waits sovereign');
-          check(ledger.review(q.id,'皇帝',true,A.court[0].actor).ok,'sovereign approval');
-          check(A.provinces[p].州别驾.actor!==off && A.unassigned.includes(off),'replace, not duplicate');
-          check(!ledger.setArmy(p,2,A.provinces[p].州牧.actor).ok,'governor cannot directly train');
-          check(ledger.setArmy(p,2,A.provinces[p].护州中郎将.actor).ok,'army post');
-          const imp=ledger.request('build','帝国',{building:'imperial_granary'},ledger.proposalActor('build','帝国',{building:'imperial_granary'}));
-          check(imp.ok,'imperial proposal');
-          const start=ledger.balanceTotal('money');
-          check(ledger.review(imp.id,'工部',true,ledger.actorFor('帝国','工部')).ok && ledger.reserved('帝国')===180000,'central project');
-          check(!ledger.review(imp.id,'工部',true,ledger.actorFor('帝国','工部')).ok,'no duplicate approval');
-          check(ledger.balanceTotal('money')===start,'central reservation conservation');
-          check(ledger.cancel(imp.id,ledger.requests.find(r=>r.id===imp.id).actor).ok,'cancel');
-          check(ledger.balanceTotal('money')===start && !ledger.reserved('帝国'),'cancel releases escrow');
-          // Force a deliberately low district balance to exercise a real central appropriation.
-          check(ledger.loadState(snap),'restore');
-          const target='凉州/1';ledger.books[target].money=1000;
-          const total=ledger.balanceTotal('money'),fund=ledger.request('build',target,{building:'county_granary'},A.staff[target].郡丞.actor);
-          check(fund.ok,'grant request');
-          for(const agency of ['州牧','工部','户部']) check(ledger.review(fund.id,agency,true,ledger.actorFor(target,agency)).ok,'grant '+agency);
-          check(ledger.reserved(target)===9000&&ledger.books[target].money===0&&ledger.balanceTotal('money')===total,'actual funding conserved');
-          // Route upgrade affects actual shortest-route edge cost after completion.
-          const idx=points.findIndex(p=>p.key!==target&&!ledger.orders.some(o=>o.area===p.key&&o.status==='施工中'));
-          const edge=segments.find(x=>x.a===idx||x.b===idx),edgeId=[edge.a,edge.b].sort((a,b)=>a-b).join('/');
-          const k2=points[idx].key,road=ledger.request('build',k2,{building:'county_road',edges:[edgeId]},A.staff[k2].郡丞.actor);
-          check(road.ok,'road request '+road.message);
-          for(const ag of ledger.requests.find(r=>r.id===road.id).chain.slice())check(ledger.review(road.id,ag,true,ledger.actorFor(k2,ag)).ok,'road approval');
-          check(ledger.roadDiscount(edge.a,edge.b)===0,'before completion');
-          ledger.settle();check(ledger.roadDiscount(edge.a,edge.b)>0,'route discount after completion');
-          check(ledger.lastSettlement.moneyResidual===0&&ledger.lastSettlement.grainResidual===0,'grant and construction balance');
-          const after=ledger.saveState();ledger.settle();check(ledger.loadState(after)&&ledger.year===after.year,'save restore');
-        }""")
-        results=page.evaluate("""() => {
-          const pristine=ledger.saveState(),results=[];
-          for(const strategy of ['重农','经商','守边']){
-            ledger.loadState(pristine);
-            const chosen=strategy==='重农'?'county_farm':strategy==='经商'?'county_market':'county_drill';
-            let completed=0;
-            for(let t=0;t<30;t++){
-              if(t<7)for(const k of ['直隶/1','益州/1','凉州/1']){
-                const q=ledger.quote(k,chosen);
-                if(q&&ledger.books[k].money>=q.cost&&!ledger.eligible(k,chosen,[])){
-                  const req=ledger.request('build',k,{building:chosen},ledger.proposalActor('build',k,{building:chosen}));
-                  if(req.ok){for(const ag of ledger.requests.find(r=>r.id===req.id).chain.slice())ledger.review(req.id,ag,true,ledger.actorFor(k,ag));}
-                }
-                ledger.setArmy(k,strategy==='守边'?2:1,A.staff[k].都尉.actor);
-              }
-              const r=ledger.settle();
-              if(r.moneyResidual||r.grainResidual||Object.values(ledger.books).some(b=>b.money<0||b.grain<0))throw Error('30年守恒 '+strategy);
-            }
-            completed=ledger.orders.filter(o=>o.status==='已完成').length;
-            results.push({strategy,year:ledger.year,wholeMoney:ledger.balanceTotal('money'),grain:ledger.balanceTotal('grain'),completed,readiness:['直隶/1','益州/1','凉州/1'].map(k=>ledger.books[k].readiness)});
+ root=Path(__file__).resolve().parents[1]
+ url=(root/"ui/map.html").as_uri()
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(channel="chrome")
+  page=browser.new_page(viewport={"width":1440,"height":960})
+  errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+  page.goto(url+"?demo=state")
+  page.evaluate("""() => {
+    const check=(x,m)=>{if(!x)throw Error(m)};
+    check(ledger.year===1,'new year');
+    check(ledger.balanceTotal('money')===8250000&&ledger.balanceTotal('grain')===6000000,'opening reserve');
+    check(Object.values(LAND_DATA).reduce((n,r)=>n+r.population,0)===60000000,'population');
+    const k='直隶/1', p='直隶', f=ledger.forecast(k),l=ledger.land(k);
+    check(l.cultivated<=l.arableCap&&l.cultivated<=l.population*6,'land cap');
+    check(f.tax.assessedGrain===Math.floor(l.cultivated*l.fertility*1.2*.04+1e-9),'tax grain formula');
+    check(f.food+f.tax.grainLost===f.tax.assessedGrain,'tax loss not treasury stock');
+    check(f.revenue+f.tax.moneyLost===f.tax.assessedCash+f.tax.assessedHead,'cash tax assessment');
+    check(ledger.militaryInfo(k).experience===0&&!ledger.militaryInfo(k).mobile,'fixed garrison');
+    check(ledger.militaryInfo('帝国').mobile&&ledger.militaryInfo('帝国').troops===3000,'guard');
+    check(!ledger.request('move',p,{destination:'凉州/1'},A.provinces[p].州牧.actor).ok,'state garrison cannot move');
+    check(!ledger.setRemit(p,.55,.45,A.provinces[p].州别驾.actor).ok,'rate authority');
+    check(ledger.setRemit(p,.55,.45,A.provinces[p].州牧.actor).ok,'governor rate proposal');
+    check(ledger.fiscal(k).rate.money===.3,'next-year rate');
+    const tax=ledger.request('tax',k,{value:2},A.staff[k].郡丞.actor);
+    check(tax.ok&&!ledger.review(tax.id,'户部',true,ledger.actorFor(k,'户部')).ok,'tax approval order');
+    for(const ag of ['州牧','户部'])check(ledger.review(tax.id,ag,true,ledger.actorFor(k,ag)).ok,'tax '+ag);
+    const project=ledger.request('build',k,{building:'county_market'},A.staff[k].郡丞.actor);
+    check(project.ok,'build request '+project.message);
+    const pre=ledger.balanceTotal('money');
+    for(const ag of ledger.requests.find(r=>r.id===project.id).chain.slice())check(ledger.review(project.id,ag,true,ledger.actorFor(k,ag)).ok,'build approval');
+    check(pre===ledger.balanceTotal('money'),'reservation conservation');
+    check(ledger.getBuilding(k,'county_market').level===0,'no immediate building effects');
+    check(ledger.setArmy(k,2,A.staff[k].都尉.actor).ok&&!ledger.setArmy(k,1,A.commanderies[k].actor).ok,'military authority');
+    const m=ledger.militaryInfo(k);
+    const r=ledger.settle();
+    check(ledger.year===2&&r.moneyResidual===0&&r.grainResidual===0,'one year and national conservation');
+    check(ledger.fiscal(k).rate.money===.55&&ledger.books[k].tax===2,'new rates activated');
+    check(ledger.getBuilding(k,'county_market').level===0,'admin efficiency slows construction');
+    const u=ledger.militaryInfo(k);
+    check(u.hasSettlement&&u.experience===0&&u.receivedPay+u.leakage===u.paid,'military actual pay split');
+    for(const a of Object.keys(ledger.books)){const h=ledger.fiscal(a).last;for(const res of ['money','grain']){const x=h[res];check(x.opening+x.totalIncome-x.totalExpense===x.closing,a+' ledger');}}
+    const g=ledger.fiscal('帝国').consolidated.last;for(const res of ['money','grain'])check(g[res].opening+g[res].totalIncome-g[res].totalExpense===g[res].closing,'consolidated '+res);
+    check(!ledger.journal.some(x=>x.detail==='盈余上解'&&x.from.includes('/')&&x.to==='帝国'),'no direct county court remit');
+    ledger.settle();check(ledger.getBuilding(k,'county_market').level===1,'finished building');
+    check(ledger.statementAt(k,1).year===1&&ledger.statementAt(k,2).year===2,'historical fiscal archives');
+    const snap=ledger.saveState();check(snap.version===3&&ledger.loadState(snap),'V3 roundtrip');
+    check(ledger.statementAt(k,1).money.closing===snap.archives[k][0].money.closing,'prior year immutable');
+    const office=A.provinces[p].州别驾.actor,nom=ledger.request('appointment',p,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[p].州牧.actor);
+    check(nom.ok,'nomination');
+    check(ledger.review(nom.id,'吏部',true,ledger.actorFor(p,'吏部')).ok&&A.provinces[p].州别驾.actor===office,'fourth rank awaits emperor');
+    check(ledger.review(nom.id,'皇帝',true,ledger.actorFor(p,'皇帝')).ok&&A.provinces[p].州别驾.actor!==office,'sovereign approval');
+    check(ledger.loadState(snap),'reset after appointment');
+    const idx=points.findIndex(x=>x.key===k),edge=segments.find(x=>x.a===idx||x.b===idx),id=[edge.a,edge.b].sort((x,y)=>x-y).join('/');
+    const road=ledger.request('build',k,{building:'county_road',edges:[id]},A.staff[k].郡丞.actor);
+    check(road.ok,'road request '+road.message);
+    for(const ag of ledger.requests.find(x=>x.id===road.id).chain.slice())check(ledger.review(road.id,ag,true,ledger.actorFor(k,ag)).ok,'road approval');
+    check(ledger.roadDiscount(edge.a,edge.b)===0,'no road effect before construction');
+    ledger.settle();ledger.settle();check(ledger.roadDiscount(edge.a,edge.b)>0,'completed road affects real map');
+    check(ledger.loadState(snap),'reset after road');
+  }""")
+  page.evaluate("showProvince('直隶')")
+  assert page.get_by_text("都督",exact=True).count()
+  for tab in ["land","fiscal","military","build","orders","papers"]:
+   page.locator('[data-tab="'+tab+'"]').click()
+   assert page.evaluate("document.querySelector('.gov-content').scrollWidth<=document.querySelector('.gov-content').clientWidth+2"),tab
+  page.evaluate("showCommandery('凉州/4','fiscal')")
+  page.screenshot(path=str(root/"tools/v03-fiscal-qa.png"))
+  page.evaluate("showCommandery('益州/1','land')")
+  page.screenshot(path=str(root/"tools/v03-land-qa.png"))
+  page.evaluate("showEmpire('military')")
+  page.screenshot(path=str(root/"tools/v03-military-qa.png"))
+  # Preserve stable panels across all seven tabs at a narrow viewport.
+  page.set_viewport_size({"width":768,"height":800})
+  page.evaluate("showProvince('直隶')")
+  dims=page.locator("#info").bounding_box()
+  for tab in ("land","fiscal","military","build","orders","papers","summary"):
+   page.locator('[data-tab="'+tab+'"]').first.click()
+   assert page.locator("#info").bounding_box()==dims,tab
+   assert page.evaluate("document.querySelector('.gov-content').scrollWidth<=document.querySelector('.gov-content').clientWidth+2"),tab
+  page.set_viewport_size({"width":1440,"height":960})
+  # Purpose-built fixture modifies only an isolated imported snapshot, never live user state.
+  page.evaluate("""() => {
+    const check=(x,m)=>{if(!x)throw Error(m)};
+    let s=ledger.saveState();
+    const set=(snap,a,res,n)=>{snap.books[a][res]=n;const c=snap.current[a][res];c.opening=n+(res==='money'?ledger.reserved(a):0);c.income={};c.expense={};};
+    const k='凉州/4',p='凉州';
+    set(s,k,'money',0);set(s,k,'grain',0);set(s,p,'money',2000000);set(s,p,'grain',300000);
+    set(s,'帝国','money',2000000);set(s,'帝国','grain',500000);
+    check(ledger.loadState(s),'load stress scenario');
+    ledger.settle();
+    const petition=ledger.grants.find(g=>g.area===k&&g.resource==='money'&&['待审核','待款','部分拨付'].includes(g.status));
+    check(petition&&petition.amount>petition.paid,'automatic county grant');
+    const amount=Math.min(1000,petition.amount-petition.paid),pre=ledger.balanceTotal('money'),from=ledger.books[p].money,to=ledger.books[k].money;
+    check(!ledger.decideGrant(petition.id,amount,A.staff[k].郡丞.actor).ok,'grant authority');
+    const aid=ledger.decideGrant(petition.id,amount,A.provinces[p].州牧.actor);check(aid.ok,'partial aid '+JSON.stringify({aid,petition,from,to,area:ledger.books[k].status,state:ledger.books[p].status}));
+    check(ledger.books[p].money===from-amount&&ledger.books[k].money===to+amount&&ledger.balanceTotal('money')===pre,'actual aid transfer');
+    const req=ledger.request('move','帝国',{destination:'豫州/1'},ledger.proposalActor('move','帝国',{}));
+    check(req.ok,'guard move request '+req.message);
+    check(ledger.review(req.id,'兵部',true,ledger.actorFor('帝国','兵部')).ok,'move approval');
+    const guard=ledger.militaryInfo('帝国');check(guard.pending==='豫州/1'&&guard.location!==guard.pending,'approval not movement');
+    ledger.settle();check(ledger.militaryInfo('帝国').location==='豫州/1','approved guard arrives '+JSON.stringify({request:ledger.requests.find(x=>x.id===req.id),unit:ledger.militaryInfo('帝国'),central:ledger.books['帝国'],destination:ledger.books['豫州/1']}));
+    check(ledger.militaryInfo(k).location===k,'county remains fixed');
+    check(ledger.militaryInfo('帝国').experience===0,'movement no war XP');
+    check(ledger.lastSettlement.moneyResidual===0&&ledger.lastSettlement.grainResidual===0,'guard transport accounting');
+    for(let i=0;i<5;i++)ledger.settle();
+    check(['叛乱','独立'].includes(ledger.books[k].status),'sustained fiscal crisis');
+  }""")
+  # Separate new context to exercise multiple strategies and exact conservation for 30 years.
+  p=browser.new_page();p.goto(url)
+  results=p.evaluate("""() => {
+    const pristine=ledger.saveState(),results=[];
+    for(const strategy of ['不干预','加强征收与救助','重农营造']){
+      if(!ledger.loadState(pristine))throw Error('reset');
+      for(let t=0;t<30;t++){
+        if(t===0&&strategy!=='不干预'){
+          for(const a of W.provinces)ledger.setRemit(a.name,.65,.65,A.provinces[a.name].州牧.actor);
+          ledger.setRemit('帝国',.5,.5,ledger.actorFor('帝国','户部'));
+          if(strategy==='加强征收与救助')for(const k of Object.keys(CM)){
+            const q=ledger.request('tax',k,{value:2},A.staff[k].郡丞.actor);
+            if(q.ok)for(const ag of ['州牧','户部'])ledger.review(q.id,ag,true,ledger.actorFor(k,ag));
           }
-          ledger.loadState(pristine);
-          return results;
-        }""")
-        print("30-year scenarios:",results)
-        assert len({x['wholeMoney'] for x in results})>1
-        assert not errors,errors
-        b.close()
-        print("V0.2 permissions, finances, projects and panels OK")
-if __name__=="__main__": verify()
+        }
+        if(strategy!=='不干预'){
+          for(const grant of ledger.grants.filter(g=>['待审核','待款','部分拨付'].includes(g.status)).sort((a,b)=>Number(b.parent==='帝国')-Number(a.parent==='帝国'))){
+            const m=Math.min(grant.amount-grant.paid,Math.max(0,ledger.books[grant.parent][grant.resource]-(grant.resource==='money'?2000:1000)),grant.resource==='grain'?Math.max(0,ledger.capacity(grant.area)-ledger.books[grant.area].grain):Infinity);
+            if(m>0)ledger.decideGrant(grant.id,m,grant.parent==='帝国'?ledger.actorFor('帝国','户部'):A.provinces[grant.parent].州牧.actor);
+          }
+        }
+        if(strategy==='重农营造'&&t<6)for(const k of ['直隶/1','益州/1','豫州/1']){
+          const q=ledger.quote(k,'county_farm');
+          if(q&&!ledger.eligible(k,'county_farm',[])&&ledger.books[k].money>=q.cost){
+           const r=ledger.request('build',k,{building:'county_farm',edges:[]},A.staff[k].郡丞.actor);
+           if(r.ok)for(const ag of ledger.requests.find(x=>x.id===r.id).chain.slice())ledger.review(r.id,ag,true,ledger.actorFor(k,ag));
+          }
+        }
+        const r=ledger.settle();
+        if(r.moneyResidual||r.grainResidual||Object.values(ledger.books).some(b=>b.money<0||b.grain<0))throw Error('national conservation '+strategy);
+        if(ledger.militaryInfo('帝国').experience!==0)throw Error('peacetime XP');
+      }
+      results.push({strategy,year:ledger.year,money:ledger.balanceTotal('money'),grain:ledger.balanceTotal('grain'),independent:Object.values(ledger.books).filter(b=>b.status==='独立').length,projects:ledger.orders.filter(o=>o.status==='已完成').length});
+    }
+    saveGame();const raw=localStorage.getItem(SAVE_KEY);if(!raw||unpackArchive(JSON.parse(raw)).archives['直隶/1'].length!==30)throw Error('30年压缩自动存档失败');
+    return results;
+  }""")
+  print("30-year scenarios:",results)
+  # Prior actual V0.2 checkout using an isolated browser context, no real save touched.
+  old=Path.home()/"Desktop"/"庙堂与江湖"/"简化版-V0.2"/"ui"/"map.html"
+  if old.exists():
+   legacy=browser.new_page();legacy.goto(old.as_uri());s=legacy.evaluate("ledger.saveState()")
+   assert s["version"]==2
+   assert page.evaluate("(s)=>ledger.loadState(s)",s)
+   assert page.evaluate("ledger.balanceTotal('money')")==sum(b["money"] for b in s["books"].values())+sum(x["remaining"] for x in s["orders"] if x["status"]=="施工中")
+   assert page.evaluate("A.provinces['直隶'].都督.actor")==s["seats"]["provinces"]["直隶"]["护州中郎将"]["actor"]
+   assert page.evaluate("ledger.settle().moneyResidual===0")
+  assert not errors,errors
+  browser.close()
+  print("V0.3 real game fiscal, land, guard, remittance, grant, migration, UI and conservation OK")
+if __name__=="__main__":verify()

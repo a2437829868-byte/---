@@ -16,7 +16,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(len(s.world["provinces"]), 13)
         self.assertEqual(len(s.commanderies), 143)
         self.assertEqual(s.world["levels"], ["州", "郡"])
-        self.assertEqual(sum(p["population"] for p in s.world["provinces"]), 150_000_000)
+        self.assertEqual(sum(p["population"] for p in s.world["provinces"]), 60_000_000)
 
     def test_people_and_six_dims(self):
         s = self.store
@@ -44,7 +44,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(len(set(assigned)), 178)
         for name,prov in a["provinces"].items():
             assigned.extend(prov[n]["actor"] for n,*_ in rules.PROVINCE_OFFICES[1:])
-            self.assertGreater(prov["护州中郎将"]["troops"],0)
+            self.assertGreater(prov["都督"]["troops"],0)
         for key in s.commanderies:
             assigned.extend(a["staff"][key][n]["actor"] for n,*_ in rules.COMMANDERY_OFFICES[1:])
             self.assertGreater(a["staff"][key]["都尉"]["troops"],0)
@@ -123,7 +123,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(grades['关将'], '正七品')
         rank = self.store.world['grades']
         for high, low in [('中书令','中书侍郎'),('尚书令','尚书左仆射'),('户部尚书','户部侍郎'),
-                          ('州牧','州别驾'),('州牧','护州中郎将'),('州牧','刺史'),
+                          ('州牧','州别驾'),('州牧','都督'),('州牧','刺史'),
                           ('州牧','太守'),('太守','郡丞'),
                           ('太守','都尉'),('都尉','关将'),('都尉','渡将')]:
             self.assertLess(rank.index(grades[high]), rank.index(grades[low]), (high,low))

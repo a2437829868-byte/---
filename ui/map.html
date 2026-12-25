@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 十三州舆图</title>
+<title>庙堂与江湖 · 田赋军务 V0.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -14,7 +14,7 @@ main{position:relative;height:calc(100dvh - 68px);background:radial-gradient(ell
 #atlas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#atlas:active{cursor:grabbing}
 .prov-shape{fill:#fff7ba;fill-opacity:0;stroke:none;stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;cursor:pointer}
 .prov-shape:hover{fill-opacity:.29}.prov-shape.active{fill:#f4a443;fill-opacity:.3;stroke:#a4341b;stroke-width:3;stroke-dasharray:none}
-.cmd-dot{cursor:pointer;fill:#48351e;stroke:#fff3cf;stroke-width:1.3}.cmd-dot:hover,.cmd-dot.active{fill:#ae3016;stroke-width:2.5}
+.cmd-dot{cursor:pointer;fill:#48351e;stroke:#fff3cf;stroke-width:1.3}.prov-shape.breakaway{fill:#8a2733;fill-opacity:.34;stroke:#83291b;stroke-width:2}.prov-shape.revolt{fill:#ad672b;fill-opacity:.27}.cmd-dot.breakaway{fill:#a32734;stroke:#270d0e}.cmd-dot.revolt{fill:#db8626;stroke:#732a13}.cmd-dot:hover,.cmd-dot.active{fill:#ae3016;stroke-width:2.5}
 text{font:bold 23px KaiTi,serif;fill:#312d20;stroke:#ffefca;stroke-width:4;paint-order:stroke;pointer-events:none}
 .float,aside,.panel{position:absolute;box-shadow:0 5px 22px #10232055;border:1px solid #ad935e;border-radius:5px;background:var(--ink);color:#f4dfb5}
 #layers{left:20px;top:20px;padding:5px;display:flex}#layers button{border:0;padding:8px 12px}
@@ -47,6 +47,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 @media(max-width:850px){main:has(#info:not([hidden])) #planner{display:none}#info{z-index:3}}
 </style>
 <link rel="stylesheet" href="governance.css">
+<link rel="stylesheet" href="panels-v03.css">
 <header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button></nav></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -91,8 +92,12 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="map-data.js"></script>
 <script src="atlas.js"></script>
 <script src="building-catalog.js"></script>
+<script src="land-data.js"></script>
+<script src="fiscal-v03.js"></script>
+<script src="military.js"></script>
 <script src="treasury.js"></script>
 <script src="governance.js"></script>
+<script src="panels-v03.js"></script>
 <script src="coast.js"></script>
 <script src="routes.js"></script>
 <script>
@@ -112,7 +117,7 @@ const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
 const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#6b2016;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
 
 document.getElementById('stats').innerHTML = [
-  ['13', '州'], ['143', '郡'], [fmt(150000000), '开局人口'], [fmt(D.people.reduce((n,p)=>n+(p.troops||0),0)), '驻军'],
+  ['13', '州'], ['143', '郡'], [fmt(W.provinces.reduce((n,p)=>n+p.population,0)), '开局人口'], [fmt(Object.values(A.staff).reduce((n,p)=>n+p.都尉.troops,0)+Object.values(A.provinces).reduce((n,p)=>n+p.都督.troops,0)+Object.values(A.posts).reduce((n,p)=>n+p.troops,0)+ledger.militaryInfo('帝国').troops), '兵员'],
   [String(D.people.length - A.unassigned.length), '实任官员'], [String(Object.keys(A.posts).length), '要津']
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
@@ -618,6 +623,8 @@ function render(){
  $('btnNames').classList.toggle('on',names);$('btnProvinces').classList.toggle('on',!names);
  labels.replaceChildren();
  const boxes=[];
+ for(const [n,shape] of Object.entries(provinces)){const b=ledger.books[n];shape.classList.toggle('breakaway',b.status==='独立');shape.classList.toggle('revolt',b.status==='叛乱');}
+ for(const p of points){p.dot.classList.toggle('breakaway',ledger.books[p.key].status==='独立');p.dot.classList.toggle('revolt',ledger.books[p.key].status==='叛乱');}
  function label(x,y,str,size,color,force=false,anchor='middle'){
   const width=str.length*size, l=x*s-(anchor==='middle'?width/2:0),top=y*s-size*.56;
   const box=[l-3,top-3,l+width+3,top+size+3];
@@ -630,6 +637,7 @@ function render(){
  label(x,y,'★',w<630?15:22,'#a12714',true);
  if(w>=630||k>1.5)label(x+13/s,y,'长安',16,'#942c16',true,'start');
  drawForts(label);
+ const unit=ledger.militaryInfo('帝国'),where=points.find(p=>p.key===unit.location);if(where){const marker=el('g',{'pointer-events':'all',style:'cursor:pointer'},labels);const r=10/s;el('rect',{x:where.x+r*.7,y:where.y-r*2.3,width:r*2,height:r*2,rx:r*.25,fill:unit.mutiny?'#80291f':'#233f39',stroke:'#e6b867','stroke-width':1.8/s},marker);const t=el('text',{x:where.x+r*1.7,y:where.y-r*1.3,'text-anchor':'middle','dominant-baseline':'central',style:'font-size:'+13/s+'px;fill:#f7dfaa;stroke:none'},marker);t.textContent='羽';el('title',{},marker).textContent='羽林卫 · '+nameOf(unit.location);marker.onclick=e=>{e.stopPropagation();showEmpire('military')};}
  const small=w<630;
  if(showRoads&&!small&&!names)label(-47,42,'西行商道',13,'#604521');
  if(!small&&!names){

@@ -39,7 +39,7 @@
     {
       "name": "直隶",
       "region": "长安京畿、渭河中游",
-      "population": 12000000,
+      "population": 3181000,
       "commanderies": 8,
       "resources": [
         "麦",
@@ -51,7 +51,7 @@
     {
       "name": "豫州",
       "region": "颍汝、淮北平原",
-      "population": 18000000,
+      "population": 12400000,
       "commanderies": 15,
       "resources": [
         "麦",
@@ -63,7 +63,7 @@
     {
       "name": "兖州",
       "region": "济水、濮水沿岸",
-      "population": 15000000,
+      "population": 6323000,
       "commanderies": 12,
       "resources": [
         "粟",
@@ -75,7 +75,7 @@
     {
       "name": "雍州",
       "region": "渭河上游、陇山及北地",
-      "population": 8000000,
+      "population": 1850000,
       "commanderies": 9,
       "resources": [
         "马",
@@ -87,7 +87,7 @@
     {
       "name": "凉州",
       "region": "河西走廊、河湟谷地",
-      "population": 4000000,
+      "population": 470000,
       "commanderies": 8,
       "resources": [
         "马",
@@ -99,7 +99,7 @@
     {
       "name": "冀州",
       "region": "太行山东麓、河北平原",
-      "population": 17000000,
+      "population": 8533000,
       "commanderies": 14,
       "resources": [
         "粟",
@@ -111,7 +111,7 @@
     {
       "name": "青州",
       "region": "齐地、胶东沿海",
-      "population": 13000000,
+      "population": 5256000,
       "commanderies": 11,
       "resources": [
         "海盐",
@@ -123,7 +123,7 @@
     {
       "name": "徐州",
       "region": "泗水、淮河下游",
-      "population": 11000000,
+      "population": 3883000,
       "commanderies": 10,
       "resources": [
         "麦",
@@ -135,7 +135,7 @@
     {
       "name": "并州",
       "region": "汾河谷地、雁门",
-      "population": 6000000,
+      "population": 4017000,
       "commanderies": 8,
       "resources": [
         "铁矿",
@@ -147,7 +147,7 @@
     {
       "name": "幽州",
       "region": "燕山南北、渤海北岸",
-      "population": 7000000,
+      "population": 2686000,
       "commanderies": 9,
       "resources": [
         "马",
@@ -159,7 +159,7 @@
     {
       "name": "荆州",
       "region": "江汉平原、洞庭湖区",
-      "population": 14000000,
+      "population": 3929000,
       "commanderies": 13,
       "resources": [
         "稻",
@@ -171,7 +171,7 @@
     {
       "name": "扬州",
       "region": "江淮、江东与吴越",
-      "population": 13000000,
+      "population": 3306000,
       "commanderies": 14,
       "resources": [
         "稻",
@@ -183,7 +183,7 @@
     {
       "name": "益州",
       "region": "成都平原、巴蜀山地",
-      "population": 12000000,
+      "population": 4166000,
       "commanderies": 12,
       "resources": [
         "稻",

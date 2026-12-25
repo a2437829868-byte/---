@@ -26,7 +26,7 @@ def provinces(store):
     for p in store.world["provinces"]:
         name = p["name"]
         seat = store.appointments["provinces"][name]["州牧"]
-        print(f"{name}\t{p['commanderies']}郡\t{fmt(p['population'])}人\t州牧 {seat['name']}（{seat['actor']}，行政 {seat['admin']}）\t护州中郎将 {store.appointments['provinces'][name]['护州中郎将']['name']}\t刺史 {store.appointments['provinces'][name]['刺史']['name']}")
+        print(f"{name}\t{p['commanderies']}郡\t{fmt(p['population'])}人\t州牧 {seat['name']}（{seat['actor']}，行政 {seat['admin']}）\t都督 {store.appointments['provinces'][name]['都督']['name']}\t刺史 {store.appointments['provinces'][name]['刺史']['name']}")
 
 
 def commanderies(store, province=None):

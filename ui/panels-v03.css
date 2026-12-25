@@ -1,0 +1,135 @@
+/* V0.3 additions: restrained Han bronze seals, legible tabular ledgers, separate army dashboard. */
+.gov .gov-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+.gov .gov-tabs button{min-width:0;line-height:1.25;font-size:14px;letter-spacing:0;padding:11px 3px;white-space:normal}
+.v03{--v03-ink:#21413b;--v03-bronze:#a88a51;--v03-paper:#fffaf0;--v03-line:#d6c29b;--v03-muted:#826d4b;--v03-red:#963e2c;color:#332b20;min-width:0}
+.v03 *{box-sizing:border-box}
+.v03-pagehead{display:flex;gap:12px;align-items:center;border:1px solid #a98e5b;background:linear-gradient(115deg,#24453f,#183632);color:#faedcf;padding:12px 14px;margin:0 0 12px;box-shadow:0 2px 4px #49392014}
+.v03-seal,.v03-book-seal{width:39px;height:39px;flex:0 0 auto;display:grid;place-items:center;border:1px solid #c7a96e;background:#943f2b;color:#fff0cc;font:25px KaiTi,serif;box-shadow:inset 0 0 0 2px #a15339;line-height:1}
+.v03-pagehead h3{margin:0;color:#f9e5b7;font:24px/1.2 KaiTi,serif;letter-spacing:2px}
+.gov .v03-pagehead p{color:#d7c4a2;font-size:11px;margin:4px 0 0;line-height:1.4}
+.v03-heading-tag{margin-left:auto;max-width:42%;font-size:11px;line-height:1.45;padding:5px 8px;border:1px solid #aa9569;background:#172c2a;color:#e6d3a5;text-align:center}
+.v03-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.v03-metric{background:var(--v03-paper);border:1px solid var(--v03-line);border-left:3px solid #8a9b77;padding:10px 12px;min-width:0;box-shadow:0 2px 5px #3f2f2210}
+.v03-metric.bad{border-left-color:var(--v03-red)}
+.v03-metric>span{font-size:11px;display:block;color:var(--v03-muted);letter-spacing:1px}
+.v03-metric>b{display:block;font:24px/1.2 Georgia,"Microsoft YaHei",serif;color:#294c42;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:5px 0}
+.v03-metric.bad>b{color:var(--v03-red)}
+.v03-metric>small{display:block;font-size:11px;line-height:1.35;color:#927a55}
+.v03 .v03-unit{color:#826e4c;font:10px/1 "Microsoft YaHei",sans-serif;white-space:nowrap}
+.v03-admin,.v03-pay,.v03-landchart,.v03-policy,.v03-origin,.v03-grain-potential{border:1px solid var(--v03-line);background:var(--v03-paper);padding:12px 14px;margin:10px 0}
+.v03-gauge{margin:2px 0 10px;color:var(--v03-ink);min-width:0}
+.v03-gauge:last-child{margin-bottom:2px}
+.v03-gauge>div:first-child{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+.v03-gauge>div:first-child span{font-size:12px;color:#69543b;font-weight:600}
+.v03-gauge>div:first-child b{font:20px/1.2 Georgia,serif;letter-spacing:0;color:var(--v03-ink)}
+.v03-gauge.warning>div:first-child b{color:var(--v03-red)}
+.v03-gauge-track{height:7px;margin:5px 0;background:#e5d9bd;overflow:hidden;border:1px solid #d7c4a6}
+.v03-gauge-track i{height:100%;display:block;background:linear-gradient(90deg,#567762,#315f4e)}
+.v03-gauge.warning .v03-gauge-track i{background:linear-gradient(90deg,#c29555,#9e4831)}
+.v03-gauge>small{display:block;font-size:11px;color:#806e52;line-height:1.45}
+.v03-factors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:9px 0 12px;text-align:center;background:#eae0c8;border:1px solid #d5c19b;padding:6px}
+.v03-factors span{font-size:11px;color:#7c694a;border-right:1px solid #d7c49d;white-space:normal}
+.v03-factors span:last-child{border-right:0}
+.v03-factors b{display:block;font:18px/1.3 Georgia;color:#3c5948}
+.v03-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.v03-book{min-width:0;border:1px solid #cfba8e;background:var(--v03-paper);box-shadow:0 2px 5px #33281412}
+.v03-book>header{display:flex;gap:7px;align-items:center;padding:9px 10px;background:#ecdfbf;border-bottom:1px solid #ccba92;min-width:0}
+.v03-book-seal{width:32px;height:32px;background:#315b4f;box-shadow:none;color:#e9d9a9;font-size:21px}
+.v03-book>header>div:nth-child(2){min-width:0;flex:1}
+.v03-book>header h4{font:17px/1.1 KaiTi,serif;margin:0;color:#493b28;white-space:normal}
+.v03-book>header small{display:block;color:#8a7655;font-size:10px}
+.v03-book>header>strong{text-align:right;line-height:1.15;font:15px Georgia,serif;overflow-wrap:anywhere}
+.v03 .v03-book table{margin:0;table-layout:auto;width:100%}
+.v03 .v03-book th:first-child,.v03 .v03-book td:first-child{width:53%}
+.v03 .v03-book th,.v03 .v03-book td{padding:6px 8px;line-height:1.4;overflow-wrap:anywhere}
+.v03 .v03-book th{font-size:11px;color:#6f5a3b;background:#f2ead7;border-bottom:1px solid #d7c6a6}
+.v03 .v03-book td{font-size:11px}
+.v03 .v03-book td.gain{color:#35664b}
+.v03 .v03-book td.loss{color:var(--v03-red)}
+.v03 .v03-book td:nth-child(2){font-variant-numeric:tabular-nums}
+.v03 .v03-subtotal td{background:#f3eddb;font-weight:600;border-bottom:1px solid #d9c6a1!important}
+.v03-book-net{display:flex;justify-content:space-between;gap:7px;font-size:11px;background:#e5dcc3;padding:8px 10px;color:#5c4b31;border-top:1px solid #c9b182}
+.v03-book-net b{font-size:13px}
+.v03-book-opening{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px 9px;border-bottom:1px solid #d6c19b;color:#8a7351;font-size:10px}
+.v03-book-opening b{display:block;font-size:12px;color:#4f3c29;line-height:1.4;overflow-wrap:anywhere}
+.v03-book-opening b.loss{color:var(--v03-red)}
+.v03-arrear{border-top:1px solid #ddc9ab;border-bottom:0}
+.v03-notebook,.v03-title{font:20px KaiTi,serif;color:#4b3722;margin:15px 0 6px}
+.v03-policy h4,.v03-origin h4{font:bold 17px/1.4 KaiTi,serif;color:#4b3825;margin:0}
+.v03-policy p,.v03-note{font-size:11px!important;line-height:1.5;color:#866f4a!important}
+.v03-rate-read,.v03-armyline{display:flex;flex-wrap:wrap;gap:10px;color:#8f7755;font-size:11px;justify-content:space-between}
+.v03-rate-read{padding:8px 10px;background:#eee4ce;border:1px solid #d8c7a5}
+.v03-rate-read b,.v03-armyline b{font-size:14px;color:#315448}
+.v03-control-line{display:flex;flex-wrap:wrap;gap:7px;align-items:flex-end}
+.v03-control-line label{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#6d593e;font-size:11px;min-width:0}
+.gov .v03-control-line input{width:66px;padding:6px}
+.gov .v03-grant input{width:100px}
+.gov .v03-control-line select{min-width:110px;width:min(100%,280px);max-width:100%}
+.gov .v03-control-line button{white-space:normal;margin-top:2px}
+.v03-details{background:#f0e6ce;border:1px solid #d2bd92;margin:12px 0;padding:0 10px 10px}
+.v03-details:not([open]){padding-bottom:0}
+.v03-details summary{cursor:pointer;font:17px/1.35 KaiTi,serif;color:#654d30;padding:9px 3px}
+.v03-details[open] summary{border-bottom:1px solid #dac6a1;margin-bottom:9px}
+.v03-details h4{color:#6b4f34;font:16px KaiTi;margin:10px 0 5px}
+.v03-empty{color:#8c7550;background:#efe5ce;padding:13px 10px;text-align:center;border:1px dashed #d5c29a;font-size:12px}
+.v03-grants{display:grid;gap:8px}
+.v03-grant{border:1px solid #d4c098;background:#fffaee;padding:10px 12px}
+.v03-grant-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.v03-grant-head b{font:17px/1.2 KaiTi,serif;color:#523921}
+.v03-chip{display:inline-block;color:#48664a;border:1px solid #aab694;background:#e6ead8;padding:3px 7px;font-size:10px;line-height:1.4;white-space:normal}
+.v03-chip.warning{background:#f1dfc3;border-color:#d2a26b;color:#903d2b}
+.v03-grant-totals,.v03-pay-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:11px;padding:7px 0;border-top:1px dashed #d7c3a0;margin-top:7px;color:#8c7756}
+.v03-grant-totals b,.v03-pay-items b{display:block;color:#4f3b26;font:15px/1.3 Georgia,"Microsoft YaHei",serif;overflow-wrap:anywhere}
+.v03-grant-totals b.loss,.v03-pay-items b.loss{color:var(--v03-red)}
+.v03-landchart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;background:linear-gradient(100deg,#f8f2df,#ece5ca)}
+.v03-landchart .v03-gauge{margin:0}
+.v03-fertility{border-left:1px solid #d9c7a0;padding-left:15px;min-width:100px}
+.v03-fertility span,.v03-fertility small{display:block;color:#8c7757;font-size:11px}
+.v03-fertility b{display:block;font:29px Georgia,serif;color:#365a42;margin:5px 0}
+.v03-grain-potential{background:#eae9d6;border-left:4px solid #658164}
+.v03-grain-potential>span{display:block;color:#637054;font-size:11px}
+.v03-grain-potential strong{font:28px/1.2 Georgia,serif;color:#345740;display:block;margin:4px 0}
+.v03-origin{border-left:3px solid var(--v03-bronze)}
+.v03-register{border:1px solid #d0bd93;max-height:420px;overflow:auto;overscroll-behavior:contain;background:#fff9eb}
+.v03-register table{border-collapse:collapse}
+.v03-register table thead th{position:sticky;top:0;z-index:1;background:#e4d6b6}
+.v03-register td small{display:block;color:#9a835c;font-size:10px}
+.gov .v03-land-link{padding:0;border:0;color:#8f432d;background:transparent;font:15px KaiTi,serif;font-weight:bold}
+.gov .v03-land-link:hover{background:none;text-decoration:underline}
+.v03-army-banner{padding:13px;display:flex;gap:12px;align-items:center;background:linear-gradient(100deg,#d6c9a3,#eee2be);border:1px solid #b8a06b;margin:0 0 12px}
+.v03-army-badge{width:60px;height:60px;flex:none;border:3px double #a88950;background:#83422d;color:#f9e6b3;font:34px KaiTi,serif;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 83%,50% 100%,0 83%)}
+.v03-army-banner>div:nth-child(2){flex:1;min-width:0}
+.v03-army-banner strong{display:block;font:33px/1.2 Georgia,serif;color:#354738;letter-spacing:1px;overflow-wrap:anywhere}
+.v03-army-banner span:first-child,.v03-army-banner small{display:block;color:#7b6543;font-size:11px}
+.v03-pay-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v03-pay-items span{border-bottom:1px solid #e5d5b6;padding:5px 2px}
+.v03-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.gov .v03-actions button.on,.gov .v03-actions button.on:disabled{background:#3d5e4a;border-color:#3d5e4a;color:#fff3cf;opacity:1}
+.v03-alert{border:1px solid #c79769;border-left:4px solid #a0442c;background:#f2dec0;color:#933c29;padding:10px;font-size:12px}
+.v03-muted{color:#9a8967!important}
+@media(max-width:650px){
+ .gov .gov-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .gov .gov-tabs button{font-size:12px;padding:7px 2px;border-bottom-width:2px}
+ .v03-pagehead{padding:10px 9px;gap:8px}.v03-pagehead h3{font-size:20px;letter-spacing:1px}.v03-seal{width:32px;height:32px;font-size:21px}.v03-heading-tag{font-size:10px}
+ .v03-metric{padding:8px 9px}.v03-metric>b{font-size:19px}
+ .v03-book-grid{gap:7px}.v03-book>header{padding:7px 6px;gap:5px;flex-wrap:wrap}.v03-book>header>strong{font-size:13px}
+ .v03-book-seal{width:25px;height:25px;font-size:17px}.v03-book>header h4{font-size:15px}
+ .v03 .v03-book th,.v03 .v03-book td{padding:5px 4px;font-size:10px}
+ .v03-admin,.v03-pay,.v03-policy,.v03-origin,.v03-landchart,.v03-grain-potential{padding:9px 10px}
+ .v03-army-banner{gap:8px;padding:10px}.v03-army-badge{width:45px;height:45px;font-size:25px}.v03-army-banner strong{font-size:27px}
+ .v03-fertility{padding-left:9px;min-width:90px}
+}
+@media(max-width:420px){
+ .v03-book-grid{grid-template-columns:1fr}
+ .v03-metric>small{font-size:10px}.v03-metric>b{font-size:17px}
+ .v03-army-banner{flex-wrap:wrap}
+ .v03-register th,.v03-register td{font-size:10px}
+ .v03-landchart{grid-template-columns:1fr}
+ .v03-fertility{border-left:0;border-top:1px solid #d9c7a0;padding:8px 0 0}
+}
+
+
+.v03-book>header{height:auto;min-height:52px;position:static;z-index:auto;box-shadow:none;justify-content:flex-start}
+
+.v03-tax-factors{grid-template-columns:repeat(4,minmax(0,1fr))}.v03-tax-factors b{font-size:15px;overflow-wrap:anywhere}.v03-book-net>span:last-child{white-space:nowrap}
+@media(max-width:420px){.v03-tax-factors{grid-template-columns:repeat(2,minmax(0,1fr))}.v03-tax-factors span:nth-child(2){border-right:0}}

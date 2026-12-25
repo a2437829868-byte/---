@@ -179,7 +179,7 @@
   ],
   "provinces": {
     "直隶": {
-      "population": 12000000,
+      "population": 3181000,
       "commanderies": 8,
       "region": "长安京畿、渭河中游",
       "resources": [
@@ -204,8 +204,8 @@
         "name": "钟怀平",
         "admin": 54
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "直隶",
         "actor": "P0261",
@@ -224,7 +224,7 @@
       }
     },
     "豫州": {
-      "population": 18000000,
+      "population": 12400000,
       "commanderies": 15,
       "region": "颍汝、淮北平原",
       "resources": [
@@ -249,8 +249,8 @@
         "name": "叶元渊",
         "admin": 53
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "豫州",
         "actor": "P0262",
@@ -269,7 +269,7 @@
       }
     },
     "兖州": {
-      "population": 15000000,
+      "population": 6323000,
       "commanderies": 12,
       "region": "济水、濮水沿岸",
       "resources": [
@@ -294,8 +294,8 @@
         "name": "韩伯德",
         "admin": 53
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "兖州",
         "actor": "P0263",
@@ -314,7 +314,7 @@
       }
     },
     "雍州": {
-      "population": 8000000,
+      "population": 1850000,
       "commanderies": 9,
       "region": "渭河上游、陇山及北地",
       "resources": [
@@ -339,8 +339,8 @@
         "name": "陈秉修",
         "admin": 53
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "雍州",
         "actor": "P0264",
@@ -359,7 +359,7 @@
       }
     },
     "凉州": {
-      "population": 4000000,
+      "population": 470000,
       "commanderies": 8,
       "region": "河西走廊、河湟谷地",
       "resources": [
@@ -384,8 +384,8 @@
         "name": "萧正则",
         "admin": 53
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "凉州",
         "actor": "P0265",
@@ -404,7 +404,7 @@
       }
     },
     "冀州": {
-      "population": 17000000,
+      "population": 8533000,
       "commanderies": 14,
       "region": "太行山东麓、河北平原",
       "resources": [
@@ -429,8 +429,8 @@
         "name": "谢弘修",
         "admin": 52
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "冀州",
         "actor": "P0266",
@@ -449,7 +449,7 @@
       }
     },
     "青州": {
-      "population": 13000000,
+      "population": 5256000,
       "commanderies": 11,
       "region": "齐地、胶东沿海",
       "resources": [
@@ -474,8 +474,8 @@
         "name": "陈彦宁",
         "admin": 52
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "青州",
         "actor": "P0267",
@@ -494,7 +494,7 @@
       }
     },
     "徐州": {
-      "population": 11000000,
+      "population": 3883000,
       "commanderies": 10,
       "region": "泗水、淮河下游",
       "resources": [
@@ -519,8 +519,8 @@
         "name": "杜元渊",
         "admin": 52
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "徐州",
         "actor": "P0268",
@@ -539,7 +539,7 @@
       }
     },
     "并州": {
-      "population": 6000000,
+      "population": 4017000,
       "commanderies": 8,
       "region": "汾河谷地、雁门",
       "resources": [
@@ -564,8 +564,8 @@
         "name": "周知济",
         "admin": 51
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "并州",
         "actor": "P0269",
@@ -584,7 +584,7 @@
       }
     },
     "幽州": {
-      "population": 7000000,
+      "population": 2686000,
       "commanderies": 9,
       "region": "燕山南北、渤海北岸",
       "resources": [
@@ -609,8 +609,8 @@
         "name": "苏景诚",
         "admin": 51
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "幽州",
         "actor": "P0270",
@@ -629,7 +629,7 @@
       }
     },
     "荆州": {
-      "population": 14000000,
+      "population": 3929000,
       "commanderies": 13,
       "region": "江汉平原、洞庭湖区",
       "resources": [
@@ -654,8 +654,8 @@
         "name": "郑秉诚",
         "admin": 51
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "荆州",
         "actor": "P0271",
@@ -674,7 +674,7 @@
       }
     },
     "扬州": {
-      "population": 13000000,
+      "population": 3306000,
       "commanderies": 14,
       "region": "江淮、江东与吴越",
       "resources": [
@@ -699,8 +699,8 @@
         "name": "赵元文",
         "admin": 50
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "扬州",
         "actor": "P0272",
@@ -719,7 +719,7 @@
       }
     },
     "益州": {
-      "population": 12000000,
+      "population": 4166000,
       "commanderies": 12,
       "region": "成都平原、巴蜀山地",
       "resources": [
@@ -744,8 +744,8 @@
         "name": "王知文",
         "admin": 50
       },
-      "护州中郎将": {
-        "office": "护州中郎将",
+      "都督": {
+        "office": "都督",
         "level": "州",
         "area": "益州",
         "actor": "P0273",

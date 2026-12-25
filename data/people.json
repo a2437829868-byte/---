@@ -5999,7 +5999,7 @@
     "admin": 75,
     "life_expectancy": 83.0,
     "remaining_years": 39.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "直隶",
     "troops": 6400,
     "horses": 757
@@ -6024,7 +6024,7 @@
     "admin": 60,
     "life_expectancy": 76.0,
     "remaining_years": 48.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "豫州",
     "troops": 4100,
     "horses": 354
@@ -6049,7 +6049,7 @@
     "admin": 60,
     "life_expectancy": 80.0,
     "remaining_years": 25.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "兖州",
     "troops": 4200,
     "horses": 593
@@ -6074,7 +6074,7 @@
     "admin": 65,
     "life_expectancy": 77.2,
     "remaining_years": 41.2,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "雍州",
     "troops": 5600,
     "horses": 1459
@@ -6099,7 +6099,7 @@
     "admin": 79,
     "life_expectancy": 82.0,
     "remaining_years": 32.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "凉州",
     "troops": 8400,
     "horses": 2131
@@ -6124,7 +6124,7 @@
     "admin": 62,
     "life_expectancy": 78.2,
     "remaining_years": 50.2,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "冀州",
     "troops": 8000,
     "horses": 1756
@@ -6149,7 +6149,7 @@
     "admin": 73,
     "life_expectancy": 80.2,
     "remaining_years": 51.2,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "青州",
     "troops": 5100,
     "horses": 439
@@ -6174,7 +6174,7 @@
     "admin": 63,
     "life_expectancy": 81.2,
     "remaining_years": 26.2,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "徐州",
     "troops": 5700,
     "horses": 774
@@ -6199,7 +6199,7 @@
     "admin": 66,
     "life_expectancy": 79.0,
     "remaining_years": 26.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "并州",
     "troops": 5300,
     "horses": 1074
@@ -6224,7 +6224,7 @@
     "admin": 59,
     "life_expectancy": 78.5,
     "remaining_years": 47.5,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "幽州",
     "troops": 7000,
     "horses": 2010
@@ -6249,7 +6249,7 @@
     "admin": 85,
     "life_expectancy": 83.0,
     "remaining_years": 40.0,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "荆州",
     "troops": 5400,
     "horses": 498
@@ -6274,7 +6274,7 @@
     "admin": 69,
     "life_expectancy": 81.8,
     "remaining_years": 55.8,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "扬州",
     "troops": 6300,
     "horses": 836
@@ -6299,7 +6299,7 @@
     "admin": 70,
     "life_expectancy": 75.5,
     "remaining_years": 41.5,
-    "office": "护州中郎将",
+    "office": "都督",
     "area": "益州",
     "troops": 7800,
     "horses": 2028

@@ -31,8 +31,8 @@ class Store:
                     for i in range(1, p["commanderies"] + 1)}
         if set(self.commanderies) != expected or len(self.commanderies) != 143:
             raise ValueError("郡编号与州辖郡数不符，应为 143 郡")
-        if sum(p["population"] for p in provinces) != 150_000_000:
-            raise ValueError("开局总人口应为一亿五千万")
+        if sum(p["population"] for p in provinces) != 60_000_000:
+            raise ValueError("开局总人口应为六千万")
         for p in provinces:
             total = sum(int(r["population"]) for k, r in self.commanderies.items()
                         if k.startswith(p["name"] + "/"))
@@ -69,7 +69,7 @@ class Store:
             p=self.by_id[seat["actor"]]
             if any(p[k]!=seat[k] for k in ("name","office","area")):
                 raise ValueError("任官数据不一致")
-            if seat["office"] in ("护州中郎将","都尉","关将","渡将") and not 0<seat["horses"]<=seat["troops"]:
+            if seat["office"] in ("都督","都尉","关将","渡将") and not 0<seat["horses"]<=seat["troops"]:
                 raise ValueError("驻军数据不符")
         if any(o["level"] in ("县", "乡") for o in self.catalog):
             raise ValueError("官制目录不得含县乡层级")

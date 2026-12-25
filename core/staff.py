@@ -49,8 +49,8 @@ def fill(people, a, counties):
     # Preserve the opening seed and all existing identities when reducing five seats to four.
     candidates=[]
     for name,prov in a['provinces'].items():
-        for role in ('州别驾','护州中郎将','候任','刺史'):
-            seat=recruit(role,name,'州',rng.randrange(35,85)*100 if role=='护州中郎将' else 0)
+        for role in ('州别驾','都督','候任','刺史'):
+            seat=recruit(role,name,'州',rng.randrange(35,85)*100 if role=='都督' else 0)
             if role=='候任':
                 people[seat['actor']].update(office=None,area=None)
                 candidates.append(seat['actor'])

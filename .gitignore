@@ -9,3 +9,5 @@ tools/map_shot.png
 tools/crop_*.png
 
 tools/*_qa.png
+
+tools/v03-*-qa.png
