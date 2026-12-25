@@ -22,12 +22,33 @@ function unpackArchive(s){
  const decode=x=>Object.fromEntries(x.map(([a,hs])=>[a,hs.map(h=>({year:h[0],money:side(h[1]),grain:side(h[2]),...(h[3]?{tax:obj(h[3])}:{})}))]));
  s.archives=decode(own);s.groupArchives=decode(group);delete s.archivePacked;return s;
 }
+let autoSaveQueue=Promise.resolve(),autoSaveSerial=0,restoredStamp=0,lastSaveStamp=0;
+function saveStatus(note,serial){
+ if(serial!==autoSaveSerial)return;savedNote=note;const el=document.querySelector('.finish small');if(el)el.textContent=note+' · 天下同步推进';
+}
 function saveGame(){
- try{const s=ledger.saveState();s.journal=s.journal.slice(-6000);localStorage.setItem(SAVE_KEY,JSON.stringify(packArchive(s)));savedNote='已保存';}
- catch(e){savedNote='本地存储受限，请导出存档';}
+ const serial=++autoSaveSerial;let raw,localOk=false;
+ try{const s=ledger.saveState();s.journal=s.journal.slice(-6000);s.__saveStamp=lastSaveStamp=Math.max(Date.now(),lastSaveStamp+1);raw=JSON.stringify(packArchive(s));}
+ catch(e){saveStatus('序列化失败，请导出存档',serial);return;}
+ try{localStorage.setItem(SAVE_KEY,raw);localOk=true;saveStatus('已保存',serial);}catch(e){saveStatus('正在保存到大容量数据库…',serial);}
+ autoSaveQueue=autoSaveQueue.catch(()=>{}).then(async()=>{
+  try{await GAME_SAVE_STORE.setItem(SAVE_KEY,raw);saveStatus(localOk?'已保存':'已保存（大容量档）',serial);}
+  catch(e){saveStatus(localOk?'已保存':'浏览器存储不可用，请导出 JSON',serial);}
+ });
+ return autoSaveQueue;
 }
 function restoreGame(){
- try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw&&ledger.loadState(unpackArchive(JSON.parse(raw))))savedNote='已恢复存档';}catch(e){savedNote='无可用存档';}
+ try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw){const s=JSON.parse(raw);if(ledger.loadState(unpackArchive(s))){restoredStamp=s.__saveStamp||0;lastSaveStamp=restoredStamp;savedNote='已恢复存档';}}}catch(e){savedNote='正在检查大容量存档';}
+}
+async function restoreDatabaseAuto(){
+ const serial=autoSaveSerial;
+ try{const raw=await GAME_SAVE_STORE.getItem(SAVE_KEY);if(!raw||serial!==autoSaveSerial)return;
+  const p=JSON.parse(raw);if(!p.__saveStamp||p.__saveStamp<=restoredStamp)return;const old=ledger.saveState();
+  if(!ledger.loadState(unpackArchive(p))){ledger.loadState(old);return;}
+  restoredStamp=p.__saveStamp;lastSaveStamp=restoredStamp;savedNote='已恢复大容量存档';
+  renderStats();renderPeople();paintRoads();if(showRoads)traceRoute();else render();
+  if(!document.getElementById('info').hidden){if(document.getElementById('detailTitle').textContent==='设置 · 存档与重开')showSettings();else if(document.querySelector('.gov-tabs'))renderGov(govArea,govTab);}
+ }catch(e){if(savedNote==='正在检查大容量存档')savedNote='未能恢复存档';}
 }
 function exportGame(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-第'+ledger.year+'年.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);

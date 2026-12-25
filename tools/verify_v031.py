@@ -67,18 +67,21 @@ def verify():
   previous_population=p.evaluate("ledger.land('益州/1').population")
   p.locator('#settingsButton').click()
   p.locator('[data-settings-act=save]').click()
-  assert '已保存' in p.locator('#settings-feedback').inner_text()
+  p.wait_for_function("document.querySelector('#settings-feedback')?.textContent.includes('已保存')")
   p.evaluate("ledger.settle();refreshAfterStateChange()")
   assert p.evaluate("ledger.year")==previous_year+1
   p.locator('#settingsButton').click()
   p.locator('[data-settings-act=load]').click()
+  p.wait_for_function("!document.querySelector('#settings-feedback')?.textContent.includes('正在安全读写') && document.querySelector('#settings-feedback')?.textContent.includes('已')")
   assert p.evaluate("ledger.year")==previous_year
   assert p.evaluate("ledger.land('益州/1').population")==previous_population
   p.locator('[data-settings-act=restart]').click()
+  p.wait_for_function("!document.querySelector('#settings-feedback')?.textContent.includes('正在安全读写') && document.querySelector('#settings-feedback')?.textContent.includes('已')")
   assert p.evaluate("ledger.year")==1
   assert p.evaluate("ledger.land('益州/1').population")==p.evaluate("LAND_DATA['益州/1'].population")
   assert p.evaluate("ledger.realm('益州/1')")== '帝国'
   p.locator('[data-settings-act=backup]').click()
+  p.wait_for_function("!document.querySelector('#settings-feedback')?.textContent.includes('正在安全读写') && document.querySelector('#settings-feedback')?.textContent.includes('已')")
   assert p.evaluate("ledger.year")==previous_year
   assert p.evaluate("ledger.realm('益州/1')")=='益州/1'
   p.screenshot(path="tools/v031-settings-qa.png")

@@ -15,18 +15,18 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
   if(!state||!Number.isInteger(state.version)||!Number.isInteger(state.year)||state.year<1||!state.books||typeof state.books!=='object')throw new Error('存档内容不完整。');
   return {state,savedAt:wrapped?obj.savedAt:null};
  }
- function slotInfo(key){
-  try{const raw=storage.getItem(key);if(raw===null)return {exists:false,valid:false};
+ async function slotInfo(key){
+  try{const raw=await storage.getItem(key);if(raw===null)return {exists:false,valid:false};
    try{const {state,savedAt}=decode(raw);return {exists:true,valid:true,year:state.year,savedAt};}
    catch(e){return {exists:true,valid:false,error:e.message};}
   }catch(e){return {exists:false,valid:false,unavailable:true,error:'浏览器存储不可用。'};}
  }
- function writeSlot(key,current){
+ async function writeSlot(key,current){
   try{
    const state=pack(clone(current));
    const raw=JSON.stringify({format:'dynasty-settings-v031',savedAt:new Date().toISOString(),state});
    // Verify before writing, then rely on storage's atomic per-key setItem.
-   decode(raw);storage.setItem(key,raw);
+   decode(raw);await storage.setItem(key,raw);
    return result(true,'saved','第 '+current.year+' 年存档已保存。');
   }catch(e){return err('本地存储空间不足或不可用。请先导出 JSON 存档。');}
  }
@@ -43,22 +43,26 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
   try{refresh();}catch(e){return result(true,'warning',message+' 页面未能自动刷新，请重新打开设置。');}
   return result(true,'loaded',message);
  }
- function saveManual(){
-  const info=slotInfo(MANUAL_SETTINGS_KEY);if(info.unavailable)return err(info.error);
+ async function saveManual(){
+  const info=await slotInfo(MANUAL_SETTINGS_KEY);if(info.unavailable)return err(info.error);
   if(info.exists&&!confirm('覆盖当前手动存档？自动档及重开前备档不受影响。'))return cancel();
   try{return writeSlot(MANUAL_SETTINGS_KEY,snapshot());}catch(e){return err('无法读取当前游戏状态。');}
  }
- function loadSlot(key,label){
-  let parsed;try{parsed=decode(storage.getItem(key));}catch(e){return err(label+'不可读取：'+e.message);}
+ async function loadSlot(key,label){
+  let parsed;try{parsed=decode(await storage.getItem(key));}catch(e){return err(label+'不可读取：'+e.message);}
   if(!confirm('加载'+label+'（第 '+parsed.state.year+' 年）？当前游戏将被替换。'))return cancel();
   return applyState(parsed.state,'已加载'+label+'：第 '+parsed.state.year+' 年。');
  }
- function restart(){
+ async function restart(){
   if(!confirm('确定重新开始？天下将回到第 1 年。手动档不会删除，当前游戏另存为重开前备档。'))return cancel();
   let current;try{current=snapshot();}catch(e){return err('无法备份当前游戏，已取消重开。');}
-  const backup=writeSlot(RESTART_BACKUP_KEY,current);
-  if(!backup.ok)return err('未能保存重开前备档，已取消重开。请先导出 JSON 存档。');
+  const backup=await writeSlot(RESTART_BACKUP_KEY,current);
+  if(!backup.ok)return result(false,'backup_required','浏览器数据库与本地存储均不可用。请导出 JSON 并确认文件已保存，随后选择“已备份后重开”。当前局尚未改变。');
   return applyState(initialState,'已重新开始，第 1 年。原手动档及重开前备档均已保留。');
+ }
+ function restartWithExternalBackup(){
+  if(!confirm('确认已将当前局完整导出到 JSON，并核对文件保存成功？这次无法创建浏览器内备档。'))return cancel();
+  return applyState(initialState,'已重新开始。已确认由你保留 JSON 文件，本地重开前备档未写入。');
  }
  function importText(raw){
   let parsed;try{parsed=decode(raw);}catch(e){return err('无法解析 JSON 存档：'+e.message);}
@@ -66,15 +70,18 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
   return applyState(parsed.state,'已成功导入第 '+parsed.state.year+' 年存档。');
  }
  return {slotInfo,saveManual,loadManual:()=>loadSlot(MANUAL_SETTINGS_KEY,'手动档'),
-   restoreBackup:()=>loadSlot(RESTART_BACKUP_KEY,'重开前备档'),loadAuto:key=>loadSlot(key,'自动档'),restart,importText};
+   restoreBackup:()=>loadSlot(RESTART_BACKUP_KEY,'重开前备档'),loadAuto:key=>loadSlot(key,'自动档'),restart,restartWithExternalBackup,importText};
 }
-let settingsNotice=null;
+let settingsNotice=null,settingsRenderToken=0;
 function getSettingsController(){
- let storage;try{storage=window.localStorage;}catch(e){storage={getItem(){throw e;},setItem(){throw e;}};}
+ const storage={getItem:async key=>{if(key===SAVE_KEY)await autoSaveQueue;return GAME_SAVE_STORE.getItem(key);},setItem:(key,raw)=>GAME_SAVE_STORE.setItem(key,raw)};
  return createSettingsController({storage,ledger,initialState:initialGame,pack:packArchive,unpack:unpackArchive,refresh:refreshAfterStateChange,confirm:m=>window.confirm(m)});
 }
-function showSettings(){
- const ctl=getSettingsController(),manual=ctl.slotInfo(MANUAL_SETTINGS_KEY),backup=ctl.slotInfo(RESTART_BACKUP_KEY),auto=ctl.slotInfo(SAVE_KEY);
+async function showSettings(){
+ openPanel('info');document.getElementById('detailTitle').textContent='设置 · 存档与重开';
+ const token=++settingsRenderToken;document.getElementById('detail').innerHTML='<div class="gov settings-page"><div class="gov-content settings-body"><div class="settings-feedback">读取游戏存档中…</div></div></div>';
+ const ctl=getSettingsController(),[manual,backup,auto]=await Promise.all([ctl.slotInfo(MANUAL_SETTINGS_KEY),ctl.slotInfo(RESTART_BACKUP_KEY),ctl.slotInfo(SAVE_KEY)]);
+ if(token!==settingsRenderToken||document.getElementById('detailTitle').textContent!=='设置 · 存档与重开'||document.getElementById('info').hidden)return;
  const subtitle=x=>{
   if(x.unavailable)return '浏览器存储不可用';
   if(!x.exists)return '尚无存档';
@@ -92,19 +99,19 @@ function showSettings(){
  '<div id="settings-feedback" class="settings-feedback'+(settingsNotice?' '+(settingsNotice.ok?'success':settingsNotice.status==='cancelled'?'neutral':'failure'):'')+'" role="status" aria-live="polite">'+(settingsNotice?esc(settingsNotice.message):'每年结算自动保存；手动档独立于自动档。')+'</div>'+
  '<div class="section-heading"><h3>本地典册</h3><span>本浏览器 · 不与云端同步</span></div>'+
  card('手动存档','录','独立存档槽，保存此刻的国政、钱粮、人物及工程进度。',manual,'<button class="primary" data-settings-act="save">保存存档</button>'+loadButton('load','加载存档',manual))+
- '<div class="section-heading"><h3>新局</h3><span>重开前有二次确认</span></div><div class="settings-restart"><div><strong>重新开始</strong><p>将天下恢复至开局状态。若无法保留当前局备档，则不执行重开。</p></div><button class="settings-danger" data-settings-act="restart">重新开始</button></div>'+
+ '<div class="section-heading"><h3>新局</h3><span>重开前有二次确认</span></div><div class="settings-restart"><div><strong>重新开始</strong><p>将天下恢复至开局状态。优先使用大容量本地数据库备档；旧手动档不会被删除。</p></div><button class="settings-danger" data-settings-act="restart">重新开始</button></div>'+(settingsNotice?.status==='backup_required'?'<div class="settings-feedback failure"><button data-settings-act="external-restart">已备份后重开</button><button data-settings-act="export">导出 JSON</button></div>':'')+
  '<div class="section-heading"><h3>恢复备档</h3><span>自动与重开前档案</span></div>'+
  card('自动存档','时','正常操作及年度结算自动保存。手动保存不会覆盖此槽。',auto,loadButton('auto','恢复自动档',auto))+
  card('重开前备档','备','重新开始时，旧局会先保存在此；且不会删除手动档。',backup,loadButton('backup','恢复旧局',backup))+
  '<div class="section-heading"><h3>文件存档</h3><span>可跨电脑迁移 · JSON</span></div><div class="settings-file-card"><div><strong>导出与导入</strong><p>把完整存档保存为 JSON 文件，或加载此前导出的档案。</p></div><div class="settings-actions"><button data-settings-act="export">导出 JSON</button><button data-settings-act="import">导入 JSON</button><input id="settings-import" type="file" accept=".json,application/json" hidden></div></div>'+
  '</div></div>';
- const run=fn=>{try{settingsNotice=fn();}catch(e){settingsNotice={ok:false,status:'error',message:'操作失败：'+e.message};}showSettings();};
+ const run=async fn=>{el.querySelectorAll('[data-settings-act]').forEach(b=>b.disabled=true);const fb=document.getElementById('settings-feedback');if(fb)fb.textContent='正在安全读写存档…';try{settingsNotice=await fn();}catch(e){settingsNotice={ok:false,status:'error',message:'操作失败：'+e.message};}await showSettings();};
  el.querySelectorAll('[data-settings-act]').forEach(b=>b.onclick=()=>{
   const act=b.dataset.settingsAct;
   if(act==='back'){settingsNotice=null;showEmpire();return;}
   if(act==='export'){exportGame();return;}
   if(act==='import'){document.getElementById('settings-import').click();return;}
-  const f={save:ctl.saveManual,load:ctl.loadManual,auto:()=>ctl.loadAuto(SAVE_KEY),backup:ctl.restoreBackup,restart:ctl.restart}[act];if(f)run(f);
+  const f={save:ctl.saveManual,load:ctl.loadManual,auto:()=>ctl.loadAuto(SAVE_KEY),backup:ctl.restoreBackup,restart:ctl.restart,'external-restart':ctl.restartWithExternalBackup}[act];if(f)run(f);
  });
  document.getElementById('settings-import').onchange=async e=>{
   const file=e.target.files?.[0];if(!file)return;
