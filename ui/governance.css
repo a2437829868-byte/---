@@ -1,0 +1,40 @@
+#directory{width:min(650px,96%);left:2%;z-index:3}
+#regions{overflow:auto}
+#regions button,.countyList button{border:0;padding:2px 0;color:#8d351e;font:bold 15px KaiTi}
+#regions button:hover,.countyList button:hover{background:transparent;text-decoration:underline}
+#regions td,#regions th{padding:9px 12px}
+#info:has(.gov){width:min(566px,96%);z-index:3}
+#info:has(.gov) #detail{padding:0}
+.gov{padding:0 18px 0;background:linear-gradient(115deg,#faf3df,#efe1bf);font-size:13px;line-height:1.5}
+.crumb,.finish,.forecast{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;color:#795332}
+.gov button,.gov select{padding:5px 10px;font-size:14px}
+.gov select{background:#fff9e9;color:#453821}
+.ledgerStats{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(105deg,#193c3a,#315551);color:#e4c68d;padding:12px 0;border-radius:4px}
+.ledgerStats div{padding-left:16px;border-left:1px solid #bfa27159;font:14px KaiTi}
+.ledgerStats b{display:block;color:#fff3cf;font:23px Georgia;margin-top:3px}
+.gov h3{font-size:18px;border-left:4px solid #963f28;padding-left:9px;margin:13px 0 7px}
+.gov small,.caption,.gov details,.gov p{color:#735b3d;font:12px/1.65 "Microsoft YaHei",sans-serif;margin:5px 0}
+.gov summary{cursor:pointer;color:#72502d}
+.gov th,.gov td{padding:7px 5px;text-align:right}
+.gov th:first-child,.gov td:first-child{text-align:left}
+.gov th{position:static;background:#dfd1ae}
+.account{margin-top:10px;font-variant-numeric:tabular-nums}
+.gain{color:#186052}.loss,.alert{color:#a13521}
+.council>div{display:grid;grid-template-columns:1.1fr .85fr 1fr 1.35fr 1fr;align-items:center;border-bottom:1px solid #d6c5a2;padding:2px 3px}
+.council a{font-weight:bold}.council .tag{display:none}.council b{text-align:right;font-weight:400}
+.audit,.forecast,.alert{background:#e4d6b4;padding:9px 12px;margin-top:10px;border-radius:3px}
+.audit p{margin:4px 0 0}.alert{background:#efd4b9}
+.policies{display:grid;grid-template-columns:48px repeat(3,1fr);align-items:center;gap:6px;margin:7px 0}
+.finish{position:sticky;bottom:0;border-top:1px solid #bfa67c;background:#f6ebd0;margin-top:12px}
+.finish button{background:#8d351e;color:#fff2cb;padding:9px 16px;white-space:nowrap}
+.finish button:hover{background:#692818}
+@media(min-width:851px){main:has(.gov):has(#info:not([hidden])) #zoom{right:595px}}
+@media(max-width:610px){
+ .gov{padding:0 8px;font-size:12px}.gov table,#regions table{font-size:11px}
+ .gov td,.gov th,#regions td,#regions th{padding:7px 2px}
+ .ledgerStats b{font-size:17px}.ledgerStats div{padding-left:7px}
+ .gov button,.gov select,#regions button{padding:4px;font-size:13px}
+ .countyList button{padding:0}.gov small{font-size:10px}
+ .council>div{grid-template-columns:1.25fr .8fr .95fr 1.25fr 1fr}
+ #regions th:nth-child(2),#regions td:nth-child(2){display:none}
+}

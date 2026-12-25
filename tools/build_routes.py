@@ -148,6 +148,14 @@ def solve(a,b):
     cv2.polylines(used,[np.rint(np.array(path.coords)+120).astype(np.int32)],False,2,4)
     return path
 
+# Only these strategic crossings have ferry garrisons. Minor crossings
+# remain part of the road and cannot be individually closed.
+ferries = {
+    (28,31): ('大河','蒲津渡'), (147,95): ('大河','风陵渡'),
+    (74,100): ('大河','孟津渡'), (91,74): ('大河','白马津'),
+    (117,120): ('大江','沙市渡'), (128,118): ('大江','城陵矶渡'),
+    (132,131): ('大江','采石渡'), (140,131): ('大江','瓜洲渡')
+}
 result={'exclude':exclude,'paths':[],'posts':[]}
 for group in ['trunks','branches']:
     for chain in model[group]:
@@ -159,7 +167,8 @@ for group in ['trunks','branches']:
                 if meet.is_empty:continue
                 for pt in getattr(meet,'geoms',[meet]):
                     assert pt.geom_type=='Point'
-                    cuts.append((path.project(pt),rivername,pt))
+                    if rivername in ('泾水','汾水','渭水','济水','泗水') or ferries.get((a,b),(None,))[0]==rivername:
+                        cuts.append((path.project(pt),rivername,pt))
             if path.length>math.dist(xy[a],xy[b])*2:print("detour",a,b,round(path.length))
             prev=a
             last=0
@@ -171,6 +180,8 @@ for group in ['trunks','branches']:
                     if any(site[0]==label for site in result['posts']):label=sites[b][0].removesuffix('郡')+name+kind
                     if any(site[0]==label for site in result['posts']):
                         label=sites[a][0].removesuffix('郡')+'至'+sites[b][0].removesuffix('郡')+kind
+                    if kind=='渡':
+                        label=ferries[a,b][1]
                     nxt=len(sites)+len(result['posts'])
                     result['posts'].append([label,pt.x,pt.y,name,kind,a,b])
                 piece=substring(path,last,stop)
@@ -180,7 +191,9 @@ for a,b,_,line in result['paths']:
     path=LineString(line)
     assert not path.intersects(mountains) and not path.intersects(lakes)
     assert path.difference(realm).length<.002
-    assert path.intersection(water).difference(Point(line[0]).buffer(.02).union(Point(line[-1]).buffer(.02))).is_empty
+assert {p[0] for p in result['posts'] if p[4]=='渡'}=={v[1] for v in ferries.values()}
+for label,x,y,rivername,*_ in result['posts']:
+    assert any(n==rivername and stream.distance(Point(x,y))<.01 for n,stream in rivers),label
 print(len(result['paths']),'segments',len(result['posts']),'crossings')
 assert len(set(p[0] for p in result['posts']))==len(result['posts'])
 for i,site in enumerate(result['posts']):

@@ -46,6 +46,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 #planner .trip{margin:4px 0}#posts{width:100%}#detail{overflow:auto}
 @media(max-width:850px){main:has(#info:not([hidden])) #planner{display:none}#info{z-index:3}}
 </style>
+<link rel="stylesheet" href="governance.css">
 <header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button></nav></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -60,7 +61,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼、舟船或桥梁查看驻防</small></div>
 <div id="legend" class="float"><b>十三州舆图</b><br>★ 长安　● 郡治<br>滚轮缩放 · 拖动平移</div>
 <div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" title="全图复位" aria-label="全图复位">⌖</button></div>
-<aside hidden id="directory"><div class="row"><h2>十三州</h2><button data-close>×</button></div></aside>
+<aside hidden id="directory"><div class="row"><h2>十三州 · 年度收支</h2><button data-close>×</button></div><div id="regions"></div></aside>
 <aside hidden id="info"><div class="row"><h2 id="detailTitle"></h2><button data-close>×</button></div><div id="detail"></div></aside>
 <div class="panel" hidden id="roster">
     <div class="row"><h2>官员名录 · <span id="total"></span></h2><button data-close>×</button></div>
@@ -89,10 +90,20 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 </main>
 <script src="map-data.js"></script>
 <script src="atlas.js"></script>
+<script src="treasury.js"></script>
+<script src="governance.js"></script>
+<script src="coast.js"></script>
 <script src="routes.js"></script>
 <script>
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
 const T = window.ATLAS;
+// The western approach to Fengling runs through Tong Pass from Huayin.
+function ferryBanks(i){
+ return sites[i].slice(5).map(n=>n===147?21:n);
+}
+const ledger=makeTreasury(W,CM,A,BY,key=>[...blocked].filter(i=>
+ sites[i][4]==='渡' && ferryBanks(i).some(n=>points[n]?.key===key)
+).map(i=>sites[i][0]));
 const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
@@ -112,33 +123,29 @@ function el(tag,attrs,parent=svg){
 const px=([x,y])=>[(x-94)*38,(43-y)*42];
 
 // Shared boundaries in projected atlas coordinates. Adjacent provinces traverse the same line in opposite directions.
-const nodes={X:[40,50],Y:[1041,78],Z:[1152,239],A:[367,158],B:[463,166],C:[749,96],D:[948,161],E:[960,247],F:[1000,326],G:[1015,431],H:[768,665],I:[484,676],J:[290,299],K:[510,314],L:[412,351],M:[646,316],N:[702,318],O:[878,337],P:[824,396],Q:[578,443],R:[714,514],S:[822,467],U:[542,447],V:[329,344]};
+const nodes={X:[40,50],...coastNodes,A:[367,158],B:[463,166],C:[749,96],J:[290,299],K:[510,314],L:[412,351],M:[646,316],N:[702,318],O:[878,337],P:[824,396],Q:[578,443],R:[714,514],S:[822,467],U:[542,447],V:[329,344]};
 const lines={
  AB:[382,198,409,191,432,211,452,194],
  BC:[487,136,509,92,546,84,563,53,602,49,648,11,663,32,714,22,722,66],
- CY:[782,61,803,10,835,18,875,-17,884,-55,923,-43,969,-89,1002,-68,982,-3,1026,9,1014,46],YD:[1078,99,1118,85,1102,120,1076,141,1054,155,1028,189,1005,198,1012,172,1013,151,1003,138,993,143,982,132,965,131],
- DE:[946,185,952,193,937,206,946,219,956,223],
- EZ:[967,259,988,267,1007,255,1015,234,1038,216,1048,219,1053,227,1068,223,1080,227,1093,221,1103,230,1125,224,1136,236],ZF:[1149,247,1136,250,1132,262,1116,267,1106,260,1091,277,1075,283,1058,300,1047,298,1033,309,1025,301,1030,293,1019,295,1018,305],
- FG:[991,337,1037,357,1055,390,1045,401,1054,423],
- GH:[1036,448,1010,469,1009,488,979,497,1003,505,1019,500,1013,526,992,543,1000,561,966,577,974,586,953,602,957,621,930,629,922,651,890,657,866,682,859,667,844,669,835,690,805,697,789,715,783,692],
- HI:[752,670,732,698,708,687,687,708,669,703,663,735,648,759,636,745,641,720,616,696,578,699,558,678,536,686,526,704,505,714],
- IV:[453,672,423,645,391,654,358,641,337,669,297,714,266,702,254,671,208,686,215,646,179,626,195,578,168,540,206,521,220,482,208,453,246,427,237,390,273,382,280,359],
+ CY:[782,61,803,10,835,18,875,-17,884,-55,923,-43,969,-89,1002,-68,982,-3,1026,9,1053,24,1088,5,1130,26,1185,20,1201,60],
+ ...coastEdges,
+ IV:[430,667,423,645,391,654,358,641,337,669,297,714,266,702,254,671,208,686,215,646,179,626,195,578,168,540,206,521,220,482,208,453,246,427,237,390,273,382,280,359],
  VJ:[316,322,301,317],
  JX:[254,250,231,271,185,242,167,216,176,195,149,174,136,148,98,132,65,108,29,111,9,71],XA:[62,9,136,34,172,74,213,69,232,109,277,101,303,133,330,123],
  AJ:[355,179,310,202,324,235,287,260],
  BK:[474,210,458,226,492,258,514,289],
- CD:[772,119,803,123,837,146,858,131,894,161,924,168],
+ CD:[772,119,803,123,837,146,858,131,894,161,924,157],
  CM:[749,137,726,170,734,212,719,239,705,271,667,284],
  DO:[918,189,910,223,905,258,870,274,882,293,875,309,879,326],
  OP:[876,351,858,361,837,367],
- OF:[898,340,919,331,944,320,976,335],
+ OF:[898,340,919,331,944,320,976,320],
  ON:[873,319,836,305,804,309,773,321,747,309],
  NM:[673,331],
  NP:[739,349,749,391,790,397],
  PS:[828,414,810,445],
- SG:[870,448,911,438,963,441,987,421],
+ SG:[870,448,911,438,963,441,987,421,1030,414],
  SR:[776,485,748,477],
- RH:[752,532,761,570,786,591,761,621],
+ RH:[752,532,761,570,770,590,749,627],
  RQ:[665,496,632,468,602,471],
  QU:[],
  UI:[515,474,501,509,514,540,484,581,497,622],
@@ -170,7 +177,7 @@ for(const [id,flat] of Object.entries(lines)){
  const a=[nodes[id[0]]];
  for(let j=0;j<flat.length;j+=2)a.push(flat.slice(j,j+2));
  a.push(nodes[id[1]]);
- state=878+id.charCodeAt(0)*131+id.charCodeAt(1);edges[id]=edge(a,"XABCYDEZFGHIVJX".includes(id) ? .155 : .095);
+ state=878+id.charCodeAt(0)*131+id.charCodeAt(1);edges[id]=coastEdges[id]?a:edge(a,"XABCYDEZFGHIVJX".includes(id) ? .155 : .095);
  edges[id[1]+id[0]]=edges[id].slice().reverse();
 }
 function chain(ids){
@@ -183,18 +190,11 @@ const regions=Object.fromEntries(provinceOrder.map((n,i)=>[n,chain(rings[i]+ring
 const outline=pts=>'M'+pts.join('L');
 const coast=outline(realm)+'Z';
 const seaEdge=chain('YDEZFGHI');
-const north=edge([[1350,-320],[1250,-180],[1210,-92],[1175,-52],[1192,-7],[1144,10],[1110,-3],[1085,39],[1051,42],nodes.Y]);
+const north=edge([[1460,-200],[1370,-26],[1348,40],[1292,65],[1270,128],nodes.Y]);
 const south=edge([nodes.I,[463,732],[379,759],[364,819],[301,862],[325,943],[277,1020],[238,1120]]);
 const shore=outline([...north,...seaEdge.slice(1),...south.slice(1)]);
 const mainland=shore+'L-6000 6000V-6000H4600Z';
-const islands=[[1100,342,11,18],[1124,363,5,7],[1076,386,4,8],[1073,511,6,10],[1059,538,9,13],[1075,613,21,47],[1054,662,7,9],[813,763,39,21],[846,742,6,7],[1024,205,3,4],[1032,199,2,3],[1408,305,7,11],[1240,414,26,72],[1260,322,12,20]];
-const islandPaths=islands.map(([x,y,w,h])=>{
- const ring=Array.from({length:18},(_,i)=>{
-  const a=i*Math.PI/9,r=.7+random()*.55;
-  return [x+w*r*Math.cos(a)-.32*h*Math.sin(a),y+h*r*Math.sin(a)];
- });
- return outline(edge([...ring,ring[0]]))+'Z';
-}).join('');
+const islandPaths=coastIslands.map(ring=>outline(ring)+'Z').join('');
 const world=mainland+islandPaths;
 for(const [width,color] of [[20,'#ffffff1f'],[10,'#bcd8c580'],[4,'#254e4b'],[2,'#f4dda6']])
  el('path',{d:world,fill:'#a79d75',stroke:color,'stroke-width':width,'stroke-linejoin':'round'});
@@ -334,19 +334,19 @@ const channels=[
  [1.4,'M262 234 C281 231 267 251 294 249 S310 276 332 273 Q341 269 352 289 T382 297'],
  [2.4,'M382 297 C414 309 403 266 425 266 S443 218 470 222 C494 223 472 192 502 187 S499 143 519 141 C535 131 525 114 546 115 S566 122 594 110 Q613 104 627 127 C641 136 616 151 630 170'],
  [3.3,'M630 170 C649 199 621 213 632 237 S617 268 622 284 Q614 304 620 319 C621 337 607 355 622 364 Q637 365 652 357 C677 349 677 370 700 356 S733 363 750 345'],
- [4.1,'M750 345 C762 334 747 325 769 321 Q789 310 802 306 C818 304 811 288 829 287 S840 267 858 270 Q874 269 880 251 T903 242 Q911 241 915 230 L950 213'],
- [1.6,'M877 259 Q894 255 902 259 T932 235 M903 242 Q914 251 936 244'],
+ [4.1,'M750 345 C762 334 747 325 769 321 Q789 310 802 306 C818 304 811 288 829 287 S840 267 858 270 Q874 269 880 251 T903 242 Q911 241 915 230 L982 193'],
+ [1.6,'M877 259 Q894 255 902 259 T998 205 M903 242 Q914 251 936 244'],
  [1.7,'M365 328 C397 314 402 340 431 340 S470 358 497 361 Q514 366 540 370 C576 382 593 355 622 364'],
  [1.3,'M448 250 Q442 261 457 273 C463 288 452 295 475 313 S487 345 510 364 M674 150 C665 176 690 188 678 208 S687 244 670 266 S676 303 652 317 Q629 329 622 340'],
  [1.3,'M249 474 C271 493 261 528 282 539 S271 574 295 579 S292 603 321 595 C337 590 329 564 354 567'],
  [2.6,'M354 567 C379 590 376 559 402 564 S423 535 443 549 S469 534 488 546 Q498 557 514 550 C529 543 535 566 555 554 S576 568 595 562'],
  [3.6,'M595 562 C616 546 623 573 612 583 C600 597 630 600 636 589 S656 603 672 587 Q674 576 691 572 C708 570 690 550 717 546 Q739 537 750 553 S771 536 788 536 Q808 538 820 520'],
- [4.8,'M820 520 C839 505 851 532 867 516 Q876 504 887 504 C901 501 902 475 921 481 S943 475 958 484 Q974 494 994 476 L1036 466'],
- [2.3,'M958 484 C975 471 975 462 992 466 L1028 450 M994 476 Q1008 481 1029 485'],
+ [4.8,'M820 520 C839 505 851 532 867 516 Q876 504 887 504 C901 501 902 475 921 481 S943 475 958 484 Q974 494 994 476 L1074 460'],
+ [2.3,'M958 484 C975 471 975 462 992 466 L1036 448 M994 476 Q1008 481 1029 485'],
  [1.8,'M358 395 Q390 389 407 407 T448 421 C474 435 499 417 524 447 C545 471 573 456 601 477 S626 505 654 509 Q673 508 687 529 T717 546'],
- [1.5,'M330 440 C315 469 349 457 340 493 Q331 525 354 567 M460 474 C478 500 456 520 443 549 M739 667 Q710 634 692 638 T672 587 M810 642 C844 618 812 592 823 566 T820 520'],
- [1.9,'M641 427 Q662 419 679 432 T721 429 C754 416 764 439 786 429 S815 448 838 434 Q867 424 893 437 T941 416 C966 398 986 422 1017 405 L1052 392'],
- [1.2,'M749 367 Q746 392 766 399 T786 429 M865 366 Q884 380 894 366 T924 344 L1006 328']
+ [1.5,'M330 440 C315 469 349 457 340 493 Q331 525 354 567 M460 474 C478 500 456 520 443 549 M719 657 Q710 634 692 638 T672 587 M810 642 C844 618 812 592 823 566 T820 520'],
+ [1.9,'M641 427 Q662 419 679 432 T721 429 C754 416 764 439 786 429 S815 448 838 434 Q867 424 893 437 T941 416 C966 398 986 422 1017 405 L1058 392'],
+ [1.2,'M749 367 Q746 392 766 399 T786 429 M865 366 Q884 380 894 366 T924 344 L1015 328']
 ];
 // Small asymmetric bends between fixed tributary junctions.
 function meander(d){
@@ -394,15 +394,15 @@ const seats={
  雍州:[[409,306],[371,279],[476,289],[391,226],[433,227],[442,259],[341,311],[366,315],[451,309]],
  直隶:[[545,389],[590,335],[474,363],[527,349],[606,354],[510,383],[574,339],[570,402]],
  并州:[[661,224],[684,263],[654,172],[590,282],[607,82],[695,138],[653,299],[650,260]],
- 幽州:[[846,107],[805,91],[869,54],[909,83],[882,95],[1008,123],[1070,130],[956,-16],[945,125]],
+ 幽州:[[846,107],[805,91],[869,54],[909,83],[882,95],[1073,56],[1165,94],[956,-16],[945,105]],
  冀州:[[818,276],[808,228],[746,264],[825,167],[870,196],[856,248],[870,226],[782,254],[901,222],[759,286],[760,171],[792,154],[779,294],[758,213]],
- 青州:[[975,285],[1034,277],[1077,255],[1053,284],[1008,305],[912,299],[954,259],[998,279],[1007,296],[937,314],[1110,245]],
+ 青州:[[975,285],[1027,279],[1077,255],[1044,272],[1008,305],[912,299],[954,259],[998,279],[1007,296],[937,314],[1110,239]],
  兖州:[[739,338],[800,367],[759,353],[770,331],[820,326],[825,357],[805,386],[726,327],[795,334],[857,345],[779,377],[756,377]],
  徐州:[[878,376],[1026,384],[898,400],[968,396],[855,419],[856,382],[936,418],[994,371],[932,371],[910,349]],
  豫州:[[693,399],[703,441],[714,366],[727,394],[768,418],[740,414],[658,378],[646,418],[779,436],[689,481],[766,459],[682,380],[656,451],[729,464],[621,410]],
  益州:[[381,524],[372,494],[360,589],[416,579],[438,431],[409,477],[449,513],[483,535],[395,578],[289,462],[282,617],[304,541]],
- 荆州:[[590,456],[583,538],[733,561],[694,608],[553,576],[595,649],[681,681],[625,510],[555,490],[637,568],[638,631],[539,536],[661,547]],
- 扬州:[[970,495],[971,526],[921,486],[785,517],[824,472],[790,605],[850,620],[850,559],[890,543],[795,654],[941,495],[950,462],[957,565],[920,580]]
+ 荆州:[[590,456],[583,538],[733,561],[694,608],[553,576],[595,649],[668,665],[625,510],[555,490],[637,568],[638,631],[539,536],[661,547]],
+ 扬州:[[970,495],[971,526],[921,486],[785,517],[824,472],[790,605],[850,620],[850,559],[890,543],[795,654],[941,495],[950,462],[960,560],[920,580]]
 };
 const provinces={},points=[],labels=el('g',{'pointer-events':'none'});
 for(const name of provinceOrder){
@@ -418,7 +418,7 @@ for(const p of points){
 }
 const gates=[
  ['萧关',510,314,'北通安定、陇右'],['大散关',470,403,'西接蜀道，南下汉中'],['武关',578,443,'东南出商洛，通南阳'],['潼关',633,356,'东出河渭，通中原'],
- ['剑门关',421,458,'蜀道北段'],['井陉关',734,212,'太行东麓'],['雁门关',643,145,'并州北道'],['玉门关',64,65,'河西西口 · 西行商道的边境终点，封关只影响进出此关的路线'],['夔门',514,540,'巴蜀东口'],['榆关',979,116,'辽西走廊']
+ ['剑门关',421,458,'蜀道北段'],['井陉关',734,212,'太行东麓'],['雁门关',643,145,'并州北道'],['玉门关',64,65,'河西西口 · 西行商道的边境终点，封关只影响进出此关的路线'],['夔门',514,540,'巴蜀东口'],['榆关',1006,102,'辽西走廊']
 ];
 // Indices 0–142 are county seats in provinceOrder, followed by the capital, gates and frontier posts.
 const trunks=[
@@ -538,10 +538,7 @@ function toggleGate(i){
  traceRoute();syncPosts();if($("controlPost")&&!$("info").hidden)showPost(focusedPost);else render();
 }
 function military(s){
- return '<div class="garrison"><div>驻防主将 · '+s.office+'　'+personLink(s)+'</div><strong>'+fmt(s.troops)+' 兵　'+fmt(s.horses)+' 匹战马</strong></div>';
-}
-function officers(staff){
- return '<div class="kv">'+Object.values(staff).filter(o=>o?.actor&&!o.troops&&o.office!=='州牧').map(o=>'<span>'+o.office+'　'+personLink(o)+'</span>').join('')+'</div>';
+ return '<div class="garrison"><div>驻防主将 · '+s.office+' · '+D.catalog.find(o=>o.name===s.office).grade+'　'+personLink(s)+'</div><strong>'+fmt(s.troops)+' 兵　'+fmt(s.horses)+' 匹战马</strong></div>';
 }
 let focusedPost=null;
 function postType(i){return i<154?'关隘':sites[i][4]==='桥'?'桥梁':'渡口'}
@@ -554,12 +551,13 @@ function showPost(i,locate=false){
  const [name,x,y,note]=sites[i],sentry=A.posts[name];
  if(locate){
   k=Math.max(k,3.3);
-  const scale=Math.min(svg.clientWidth/1340,svg.clientHeight/924)*k;
+  const scale=Math.min(svg.clientWidth/1390,svg.clientHeight/966)*k;
   cx=x+(svg.clientWidth>850?205/scale:0);cy=y;
  }
+ const banks=sites[i][4]==='渡'?ferryBanks(i).filter(n=>points[n]).map(n=>sites[n][0]):[];
  openPanel('info');
  $('detailTitle').textContent=postType(i)+' · '+name;
- $('detail').innerHTML='<h3>'+(blocked.has(i)?'已封锁':'准许通行')+'</h3><p>'+esc(note)+'</p>'+military(sentry)+
+ $('detail').innerHTML='<h3>'+(blocked.has(i)?'已封锁':'准许通行')+'</h3><p>'+esc(note)+'</p>'+(banks.length?'<div class="alert">封渡将使'+banks.join('、')+'的钱税收入各减少 15%，多渡累计至 30%。</div>':'')+military(sentry)+
  '<div class="kv">相邻道路　'+links[i].map(([n])=>sites[n][0]).join('、')+'</div>'+
  '<button id="controlPost" class="on">'+(blocked.has(i)?'恢复通行':'封锁此处')+'</button>　<button id="locatePost">定位</button>'+
  '<p id="statusRoute"></p>'+personCard(BY[sentry.actor]);
@@ -576,22 +574,23 @@ function drawForts(label){
  const order=sites.map((_,i)=>i).slice(144).sort((a,b)=>(+route.includes(a))-(+route.includes(b)));
  for(const i of order){
   const [name,x,y]=sites[i],gate=i<154,bridge=sites[i][4]==='桥',hot=route.includes(i)||blocked.has(i)||i===focusedPost;
-  const size=gate?1:(k<1.7&&!hot ? .68 : .92);
+  const size=gate||!bridge?1:(k<1.7&&!hot ? .68 : .92);
   const g=el('g',{'data-gate':i,transform:'translate('+x+' '+y+') scale('+size/s+')',style:'cursor:pointer'},forts);
   el('title',{},g).textContent=name+' · '+A.posts[name].name+' · '+(blocked.has(i)?'封锁':'通行');
   el('circle',{r:10,fill:'transparent'},g);
   const symbol=gate?'M-8 7V-3H-5V-7H5V-3H8V7H3V1H-3V7Z':bridge?'M-9 5V-4H9V5H5A5 5 0 0 0 -5 5Z':'M-10 1H10L6 7H-6Z M-1 0V-10L7 -1Z';
   el('path',{d:symbol,stroke:'#fff1cb','stroke-width':1.4,fill:blocked.has(i)?'#555':gate?(i<=147?'#992713':'#263c36'):bridge?'#80461d':'#125577'},g);
   if(blocked.has(i))el('path',{d:'M-8 -8L8 8M8 -8L-8 8',stroke:'#ce220e','stroke-width':3},g);
-  if(gate&&(k>1.5||svg.clientWidth>800)||!gate&&(k>=3||hot&&k>1.6)){
-   const above=i!==145&&i!==146&&i!==148&&i!==152;
-   label(x,y+(above?-18:18)/s,name,gate?15:12,gate?'#832c14':'#154654',false);
+  if((gate||!bridge)&&(k>1.5||svg.clientWidth>800)||!gate&&(k>=3||hot&&k>1.6)){
+   const above=gate?i!==145&&i!==146&&i!==148&&i!==152:false;
+   const color=gate?'#832c14':'#154654';
+   if(!label(x,y+(above?-18:18)/s,name,gate?15:13,color)&&!bridge)label(x,y+(above?18:-18)/s,name,13,color);
   }
  }
 }
 
 svg.append(labels);
-let currentProvince='直隶',selected=null,mode='auto',k=1,cx=583,cy=325,s=1;
+let currentProvince='直隶',selected=null,mode='auto',k=1,cx=610,cy=360,s=1;
 function setActiveProvince(name){
  currentProvince=name;openPanel('info');
  for(const [n,p] of Object.entries(provinces))p.classList.toggle('active',name===n);
@@ -603,7 +602,7 @@ function setActiveCmd(key){
  const w=svg.clientWidth,h=svg.clientHeight;
  if(w>850){
   const x=(u-cx)*s+w/2;
-  if(x>w-550||x<75)cx=u+225/s;
+  if(x>w-610||x<75)cx=u+290/s;
   if(Math.abs(v-cy)*s>h/2-80)cy=v;
  }
  for(const p of points)p.dot.classList.toggle('active',key===p.key);
@@ -611,7 +610,7 @@ function setActiveCmd(key){
 }
 function render(){
  const w=svg.clientWidth,h=svg.clientHeight;
- s=Math.min(w/1340,h/924)*k;
+ s=Math.min(w/1390,h/966)*k;
  svg.setAttribute('viewBox',[cx-w/2/s,cy-h/2/s,w/s,h/s].join(' '));
  $('ratio').textContent=Math.round(k*100)+'%';
  const names=mode==='all'||(mode==='auto'&&k>=1.65);
@@ -633,7 +632,7 @@ function render(){
  const small=w<630;
  if(showRoads&&!small&&!names)label(-47,42,'西行商道',13,'#604521');
  if(!small&&!names){
-  for(const [x,y,title] of [[417,39,'北  原'],[47,356,'西  陲'],[105,683,'西  南'],[1140,442,'东  海'],[718,766,'南  海']]){
+  for(const [x,y,title] of [[417,39,'北  原'],[47,356,'西  陲'],[105,683,'西  南'],[1140,442,'东  海'],[720,740,'南  海']]){
    if(label(x,y,title,17,'#fff0c4'))labels.lastChild.style.stroke='#29483b88';
   }
  }
@@ -662,43 +661,23 @@ function render(){
  }
 }
 function openPanel(id){
+ if(id==='directory')directory();
  if(id!=='info')focusedPost=null;
  document.querySelectorAll('aside,.panel').forEach(n=>{n.hidden=n.id!==id;if(!n.hidden)n.scrollTop=0});
  document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n.dataset.open===id));
 }
-for(const p of W.provinces){
- const b=document.createElement('button');b.dataset.name=p.name;b.innerHTML=p.name+'<small>'+p.commanderies+' 郡</small>';
- b.onclick=()=>showProvince(p.name);$('directory').append(b);
-}
+$('regions').onclick=e=>{
+ const row=e.target.closest('[data-name]');
+ if(row)showProvince(row.dataset.name);
+};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(null)});
-function showProvince(name) {
-  setActiveProvince(name); setActiveCmd(null);
-  const p = W.provinces.find(x => x.name === name), g = A.provinces[name]['州牧'];
-  const rows = Object.entries(CM).filter(([k]) => k.startsWith(name + '/')).map(([k, r]) => {
-    const h = A.commanderies[k];
-    return `<tr class="click" data-area="${k}"><td>${esc(r.name)}</td><td class="num">${fmt(Number(r.population))}</td><td>${personLink(h)}</td><td class="num">${h.admin} ${bar(h.admin)}</td></tr>`;
-  }).join('');
-  document.getElementById('detailTitle').textContent = name + ' · 州牧与辖郡';
-  document.getElementById('detail').innerHTML =
-    `<h3>${name}（${p.commanderies} 郡）</h3>
-     <div class="kv"><span>地理：${esc(p.region)}</span><span>人口：<b>${fmt(p.population)}</b></span><span>州牧：${personLink(g)}（行政 ${g.admin}）</span></div>
-     ${military(A.provinces[name]["州司马"])}${officers(A.provinces[name])}<table><thead><tr><th>郡名</th><th class="num">人口</th><th>郡守</th><th class="num">行政能力</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-function showCommandery(key) {
-  const r = CM[key], h = A.commanderies[key], p = BY[h.actor];
-  currentProvince = key.split('/')[0];
-  setActiveProvince(currentProvince); setActiveCmd(key);
-  document.getElementById('detailTitle').textContent = r.name + ' · 郡府与守军';
-  document.getElementById('detail').innerHTML =
-    `<h3>${esc(r.name)}（${key}）</h3>
-     <div class="kv"><span>所属州：<b>${currentProvince}</b></span><span>人口：<b>${fmt(Number(r.population))}</b></span><span>地理：${esc(r.geography)}</span><span>郡守：<b>${esc(h.name)}</b>（${h.actor}）</span></div>
-     ${military(A.staff[key]["郡尉"])}${officers(A.staff[key])}${personCard(p)}<button id="up">返回${currentProvince}</button>`; $("up").onclick=()=>showProvince(currentProvince);
-}
 function personCard(p) {
+  const rank=D.catalog.find(o=>o.name===p.office)?.grade||'';
+
   const dims = Object.entries(p.dims).map(([k, v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
-  return `<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>籍贯：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')}</span></span><span>辖区：${esc(CM[p.area]?.name || p.area || '—')}</span></div>
+  return `${p.historical?'<p>历史名将 · 跨朝代架空任命，属性为游戏设定</p>':''}<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>籍贯：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')} ${rank}</span></span><span>辖区：${esc(CM[p.area]?.name || p.area || '—')}</span></div>
     <div class="kv"><span>行政能力：<b>${p.admin} / 100</b></span><span>预期寿命：<b>${p.life_expectancy} 岁</b></span><span>余寿估计：<b>${p.remaining_years} 岁</b></span></div>
     ${p.troops?"<p>统兵 "+fmt(p.troops)+" 人　战马 "+fmt(p.horses)+" 匹</p>":""}<div class="dims">${dims}</div>`;
 }
@@ -748,7 +727,7 @@ $('q').oninput=$('f').onchange=renderPeople;
 function zoom(f,x=0,y=0){
  const next=Math.max(1,Math.min(9,k*f));
  cx+=x/s*(1-k/next);cy+=y/s*(1-k/next);k=next;
- if(k===1){cx=583;cy=325}
+ if(k===1){cx=610;cy=360}
  render();
 }
 $('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);

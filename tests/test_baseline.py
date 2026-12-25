@@ -20,7 +20,7 @@ class BaselineTest(unittest.TestCase):
 
     def test_people_and_six_dims(self):
         s = self.store
-        self.assertEqual(len(s.people), 789 + len(s.appointments["posts"]))
+        self.assertEqual(len(s.people), 22 + 13*5 + 143*3 + len(s.appointments["posts"]))
         self.assertEqual(len(s.by_name), len(s.people))
         for p in s.people:
             self.assertEqual(set(p["dims"]), set(rules.SIX_DIMS))
@@ -82,6 +82,15 @@ class BaselineTest(unittest.TestCase):
                     reached.add(y)
                     queue.append(y)
             self.assertEqual(reached & set(range(143)),set(range(17,25)) if mask==15 else set(range(143)))
+
+    def test_local_offices(self):
+        from core.staff import FERRY_COMMANDERS
+        a=self.store.appointments
+        grades={o['name']:o['grade'] for o in self.store.catalog}
+        self.assertEqual(grades['关将'],grades['渡将'])
+        self.assertEqual({k:v['name'] for k,v in a['posts'].items() if v['office']=='渡将'}, FERRY_COMMANDERS)
+        self.assertTrue(all('州监察使' in p for p in a['provinces'].values()))
+        self.assertTrue(all(set(s)=={'郡丞','郡尉'} for s in a['staff'].values()))
 
     def test_office_catalog(self):
         catalog = self.store.catalog

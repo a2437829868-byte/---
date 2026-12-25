@@ -64,7 +64,7 @@ class Store:
             p=self.by_id[seat["actor"]]
             if any(p[k]!=seat[k] for k in ("name","office","area")):
                 raise ValueError("任官数据不一致")
-            if seat["office"] in ("州司马","郡尉","关将","桥尉","渡尉") and not 0<seat["horses"]<=seat["troops"]:
+            if seat["office"] in ("州司马","郡尉","关将","桥尉","渡将") and not 0<seat["horses"]<=seat["troops"]:
                 raise ValueError("驻军数据不符")
         if any(o["level"] in ("县", "乡") for o in self.catalog):
             raise ValueError("官制目录不得含县乡层级")

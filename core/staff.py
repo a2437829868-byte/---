@@ -7,11 +7,18 @@ from . import rules
 ROOT = Path(__file__).resolve().parents[1]
 GATES = ['萧关','大散关','武关','潼关','剑门关','井陉关','雁门关','玉门关','夔门','榆关']
 
+# Cross-dynasty scenario appointments, not claims of historical postings.
+FERRY_COMMANDERS = {
+    '蒲津渡':'韩信', '风陵渡':'徐晃', '孟津渡':'岳飞', '白马津':'关羽',
+    '沙市渡':'周瑜', '城陵矶渡':'鲁肃', '采石渡':'虞允文', '瓜洲渡':'韩世忠',
+}
+
 def fill(people, a, counties):
     rng = random.Random(806)
     pool = sorted((p for p in people.values() if not p['office']), key=lambda p:(p['admin'],p['id']))
     names = {p['name'] for p in people.values()}
     provinces = list(a['provinces'])
+    names.update(FERRY_COMMANDERS.values())
     def recruit(role, area, level, troops=0):
         if pool and not troops:
             p = pool.pop()
@@ -21,6 +28,7 @@ def fill(people, a, counties):
                         +rng.choice('子文伯景明世仲承思彦元绍知延云季弘怀长清守少建修怀敬允道德靖')
                         +rng.choice('远衡靖衡平信谦宁德安廉直诚方义和昭泽贤武肃朗穆义简忠达毅宣光礼然渊峻威之仁璋恭仪恪迁'))
                 if name not in names:break
+            name=FERRY_COMMANDERS.get(area,name)
             names.add(name)
             age=rng.randint(24,56)
             dims={k:rng.randint(38,91) for k in rules.SIX_DIMS}
@@ -32,6 +40,8 @@ def fill(people, a, counties):
                 home=home,origin_location=home,kind='武' if troops else '文',dims=dims,
                 admin=rules.admin_ability(dims),life_expectancy=rules.life_expectancy(dims),
                 remaining_years=rules.remaining_years(dims,age))
+        if area in FERRY_COMMANDERS:
+            p['historical']=True
         p.update(office=role,area=area)
         seat=dict(office=role,level=level,area=area,actor=p['id'],name=p['name'],admin=p['admin'])
         if troops:
@@ -50,8 +60,8 @@ def fill(people, a, counties):
     network=json.loads((ROOT/'ui/routes.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
     a['posts']={}
     for i,name in enumerate(GATES+[post[0] for post in network['posts']]):
-        role='关将' if i<10 else '桥尉' if name.endswith('桥') else '渡尉'
-        soldiers=rng.randrange(10,37)*100 if i<10 else rng.randrange(4,19)*20
+        role='关将' if i<10 else '桥尉' if name.endswith('桥') else '渡将'
+        soldiers=rng.randrange(10,37)*100 if role!='桥尉' else rng.randrange(4,19)*20
         a['posts'][name]=recruit(role,name,'要津',soldiers)
     a['unassigned']=[]
     assert not pool

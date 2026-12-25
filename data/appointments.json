@@ -221,6 +221,14 @@
         "actor": "P0227",
         "name": "林明文",
         "admin": 54
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "直隶",
+        "actor": "P0189",
+        "name": "顾元济",
+        "admin": 54
       }
     },
     "豫州": {
@@ -245,9 +253,9 @@
         "office": "州长史",
         "level": "州",
         "area": "豫州",
-        "actor": "P0189",
-        "name": "顾元济",
-        "admin": 54
+        "actor": "P0254",
+        "name": "叶元渊",
+        "admin": 53
       },
       "州司马": {
         "office": "州司马",
@@ -263,8 +271,16 @@
         "office": "州录事参军",
         "level": "州",
         "area": "豫州",
-        "actor": "P0254",
-        "name": "叶元渊",
+        "actor": "P0224",
+        "name": "林明德",
+        "admin": 53
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "豫州",
+        "actor": "P0197",
+        "name": "贺元敬",
         "admin": 53
       }
     },
@@ -290,8 +306,8 @@
         "office": "州长史",
         "level": "州",
         "area": "兖州",
-        "actor": "P0224",
-        "name": "林明德",
+        "actor": "P0170",
+        "name": "韩伯德",
         "admin": 53
       },
       "州司马": {
@@ -308,8 +324,16 @@
         "office": "州录事参军",
         "level": "州",
         "area": "兖州",
-        "actor": "P0197",
-        "name": "贺元敬",
+        "actor": "P0146",
+        "name": "蒋玄和",
+        "admin": 53
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "兖州",
+        "actor": "P0093",
+        "name": "叶守峻",
         "admin": 53
       }
     },
@@ -335,8 +359,8 @@
         "office": "州长史",
         "level": "州",
         "area": "雍州",
-        "actor": "P0170",
-        "name": "韩伯德",
+        "actor": "P0091",
+        "name": "陈秉修",
         "admin": 53
       },
       "州司马": {
@@ -353,8 +377,16 @@
         "office": "州录事参军",
         "level": "州",
         "area": "雍州",
-        "actor": "P0146",
-        "name": "蒋玄和",
+        "actor": "P0046",
+        "name": "林元远",
+        "admin": 53
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "雍州",
+        "actor": "P0041",
+        "name": "夏元济",
         "admin": 53
       }
     },
@@ -380,8 +412,8 @@
         "office": "州长史",
         "level": "州",
         "area": "凉州",
-        "actor": "P0093",
-        "name": "叶守峻",
+        "actor": "P0038",
+        "name": "萧正则",
         "admin": 53
       },
       "州司马": {
@@ -398,9 +430,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "凉州",
-        "actor": "P0091",
-        "name": "陈秉修",
+        "actor": "P0010",
+        "name": "顾弘敬",
         "admin": 53
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "凉州",
+        "actor": "P0226",
+        "name": "贺明宁",
+        "admin": 52
       }
     },
     "冀州": {
@@ -425,9 +465,9 @@
         "office": "州长史",
         "level": "州",
         "area": "冀州",
-        "actor": "P0046",
-        "name": "林元远",
-        "admin": 53
+        "actor": "P0218",
+        "name": "谢弘修",
+        "admin": 52
       },
       "州司马": {
         "office": "州司马",
@@ -443,9 +483,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "冀州",
-        "actor": "P0041",
-        "name": "夏元济",
-        "admin": 53
+        "actor": "P0215",
+        "name": "卢玄安",
+        "admin": 52
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "冀州",
+        "actor": "P0162",
+        "name": "苏怀玉",
+        "admin": 52
       }
     },
     "青州": {
@@ -470,9 +518,9 @@
         "office": "州长史",
         "level": "州",
         "area": "青州",
-        "actor": "P0038",
-        "name": "萧正则",
-        "admin": 53
+        "actor": "P0147",
+        "name": "陈彦宁",
+        "admin": 52
       },
       "州司马": {
         "office": "州司马",
@@ -488,9 +536,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "青州",
-        "actor": "P0010",
-        "name": "顾弘敬",
-        "admin": 53
+        "actor": "P0124",
+        "name": "裴景远",
+        "admin": 52
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "青州",
+        "actor": "P0071",
+        "name": "赵玄敬",
+        "admin": 52
       }
     },
     "徐州": {
@@ -515,8 +571,8 @@
         "office": "州长史",
         "level": "州",
         "area": "徐州",
-        "actor": "P0226",
-        "name": "贺明宁",
+        "actor": "P0032",
+        "name": "杜元渊",
         "admin": 52
       },
       "州司马": {
@@ -533,9 +589,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "徐州",
-        "actor": "P0218",
-        "name": "谢弘修",
-        "admin": 52
+        "actor": "P0208",
+        "name": "唐景安",
+        "admin": 51
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "徐州",
+        "actor": "P0206",
+        "name": "贺仲钧",
+        "admin": 51
       }
     },
     "并州": {
@@ -560,9 +624,9 @@
         "office": "州长史",
         "level": "州",
         "area": "并州",
-        "actor": "P0215",
-        "name": "卢玄安",
-        "admin": 52
+        "actor": "P0176",
+        "name": "周知济",
+        "admin": 51
       },
       "州司马": {
         "office": "州司马",
@@ -578,9 +642,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "并州",
-        "actor": "P0162",
-        "name": "苏怀玉",
-        "admin": 52
+        "actor": "P0174",
+        "name": "周文安",
+        "admin": 51
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "并州",
+        "actor": "P0164",
+        "name": "李知敬",
+        "admin": 51
       }
     },
     "幽州": {
@@ -605,9 +677,9 @@
         "office": "州长史",
         "level": "州",
         "area": "幽州",
-        "actor": "P0147",
-        "name": "陈彦宁",
-        "admin": 52
+        "actor": "P0157",
+        "name": "苏景诚",
+        "admin": 51
       },
       "州司马": {
         "office": "州司马",
@@ -623,9 +695,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "幽州",
-        "actor": "P0124",
-        "name": "裴景远",
-        "admin": 52
+        "actor": "P0156",
+        "name": "谢明玉",
+        "admin": 51
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "幽州",
+        "actor": "P0135",
+        "name": "白秉平",
+        "admin": 51
       }
     },
     "荆州": {
@@ -650,9 +730,9 @@
         "office": "州长史",
         "level": "州",
         "area": "荆州",
-        "actor": "P0071",
-        "name": "赵玄敬",
-        "admin": 52
+        "actor": "P0094",
+        "name": "郑秉诚",
+        "admin": 51
       },
       "州司马": {
         "office": "州司马",
@@ -668,9 +748,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "荆州",
-        "actor": "P0032",
-        "name": "杜元渊",
-        "admin": 52
+        "actor": "P0082",
+        "name": "谢知玉",
+        "admin": 51
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "荆州",
+        "actor": "P0053",
+        "name": "屈承安",
+        "admin": 51
       }
     },
     "扬州": {
@@ -695,9 +783,9 @@
         "office": "州长史",
         "level": "州",
         "area": "扬州",
-        "actor": "P0208",
-        "name": "唐景安",
-        "admin": 51
+        "actor": "P0248",
+        "name": "赵元文",
+        "admin": 50
       },
       "州司马": {
         "office": "州司马",
@@ -713,9 +801,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "扬州",
-        "actor": "P0206",
-        "name": "贺仲钧",
-        "admin": 51
+        "actor": "P0237",
+        "name": "顾清济",
+        "admin": 50
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "扬州",
+        "actor": "P0198",
+        "name": "蒋景文",
+        "admin": 50
       }
     },
     "益州": {
@@ -740,9 +836,9 @@
         "office": "州长史",
         "level": "州",
         "area": "益州",
-        "actor": "P0176",
-        "name": "周知济",
-        "admin": 51
+        "actor": "P0190",
+        "name": "王知文",
+        "admin": 50
       },
       "州司马": {
         "office": "州司马",
@@ -758,9 +854,17 @@
         "office": "州录事参军",
         "level": "州",
         "area": "益州",
-        "actor": "P0174",
-        "name": "周文安",
-        "admin": 51
+        "actor": "P0180",
+        "name": "周令义",
+        "admin": 50
+      },
+      "州监察使": {
+        "office": "州监察使",
+        "level": "州",
+        "area": "益州",
+        "actor": "P0171",
+        "name": "周知羽",
+        "admin": 50
       }
     }
   },
@@ -1927,25 +2031,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/1",
-        "actor": "P0164",
-        "name": "李知敬",
-        "admin": 51
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/1",
-        "actor": "P0157",
-        "name": "苏景诚",
-        "admin": 51
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/1",
-        "actor": "P0156",
-        "name": "谢明玉",
-        "admin": 51
+        "actor": "P0143",
+        "name": "高弘羽",
+        "admin": 50
       }
     },
     "直隶/2": {
@@ -1963,25 +2051,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/2",
-        "actor": "P0135",
-        "name": "白秉平",
-        "admin": 51
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/2",
-        "actor": "P0094",
-        "name": "郑秉诚",
-        "admin": 51
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/2",
-        "actor": "P0082",
-        "name": "谢知玉",
-        "admin": 51
+        "actor": "P0068",
+        "name": "范明德",
+        "admin": 50
       }
     },
     "直隶/3": {
@@ -1999,24 +2071,8 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/3",
-        "actor": "P0053",
-        "name": "屈承安",
-        "admin": 51
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/3",
-        "actor": "P0248",
-        "name": "赵元文",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/3",
-        "actor": "P0237",
-        "name": "顾清济",
+        "actor": "P0037",
+        "name": "顾明安",
         "admin": 50
       }
     },
@@ -2035,24 +2091,8 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/4",
-        "actor": "P0198",
-        "name": "蒋景文",
-        "admin": 50
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/4",
-        "actor": "P0190",
-        "name": "王知文",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/4",
-        "actor": "P0180",
-        "name": "周令义",
+        "actor": "P0012",
+        "name": "杜弘修",
         "admin": 50
       }
     },
@@ -2071,25 +2111,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/5",
-        "actor": "P0171",
-        "name": "周知羽",
-        "admin": 50
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/5",
-        "actor": "P0143",
-        "name": "高弘羽",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/5",
-        "actor": "P0068",
-        "name": "范明德",
-        "admin": 50
+        "actor": "P0242",
+        "name": "陆明礼",
+        "admin": 49
       }
     },
     "直隶/6": {
@@ -2107,24 +2131,8 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/6",
-        "actor": "P0037",
-        "name": "顾明安",
-        "admin": 50
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/6",
-        "actor": "P0012",
-        "name": "杜弘修",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/6",
-        "actor": "P0242",
-        "name": "陆明礼",
+        "actor": "P0239",
+        "name": "郑弘修",
         "admin": 49
       }
     },
@@ -2143,24 +2151,8 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/7",
-        "actor": "P0239",
-        "name": "郑弘修",
-        "admin": 49
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/7",
         "actor": "P0191",
         "name": "陆文峻",
-        "admin": 49
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/7",
-        "actor": "P0137",
-        "name": "许秉宁",
         "admin": 49
       }
     },
@@ -2179,25 +2171,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "直隶/8",
-        "actor": "P0119",
-        "name": "叶仲之",
+        "actor": "P0137",
+        "name": "许秉宁",
         "admin": 49
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "直隶/8",
-        "actor": "P0061",
-        "name": "萧彦宁",
-        "admin": 49
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "直隶/8",
-        "actor": "P0188",
-        "name": "周启正",
-        "admin": 48
       }
     },
     "豫州/1": {
@@ -2215,25 +2191,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/1",
-        "actor": "P0154",
-        "name": "谢文峻",
-        "admin": 48
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/1",
-        "actor": "P0134",
-        "name": "苏令峻",
-        "admin": 48
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/1",
-        "actor": "P0122",
-        "name": "林文文",
-        "admin": 48
+        "actor": "P0119",
+        "name": "叶仲之",
+        "admin": 49
       }
     },
     "豫州/2": {
@@ -2251,25 +2211,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/2",
-        "actor": "P0107",
-        "name": "卢元文",
-        "admin": 48
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/2",
-        "actor": "P0013",
-        "name": "陆秉文",
-        "admin": 48
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/2",
-        "actor": "P0209",
-        "name": "杜令之",
-        "admin": 47
+        "actor": "P0061",
+        "name": "萧彦宁",
+        "admin": 49
       }
     },
     "豫州/3": {
@@ -2287,25 +2231,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/3",
-        "actor": "P0130",
-        "name": "白文文",
-        "admin": 47
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/3",
-        "actor": "P0060",
-        "name": "卢彦峻",
-        "admin": 47
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/3",
-        "actor": "P0056",
-        "name": "谢玄钧",
-        "admin": 47
+        "actor": "P0188",
+        "name": "周启正",
+        "admin": 48
       }
     },
     "豫州/4": {
@@ -2323,25 +2251,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/4",
-        "actor": "P0033",
-        "name": "田知礼",
-        "admin": 47
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/4",
-        "actor": "P0020",
-        "name": "顾怀羽",
-        "admin": 47
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/4",
-        "actor": "P0016",
-        "name": "王景远",
-        "admin": 47
+        "actor": "P0154",
+        "name": "谢文峻",
+        "admin": 48
       }
     },
     "豫州/5": {
@@ -2359,25 +2271,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/5",
-        "actor": "P0006",
-        "name": "高伯德",
-        "admin": 47
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/5",
-        "actor": "P0251",
-        "name": "王令昭",
-        "admin": 46
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/5",
-        "actor": "P0249",
-        "name": "叶彦义",
-        "admin": 46
+        "actor": "P0134",
+        "name": "苏令峻",
+        "admin": 48
       }
     },
     "豫州/6": {
@@ -2395,25 +2291,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/6",
-        "actor": "P0212",
-        "name": "赵明敬",
-        "admin": 46
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/6",
-        "actor": "P0172",
-        "name": "周知平",
-        "admin": 46
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/6",
-        "actor": "P0066",
-        "name": "贺弘宁",
-        "admin": 46
+        "actor": "P0122",
+        "name": "林文文",
+        "admin": 48
       }
     },
     "豫州/7": {
@@ -2431,25 +2311,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/7",
-        "actor": "P0063",
-        "name": "严维岳",
-        "admin": 46
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/7",
-        "actor": "P0017",
-        "name": "赵明济",
-        "admin": 46
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/7",
-        "actor": "P0235",
-        "name": "徐秉钧",
-        "admin": 45
+        "actor": "P0107",
+        "name": "卢元文",
+        "admin": 48
       }
     },
     "豫州/8": {
@@ -2467,25 +2331,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/8",
-        "actor": "P0085",
-        "name": "顾明文",
-        "admin": 45
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/8",
-        "actor": "P0062",
-        "name": "谢令平",
-        "admin": 45
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/8",
-        "actor": "P0042",
-        "name": "卢元羽",
-        "admin": 45
+        "actor": "P0013",
+        "name": "陆秉文",
+        "admin": 48
       }
     },
     "豫州/9": {
@@ -2503,25 +2351,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/9",
-        "actor": "P0117",
-        "name": "贺明之",
-        "admin": 44
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/9",
-        "actor": "P0217",
-        "name": "白清德",
-        "admin": 43
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/9",
-        "actor": "P0048",
-        "name": "韩靖",
-        "admin": 43
+        "actor": "P0209",
+        "name": "杜令之",
+        "admin": 47
       }
     },
     "豫州/10": {
@@ -2539,25 +2371,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/10",
-        "actor": "P0145",
-        "name": "陈知济",
-        "admin": 42
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/10",
-        "actor": "P0088",
-        "name": "谢秉礼",
-        "admin": 42
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/10",
-        "actor": "P0029",
-        "name": "陆知之",
-        "admin": 41
+        "actor": "P0130",
+        "name": "白文文",
+        "admin": 47
       }
     },
     "豫州/11": {
@@ -2575,25 +2391,9 @@
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/11",
-        "actor": "P0081",
-        "name": "林知远",
-        "admin": 40
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/11",
-        "actor": "P0113",
-        "name": "徐守义",
-        "admin": 38
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/11",
-        "actor": "P0293",
-        "name": "张长和",
-        "admin": 64
+        "actor": "P0060",
+        "name": "卢彦峻",
+        "admin": 47
       }
     },
     "豫州/12": {
@@ -2601,35 +2401,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "豫州/12",
-        "actor": "P0294",
-        "name": "何敬恭",
-        "admin": 65,
+        "actor": "P0293",
+        "name": "邹云礼",
+        "admin": 67,
         "troops": 1400,
-        "horses": 388
+        "horses": 87
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/12",
-        "actor": "P0295",
-        "name": "彭怀远",
-        "admin": 46
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/12",
-        "actor": "P0296",
-        "name": "秦怀毅",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/12",
-        "actor": "P0297",
-        "name": "高绍廉",
-        "admin": 62
+        "actor": "P0056",
+        "name": "谢玄钧",
+        "admin": 47
       }
     },
     "豫州/13": {
@@ -2637,35 +2421,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "豫州/13",
-        "actor": "P0298",
-        "name": "谢绍简",
-        "admin": 72,
-        "troops": 2350,
-        "horses": 606
+        "actor": "P0294",
+        "name": "薛景礼",
+        "admin": 63,
+        "troops": 2550,
+        "horses": 263
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/13",
-        "actor": "P0299",
-        "name": "潘云简",
-        "admin": 55
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/13",
-        "actor": "P0300",
-        "name": "严绍昭",
-        "admin": 79
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/13",
-        "actor": "P0301",
-        "name": "苏景礼",
-        "admin": 61
+        "actor": "P0033",
+        "name": "田知礼",
+        "admin": 47
       }
     },
     "豫州/14": {
@@ -2673,35 +2441,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "豫州/14",
-        "actor": "P0302",
-        "name": "窦建信",
-        "admin": 65,
-        "troops": 2250,
-        "horses": 354
+        "actor": "P0295",
+        "name": "裴彦谦",
+        "admin": 69,
+        "troops": 1050,
+        "horses": 172
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/14",
-        "actor": "P0303",
-        "name": "施靖仪",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/14",
-        "actor": "P0304",
-        "name": "蒋清武",
-        "admin": 62
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/14",
-        "actor": "P0305",
-        "name": "袁怀恭",
-        "admin": 65
+        "actor": "P0020",
+        "name": "顾怀羽",
+        "admin": 47
       }
     },
     "豫州/15": {
@@ -2709,35 +2461,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "豫州/15",
-        "actor": "P0306",
-        "name": "郑思靖",
-        "admin": 71,
-        "troops": 1650,
-        "horses": 384
+        "actor": "P0296",
+        "name": "鲁怀恭",
+        "admin": 64,
+        "troops": 1750,
+        "horses": 419
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "豫州/15",
-        "actor": "P0307",
-        "name": "谢守谦",
-        "admin": 61
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "豫州/15",
-        "actor": "P0308",
-        "name": "喻绍渊",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "豫州/15",
-        "actor": "P0309",
-        "name": "范弘礼",
-        "admin": 73
+        "actor": "P0016",
+        "name": "王景远",
+        "admin": 47
       }
     },
     "兖州/1": {
@@ -2745,35 +2481,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/1",
-        "actor": "P0310",
-        "name": "严道直",
-        "admin": 59,
-        "troops": 2650,
-        "horses": 537
+        "actor": "P0297",
+        "name": "谢思直",
+        "admin": 65,
+        "troops": 1750,
+        "horses": 444
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/1",
-        "actor": "P0311",
-        "name": "许知衡",
-        "admin": 62
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/1",
-        "actor": "P0312",
-        "name": "鲁明方",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/1",
-        "actor": "P0313",
-        "name": "陈季威",
-        "admin": 71
+        "actor": "P0006",
+        "name": "高伯德",
+        "admin": 47
       }
     },
     "兖州/2": {
@@ -2781,35 +2501,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/2",
-        "actor": "P0314",
-        "name": "苏允达",
-        "admin": 62,
-        "troops": 2350,
-        "horses": 470
+        "actor": "P0298",
+        "name": "严绍昭",
+        "admin": 76,
+        "troops": 3100,
+        "horses": 842
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/2",
-        "actor": "P0315",
-        "name": "鲁景泽",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/2",
-        "actor": "P0316",
-        "name": "鲁延义",
-        "admin": 64
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/2",
-        "actor": "P0317",
-        "name": "倪建义",
-        "admin": 58
+        "actor": "P0251",
+        "name": "王令昭",
+        "admin": 46
       }
     },
     "兖州/3": {
@@ -2817,35 +2521,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/3",
-        "actor": "P0318",
-        "name": "史敬义",
-        "admin": 65,
-        "troops": 2400,
-        "horses": 493
+        "actor": "P0299",
+        "name": "曹延方",
+        "admin": 82,
+        "troops": 3000,
+        "horses": 477
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/3",
-        "actor": "P0319",
-        "name": "彭守仁",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/3",
-        "actor": "P0320",
-        "name": "陆长宁",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/3",
-        "actor": "P0321",
-        "name": "袁延璋",
-        "admin": 69
+        "actor": "P0249",
+        "name": "叶彦义",
+        "admin": 46
       }
     },
     "兖州/4": {
@@ -2853,35 +2541,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/4",
-        "actor": "P0322",
-        "name": "秦弘肃",
-        "admin": 64,
-        "troops": 1600,
-        "horses": 119
+        "actor": "P0300",
+        "name": "韩知昭",
+        "admin": 65,
+        "troops": 2800,
+        "horses": 478
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/4",
-        "actor": "P0323",
-        "name": "任守泽",
-        "admin": 53
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/4",
-        "actor": "P0324",
-        "name": "姜思仁",
-        "admin": 64
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/4",
-        "actor": "P0325",
-        "name": "倪世直",
-        "admin": 67
+        "actor": "P0212",
+        "name": "赵明敬",
+        "admin": 46
       }
     },
     "兖州/5": {
@@ -2889,35 +2561,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/5",
-        "actor": "P0326",
-        "name": "姜延义",
-        "admin": 56,
-        "troops": 2050,
-        "horses": 219
+        "actor": "P0301",
+        "name": "蒋清武",
+        "admin": 62,
+        "troops": 1100,
+        "horses": 113
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/5",
-        "actor": "P0327",
-        "name": "潘德安",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/5",
-        "actor": "P0328",
-        "name": "黄弘礼",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/5",
-        "actor": "P0329",
-        "name": "施承光",
-        "admin": 56
+        "actor": "P0172",
+        "name": "周知平",
+        "admin": 46
       }
     },
     "兖州/6": {
@@ -2925,35 +2581,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/6",
-        "actor": "P0330",
-        "name": "金仲简",
-        "admin": 74,
+        "actor": "P0302",
+        "name": "许德峻",
+        "admin": 55,
         "troops": 2050,
-        "horses": 302
+        "horses": 454
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/6",
-        "actor": "P0331",
-        "name": "马子泽",
-        "admin": 56
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/6",
-        "actor": "P0332",
-        "name": "苏德廉",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/6",
-        "actor": "P0333",
-        "name": "倪文简",
-        "admin": 57
+        "actor": "P0066",
+        "name": "贺弘宁",
+        "admin": 46
       }
     },
     "兖州/7": {
@@ -2961,35 +2601,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/7",
-        "actor": "P0334",
-        "name": "姜彦恭",
-        "admin": 81,
-        "troops": 2950,
-        "horses": 304
+        "actor": "P0303",
+        "name": "萧思泽",
+        "admin": 62,
+        "troops": 1500,
+        "horses": 259
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/7",
-        "actor": "P0335",
-        "name": "严延光",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/7",
-        "actor": "P0336",
-        "name": "朱延谦",
-        "admin": 56
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/7",
-        "actor": "P0337",
-        "name": "严元峻",
-        "admin": 60
+        "actor": "P0063",
+        "name": "严维岳",
+        "admin": 46
       }
     },
     "兖州/8": {
@@ -2997,35 +2621,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/8",
-        "actor": "P0338",
-        "name": "任明德",
-        "admin": 56,
-        "troops": 2050,
-        "horses": 245
+        "actor": "P0304",
+        "name": "吴允衡",
+        "admin": 69,
+        "troops": 2450,
+        "horses": 524
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/8",
-        "actor": "P0339",
-        "name": "吴世峻",
-        "admin": 55
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/8",
-        "actor": "P0340",
-        "name": "周德仪",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/8",
-        "actor": "P0341",
-        "name": "崔怀武",
-        "admin": 65
+        "actor": "P0017",
+        "name": "赵明济",
+        "admin": 46
       }
     },
     "兖州/9": {
@@ -3033,35 +2641,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/9",
-        "actor": "P0342",
-        "name": "章延迁",
-        "admin": 72,
-        "troops": 2450,
-        "horses": 317
+        "actor": "P0305",
+        "name": "严道直",
+        "admin": 59,
+        "troops": 1800,
+        "horses": 365
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/9",
-        "actor": "P0343",
-        "name": "唐文宣",
-        "admin": 58
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/9",
-        "actor": "P0344",
-        "name": "彭仲峻",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/9",
-        "actor": "P0345",
-        "name": "褚云迁",
-        "admin": 66
+        "actor": "P0235",
+        "name": "徐秉钧",
+        "admin": 45
       }
     },
     "兖州/10": {
@@ -3069,35 +2661,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/10",
-        "actor": "P0346",
-        "name": "倪守泽",
-        "admin": 61,
-        "troops": 2500,
-        "horses": 194
+        "actor": "P0306",
+        "name": "王云安",
+        "admin": 69,
+        "troops": 1350,
+        "horses": 196
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/10",
-        "actor": "P0347",
-        "name": "窦靖诚",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/10",
-        "actor": "P0348",
-        "name": "鲁少平",
-        "admin": 65
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/10",
-        "actor": "P0349",
-        "name": "葛思宣",
-        "admin": 70
+        "actor": "P0085",
+        "name": "顾明文",
+        "admin": 45
       }
     },
     "兖州/11": {
@@ -3105,35 +2681,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/11",
-        "actor": "P0350",
-        "name": "高长渊",
-        "admin": 51,
-        "troops": 2050,
-        "horses": 463
+        "actor": "P0307",
+        "name": "顾德忠",
+        "admin": 66,
+        "troops": 2450,
+        "horses": 592
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/11",
-        "actor": "P0351",
-        "name": "施伯光",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/11",
-        "actor": "P0352",
-        "name": "方彦贤",
-        "admin": 71
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/11",
-        "actor": "P0353",
-        "name": "金子恪",
-        "admin": 69
+        "actor": "P0062",
+        "name": "谢令平",
+        "admin": 45
       }
     },
     "兖州/12": {
@@ -3141,35 +2701,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "兖州/12",
-        "actor": "P0354",
-        "name": "任世肃",
+        "actor": "P0308",
+        "name": "雷怀泽",
         "admin": 65,
-        "troops": 1800,
-        "horses": 237
+        "troops": 1250,
+        "horses": 164
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "兖州/12",
-        "actor": "P0355",
-        "name": "喻明义",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "兖州/12",
-        "actor": "P0356",
-        "name": "彭云朗",
-        "admin": 73
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "兖州/12",
-        "actor": "P0357",
-        "name": "蒋知穆",
-        "admin": 56
+        "actor": "P0042",
+        "name": "卢元羽",
+        "admin": 45
       }
     },
     "雍州/1": {
@@ -3177,35 +2721,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/1",
-        "actor": "P0358",
-        "name": "华少衡",
-        "admin": 59,
-        "troops": 1700,
-        "horses": 352
+        "actor": "P0309",
+        "name": "秦思泽",
+        "admin": 74,
+        "troops": 1600,
+        "horses": 236
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/1",
-        "actor": "P0359",
-        "name": "曹元渊",
-        "admin": 61
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/1",
-        "actor": "P0360",
-        "name": "谢仲渊",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/1",
-        "actor": "P0361",
-        "name": "苏弘恪",
-        "admin": 74
+        "actor": "P0117",
+        "name": "贺明之",
+        "admin": 44
       }
     },
     "雍州/2": {
@@ -3213,35 +2741,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/2",
-        "actor": "P0362",
-        "name": "黄建贤",
-        "admin": 72,
-        "troops": 1900,
-        "horses": 136
+        "actor": "P0310",
+        "name": "陆云宣",
+        "admin": 70,
+        "troops": 1850,
+        "horses": 421
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/2",
-        "actor": "P0363",
-        "name": "贺元毅",
-        "admin": 66
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/2",
-        "actor": "P0364",
-        "name": "高绍穆",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/2",
-        "actor": "P0365",
-        "name": "裴仲仁",
-        "admin": 47
+        "actor": "P0217",
+        "name": "白清德",
+        "admin": 43
       }
     },
     "雍州/3": {
@@ -3249,35 +2761,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/3",
-        "actor": "P0366",
-        "name": "华敬肃",
-        "admin": 69,
-        "troops": 2200,
-        "horses": 429
+        "actor": "P0311",
+        "name": "史敬义",
+        "admin": 65,
+        "troops": 1600,
+        "horses": 328
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/3",
-        "actor": "P0367",
-        "name": "吕明衡",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/3",
-        "actor": "P0368",
-        "name": "孟子德",
-        "admin": 78
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/3",
-        "actor": "P0369",
-        "name": "章弘安",
-        "admin": 69
+        "actor": "P0048",
+        "name": "韩靖",
+        "admin": 43
       }
     },
     "雍州/4": {
@@ -3285,35 +2781,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/4",
-        "actor": "P0370",
-        "name": "窦元靖",
-        "admin": 74,
-        "troops": 1200,
-        "horses": 237
+        "actor": "P0312",
+        "name": "柳延朗",
+        "admin": 69,
+        "troops": 1700,
+        "horses": 425
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/4",
-        "actor": "P0371",
-        "name": "蒋伯平",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/4",
-        "actor": "P0372",
-        "name": "施怀泽",
-        "admin": 70
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/4",
-        "actor": "P0373",
-        "name": "袁守穆",
-        "admin": 56
+        "actor": "P0145",
+        "name": "陈知济",
+        "admin": 42
       }
     },
     "雍州/5": {
@@ -3321,35 +2801,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/5",
-        "actor": "P0374",
-        "name": "沈少忠",
-        "admin": 71,
-        "troops": 1200,
-        "horses": 288
+        "actor": "P0313",
+        "name": "崔仲穆",
+        "admin": 75,
+        "troops": 1250,
+        "horses": 316
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/5",
-        "actor": "P0375",
-        "name": "华云光",
-        "admin": 57
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/5",
-        "actor": "P0376",
-        "name": "朱彦渊",
-        "admin": 59
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/5",
-        "actor": "P0377",
-        "name": "姜元平",
-        "admin": 56
+        "actor": "P0088",
+        "name": "谢秉礼",
+        "admin": 42
       }
     },
     "雍州/6": {
@@ -3357,35 +2821,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/6",
-        "actor": "P0378",
-        "name": "吴明安",
-        "admin": 61,
-        "troops": 1150,
-        "horses": 117
+        "actor": "P0314",
+        "name": "秦弘肃",
+        "admin": 64,
+        "troops": 1050,
+        "horses": 78
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/6",
-        "actor": "P0379",
-        "name": "裴修光",
-        "admin": 78
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/6",
-        "actor": "P0380",
-        "name": "唐元远",
-        "admin": 76
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/6",
-        "actor": "P0381",
-        "name": "杜守肃",
-        "admin": 68
+        "actor": "P0029",
+        "name": "陆知之",
+        "admin": 41
       }
     },
     "雍州/7": {
@@ -3393,35 +2841,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/7",
-        "actor": "P0382",
-        "name": "金元昭",
-        "admin": 77,
-        "troops": 1050,
-        "horses": 157
+        "actor": "P0315",
+        "name": "任守泽",
+        "admin": 61,
+        "troops": 1150,
+        "horses": 266
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/7",
-        "actor": "P0383",
-        "name": "张元肃",
-        "admin": 71
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/7",
-        "actor": "P0384",
-        "name": "吴怀肃",
-        "admin": 76
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/7",
-        "actor": "P0385",
-        "name": "苏少璋",
-        "admin": 59
+        "actor": "P0081",
+        "name": "林知远",
+        "admin": 40
       }
     },
     "雍州/8": {
@@ -3429,35 +2861,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/8",
-        "actor": "P0386",
-        "name": "朱思仪",
-        "admin": 68,
-        "troops": 1350,
-        "horses": 203
+        "actor": "P0316",
+        "name": "蒋敬诚",
+        "admin": 69,
+        "troops": 1850,
+        "horses": 420
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/8",
-        "actor": "P0387",
-        "name": "韩景达",
-        "admin": 55
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/8",
-        "actor": "P0388",
-        "name": "魏道平",
-        "admin": 62
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/8",
-        "actor": "P0389",
-        "name": "萧绍贤",
-        "admin": 61
+        "actor": "P0113",
+        "name": "徐守义",
+        "admin": 38
       }
     },
     "雍州/9": {
@@ -3465,35 +2881,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "雍州/9",
-        "actor": "P0390",
-        "name": "葛知忠",
-        "admin": 76,
-        "troops": 850,
-        "horses": 77
+        "actor": "P0317",
+        "name": "王道武",
+        "admin": 68,
+        "troops": 950,
+        "horses": 259
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "雍州/9",
-        "actor": "P0391",
-        "name": "范世朗",
-        "admin": 68
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "雍州/9",
-        "actor": "P0392",
-        "name": "华文安",
-        "admin": 74
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "雍州/9",
-        "actor": "P0393",
-        "name": "鲁知衡",
-        "admin": 76
+        "actor": "P0318",
+        "name": "金修朗",
+        "admin": 63
       }
     },
     "凉州/1": {
@@ -3501,35 +2901,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/1",
-        "actor": "P0394",
-        "name": "沈文峻",
-        "admin": 69,
-        "troops": 1150,
-        "horses": 276
+        "actor": "P0319",
+        "name": "马世衡",
+        "admin": 68,
+        "troops": 2150,
+        "horses": 341
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/1",
-        "actor": "P0395",
-        "name": "邹清诚",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/1",
-        "actor": "P0396",
-        "name": "雷清简",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/1",
-        "actor": "P0397",
-        "name": "李怀朗",
-        "admin": 58
+        "actor": "P0320",
+        "name": "施承光",
+        "admin": 56
       }
     },
     "凉州/2": {
@@ -3537,35 +2921,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/2",
-        "actor": "P0398",
-        "name": "袁靖简",
-        "admin": 72,
-        "troops": 750,
-        "horses": 154
+        "actor": "P0321",
+        "name": "金仲简",
+        "admin": 74,
+        "troops": 1200,
+        "horses": 177
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/2",
-        "actor": "P0399",
-        "name": "孟靖平",
-        "admin": 62
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/2",
-        "actor": "P0400",
-        "name": "许敬和",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/2",
-        "actor": "P0401",
-        "name": "陈少忠",
-        "admin": 61
+        "actor": "P0322",
+        "name": "马子泽",
+        "admin": 56
       }
     },
     "凉州/3": {
@@ -3573,35 +2941,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/3",
-        "actor": "P0402",
-        "name": "苏仲诚",
-        "admin": 73,
-        "troops": 1150,
-        "horses": 203
+        "actor": "P0323",
+        "name": "苏德廉",
+        "admin": 78,
+        "troops": 950,
+        "horses": 99
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/3",
-        "actor": "P0403",
-        "name": "任元仪",
-        "admin": 66
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/3",
-        "actor": "P0404",
-        "name": "薛延忠",
-        "admin": 64
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/3",
-        "actor": "P0405",
-        "name": "褚长威",
-        "admin": 77
+        "actor": "P0324",
+        "name": "方仲之",
+        "admin": 62
       }
     },
     "凉州/4": {
@@ -3609,35 +2961,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/4",
-        "actor": "P0406",
-        "name": "吕仲方",
-        "admin": 58,
-        "troops": 400,
-        "horses": 40
+        "actor": "P0325",
+        "name": "金德恪",
+        "admin": 69,
+        "troops": 500,
+        "horses": 90
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/4",
-        "actor": "P0407",
-        "name": "鲁允平",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/4",
-        "actor": "P0408",
-        "name": "柳云宁",
-        "admin": 55
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/4",
-        "actor": "P0409",
-        "name": "程少迁",
-        "admin": 66
+        "actor": "P0326",
+        "name": "陆修恭",
+        "admin": 62
       }
     },
     "凉州/5": {
@@ -3645,34 +2981,18 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/5",
-        "actor": "P0410",
-        "name": "贺元宁",
-        "admin": 69,
+        "actor": "P0327",
+        "name": "褚德达",
+        "admin": 63,
         "troops": 1150,
-        "horses": 100
+        "horses": 313
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/5",
-        "actor": "P0411",
-        "name": "倪守义",
-        "admin": 58
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/5",
-        "actor": "P0412",
-        "name": "窦长远",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/5",
-        "actor": "P0413",
-        "name": "章季诚",
+        "actor": "P0328",
+        "name": "吴修贤",
         "admin": 60
       }
     },
@@ -3681,35 +3001,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/6",
-        "actor": "P0414",
-        "name": "韩绍恭",
-        "admin": 67,
+        "actor": "P0329",
+        "name": "柏文仪",
+        "admin": 55,
         "troops": 500,
-        "horses": 106
+        "horses": 60
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/6",
-        "actor": "P0415",
-        "name": "秦元然",
-        "admin": 75
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/6",
-        "actor": "P0416",
-        "name": "韩元恪",
-        "admin": 74
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/6",
-        "actor": "P0417",
-        "name": "袁长昭",
-        "admin": 67
+        "actor": "P0330",
+        "name": "沈允平",
+        "admin": 73
       }
     },
     "凉州/7": {
@@ -3717,35 +3021,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/7",
-        "actor": "P0418",
-        "name": "任思迁",
-        "admin": 72,
-        "troops": 450,
-        "horses": 127
+        "actor": "P0331",
+        "name": "葛守璋",
+        "admin": 78,
+        "troops": 300,
+        "horses": 28
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/7",
-        "actor": "P0419",
-        "name": "杨道渊",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/7",
-        "actor": "P0420",
-        "name": "曹承简",
-        "admin": 51
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/7",
-        "actor": "P0421",
-        "name": "陶长武",
-        "admin": 62
+        "actor": "P0332",
+        "name": "姜伯峻",
+        "admin": 67
       }
     },
     "凉州/8": {
@@ -3753,35 +3041,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "凉州/8",
-        "actor": "P0422",
-        "name": "何云昭",
-        "admin": 72,
-        "troops": 800,
-        "horses": 91
+        "actor": "P0333",
+        "name": "杜建光",
+        "admin": 75,
+        "troops": 550,
+        "horses": 153
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "凉州/8",
-        "actor": "P0423",
-        "name": "孔怀廉",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "凉州/8",
-        "actor": "P0424",
-        "name": "韩思仁",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "凉州/8",
-        "actor": "P0425",
-        "name": "许少义",
-        "admin": 58
+        "actor": "P0334",
+        "name": "卫彦肃",
+        "admin": 55
       }
     },
     "冀州/1": {
@@ -3789,35 +3061,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/1",
-        "actor": "P0426",
-        "name": "马德武",
-        "admin": 79,
-        "troops": 4250,
-        "horses": 369
+        "actor": "P0335",
+        "name": "褚云迁",
+        "admin": 74,
+        "troops": 2550,
+        "horses": 523
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/1",
-        "actor": "P0427",
-        "name": "李德礼",
-        "admin": 66
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/1",
-        "actor": "P0428",
-        "name": "贺季诚",
-        "admin": 79
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/1",
-        "actor": "P0429",
-        "name": "薛世恪",
-        "admin": 64
+        "actor": "P0336",
+        "name": "倪道平",
+        "admin": 74
       }
     },
     "冀州/2": {
@@ -3825,35 +3081,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/2",
-        "actor": "P0430",
-        "name": "姜彦泽",
-        "admin": 65,
-        "troops": 2250,
-        "horses": 380
+        "actor": "P0337",
+        "name": "窦靖诚",
+        "admin": 70,
+        "troops": 2150,
+        "horses": 163
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/2",
-        "actor": "P0431",
-        "name": "柏修达",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/2",
-        "actor": "P0432",
-        "name": "褚怀之",
+        "actor": "P0338",
+        "name": "姜怀昭",
         "admin": 71
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/2",
-        "actor": "P0433",
-        "name": "尤季武",
-        "admin": 45
       }
     },
     "冀州/3": {
@@ -3861,35 +3101,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/3",
-        "actor": "P0434",
-        "name": "顾守渊",
-        "admin": 71,
+        "actor": "P0339",
+        "name": "魏德忠",
+        "admin": 59,
         "troops": 2200,
-        "horses": 395
+        "horses": 147
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/3",
-        "actor": "P0435",
-        "name": "孔长峻",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/3",
-        "actor": "P0436",
-        "name": "彭承宁",
-        "admin": 65
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/3",
-        "actor": "P0437",
-        "name": "谢清廉",
-        "admin": 59
+        "actor": "P0340",
+        "name": "孟修安",
+        "admin": 68
       }
     },
     "冀州/4": {
@@ -3897,35 +3121,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/4",
-        "actor": "P0438",
-        "name": "陶世昭",
-        "admin": 78,
-        "troops": 2000,
-        "horses": 395
+        "actor": "P0341",
+        "name": "裴少信",
+        "admin": 80,
+        "troops": 1450,
+        "horses": 210
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/4",
-        "actor": "P0439",
-        "name": "郑思方",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/4",
-        "actor": "P0440",
-        "name": "史绍贤",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/4",
-        "actor": "P0441",
-        "name": "秦建直",
-        "admin": 61
+        "actor": "P0342",
+        "name": "孟怀穆",
+        "admin": 58
       }
     },
     "冀州/5": {
@@ -3933,35 +3141,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/5",
-        "actor": "P0442",
-        "name": "高怀仁",
-        "admin": 68,
-        "troops": 1300,
-        "horses": 214
+        "actor": "P0343",
+        "name": "窦思朗",
+        "admin": 75,
+        "troops": 2900,
+        "horses": 322
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/5",
-        "actor": "P0443",
-        "name": "杨思义",
-        "admin": 70
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/5",
-        "actor": "P0444",
-        "name": "魏靖毅",
-        "admin": 57
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/5",
-        "actor": "P0445",
-        "name": "史绍威",
-        "admin": 63
+        "actor": "P0344",
+        "name": "苏文穆",
+        "admin": 62
       }
     },
     "冀州/6": {
@@ -3969,35 +3161,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/6",
-        "actor": "P0446",
-        "name": "苏德礼",
+        "actor": "P0345",
+        "name": "杨知直",
         "admin": 76,
-        "troops": 2150,
-        "horses": 597
+        "troops": 2700,
+        "horses": 634
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/6",
-        "actor": "P0447",
-        "name": "杜清贤",
-        "admin": 58
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/6",
-        "actor": "P0448",
-        "name": "方绍恪",
-        "admin": 71
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/6",
-        "actor": "P0449",
-        "name": "严清璋",
-        "admin": 69
+        "actor": "P0346",
+        "name": "鲁景平",
+        "admin": 76
       }
     },
     "冀州/7": {
@@ -4005,35 +3181,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/7",
-        "actor": "P0450",
-        "name": "薛云宁",
-        "admin": 63,
-        "troops": 1900,
-        "horses": 512
+        "actor": "P0347",
+        "name": "苏伯之",
+        "admin": 68,
+        "troops": 1400,
+        "horses": 246
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/7",
-        "actor": "P0451",
-        "name": "杜敬光",
-        "admin": 55
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/7",
-        "actor": "P0452",
-        "name": "尤长礼",
-        "admin": 57
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/7",
-        "actor": "P0453",
-        "name": "张弘恪",
-        "admin": 70
+        "actor": "P0348",
+        "name": "顾建安",
+        "admin": 73
       }
     },
     "冀州/8": {
@@ -4041,35 +3201,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/8",
-        "actor": "P0454",
-        "name": "薛敬义",
-        "admin": 75,
-        "troops": 3050,
-        "horses": 561
+        "actor": "P0349",
+        "name": "方靖光",
+        "admin": 61,
+        "troops": 1700,
+        "horses": 193
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/8",
-        "actor": "P0455",
-        "name": "曹仲平",
-        "admin": 66
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/8",
-        "actor": "P0456",
-        "name": "窦元信",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/8",
-        "actor": "P0457",
-        "name": "严守泽",
-        "admin": 64
+        "actor": "P0350",
+        "name": "沈敬谦",
+        "admin": 76
       }
     },
     "冀州/9": {
@@ -4077,35 +3221,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/9",
-        "actor": "P0458",
-        "name": "何延忠",
-        "admin": 58,
-        "troops": 1800,
-        "horses": 157
+        "actor": "P0351",
+        "name": "卫季恪",
+        "admin": 67,
+        "troops": 2500,
+        "horses": 587
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/9",
-        "actor": "P0459",
-        "name": "卢道泽",
+        "actor": "P0352",
+        "name": "褚思忠",
         "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/9",
-        "actor": "P0460",
-        "name": "魏世威",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/9",
-        "actor": "P0461",
-        "name": "沈季毅",
-        "admin": 66
       }
     },
     "冀州/10": {
@@ -4113,35 +3241,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/10",
-        "actor": "P0462",
-        "name": "许德穆",
-        "admin": 61,
-        "troops": 2100,
-        "horses": 229
+        "actor": "P0353",
+        "name": "柳建穆",
+        "admin": 75,
+        "troops": 1600,
+        "horses": 122
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/10",
-        "actor": "P0463",
-        "name": "薛云简",
-        "admin": 61
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/10",
-        "actor": "P0464",
-        "name": "范伯武",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/10",
-        "actor": "P0465",
-        "name": "韦季恪",
-        "admin": 63
+        "actor": "P0354",
+        "name": "王仲宁",
+        "admin": 73
       }
     },
     "冀州/11": {
@@ -4149,34 +3261,18 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/11",
-        "actor": "P0466",
-        "name": "马怀肃",
-        "admin": 76,
-        "troops": 2200,
-        "horses": 589
+        "actor": "P0355",
+        "name": "葛景武",
+        "admin": 72,
+        "troops": 2550,
+        "horses": 612
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/11",
-        "actor": "P0467",
-        "name": "冯德义",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/11",
-        "actor": "P0468",
-        "name": "曹绍简",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/11",
-        "actor": "P0469",
-        "name": "褚知远",
+        "actor": "P0356",
+        "name": "吴思简",
         "admin": 60
       }
     },
@@ -4185,35 +3281,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/12",
-        "actor": "P0470",
-        "name": "袁德昭",
-        "admin": 67,
-        "troops": 1050,
-        "horses": 108
+        "actor": "P0357",
+        "name": "范季毅",
+        "admin": 73,
+        "troops": 2100,
+        "horses": 264
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/12",
-        "actor": "P0471",
-        "name": "卢敬平",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/12",
-        "actor": "P0472",
-        "name": "谢思忠",
-        "admin": 56
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/12",
-        "actor": "P0473",
-        "name": "崔明穆",
-        "admin": 68
+        "actor": "P0358",
+        "name": "窦思肃",
+        "admin": 67
       }
     },
     "冀州/13": {
@@ -4221,35 +3301,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/13",
-        "actor": "P0474",
-        "name": "严世平",
-        "admin": 81,
-        "troops": 2050,
-        "horses": 342
+        "actor": "P0359",
+        "name": "陈清和",
+        "admin": 62,
+        "troops": 1400,
+        "horses": 121
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/13",
-        "actor": "P0475",
-        "name": "魏延昭",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/13",
-        "actor": "P0476",
-        "name": "魏绍毅",
-        "admin": 53
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/13",
-        "actor": "P0477",
-        "name": "金弘直",
-        "admin": 68
+        "actor": "P0360",
+        "name": "施怀泽",
+        "admin": 70
       }
     },
     "冀州/14": {
@@ -4257,35 +3321,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "冀州/14",
-        "actor": "P0478",
-        "name": "范弘恪",
-        "admin": 67,
-        "troops": 1700,
-        "horses": 426
+        "actor": "P0361",
+        "name": "袁守穆",
+        "admin": 64,
+        "troops": 1500,
+        "horses": 318
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "冀州/14",
-        "actor": "P0479",
-        "name": "萧修简",
-        "admin": 52
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "冀州/14",
-        "actor": "P0480",
-        "name": "何景远",
-        "admin": 53
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "冀州/14",
-        "actor": "P0481",
-        "name": "王绍靖",
-        "admin": 60
+        "actor": "P0362",
+        "name": "尤弘义",
+        "admin": 62
       }
     },
     "青州/1": {
@@ -4293,35 +3341,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/1",
-        "actor": "P0482",
-        "name": "顾文毅",
-        "admin": 72,
-        "troops": 3900,
-        "horses": 1086
+        "actor": "P0363",
+        "name": "华云光",
+        "admin": 65,
+        "troops": 4000,
+        "horses": 1000
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/1",
-        "actor": "P0483",
-        "name": "柏元恪",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/1",
-        "actor": "P0484",
-        "name": "陈怀靖",
+        "actor": "P0364",
+        "name": "高承谦",
         "admin": 74
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/1",
-        "actor": "P0485",
-        "name": "袁延礼",
-        "admin": 69
       }
     },
     "青州/2": {
@@ -4329,35 +3361,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/2",
-        "actor": "P0486",
-        "name": "杨清穆",
-        "admin": 70,
-        "troops": 3550,
-        "horses": 478
+        "actor": "P0365",
+        "name": "鲁伯忠",
+        "admin": 60,
+        "troops": 1950,
+        "horses": 403
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/2",
-        "actor": "P0487",
-        "name": "戚季然",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/2",
-        "actor": "P0488",
-        "name": "秦延峻",
-        "admin": 63
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/2",
-        "actor": "P0489",
-        "name": "许彦之",
-        "admin": 53
+        "actor": "P0366",
+        "name": "吴明安",
+        "admin": 54
       }
     },
     "青州/3": {
@@ -4365,35 +3381,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/3",
-        "actor": "P0490",
-        "name": "严绍和",
-        "admin": 67,
-        "troops": 1450,
-        "horses": 360
+        "actor": "P0367",
+        "name": "华守光",
+        "admin": 80,
+        "troops": 1850,
+        "horses": 404
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/3",
-        "actor": "P0491",
-        "name": "吕绍峻",
-        "admin": 57
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/3",
-        "actor": "P0492",
-        "name": "马明渊",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/3",
-        "actor": "P0493",
-        "name": "顾季恪",
-        "admin": 63
+        "actor": "P0368",
+        "name": "杜守和",
+        "admin": 67
       }
     },
     "青州/4": {
@@ -4401,34 +3401,18 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/4",
-        "actor": "P0494",
-        "name": "施彦信",
-        "admin": 59,
-        "troops": 1450,
-        "horses": 191
+        "actor": "P0369",
+        "name": "潘绍恭",
+        "admin": 71,
+        "troops": 2100,
+        "horses": 444
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/4",
-        "actor": "P0495",
-        "name": "窦怀义",
-        "admin": 57
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/4",
-        "actor": "P0496",
-        "name": "吕怀光",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/4",
-        "actor": "P0497",
-        "name": "张清然",
+        "actor": "P0370",
+        "name": "方修肃",
         "admin": 65
       }
     },
@@ -4437,35 +3421,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/5",
-        "actor": "P0498",
-        "name": "秦明忠",
-        "admin": 63,
-        "troops": 1300,
-        "horses": 264
+        "actor": "P0371",
+        "name": "薛子谦",
+        "admin": 68,
+        "troops": 2400,
+        "horses": 523
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/5",
-        "actor": "P0499",
-        "name": "谢云肃",
-        "admin": 62
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/5",
-        "actor": "P0500",
-        "name": "喻知谦",
-        "admin": 62
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/5",
-        "actor": "P0501",
-        "name": "潘怀然",
-        "admin": 67
+        "actor": "P0372",
+        "name": "朱知威",
+        "admin": 54
       }
     },
     "青州/6": {
@@ -4473,35 +3441,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/6",
-        "actor": "P0502",
-        "name": "黄子朗",
-        "admin": 68,
-        "troops": 1750,
-        "horses": 357
+        "actor": "P0373",
+        "name": "张修义",
+        "admin": 70,
+        "troops": 2000,
+        "horses": 320
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/6",
-        "actor": "P0503",
-        "name": "柏世泽",
-        "admin": 50
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/6",
-        "actor": "P0504",
-        "name": "谢怀德",
-        "admin": 83
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/6",
-        "actor": "P0505",
-        "name": "卫建远",
-        "admin": 78
+        "actor": "P0374",
+        "name": "韩景达",
+        "admin": 55
       }
     },
     "青州/7": {
@@ -4509,35 +3461,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/7",
-        "actor": "P0506",
-        "name": "窦仲毅",
-        "admin": 60,
-        "troops": 1750,
-        "horses": 504
+        "actor": "P0375",
+        "name": "蒋承朗",
+        "admin": 66,
+        "troops": 1600,
+        "horses": 183
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/7",
-        "actor": "P0507",
-        "name": "褚延和",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/7",
-        "actor": "P0508",
-        "name": "喻靖峻",
+        "actor": "P0376",
+        "name": "金延忠",
         "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/7",
-        "actor": "P0509",
-        "name": "吴敬安",
-        "admin": 69
       }
     },
     "青州/8": {
@@ -4545,35 +3481,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/8",
-        "actor": "P0510",
-        "name": "陶道恭",
-        "admin": 78,
-        "troops": 1800,
-        "horses": 276
+        "actor": "P0377",
+        "name": "章允威",
+        "admin": 77,
+        "troops": 1700,
+        "horses": 168
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/8",
-        "actor": "P0511",
-        "name": "彭仲迁",
-        "admin": 77
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/8",
-        "actor": "P0512",
-        "name": "潘云光",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/8",
-        "actor": "P0513",
-        "name": "章彦谦",
-        "admin": 71
+        "actor": "P0378",
+        "name": "方靖远",
+        "admin": 66
       }
     },
     "青州/9": {
@@ -4581,35 +3501,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/9",
-        "actor": "P0514",
-        "name": "程世义",
-        "admin": 70,
-        "troops": 1650,
-        "horses": 364
+        "actor": "P0379",
+        "name": "施允泽",
+        "admin": 79,
+        "troops": 1300,
+        "horses": 304
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/9",
-        "actor": "P0515",
-        "name": "魏知恪",
-        "admin": 70
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/9",
-        "actor": "P0516",
-        "name": "曹清靖",
-        "admin": 56
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/9",
-        "actor": "P0517",
-        "name": "谢知光",
-        "admin": 63
+        "actor": "P0380",
+        "name": "柏延之",
+        "admin": 52
       }
     },
     "青州/10": {
@@ -4617,35 +3521,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/10",
-        "actor": "P0518",
-        "name": "杜延仪",
-        "admin": 68,
+        "actor": "P0381",
+        "name": "方承渊",
+        "admin": 76,
         "troops": 1250,
-        "horses": 199
+        "horses": 323
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/10",
-        "actor": "P0519",
-        "name": "郑守靖",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/10",
-        "actor": "P0520",
-        "name": "韦承义",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/10",
-        "actor": "P0521",
-        "name": "范敬信",
-        "admin": 63
+        "actor": "P0382",
+        "name": "韦思宣",
+        "admin": 73
       }
     },
     "青州/11": {
@@ -4653,35 +3541,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "青州/11",
-        "actor": "P0522",
-        "name": "高绍之",
-        "admin": 72,
-        "troops": 1650,
-        "horses": 464
+        "actor": "P0383",
+        "name": "冯清肃",
+        "admin": 59,
+        "troops": 1400,
+        "horses": 386
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "青州/11",
-        "actor": "P0523",
-        "name": "周子德",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "青州/11",
-        "actor": "P0524",
-        "name": "顾文诚",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "青州/11",
-        "actor": "P0525",
-        "name": "谢怀仁",
-        "admin": 75
+        "actor": "P0384",
+        "name": "严云渊",
+        "admin": 56
       }
     },
     "徐州/1": {
@@ -4689,35 +3561,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/1",
-        "actor": "P0526",
-        "name": "冯承方",
-        "admin": 67,
-        "troops": 2650,
-        "horses": 641
+        "actor": "P0385",
+        "name": "沈仲泽",
+        "admin": 70,
+        "troops": 2600,
+        "horses": 445
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/1",
-        "actor": "P0527",
-        "name": "崔知光",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/1",
-        "actor": "P0528",
-        "name": "贺修宁",
-        "admin": 65
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/1",
-        "actor": "P0529",
-        "name": "陆景然",
-        "admin": 72
+        "actor": "P0386",
+        "name": "鲁少渊",
+        "admin": 71
       }
     },
     "徐州/2": {
@@ -4725,35 +3581,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/2",
-        "actor": "P0530",
-        "name": "王云渊",
-        "admin": 74,
-        "troops": 2250,
-        "horses": 438
+        "actor": "P0387",
+        "name": "苏仲诚",
+        "admin": 73,
+        "troops": 2100,
+        "horses": 371
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/2",
-        "actor": "P0531",
-        "name": "任守光",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/2",
-        "actor": "P0532",
-        "name": "方怀武",
-        "admin": 63
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/2",
-        "actor": "P0533",
-        "name": "郑弘廉",
-        "admin": 75
+        "actor": "P0388",
+        "name": "任元仪",
+        "admin": 66
       }
     },
     "徐州/3": {
@@ -4761,34 +3601,18 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/3",
-        "actor": "P0534",
-        "name": "杜长谦",
-        "admin": 69,
-        "troops": 2150,
-        "horses": 596
+        "actor": "P0389",
+        "name": "雷长穆",
+        "admin": 66,
+        "troops": 2250,
+        "horses": 208
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/3",
-        "actor": "P0535",
-        "name": "崔道廉",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/3",
-        "actor": "P0536",
-        "name": "朱知义",
-        "admin": 57
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/3",
-        "actor": "P0537",
-        "name": "唐知信",
+        "actor": "P0390",
+        "name": "卢云然",
         "admin": 72
       }
     },
@@ -4797,35 +3621,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/4",
-        "actor": "P0538",
-        "name": "章子衡",
-        "admin": 62,
-        "troops": 2600,
-        "horses": 227
+        "actor": "P0391",
+        "name": "卫明泽",
+        "admin": 69,
+        "troops": 1700,
+        "horses": 397
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/4",
-        "actor": "P0539",
-        "name": "冯道德",
-        "admin": 54
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/4",
-        "actor": "P0540",
-        "name": "袁靖信",
-        "admin": 73
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/4",
-        "actor": "P0541",
-        "name": "卫弘廉",
-        "admin": 70
+        "actor": "P0392",
+        "name": "沈伯靖",
+        "admin": 67
       }
     },
     "徐州/5": {
@@ -4833,35 +3641,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/5",
-        "actor": "P0542",
-        "name": "任明诚",
-        "admin": 63,
-        "troops": 2750,
-        "horses": 390
+        "actor": "P0393",
+        "name": "窦明达",
+        "admin": 56,
+        "troops": 1950,
+        "horses": 214
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/5",
-        "actor": "P0543",
-        "name": "陆允义",
-        "admin": 68
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/5",
-        "actor": "P0544",
-        "name": "韦怀朗",
-        "admin": 56
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/5",
-        "actor": "P0545",
-        "name": "谢怀威",
-        "admin": 62
+        "actor": "P0394",
+        "name": "许元安",
+        "admin": 65
       }
     },
     "徐州/6": {
@@ -4869,35 +3661,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/6",
-        "actor": "P0546",
-        "name": "施知穆",
-        "admin": 72,
-        "troops": 1600,
-        "horses": 341
+        "actor": "P0395",
+        "name": "柏知恪",
+        "admin": 67,
+        "troops": 2450,
+        "horses": 415
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/6",
-        "actor": "P0547",
-        "name": "窦季贤",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/6",
-        "actor": "P0548",
-        "name": "杜元峻",
-        "admin": 55
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/6",
-        "actor": "P0549",
-        "name": "金世贤",
-        "admin": 77
+        "actor": "P0396",
+        "name": "倪守义",
+        "admin": 58
       }
     },
     "徐州/7": {
@@ -4905,35 +3681,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/7",
-        "actor": "P0550",
-        "name": "陶少宁",
-        "admin": 70,
-        "troops": 1900,
-        "horses": 549
+        "actor": "P0397",
+        "name": "窦长远",
+        "admin": 72,
+        "troops": 1850,
+        "horses": 505
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/7",
-        "actor": "P0551",
-        "name": "高仲靖",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/7",
-        "actor": "P0552",
-        "name": "陆修远",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/7",
-        "actor": "P0553",
-        "name": "尤敬光",
-        "admin": 61
+        "actor": "P0398",
+        "name": "杨建贤",
+        "admin": 62
       }
     },
     "徐州/8": {
@@ -4941,35 +3701,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/8",
-        "actor": "P0554",
-        "name": "高守宣",
-        "admin": 70,
+        "actor": "P0399",
+        "name": "薛怀肃",
+        "admin": 66,
         "troops": 850,
-        "horses": 121
+        "horses": 128
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/8",
-        "actor": "P0555",
-        "name": "周承简",
-        "admin": 77
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/8",
-        "actor": "P0556",
-        "name": "蒋建达",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/8",
-        "actor": "P0557",
-        "name": "严弘和",
-        "admin": 72
+        "actor": "P0400",
+        "name": "秦元然",
+        "admin": 75
       }
     },
     "徐州/9": {
@@ -4977,35 +3721,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/9",
-        "actor": "P0558",
-        "name": "姜怀泽",
-        "admin": 67,
-        "troops": 1700,
-        "horses": 406
+        "actor": "P0401",
+        "name": "倪德朗",
+        "admin": 57,
+        "troops": 850,
+        "horses": 195
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/9",
-        "actor": "P0559",
-        "name": "尤清然",
-        "admin": 71
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/9",
-        "actor": "P0560",
-        "name": "陆明信",
-        "admin": 57
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/9",
-        "actor": "P0561",
-        "name": "严道迁",
-        "admin": 74
+        "actor": "P0402",
+        "name": "崔子威",
+        "admin": 69
       }
     },
     "徐州/10": {
@@ -5013,35 +3741,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "徐州/10",
-        "actor": "P0562",
-        "name": "秦少和",
-        "admin": 66,
-        "troops": 1300,
-        "horses": 300
+        "actor": "P0403",
+        "name": "韦敬渊",
+        "admin": 76,
+        "troops": 1650,
+        "horses": 280
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "徐州/10",
-        "actor": "P0563",
-        "name": "雷彦朗",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "徐州/10",
-        "actor": "P0564",
-        "name": "尤季仪",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "徐州/10",
-        "actor": "P0565",
-        "name": "朱世渊",
-        "admin": 75
+        "actor": "P0404",
+        "name": "姜允忠",
+        "admin": 68
       }
     },
     "并州/1": {
@@ -5049,35 +3761,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/1",
-        "actor": "P0566",
-        "name": "魏延迁",
-        "admin": 63,
-        "troops": 2300,
-        "horses": 598
+        "actor": "P0405",
+        "name": "沈世安",
+        "admin": 76,
+        "troops": 2800,
+        "horses": 418
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/1",
-        "actor": "P0567",
-        "name": "华允渊",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/1",
-        "actor": "P0568",
-        "name": "蒋世穆",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/1",
-        "actor": "P0569",
-        "name": "蒋道和",
-        "admin": 68
+        "actor": "P0406",
+        "name": "柳长德",
+        "admin": 74
       }
     },
     "并州/2": {
@@ -5085,35 +3781,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/2",
-        "actor": "P0570",
-        "name": "韦元忠",
-        "admin": 63,
-        "troops": 1000,
-        "horses": 129
+        "actor": "P0407",
+        "name": "崔伯迁",
+        "admin": 79,
+        "troops": 1500,
+        "horses": 340
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/2",
-        "actor": "P0571",
-        "name": "孟绍恭",
-        "admin": 68
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/2",
-        "actor": "P0572",
-        "name": "周彦靖",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/2",
-        "actor": "P0573",
-        "name": "韦长远",
-        "admin": 69
+        "actor": "P0408",
+        "name": "金知昭",
+        "admin": 59
       }
     },
     "并州/3": {
@@ -5121,35 +3801,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/3",
-        "actor": "P0574",
-        "name": "杨道威",
-        "admin": 61,
-        "troops": 800,
-        "horses": 66
+        "actor": "P0409",
+        "name": "史修义",
+        "admin": 69,
+        "troops": 1300,
+        "horses": 365
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/3",
-        "actor": "P0575",
-        "name": "顾思义",
-        "admin": 61
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/3",
-        "actor": "P0576",
-        "name": "褚知武",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/3",
-        "actor": "P0577",
-        "name": "褚仲直",
-        "admin": 76
+        "actor": "P0410",
+        "name": "马德武",
+        "admin": 75
       }
     },
     "并州/4": {
@@ -5157,35 +3821,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/4",
-        "actor": "P0578",
-        "name": "方怀诚",
-        "admin": 64,
-        "troops": 800,
-        "horses": 127
+        "actor": "P0411",
+        "name": "尤建礼",
+        "admin": 71,
+        "troops": 950,
+        "horses": 164
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/4",
-        "actor": "P0579",
-        "name": "柳怀宣",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/4",
-        "actor": "P0580",
-        "name": "崔少礼",
-        "admin": 58
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/4",
-        "actor": "P0581",
-        "name": "戚靖仁",
-        "admin": 58
+        "actor": "P0412",
+        "name": "魏弘恪",
+        "admin": 79
       }
     },
     "并州/5": {
@@ -5193,35 +3841,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/5",
-        "actor": "P0582",
-        "name": "范仲仪",
-        "admin": 75,
-        "troops": 550,
-        "horses": 73
+        "actor": "P0413",
+        "name": "曹德恪",
+        "admin": 67,
+        "troops": 1150,
+        "horses": 126
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/5",
-        "actor": "P0583",
-        "name": "史彦廉",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/5",
-        "actor": "P0584",
-        "name": "杨敬礼",
-        "admin": 76
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/5",
-        "actor": "P0585",
-        "name": "华德平",
-        "admin": 58
+        "actor": "P0414",
+        "name": "苏思信",
+        "admin": 50
       }
     },
     "并州/6": {
@@ -5229,35 +3861,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/6",
-        "actor": "P0586",
-        "name": "裴文达",
-        "admin": 53,
-        "troops": 500,
-        "horses": 88
+        "actor": "P0415",
+        "name": "顾仲忠",
+        "admin": 69,
+        "troops": 1100,
+        "horses": 131
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/6",
-        "actor": "P0587",
-        "name": "倪景朗",
-        "admin": 47
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/6",
-        "actor": "P0588",
-        "name": "魏季昭",
-        "admin": 68
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/6",
-        "actor": "P0589",
-        "name": "任长威",
-        "admin": 70
+        "actor": "P0416",
+        "name": "尤季武",
+        "admin": 45
       }
     },
     "并州/7": {
@@ -5265,35 +3881,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/7",
-        "actor": "P0590",
-        "name": "邹长威",
-        "admin": 72,
-        "troops": 1400,
-        "horses": 223
+        "actor": "P0417",
+        "name": "顾守渊",
+        "admin": 71,
+        "troops": 1700,
+        "horses": 305
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/7",
-        "actor": "P0591",
-        "name": "卢清肃",
-        "admin": 79
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/7",
-        "actor": "P0592",
-        "name": "杨思衡",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/7",
-        "actor": "P0593",
-        "name": "葛清靖",
-        "admin": 66
+        "actor": "P0418",
+        "name": "孔长峻",
+        "admin": 69
       }
     },
     "并州/8": {
@@ -5301,35 +3901,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "并州/8",
-        "actor": "P0594",
-        "name": "贺绍衡",
-        "admin": 62,
-        "troops": 850,
-        "horses": 81
+        "actor": "P0419",
+        "name": "谢敬宁",
+        "admin": 67,
+        "troops": 900,
+        "horses": 223
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "并州/8",
-        "actor": "P0595",
-        "name": "韩德恪",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "并州/8",
-        "actor": "P0596",
-        "name": "孔建远",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "并州/8",
-        "actor": "P0597",
-        "name": "韦延泽",
-        "admin": 74
+        "actor": "P0420",
+        "name": "彭怀谦",
+        "admin": 68
       }
     },
     "幽州/1": {
@@ -5337,35 +3921,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/1",
-        "actor": "P0598",
-        "name": "李思然",
-        "admin": 52,
-        "troops": 1900,
-        "horses": 515
+        "actor": "P0421",
+        "name": "褚清武",
+        "admin": 66,
+        "troops": 1700,
+        "horses": 352
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/1",
-        "actor": "P0599",
-        "name": "韦彦恪",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/1",
-        "actor": "P0600",
-        "name": "柳允平",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/1",
-        "actor": "P0601",
-        "name": "任子忠",
-        "admin": 68
+        "actor": "P0422",
+        "name": "杜长廉",
+        "admin": 78
       }
     },
     "幽州/2": {
@@ -5373,35 +3941,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/2",
-        "actor": "P0602",
-        "name": "吴敬宁",
-        "admin": 72,
-        "troops": 1550,
-        "horses": 120
+        "actor": "P0423",
+        "name": "贺景谦",
+        "admin": 79,
+        "troops": 1750,
+        "horses": 370
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/2",
-        "actor": "P0603",
-        "name": "沈少衡",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/2",
-        "actor": "P0604",
-        "name": "顾守宁",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/2",
-        "actor": "P0605",
-        "name": "柳伯仁",
-        "admin": 52
+        "actor": "P0424",
+        "name": "姜修廉",
+        "admin": 64
       }
     },
     "幽州/3": {
@@ -5409,35 +3961,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/3",
-        "actor": "P0606",
-        "name": "高建安",
-        "admin": 67,
-        "troops": 900,
-        "horses": 204
+        "actor": "P0425",
+        "name": "萧季仁",
+        "admin": 65,
+        "troops": 700,
+        "horses": 111
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/3",
-        "actor": "P0607",
-        "name": "陶延之",
-        "admin": 66
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/3",
-        "actor": "P0608",
-        "name": "黄守方",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/3",
-        "actor": "P0609",
-        "name": "吕彦宣",
-        "admin": 60
+        "actor": "P0426",
+        "name": "张少朗",
+        "admin": 75
       }
     },
     "幽州/4": {
@@ -5445,35 +3981,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/4",
-        "actor": "P0610",
-        "name": "吴元忠",
+        "actor": "P0427",
+        "name": "尤世诚",
         "admin": 70,
         "troops": 1700,
-        "horses": 303
+        "horses": 295
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/4",
-        "actor": "P0611",
-        "name": "袁云峻",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/4",
-        "actor": "P0612",
-        "name": "卢清义",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/4",
-        "actor": "P0613",
-        "name": "许怀安",
-        "admin": 59
+        "actor": "P0428",
+        "name": "苏德礼",
+        "admin": 75
       }
     },
     "幽州/5": {
@@ -5481,35 +4001,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/5",
-        "actor": "P0614",
-        "name": "萧守穆",
-        "admin": 61,
-        "troops": 1500,
-        "horses": 421
+        "actor": "P0429",
+        "name": "卢文宣",
+        "admin": 57,
+        "troops": 1600,
+        "horses": 216
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/5",
-        "actor": "P0615",
-        "name": "陆思方",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/5",
-        "actor": "P0616",
-        "name": "高子仁",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/5",
-        "actor": "P0617",
-        "name": "顾彦宣",
-        "admin": 66
+        "actor": "P0430",
+        "name": "范敬衡",
+        "admin": 68
       }
     },
     "幽州/6": {
@@ -5517,35 +4021,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/6",
-        "actor": "P0618",
-        "name": "华修安",
-        "admin": 59,
-        "troops": 800,
-        "horses": 214
+        "actor": "P0431",
+        "name": "黄彦平",
+        "admin": 64,
+        "troops": 1150,
+        "horses": 99
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/6",
-        "actor": "P0619",
-        "name": "何守峻",
+        "actor": "P0432",
+        "name": "姜守昭",
         "admin": 71
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/6",
-        "actor": "P0620",
-        "name": "王文峻",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/6",
-        "actor": "P0621",
-        "name": "鲁守肃",
-        "admin": 70
       }
     },
     "幽州/7": {
@@ -5553,35 +4041,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/7",
-        "actor": "P0622",
-        "name": "严靖武",
-        "admin": 71,
-        "troops": 1350,
-        "horses": 87
+        "actor": "P0433",
+        "name": "章文肃",
+        "admin": 72,
+        "troops": 950,
+        "horses": 241
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/7",
-        "actor": "P0623",
-        "name": "韩延义",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/7",
-        "actor": "P0624",
-        "name": "范思衡",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/7",
-        "actor": "P0625",
-        "name": "曹少靖",
-        "admin": 55
+        "actor": "P0434",
+        "name": "何道信",
+        "admin": 72
       }
     },
     "幽州/8": {
@@ -5589,35 +4061,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/8",
-        "actor": "P0626",
-        "name": "高知威",
-        "admin": 64,
-        "troops": 800,
-        "horses": 77
+        "actor": "P0435",
+        "name": "崔敬然",
+        "admin": 75,
+        "troops": 1100,
+        "horses": 241
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/8",
-        "actor": "P0627",
-        "name": "柳子穆",
-        "admin": 71
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/8",
-        "actor": "P0628",
-        "name": "陶景靖",
-        "admin": 74
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/8",
-        "actor": "P0629",
-        "name": "陶长廉",
-        "admin": 72
+        "actor": "P0436",
+        "name": "苏明宣",
+        "admin": 60
       }
     },
     "幽州/9": {
@@ -5625,35 +4081,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "幽州/9",
-        "actor": "P0630",
-        "name": "孟明泽",
-        "admin": 56,
-        "troops": 750,
-        "horses": 145
+        "actor": "P0437",
+        "name": "吴明渊",
+        "admin": 66,
+        "troops": 500,
+        "horses": 37
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "幽州/9",
-        "actor": "P0631",
-        "name": "谢子德",
-        "admin": 70
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "幽州/9",
-        "actor": "P0632",
-        "name": "郑清安",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "幽州/9",
-        "actor": "P0633",
-        "name": "雷明璋",
-        "admin": 79
+        "actor": "P0438",
+        "name": "史明直",
+        "admin": 83
       }
     },
     "荆州/1": {
@@ -5661,35 +4101,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/1",
-        "actor": "P0634",
-        "name": "雷允朗",
-        "admin": 62,
-        "troops": 4100,
-        "horses": 777
+        "actor": "P0439",
+        "name": "郑怀衡",
+        "admin": 75,
+        "troops": 4450,
+        "horses": 521
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/1",
-        "actor": "P0635",
-        "name": "史弘贤",
-        "admin": 55
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/1",
-        "actor": "P0636",
-        "name": "郑长贤",
-        "admin": 55
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/1",
-        "actor": "P0637",
-        "name": "黄允和",
-        "admin": 65
+        "actor": "P0440",
+        "name": "陈元武",
+        "admin": 60
       }
     },
     "荆州/2": {
@@ -5697,35 +4121,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/2",
-        "actor": "P0638",
-        "name": "范云恪",
-        "admin": 65,
-        "troops": 2650,
-        "horses": 543
+        "actor": "P0441",
+        "name": "潘弘诚",
+        "admin": 67,
+        "troops": 3550,
+        "horses": 997
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/2",
-        "actor": "P0639",
-        "name": "卫彦泽",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/2",
-        "actor": "P0640",
-        "name": "华明然",
-        "admin": 56
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/2",
-        "actor": "P0641",
-        "name": "裴弘威",
-        "admin": 77
+        "actor": "P0442",
+        "name": "吕世衡",
+        "admin": 63
       }
     },
     "荆州/3": {
@@ -5733,35 +4141,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/3",
-        "actor": "P0642",
-        "name": "陶明礼",
-        "admin": 59,
-        "troops": 3550,
-        "horses": 364
+        "actor": "P0443",
+        "name": "华怀武",
+        "admin": 56,
+        "troops": 2750,
+        "horses": 167
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/3",
-        "actor": "P0643",
-        "name": "章彦贤",
-        "admin": 53
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/3",
-        "actor": "P0644",
-        "name": "柳明璋",
-        "admin": 62
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/3",
-        "actor": "P0645",
-        "name": "柏彦谦",
-        "admin": 74
+        "actor": "P0444",
+        "name": "姜伯迁",
+        "admin": 59
       }
     },
     "荆州/4": {
@@ -5769,35 +4161,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/4",
-        "actor": "P0646",
-        "name": "马怀然",
-        "admin": 68,
-        "troops": 1850,
-        "horses": 520
+        "actor": "P0445",
+        "name": "苏弘璋",
+        "admin": 67,
+        "troops": 2900,
+        "horses": 765
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/4",
-        "actor": "P0647",
-        "name": "潘修和",
-        "admin": 60
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/4",
-        "actor": "P0648",
-        "name": "贺明远",
-        "admin": 59
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/4",
-        "actor": "P0649",
-        "name": "褚道恭",
-        "admin": 52
+        "actor": "P0446",
+        "name": "马弘之",
+        "admin": 65
       }
     },
     "荆州/5": {
@@ -5805,35 +4181,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/5",
-        "actor": "P0650",
-        "name": "施弘义",
-        "admin": 76,
-        "troops": 1050,
-        "horses": 154
+        "actor": "P0447",
+        "name": "窦少恭",
+        "admin": 78,
+        "troops": 1800,
+        "horses": 338
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/5",
-        "actor": "P0651",
-        "name": "华绍达",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/5",
-        "actor": "P0652",
-        "name": "苏云靖",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/5",
-        "actor": "P0653",
-        "name": "韦绍恪",
-        "admin": 75
+        "actor": "P0448",
+        "name": "冯德义",
+        "admin": 65
       }
     },
     "荆州/6": {
@@ -5841,35 +4201,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/6",
-        "actor": "P0654",
-        "name": "姜延恪",
-        "admin": 69,
-        "troops": 2300,
-        "horses": 537
+        "actor": "P0449",
+        "name": "任道简",
+        "admin": 64,
+        "troops": 2250,
+        "horses": 217
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/6",
-        "actor": "P0655",
-        "name": "柳思直",
-        "admin": 56
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/6",
-        "actor": "P0656",
-        "name": "戚怀直",
-        "admin": 70
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/6",
-        "actor": "P0657",
-        "name": "柏少昭",
-        "admin": 66
+        "actor": "P0450",
+        "name": "朱景礼",
+        "admin": 53
       }
     },
     "荆州/7": {
@@ -5877,35 +4221,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/7",
-        "actor": "P0658",
-        "name": "朱子谦",
-        "admin": 62,
-        "troops": 750,
-        "horses": 153
+        "actor": "P0451",
+        "name": "韩怀泽",
+        "admin": 53,
+        "troops": 1650,
+        "horses": 455
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/7",
-        "actor": "P0659",
-        "name": "潘守迁",
-        "admin": 76
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/7",
-        "actor": "P0660",
-        "name": "薛伯恪",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/7",
-        "actor": "P0661",
-        "name": "沈世平",
-        "admin": 78
+        "actor": "P0452",
+        "name": "高德达",
+        "admin": 62
       }
     },
     "荆州/8": {
@@ -5913,35 +4241,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/8",
-        "actor": "P0662",
-        "name": "韩敬信",
-        "admin": 72,
-        "troops": 1800,
-        "horses": 346
+        "actor": "P0453",
+        "name": "秦子泽",
+        "admin": 66,
+        "troops": 3350,
+        "horses": 839
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/8",
-        "actor": "P0663",
-        "name": "杨承方",
-        "admin": 51
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/8",
-        "actor": "P0664",
-        "name": "李靖宣",
-        "admin": 51
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/8",
-        "actor": "P0665",
-        "name": "唐道德",
-        "admin": 69
+        "actor": "P0454",
+        "name": "倪承礼",
+        "admin": 64
       }
     },
     "荆州/9": {
@@ -5949,35 +4261,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/9",
-        "actor": "P0666",
-        "name": "程允然",
-        "admin": 66,
-        "troops": 850,
-        "horses": 234
+        "actor": "P0455",
+        "name": "高怀峻",
+        "admin": 65,
+        "troops": 1200,
+        "horses": 143
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/9",
-        "actor": "P0667",
-        "name": "袁子谦",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/9",
-        "actor": "P0668",
-        "name": "吕景朗",
-        "admin": 75
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/9",
-        "actor": "P0669",
-        "name": "雷道义",
-        "admin": 61
+        "actor": "P0456",
+        "name": "喻仲和",
+        "admin": 77
       }
     },
     "荆州/10": {
@@ -5985,35 +4281,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/10",
-        "actor": "P0670",
-        "name": "吴仲德",
-        "admin": 64,
-        "troops": 1700,
-        "horses": 308
+        "actor": "P0457",
+        "name": "方元礼",
+        "admin": 69,
+        "troops": 1300,
+        "horses": 146
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/10",
-        "actor": "P0671",
-        "name": "周景宁",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/10",
-        "actor": "P0672",
-        "name": "陆伯然",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/10",
-        "actor": "P0673",
-        "name": "葛修礼",
-        "admin": 60
+        "actor": "P0458",
+        "name": "尤彦峻",
+        "admin": 68
       }
     },
     "荆州/11": {
@@ -6021,35 +4301,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/11",
-        "actor": "P0674",
-        "name": "喻元宣",
-        "admin": 57,
-        "troops": 1950,
-        "horses": 301
+        "actor": "P0459",
+        "name": "朱明忠",
+        "admin": 76,
+        "troops": 1450,
+        "horses": 260
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/11",
-        "actor": "P0675",
-        "name": "孔云宁",
-        "admin": 60
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/11",
-        "actor": "P0676",
-        "name": "李彦宁",
-        "admin": 59
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/11",
-        "actor": "P0677",
-        "name": "韩承和",
-        "admin": 56
+        "actor": "P0460",
+        "name": "窦明谦",
+        "admin": 47
       }
     },
     "荆州/12": {
@@ -6057,35 +4321,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/12",
-        "actor": "P0678",
-        "name": "薛靖光",
-        "admin": 65,
-        "troops": 1900,
-        "horses": 364
+        "actor": "P0461",
+        "name": "冯敬毅",
+        "admin": 63,
+        "troops": 850,
+        "horses": 214
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/12",
-        "actor": "P0679",
-        "name": "许景迁",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/12",
-        "actor": "P0680",
-        "name": "葛景峻",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/12",
-        "actor": "P0681",
-        "name": "马明光",
-        "admin": 72
+        "actor": "P0462",
+        "name": "裴长达",
+        "admin": 66
       }
     },
     "荆州/13": {
@@ -6093,35 +4341,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "荆州/13",
-        "actor": "P0682",
-        "name": "何弘谦",
-        "admin": 57,
-        "troops": 950,
-        "horses": 260
+        "actor": "P0463",
+        "name": "韦守方",
+        "admin": 62,
+        "troops": 700,
+        "horses": 124
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "荆州/13",
-        "actor": "P0683",
-        "name": "金延毅",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "荆州/13",
-        "actor": "P0684",
-        "name": "贺云靖",
+        "actor": "P0464",
+        "name": "卫云贤",
         "admin": 74
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "荆州/13",
-        "actor": "P0685",
-        "name": "陈云朗",
-        "admin": 61
       }
     },
     "扬州/1": {
@@ -6129,35 +4361,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/1",
-        "actor": "P0686",
-        "name": "周修璋",
-        "admin": 60,
-        "troops": 2650,
-        "horses": 476
+        "actor": "P0465",
+        "name": "方世衡",
+        "admin": 66,
+        "troops": 2850,
+        "horses": 277
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/1",
-        "actor": "P0687",
-        "name": "陶守然",
-        "admin": 56
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/1",
-        "actor": "P0688",
-        "name": "华元德",
-        "admin": 58
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/1",
-        "actor": "P0689",
-        "name": "孔怀义",
-        "admin": 61
+        "actor": "P0466",
+        "name": "许云廉",
+        "admin": 63
       }
     },
     "扬州/2": {
@@ -6165,35 +4381,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/2",
-        "actor": "P0690",
-        "name": "高守璋",
-        "admin": 72,
-        "troops": 2000,
-        "horses": 509
+        "actor": "P0467",
+        "name": "雷彦渊",
+        "admin": 57,
+        "troops": 1700,
+        "horses": 149
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/2",
-        "actor": "P0691",
-        "name": "韩季毅",
-        "admin": 71
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/2",
-        "actor": "P0692",
-        "name": "潘建肃",
-        "admin": 50
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/2",
-        "actor": "P0693",
-        "name": "严仲靖",
-        "admin": 67
+        "actor": "P0468",
+        "name": "曹延直",
+        "admin": 56
       }
     },
     "扬州/3": {
@@ -6201,35 +4401,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/3",
-        "actor": "P0694",
-        "name": "许云方",
+        "actor": "P0469",
+        "name": "魏季峻",
         "admin": 72,
-        "troops": 1400,
-        "horses": 173
+        "troops": 1650,
+        "horses": 212
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/3",
-        "actor": "P0695",
-        "name": "雷季廉",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/3",
-        "actor": "P0696",
-        "name": "萧伯威",
-        "admin": 62
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/3",
-        "actor": "P0697",
-        "name": "陆少仪",
-        "admin": 71
+        "actor": "P0470",
+        "name": "秦道直",
+        "admin": 68
       }
     },
     "扬州/4": {
@@ -6237,35 +4421,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/4",
-        "actor": "P0698",
-        "name": "萧长仪",
-        "admin": 70,
-        "troops": 2000,
-        "horses": 407
+        "actor": "P0471",
+        "name": "袁延光",
+        "admin": 66,
+        "troops": 2500,
+        "horses": 723
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/4",
-        "actor": "P0699",
-        "name": "黄清威",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/4",
-        "actor": "P0700",
-        "name": "黄明宣",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/4",
-        "actor": "P0701",
-        "name": "窦清朗",
-        "admin": 71
+        "actor": "P0472",
+        "name": "吴明仁",
+        "admin": 57
       }
     },
     "扬州/5": {
@@ -6273,35 +4441,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/5",
-        "actor": "P0702",
-        "name": "顾修靖",
-        "admin": 59,
-        "troops": 2150,
-        "horses": 585
+        "actor": "P0473",
+        "name": "窦弘穆",
+        "admin": 62,
+        "troops": 1100,
+        "horses": 159
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/5",
-        "actor": "P0703",
-        "name": "程少朗",
-        "admin": 70
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/5",
-        "actor": "P0704",
-        "name": "马靖衡",
+        "actor": "P0474",
+        "name": "崔少义",
         "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/5",
-        "actor": "P0705",
-        "name": "范子义",
-        "admin": 66
       }
     },
     "扬州/6": {
@@ -6309,35 +4461,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/6",
-        "actor": "P0706",
-        "name": "施延朗",
-        "admin": 68,
-        "troops": 1600,
-        "horses": 250
+        "actor": "P0475",
+        "name": "范少安",
+        "admin": 63,
+        "troops": 1850,
+        "horses": 157
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/6",
-        "actor": "P0707",
-        "name": "任景贤",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/6",
-        "actor": "P0708",
-        "name": "袁仲远",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/6",
-        "actor": "P0709",
-        "name": "唐允渊",
-        "admin": 68
+        "actor": "P0476",
+        "name": "雷德之",
+        "admin": 58
       }
     },
     "扬州/7": {
@@ -6345,35 +4481,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/7",
-        "actor": "P0710",
-        "name": "马承方",
-        "admin": 74,
-        "troops": 1350,
-        "horses": 297
+        "actor": "P0477",
+        "name": "柏清礼",
+        "admin": 70,
+        "troops": 1200,
+        "horses": 139
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/7",
-        "actor": "P0711",
-        "name": "章敬平",
-        "admin": 58
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/7",
-        "actor": "P0712",
-        "name": "马修衡",
-        "admin": 51
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/7",
-        "actor": "P0713",
-        "name": "苏修义",
-        "admin": 68
+        "actor": "P0478",
+        "name": "贺景忠",
+        "admin": 60
       }
     },
     "扬州/8": {
@@ -6381,35 +4501,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/8",
-        "actor": "P0714",
-        "name": "章子泽",
-        "admin": 68,
+        "actor": "P0479",
+        "name": "杜明和",
+        "admin": 53,
         "troops": 1750,
-        "horses": 261
+        "horses": 423
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/8",
-        "actor": "P0715",
-        "name": "程伯德",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/8",
-        "actor": "P0716",
-        "name": "任元威",
-        "admin": 69
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/8",
-        "actor": "P0717",
-        "name": "柏建和",
-        "admin": 67
+        "actor": "P0480",
+        "name": "黄云渊",
+        "admin": 72
       }
     },
     "扬州/9": {
@@ -6417,35 +4521,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/9",
-        "actor": "P0718",
-        "name": "马彦迁",
-        "admin": 72,
-        "troops": 1150,
-        "horses": 156
+        "actor": "P0481",
+        "name": "柏世泽",
+        "admin": 56,
+        "troops": 1100,
+        "horses": 273
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/9",
-        "actor": "P0719",
-        "name": "姜建仁",
-        "admin": 74
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/9",
-        "actor": "P0720",
-        "name": "杜建忠",
-        "admin": 65
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/9",
-        "actor": "P0721",
-        "name": "卢明宁",
-        "admin": 71
+        "actor": "P0482",
+        "name": "高弘肃",
+        "admin": 68
       }
     },
     "扬州/10": {
@@ -6453,35 +4541,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/10",
-        "actor": "P0722",
-        "name": "邹元和",
-        "admin": 61,
-        "troops": 900,
-        "horses": 214
+        "actor": "P0483",
+        "name": "陶长璋",
+        "admin": 71,
+        "troops": 1300,
+        "horses": 332
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/10",
-        "actor": "P0723",
-        "name": "孟修和",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/10",
-        "actor": "P0724",
-        "name": "马道礼",
-        "admin": 76
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/10",
-        "actor": "P0725",
-        "name": "陈道义",
-        "admin": 64
+        "actor": "P0484",
+        "name": "贺允穆",
+        "admin": 55
       }
     },
     "扬州/11": {
@@ -6489,35 +4561,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/11",
-        "actor": "P0726",
-        "name": "喻季礼",
-        "admin": 71,
-        "troops": 1100,
-        "horses": 291
+        "actor": "P0485",
+        "name": "黄守和",
+        "admin": 58,
+        "troops": 1300,
+        "horses": 333
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/11",
-        "actor": "P0727",
-        "name": "马承之",
-        "admin": 56
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/11",
-        "actor": "P0728",
-        "name": "秦弘谦",
-        "admin": 63
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/11",
-        "actor": "P0729",
-        "name": "贺仲谦",
-        "admin": 54
+        "actor": "P0486",
+        "name": "韦允迁",
+        "admin": 62
       }
     },
     "扬州/12": {
@@ -6525,35 +4581,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/12",
-        "actor": "P0730",
-        "name": "薛绍渊",
-        "admin": 74,
-        "troops": 1250,
-        "horses": 256
+        "actor": "P0487",
+        "name": "倪绍威",
+        "admin": 69,
+        "troops": 2150,
+        "horses": 450
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/12",
-        "actor": "P0731",
-        "name": "顾绍简",
-        "admin": 59
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/12",
-        "actor": "P0732",
-        "name": "张守宁",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/12",
-        "actor": "P0733",
-        "name": "薛允肃",
-        "admin": 61
+        "actor": "P0488",
+        "name": "喻怀简",
+        "admin": 81
       }
     },
     "扬州/13": {
@@ -6561,35 +4601,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/13",
-        "actor": "P0734",
-        "name": "冯仲宣",
-        "admin": 54,
-        "troops": 700,
-        "horses": 173
+        "actor": "P0489",
+        "name": "柳元迁",
+        "admin": 77,
+        "troops": 1050,
+        "horses": 281
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/13",
-        "actor": "P0735",
-        "name": "施明义",
-        "admin": 70
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/13",
-        "actor": "P0736",
-        "name": "苏长渊",
-        "admin": 59
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/13",
-        "actor": "P0737",
-        "name": "曹思光",
-        "admin": 72
+        "actor": "P0490",
+        "name": "华绍然",
+        "admin": 83
       }
     },
     "扬州/14": {
@@ -6597,35 +4621,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "扬州/14",
-        "actor": "P0738",
-        "name": "韩仲义",
-        "admin": 76,
-        "troops": 550,
-        "horses": 73
+        "actor": "P0491",
+        "name": "裴怀礼",
+        "admin": 63,
+        "troops": 750,
+        "horses": 150
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "扬州/14",
-        "actor": "P0739",
-        "name": "褚守简",
-        "admin": 64
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "扬州/14",
-        "actor": "P0740",
-        "name": "曹守德",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "扬州/14",
-        "actor": "P0741",
-        "name": "郑长穆",
-        "admin": 65
+        "actor": "P0492",
+        "name": "严承之",
+        "admin": 58
       }
     },
     "益州/1": {
@@ -6633,35 +4641,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/1",
-        "actor": "P0742",
-        "name": "施知德",
-        "admin": 80,
-        "troops": 3500,
-        "horses": 699
+        "actor": "P0493",
+        "name": "孟云靖",
+        "admin": 72,
+        "troops": 2950,
+        "horses": 484
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/1",
-        "actor": "P0743",
-        "name": "鲁景衡",
-        "admin": 63
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/1",
-        "actor": "P0744",
-        "name": "朱云方",
-        "admin": 66
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/1",
-        "actor": "P0745",
-        "name": "雷敬然",
-        "admin": 63
+        "actor": "P0494",
+        "name": "卢长宣",
+        "admin": 74
       }
     },
     "益州/2": {
@@ -6669,35 +4661,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/2",
-        "actor": "P0746",
-        "name": "顾怀峻",
-        "admin": 66,
-        "troops": 2950,
-        "horses": 506
+        "actor": "P0495",
+        "name": "葛伯峻",
+        "admin": 71,
+        "troops": 4000,
+        "horses": 604
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/2",
-        "actor": "P0747",
-        "name": "孔少朗",
-        "admin": 61
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/2",
-        "actor": "P0748",
-        "name": "喻怀忠",
-        "admin": 57
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/2",
-        "actor": "P0749",
-        "name": "吴思璋",
-        "admin": 78
+        "actor": "P0496",
+        "name": "严元和",
+        "admin": 62
       }
     },
     "益州/3": {
@@ -6705,35 +4681,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/3",
-        "actor": "P0750",
-        "name": "任靖衡",
-        "admin": 60,
-        "troops": 1800,
-        "horses": 430
+        "actor": "P0497",
+        "name": "杨允宁",
+        "admin": 64,
+        "troops": 1500,
+        "horses": 328
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/3",
-        "actor": "P0751",
-        "name": "孔仲廉",
-        "admin": 68
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/3",
-        "actor": "P0752",
-        "name": "谢子昭",
-        "admin": 60
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/3",
-        "actor": "P0753",
-        "name": "魏子威",
-        "admin": 58
+        "actor": "P0498",
+        "name": "卫少之",
+        "admin": 65
       }
     },
     "益州/4": {
@@ -6741,35 +4701,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/4",
-        "actor": "P0754",
-        "name": "倪修璋",
-        "admin": 70,
-        "troops": 1600,
-        "horses": 306
+        "actor": "P0499",
+        "name": "彭彦方",
+        "admin": 75,
+        "troops": 3200,
+        "horses": 328
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/4",
-        "actor": "P0755",
-        "name": "金修德",
-        "admin": 75
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/4",
-        "actor": "P0756",
-        "name": "马彦和",
-        "admin": 72
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/4",
-        "actor": "P0757",
-        "name": "鲁文礼",
-        "admin": 62
+        "actor": "P0500",
+        "name": "范怀肃",
+        "admin": 78
       }
     },
     "益州/5": {
@@ -6777,35 +4721,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/5",
-        "actor": "P0758",
-        "name": "朱靖威",
+        "actor": "P0501",
+        "name": "秦敬光",
         "admin": 65,
-        "troops": 1800,
-        "horses": 446
+        "troops": 2050,
+        "horses": 454
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/5",
-        "actor": "P0759",
-        "name": "杨弘宣",
-        "admin": 65
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/5",
-        "actor": "P0760",
-        "name": "方明渊",
-        "admin": 71
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/5",
-        "actor": "P0761",
-        "name": "马怀宣",
-        "admin": 65
+        "actor": "P0502",
+        "name": "萧景谦",
+        "admin": 67
       }
     },
     "益州/6": {
@@ -6813,35 +4741,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/6",
-        "actor": "P0762",
-        "name": "倪德武",
-        "admin": 72,
-        "troops": 1300,
-        "horses": 360
+        "actor": "P0503",
+        "name": "雷彦忠",
+        "admin": 70,
+        "troops": 950,
+        "horses": 166
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/6",
-        "actor": "P0763",
-        "name": "倪德毅",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/6",
-        "actor": "P0764",
-        "name": "方仲仁",
-        "admin": 67
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/6",
-        "actor": "P0765",
-        "name": "尤少义",
-        "admin": 62
+        "actor": "P0504",
+        "name": "任彦仁",
+        "admin": 61
       }
     },
     "益州/7": {
@@ -6849,35 +4761,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/7",
-        "actor": "P0766",
-        "name": "孟明达",
-        "admin": 62,
-        "troops": 1750,
-        "horses": 292
+        "actor": "P0505",
+        "name": "陶敬武",
+        "admin": 64,
+        "troops": 1950,
+        "horses": 284
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/7",
-        "actor": "P0767",
-        "name": "秦靖昭",
-        "admin": 67
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/7",
-        "actor": "P0768",
-        "name": "尤承直",
-        "admin": 70
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/7",
-        "actor": "P0769",
-        "name": "陶弘朗",
-        "admin": 56
+        "actor": "P0506",
+        "name": "裴元穆",
+        "admin": 66
       }
     },
     "益州/8": {
@@ -6885,35 +4781,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/8",
-        "actor": "P0770",
-        "name": "苏延峻",
-        "admin": 61,
-        "troops": 1400,
-        "horses": 128
+        "actor": "P0507",
+        "name": "王建礼",
+        "admin": 60,
+        "troops": 1550,
+        "horses": 107
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/8",
-        "actor": "P0771",
-        "name": "韦弘恭",
-        "admin": 62
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/8",
-        "actor": "P0772",
-        "name": "吕绍昭",
-        "admin": 55
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/8",
-        "actor": "P0773",
-        "name": "卫绍宁",
-        "admin": 69
+        "actor": "P0508",
+        "name": "杜长谦",
+        "admin": 65
       }
     },
     "益州/9": {
@@ -6921,35 +4801,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/9",
-        "actor": "P0774",
-        "name": "裴清和",
-        "admin": 72,
-        "troops": 1550,
-        "horses": 120
+        "actor": "P0509",
+        "name": "韩靖礼",
+        "admin": 71,
+        "troops": 1750,
+        "horses": 259
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/9",
-        "actor": "P0775",
-        "name": "韦子恭",
-        "admin": 73
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/9",
-        "actor": "P0776",
-        "name": "秦元峻",
-        "admin": 64
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/9",
-        "actor": "P0777",
-        "name": "高守光",
-        "admin": 53
+        "actor": "P0510",
+        "name": "史世宁",
+        "admin": 69
       }
     },
     "益州/10": {
@@ -6957,35 +4821,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/10",
-        "actor": "P0778",
-        "name": "黄仲德",
-        "admin": 69,
+        "actor": "P0511",
+        "name": "杨承忠",
+        "admin": 73,
         "troops": 800,
-        "horses": 205
+        "horses": 141
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/10",
-        "actor": "P0779",
-        "name": "蒋子宣",
-        "admin": 72
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/10",
-        "actor": "P0780",
-        "name": "沈季峻",
-        "admin": 75
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/10",
-        "actor": "P0781",
-        "name": "谢世达",
-        "admin": 61
+        "actor": "P0512",
+        "name": "吴元朗",
+        "admin": 57
       }
     },
     "益州/11": {
@@ -6993,35 +4841,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/11",
-        "actor": "P0782",
-        "name": "孟修恭",
-        "admin": 60,
+        "actor": "P0513",
+        "name": "马伯穆",
+        "admin": 65,
         "troops": 450,
-        "horses": 39
+        "horses": 126
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/11",
-        "actor": "P0783",
-        "name": "谢清然",
-        "admin": 69
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/11",
-        "actor": "P0784",
-        "name": "潘知德",
-        "admin": 61
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/11",
-        "actor": "P0785",
-        "name": "郑云仁",
-        "admin": 70
+        "actor": "P0514",
+        "name": "褚云直",
+        "admin": 71
       }
     },
     "益州/12": {
@@ -7029,35 +4861,19 @@
         "office": "郡尉",
         "level": "郡",
         "area": "益州/12",
-        "actor": "P0786",
-        "name": "秦思宁",
-        "admin": 56,
-        "troops": 900,
-        "horses": 249
+        "actor": "P0515",
+        "name": "陆文廉",
+        "admin": 71,
+        "troops": 850,
+        "horses": 210
       },
       "郡丞": {
         "office": "郡丞",
         "level": "郡",
         "area": "益州/12",
-        "actor": "P0787",
-        "name": "杨子毅",
-        "admin": 46
-      },
-      "郡功曹": {
-        "office": "郡功曹",
-        "level": "郡",
-        "area": "益州/12",
-        "actor": "P0788",
-        "name": "章靖谦",
-        "admin": 59
-      },
-      "郡主簿": {
-        "office": "郡主簿",
-        "level": "郡",
-        "area": "益州/12",
-        "actor": "P0789",
-        "name": "李清穆",
-        "admin": 54
+        "actor": "P0516",
+        "name": "章德仁",
+        "admin": 68
       }
     }
   },
@@ -7066,561 +4882,291 @@
       "office": "关将",
       "level": "要津",
       "area": "萧关",
-      "actor": "P0790",
-      "name": "彭守平",
-      "admin": 70,
-      "troops": 1300,
-      "horses": 362
+      "actor": "P0517",
+      "name": "陶德朗",
+      "admin": 55,
+      "troops": 3400,
+      "horses": 880
     },
     "大散关": {
       "office": "关将",
       "level": "要津",
       "area": "大散关",
-      "actor": "P0791",
-      "name": "彭文恭",
-      "admin": 75,
+      "actor": "P0518",
+      "name": "许弘衡",
+      "admin": 63,
       "troops": 3200,
-      "horses": 575
+      "horses": 519
     },
     "武关": {
       "office": "关将",
       "level": "要津",
       "area": "武关",
-      "actor": "P0792",
-      "name": "高景贤",
-      "admin": 64,
-      "troops": 1300,
-      "horses": 332
+      "actor": "P0519",
+      "name": "顾修迁",
+      "admin": 73,
+      "troops": 3300,
+      "horses": 260
     },
     "潼关": {
       "office": "关将",
       "level": "要津",
       "area": "潼关",
-      "actor": "P0793",
-      "name": "沈敬远",
-      "admin": 65,
-      "troops": 2100,
-      "horses": 483
+      "actor": "P0520",
+      "name": "萧世贤",
+      "admin": 72,
+      "troops": 1900,
+      "horses": 535
     },
     "剑门关": {
       "office": "关将",
       "level": "要津",
       "area": "剑门关",
-      "actor": "P0794",
-      "name": "苏季璋",
-      "admin": 70,
-      "troops": 2200,
-      "horses": 142
+      "actor": "P0521",
+      "name": "金世贤",
+      "admin": 78,
+      "troops": 2400,
+      "horses": 639
     },
     "井陉关": {
       "office": "关将",
       "level": "要津",
       "area": "井陉关",
-      "actor": "P0795",
-      "name": "贺元宣",
+      "actor": "P0522",
+      "name": "许彦穆",
       "admin": 76,
-      "troops": 2800,
-      "horses": 210
+      "troops": 3100,
+      "horses": 332
     },
     "雁门关": {
       "office": "关将",
       "level": "要津",
       "area": "雁门关",
-      "actor": "P0796",
-      "name": "施建恪",
-      "admin": 67,
-      "troops": 3200,
-      "horses": 723
+      "actor": "P0523",
+      "name": "唐延谦",
+      "admin": 69,
+      "troops": 2500,
+      "horses": 577
     },
     "玉门关": {
       "office": "关将",
       "level": "要津",
       "area": "玉门关",
-      "actor": "P0797",
-      "name": "朱景毅",
-      "admin": 69,
-      "troops": 2700,
-      "horses": 612
+      "actor": "P0524",
+      "name": "程文义",
+      "admin": 78,
+      "troops": 3000,
+      "horses": 263
     },
     "夔门": {
       "office": "关将",
       "level": "要津",
       "area": "夔门",
-      "actor": "P0798",
-      "name": "方延贤",
-      "admin": 74,
-      "troops": 1400,
-      "horses": 259
+      "actor": "P0525",
+      "name": "陆守礼",
+      "admin": 65,
+      "troops": 2600,
+      "horses": 470
     },
     "榆关": {
       "office": "关将",
       "level": "要津",
       "area": "榆关",
-      "actor": "P0799",
-      "name": "吴靖之",
-      "admin": 67,
-      "troops": 3100,
-      "horses": 414
-    },
-    "上大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "上大河渡",
-      "actor": "P0800",
-      "name": "顾彦仁",
-      "admin": 63,
-      "troops": 160,
-      "horses": 39
+      "actor": "P0526",
+      "name": "周承简",
+      "admin": 85,
+      "troops": 2600,
+      "horses": 719
     },
     "陇东泾水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "陇东泾水桥",
-      "actor": "P0801",
-      "name": "章怀远",
-      "admin": 69,
-      "troops": 160,
-      "horses": 39
+      "actor": "P0527",
+      "name": "严伯璋",
+      "admin": 75,
+      "troops": 320,
+      "horses": 27
     },
     "长安渭水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "长安渭水桥",
-      "actor": "P0802",
-      "name": "吴道方",
-      "admin": 60,
-      "troops": 180,
-      "horses": 27
-    },
-    "大散关汉水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "大散关汉水渡",
-      "actor": "P0803",
-      "name": "马景廉",
-      "admin": 64,
-      "troops": 280,
-      "horses": 69
-    },
-    "蜀大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "蜀大江渡",
-      "actor": "P0804",
-      "name": "任文方",
-      "admin": 70,
-      "troops": 100,
-      "horses": 15
-    },
-    "巴大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "巴大江渡",
-      "actor": "P0805",
-      "name": "姜绍忠",
-      "admin": 62,
-      "troops": 220,
-      "horses": 20
-    },
-    "竟陵大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "竟陵大江渡",
-      "actor": "P0806",
-      "name": "杜子德",
-      "admin": 62,
-      "troops": 360,
-      "horses": 78
-    },
-    "江夏大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "江夏大江渡",
-      "actor": "P0807",
-      "name": "朱修远",
-      "admin": 71,
-      "troops": 140,
-      "horses": 15
-    },
-    "九江大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "九江大江渡",
-      "actor": "P0808",
-      "name": "施敬诚",
-      "admin": 67,
-      "troops": 320,
-      "horses": 62
-    },
-    "华阴大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "华阴大河渡",
-      "actor": "P0809",
-      "name": "范仲恪",
-      "admin": 73,
-      "troops": 180,
-      "horses": 11
-    },
-    "潼关大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "潼关大河渡",
-      "actor": "P0810",
-      "name": "柏文义",
-      "admin": 67,
-      "troops": 240,
-      "horses": 25
-    },
-    "陈留大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "陈留大河渡",
-      "actor": "P0811",
-      "name": "柏少光",
-      "admin": 79,
-      "troops": 120,
-      "horses": 16
-    },
-    "东大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "东大河渡",
-      "actor": "P0812",
-      "name": "袁守义",
-      "admin": 69,
-      "troops": 280,
-      "horses": 28
-    },
-    "淮阴淮水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "淮阴淮水渡",
-      "actor": "P0813",
-      "name": "褚知信",
-      "admin": 65,
-      "troops": 120,
-      "horses": 30
-    },
-    "毗陵大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "毗陵大江渡",
-      "actor": "P0814",
-      "name": "郑守远",
-      "admin": 72,
-      "troops": 300,
-      "horses": 42
-    },
-    "南阳汉水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "南阳汉水渡",
-      "actor": "P0815",
-      "name": "曹允昭",
-      "admin": 71,
-      "troops": 240,
-      "horses": 56
-    },
-    "南大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "南大江渡",
-      "actor": "P0816",
-      "name": "尤修廉",
-      "admin": 67,
+      "actor": "P0528",
+      "name": "施仲威",
+      "admin": 81,
       "troops": 340,
-      "horses": 30
+      "horses": 80
     },
-    "衡阳湘水渡": {
-      "office": "渡尉",
+    "城陵矶渡": {
+      "office": "渡将",
       "level": "要津",
-      "area": "衡阳湘水渡",
-      "actor": "P0817",
-      "name": "华仲诚",
-      "admin": 71,
-      "troops": 300,
-      "horses": 83
+      "area": "城陵矶渡",
+      "actor": "P0529",
+      "name": "鲁肃",
+      "admin": 65,
+      "troops": 1500,
+      "horses": 432
     },
-    "长沙湘水渡": {
-      "office": "渡尉",
+    "采石渡": {
+      "office": "渡将",
       "level": "要津",
-      "area": "长沙湘水渡",
-      "actor": "P0818",
-      "name": "史守璋",
-      "admin": 66,
-      "troops": 300,
-      "horses": 41
+      "area": "采石渡",
+      "actor": "P0530",
+      "name": "虞允文",
+      "admin": 58,
+      "troops": 2400,
+      "horses": 498
     },
-    "西河大河渡": {
-      "office": "渡尉",
+    "风陵渡": {
+      "office": "渡将",
       "level": "要津",
-      "area": "西河大河渡",
-      "actor": "P0819",
-      "name": "倪道然",
-      "admin": 75,
-      "troops": 100,
-      "horses": 12
+      "area": "风陵渡",
+      "actor": "P0531",
+      "name": "徐晃",
+      "admin": 65,
+      "troops": 2900,
+      "horses": 588
+    },
+    "白马津": {
+      "office": "渡将",
+      "level": "要津",
+      "area": "白马津",
+      "actor": "P0532",
+      "name": "关羽",
+      "admin": 72,
+      "troops": 2200,
+      "horses": 343
+    },
+    "瓜洲渡": {
+      "office": "渡将",
+      "level": "要津",
+      "area": "瓜洲渡",
+      "actor": "P0533",
+      "name": "韩世忠",
+      "admin": 61,
+      "troops": 2500,
+      "horses": 443
+    },
+    "沙市渡": {
+      "office": "渡将",
+      "level": "要津",
+      "area": "沙市渡",
+      "actor": "P0534",
+      "name": "周瑜",
+      "admin": 67,
+      "troops": 3400,
+      "horses": 783
+    },
+    "蒲津渡": {
+      "office": "渡将",
+      "level": "要津",
+      "area": "蒲津渡",
+      "actor": "P0535",
+      "name": "韩信",
+      "admin": 76,
+      "troops": 2200,
+      "horses": 547
     },
     "太原汾水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "太原汾水桥",
-      "actor": "P0820",
-      "name": "柏子璋",
-      "admin": 72,
-      "troops": 100,
-      "horses": 14
-    },
-    "上蔡淮水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "上蔡淮水渡",
-      "actor": "P0821",
-      "name": "唐明恪",
-      "admin": 67,
-      "troops": 120,
-      "horses": 8
-    },
-    "沛淮水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "沛淮水渡",
-      "actor": "P0822",
-      "name": "金伯靖",
-      "admin": 72,
-      "troops": 360,
-      "horses": 60
-    },
-    "平原大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "平原大河渡",
-      "actor": "P0823",
-      "name": "柳明仪",
-      "admin": 64,
-      "troops": 320,
-      "horses": 70
-    },
-    "犍为大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "犍为大江渡",
-      "actor": "P0824",
-      "name": "苏建武",
+      "actor": "P0536",
+      "name": "韦建仁",
       "admin": 56,
-      "troops": 360,
-      "horses": 55
-    },
-    "越巂大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "越巂大江渡",
-      "actor": "P0825",
-      "name": "陶文威",
-      "admin": 62,
-      "troops": 280,
-      "horses": 39
-    },
-    "巴丘大江渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "巴丘大江渡",
-      "actor": "P0826",
-      "name": "朱清贤",
-      "admin": 73,
-      "troops": 300,
-      "horses": 60
-    },
-    "陇西大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "陇西大河渡",
-      "actor": "P0827",
-      "name": "韦彦璋",
-      "admin": 64,
-      "troops": 280,
-      "horses": 22
+      "troops": 100,
+      "horses": 18
     },
     "萧关泾水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "萧关泾水桥",
-      "actor": "P0828",
-      "name": "贺景武",
-      "admin": 65,
-      "troops": 100,
-      "horses": 20
-    },
-    "武都汉水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "武都汉水渡",
-      "actor": "P0829",
-      "name": "孟思恪",
-      "admin": 62,
-      "troops": 100,
-      "horses": 21
+      "actor": "P0537",
+      "name": "史德肃",
+      "admin": 69,
+      "troops": 120,
+      "horses": 18
     },
     "华阴渭水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "华阴渭水桥",
-      "actor": "P0830",
-      "name": "崔子德",
-      "admin": 60,
-      "troops": 80,
-      "horses": 22
+      "actor": "P0538",
+      "name": "贺延贤",
+      "admin": 59,
+      "troops": 180,
+      "horses": 46
     },
     "上党汾水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "上党汾水桥",
-      "actor": "P0831",
-      "name": "陈元璋",
-      "admin": 69,
-      "troops": 360,
-      "horses": 59
+      "actor": "P0539",
+      "name": "袁敬恭",
+      "admin": 70,
+      "troops": 200,
+      "horses": 49
     },
-    "濮阳大河渡": {
-      "office": "渡尉",
+    "孟津渡": {
+      "office": "渡将",
       "level": "要津",
-      "area": "濮阳大河渡",
-      "actor": "P0832",
-      "name": "顾清宣",
-      "admin": 82,
-      "troops": 140,
-      "horses": 35
-    },
-    "汝阴淮水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "汝阴淮水渡",
-      "actor": "P0833",
-      "name": "陆仲武",
-      "admin": 73,
-      "troops": 340,
-      "horses": 53
+      "area": "孟津渡",
+      "actor": "P0540",
+      "name": "岳飞",
+      "admin": 64,
+      "troops": 1600,
+      "horses": 125
     },
     "郯济水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "郯济水桥",
-      "actor": "P0834",
-      "name": "倪建仁",
-      "admin": 74,
-      "troops": 260,
-      "horses": 43
+      "actor": "P0541",
+      "name": "杨道威",
+      "admin": 61,
+      "troops": 240,
+      "horses": 20
     },
     "盱眙济水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "盱眙济水桥",
-      "actor": "P0835",
-      "name": "高修恭",
-      "admin": 73,
-      "troops": 360,
-      "horses": 22
-    },
-    "巴西嘉陵水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "巴西嘉陵水渡",
-      "actor": "P0836",
-      "name": "卫长恭",
-      "admin": 72,
-      "troops": 140,
+      "actor": "P0542",
+      "name": "柏道义",
+      "admin": 62,
+      "troops": 200,
       "horses": 29
-    },
-    "蜀岷水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "蜀岷水渡",
-      "actor": "P0837",
-      "name": "华知渊",
-      "admin": 70,
-      "troops": 180,
-      "horses": 38
-    },
-    "南乡汉水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "南乡汉水渡",
-      "actor": "P0838",
-      "name": "冯弘忠",
-      "admin": 75,
-      "troops": 80,
-      "horses": 7
-    },
-    "豫章赣水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "豫章赣水渡",
-      "actor": "P0839",
-      "name": "周明宣",
-      "admin": 58,
-      "troops": 320,
-      "horses": 38
     },
     "冯翊渭水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "冯翊渭水桥",
-      "actor": "P0840",
-      "name": "苏子恪",
-      "admin": 53,
-      "troops": 300,
-      "horses": 79
+      "actor": "P0543",
+      "name": "顾明朗",
+      "admin": 72,
+      "troops": 240,
+      "horses": 29
     },
     "上党至太原桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "上党至太原桥",
-      "actor": "P0841",
-      "name": "喻长谦",
-      "admin": 65,
-      "troops": 280,
-      "horses": 63
-    },
-    "弋阳汉水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "弋阳汉水渡",
-      "actor": "P0842",
-      "name": "陈云义",
+      "actor": "P0544",
+      "name": "方怀诚",
       "admin": 64,
       "troops": 220,
-      "horses": 32
-    },
-    "庐江淮水渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "庐江淮水渡",
-      "actor": "P0843",
-      "name": "吴敬诚",
-      "admin": 71,
-      "troops": 220,
-      "horses": 57
+      "horses": 35
     },
     "定陶泗水桥": {
       "office": "桥尉",
       "level": "要津",
       "area": "定陶泗水桥",
-      "actor": "P0844",
-      "name": "章建忠",
-      "admin": 66,
-      "troops": 320,
-      "horses": 36
-    },
-    "武都大河渡": {
-      "office": "渡尉",
-      "level": "要津",
-      "area": "武都大河渡",
-      "actor": "P0845",
-      "name": "喻明璋",
-      "admin": 78,
-      "troops": 280,
-      "horses": 32
+      "actor": "P0545",
+      "name": "柳怀宣",
+      "admin": 75,
+      "troops": 260,
+      "horses": 39
     }
   }
 }
