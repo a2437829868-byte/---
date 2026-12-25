@@ -34,7 +34,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(len(a["court"]), 22)
         self.assertEqual(len(a["provinces"]), 13)
         self.assertEqual(len(a["commanderies"]), 143)
-        self.assertEqual(len(a["unassigned"]), 0)
+        self.assertEqual(len(a["unassigned"]), 13)
         self.assertEqual(a["court"][0]["actor"], "P0001")
         self.assertEqual(a["court"][0]["name"], "周承钧")
         self.assertEqual(next(x for x in a["court"] if x["office"] == "户部尚书")["actor"], "P0002")
@@ -44,13 +44,13 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(len(set(assigned)), 178)
         for name,prov in a["provinces"].items():
             assigned.extend(prov[n]["actor"] for n,*_ in rules.PROVINCE_OFFICES[1:])
-            self.assertGreater(prov["州司马"]["troops"],0)
+            self.assertGreater(prov["护州中郎将"]["troops"],0)
         for key in s.commanderies:
             assigned.extend(a["staff"][key][n]["actor"] for n,*_ in rules.COMMANDERY_OFFICES[1:])
-            self.assertGreater(a["staff"][key]["郡尉"]["troops"],0)
+            self.assertGreater(a["staff"][key]["都尉"]["troops"],0)
         assigned.extend(post["actor"] for post in a["posts"].values())
         self.assertEqual(len(assigned),len(set(assigned)))
-        self.assertEqual(set(assigned),set(s.by_id))
+        self.assertEqual(set(assigned)|set(a["unassigned"]),set(s.by_id))
         self.assertFalse(set(assigned) & set(a["unassigned"]))
         for p in s.people:
             self.assertEqual(bool(p["office"]), p["id"] in set(assigned))
@@ -89,8 +89,8 @@ class BaselineTest(unittest.TestCase):
         grades={o['name']:o['grade'] for o in self.store.catalog}
         self.assertEqual(grades['关将'],grades['渡将'])
         self.assertEqual({k:v['name'] for k,v in a['posts'].items() if v['office']=='渡将'}, FERRY_COMMANDERS)
-        self.assertTrue(all('州监察使' in p for p in a['provinces'].values()))
-        self.assertTrue(all(set(s)=={'郡丞','郡尉'} for s in a['staff'].values()))
+        self.assertTrue(all('刺史' in p for p in a['provinces'].values()))
+        self.assertTrue(all(set(s)=={'郡丞','都尉'} for s in a['staff'].values()))
 
     def test_only_passes_and_named_ferries(self):
         import json
@@ -117,15 +117,15 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(grades['中书令'], '正二品')
         self.assertEqual(grades['户部尚书'], '正三品')
         self.assertEqual(grades['州牧'], '从三品')
-        self.assertEqual(grades['郡守'], '正五品')
+        self.assertEqual(grades['太守'], '正五品')
         self.assertEqual(grades['郡丞'], '从六品')
-        self.assertEqual(grades['郡尉'], '正六品')
+        self.assertEqual(grades['都尉'], '正六品')
         self.assertEqual(grades['关将'], '正七品')
         rank = self.store.world['grades']
         for high, low in [('中书令','中书侍郎'),('尚书令','尚书左仆射'),('户部尚书','户部侍郎'),
-                          ('州牧','州长史'),('州牧','州司马'),('州牧','州监察使'),
-                          ('州长史','州录事参军'),('州牧','郡守'),('郡守','郡丞'),
-                          ('郡守','郡尉'),('郡尉','关将'),('郡尉','渡将')]:
+                          ('州牧','州别驾'),('州牧','护州中郎将'),('州牧','刺史'),
+                          ('州牧','太守'),('太守','郡丞'),
+                          ('太守','都尉'),('都尉','关将'),('都尉','渡将')]:
             self.assertLess(rank.index(grades[high]), rank.index(grades[low]), (high,low))
 
     def test_office_catalog(self):
@@ -133,7 +133,7 @@ class BaselineTest(unittest.TestCase):
         self.assertFalse([o for o in catalog if o["level"] in ("县", "乡")])
         names = {o["name"] for o in catalog}
         for required in ("中书令", "侍中", "尚书令", "吏部尚书", "户部尚书", "礼部尚书",
-                         "兵部尚书", "刑部尚书", "工部尚书", "州牧", "郡守"):
+                         "兵部尚书", "刑部尚书", "工部尚书", "州牧", "太守"):
             self.assertIn(required, names)
 
     def test_area_and_person_lookup(self):

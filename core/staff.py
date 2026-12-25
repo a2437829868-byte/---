@@ -46,13 +46,20 @@ def fill(people, a, counties):
             seat.update(troops=troops,horses=horses)
             p.update(troops=troops,horses=horses)
         return seat
+    # Preserve the opening seed and all existing identities when reducing five seats to four.
+    candidates=[]
     for name,prov in a['provinces'].items():
-        for role,*_ in rules.PROVINCE_OFFICES[1:]:
-            prov[role]=recruit(role,name,'州',rng.randrange(35,85)*100 if role=='州司马' else 0)
+        for role in ('州别驾','护州中郎将','候任','刺史'):
+            seat=recruit(role,name,'州',rng.randrange(35,85)*100 if role=='护州中郎将' else 0)
+            if role=='候任':
+                people[seat['actor']].update(office=None,area=None)
+                candidates.append(seat['actor'])
+            else:
+                prov[role]=seat
     a['staff']={}
     for key,county in counties.items():
         n=round(int(county['population'])*rng.uniform(.001,.0025)/50)*50
-        a['staff'][key]={role:recruit(role,key,'郡',max(n,300) if role=='郡尉' else 0)
+        a['staff'][key]={role:recruit(role,key,'郡',max(n,300) if role=='都尉' else 0)
                          for role,*_ in rules.COMMANDERY_OFFICES[1:]}
     network=json.loads((ROOT/'ui/routes.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
     assert all(post[4]=='渡' for post in network['posts'])
@@ -73,5 +80,5 @@ def fill(people, a, counties):
         people[pid]=p
         a['posts'][area]=dict(office='渡将',level='要津',area=area,actor=pid,name=p['name'],
                               admin=p['admin'],troops=p['troops'],horses=p['horses'])
-    a['unassigned']=[]
+    a['unassigned']=candidates
     assert not pool

@@ -7,3 +7,5 @@ tools/han_tiles/
 tools/preview_shot.png
 tools/map_shot.png
 tools/crop_*.png
+
+tools/*_qa.png

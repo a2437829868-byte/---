@@ -62,7 +62,7 @@ def build_people(rows, aptitudes):
 
 
 def assign_offices(people, zhonghua):
-    """固定皇帝与户部尚书，其余中枢、州牧、郡守按行政能力降序择优，可复现。"""
+    """固定皇帝与户部尚书，其余中枢、州牧、太守按行政能力降序择优，可复现。"""
     fixed = {"P0001": "朝廷/皇帝", "P0002": "户部/户部尚书"}
     pool = sorted(
         (p for cid, p in people.items() if cid not in fixed),
@@ -117,7 +117,7 @@ def assign_offices(people, zhonghua):
         for i in range(1, p["commanderies"] + 1):
             key = f"{province}/{i}"
             holder = take()
-            appointments["commanderies"][key] = put(holder, "郡守", key, "郡")
+            appointments["commanderies"][key] = put(holder, "太守", key, "郡")
     appointments["unassigned"] = [p["id"] for p in pool[cursor:]]
     return appointments
 

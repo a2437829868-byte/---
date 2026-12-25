@@ -58,7 +58,7 @@ class Store:
         for key in expected:
             seats.extend(a["staff"][key][n] for n,*_ in rules.COMMANDERY_OFFICES[1:])
         assigned = [s["actor"] for s in seats]
-        if len(set(assigned)) != len(seats) or set(assigned)!=set(self.by_id) or a["unassigned"]:
+        if len(set(assigned)) != len(seats) or len(seats)!=521 or len(a["unassigned"])!=13 or len(set(a["unassigned"]))!=13 or set(assigned)&set(a["unassigned"]) or set(assigned)|set(a["unassigned"])!=set(self.by_id) or any(self.by_id[i]["office"] is not None or self.by_id[i]["area"] is not None for i in a["unassigned"]):
             raise ValueError("官员任命重复或存在空缺")
         from .staff import GATES, FERRY_COMMANDERS
         if set(a["posts"]) != set(GATES) | set(FERRY_COMMANDERS):
@@ -69,7 +69,7 @@ class Store:
             p=self.by_id[seat["actor"]]
             if any(p[k]!=seat[k] for k in ("name","office","area")):
                 raise ValueError("任官数据不一致")
-            if seat["office"] in ("州司马","郡尉","关将","渡将") and not 0<seat["horses"]<=seat["troops"]:
+            if seat["office"] in ("护州中郎将","都尉","关将","渡将") and not 0<seat["horses"]<=seat["troops"]:
                 raise ValueError("驻军数据不符")
         if any(o["level"] in ("县", "乡") for o in self.catalog):
             raise ValueError("官制目录不得含县乡层级")

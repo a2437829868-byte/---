@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 @media(max-width:850px){main:has(#info:not([hidden])) #planner{display:none}#info{z-index:3}}
 </style>
 <link rel="stylesheet" href="governance.css">
-<header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button></nav></header>
+<header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button></nav></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -90,6 +90,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 </main>
 <script src="map-data.js"></script>
 <script src="atlas.js"></script>
+<script src="building-catalog.js"></script>
 <script src="treasury.js"></script>
 <script src="governance.js"></script>
 <script src="coast.js"></script>
@@ -104,6 +105,7 @@ function ferryBanks(i){
 const ledger=makeTreasury(W,CM,A,BY,key=>[...blocked].filter(i=>
  sites[i][4]==='渡' && ferryBanks(i).some(n=>points[n]?.key===key)
 ).map(i=>sites[i][0]));
+restoreGame();
 const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
@@ -465,9 +467,9 @@ function shortest(start,end,closed=blocked){
   for(const i of left)if(a<0||dist[i]<dist[a])a=i;
   if(a===end||!isFinite(dist[a]))break;
   left.delete(a);
-  for(const [b,w] of links[a])if(!closed.has(b)&&dist[a]+w<dist[b]){
+  for(const [b,base] of links[a]){const w=base*(1-ledger.roadDiscount(a,b));if(!closed.has(b)&&dist[a]+w<dist[b]){
    dist[b]=dist[a]+w;prev[b]=a;
-  }
+  }}
  }
  if(!isFinite(dist[end]))return [];
  const path=[end];while(path[0]!==start)path.unshift(prev[path[0]]);
@@ -481,7 +483,7 @@ for(const id of ['from','to']){
 }
 $('to').value=104;
 function routeCost(path){
- return path.slice(1).reduce((total,v,j)=>total+links[path[j]].find(([n])=>n===v)[1],0);
+ return path.slice(1).reduce((total,v,j)=>total+links[path[j]].find(([n])=>n===v)[1]*(1-ledger.roadDiscount(path[j],v)),0);
 }
 function traceRoute(){
  const a=+$('from').value,b=+$('to').value;
@@ -503,7 +505,7 @@ function paintRoads(){
  const highlight=new Set(route.slice(1).map((b,i)=>[b,route[i]].sort().join('/')));
  for(const {a,b,lineEl,major} of segments){
   const active=highlight.has([a,b].sort().join('/'));
-  lineEl.setAttribute('stroke',active?'#c72c0c':major?'#744122':'#674f38');
+  lineEl.setAttribute('stroke',active?'#c72c0c':ledger.roadDiscount(a,b)>0?'#41735b':major?'#744122':'#674f38');
   lineEl.setAttribute('stroke-width',active?4:major?2.3:1.35);
   lineEl.setAttribute('stroke-dasharray',major||active?'none':'4 3');
   lineEl.style.opacity=blocked.has(a)||blocked.has(b) ? .16 : 1;
@@ -601,7 +603,7 @@ function setActiveCmd(key){
  const w=svg.clientWidth,h=svg.clientHeight;
  if(w>850){
   const x=(u-cx)*s+w/2;
-  if(x>w-610||x<75)cx=u+290/s;
+  if(x>w-735||x<75)cx=u+350/s;
   if(Math.abs(v-cy)*s>h/2-80)cy=v;
  }
  for(const p of points)p.dot.classList.toggle('active',key===p.key);
@@ -670,6 +672,7 @@ $('regions').onclick=e=>{
  if(row)showProvince(row.dataset.name);
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
+$('imperialGov').onclick=()=>showEmpire();
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(null)});
 function personCard(p) {
@@ -766,5 +769,33 @@ $('reopen').onclick=()=>{
  for(const b of $('closures').children){b.classList.remove('on');b.textContent=sites[b.dataset.gate][0]}
  traceRoute();syncPosts();if($("controlPost")&&!$("info").hidden)showPost(focusedPost);else render();
 };
+// Geography adapter uses the real map graph rather than a second invented road system.
+const nodeIndex=Object.fromEntries(points.map((p,i)=>[p.key,i]));
+const nodeFor=a=>a==='帝国'?143:nodeIndex[a]??nodeIndex[ledger.plans[a]?.keys[0]];
+let componentStamp='',components=[];
+function connectedComponents(){
+ const stamp=[...blocked].sort((a,b)=>a-b).join('/')+'|'+sites.length;
+ if(stamp===componentStamp)return;
+ componentStamp=stamp;components=sites.map(()=>-1);let group=0;
+ for(let i=0;i<sites.length;i++){if(blocked.has(i)||components[i]>=0)continue;const stack=[i];components[i]=group;
+  while(stack.length){const n=stack.pop();for(const [v] of links[n])if(!blocked.has(v)&&components[v]<0){components[v]=group;stack.push(v);}}
+  group++;
+ }
+}
+function connectedAreas(a,b){connectedComponents();const x=nodeFor(a),y=nodeFor(b);return Number.isInteger(x)&&Number.isInteger(y)&&components[x]>=0&&components[x]===components[y];}
+const waterSamples=[];
+for(const path of terrain.querySelectorAll('.watercourse')){const len=path.getTotalLength();for(let t=0;t<=len;t+=8){const p=path.getPointAtLength(t);waterSamples.push([p.x,p.y]);}}
+const suitableWater=Object.fromEntries(points.map(p=>[p.key,waterSamples.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<=65)||/河|江|湖|渭|水|渠|陂|川/.test(CM[p.key].geography)]));
+ledger.setGeography({
+ connected:connectedAreas,
+ hasTrade:a=>{connectedComponents();const i=nodeFor(a);return Number.isInteger(i)&&components[i]>=0&&links[i].some(([v])=>!blocked.has(v));},
+ arable:a=>['稻','麦','粟','黍','豆'].some(x=>[1,2,3].some(i=>CM[a]?.['product'+i]===x)),
+ water:a=>!!suitableWater[a],
+ roadEdges:a=>segments.filter(e=>a==='帝国'||e.a===nodeFor(a)||e.b===nodeFor(a)).map(e=>[e.a,e.b].sort((x,y)=>x-y).join('/')),
+ edgeOpen:e=>e.split('/').map(Number).every(n=>!blocked.has(n)),
+ route:(a,b)=>{const i=nodeFor(a),j=nodeFor(b);return Number.isInteger(i)&&Number.isInteger(j)?shortest(i,j):[];}, routeCost
+});
 $('total').textContent=D.people.length+' 人';renderPeople();paintRoads();render();
+if(new URLSearchParams(location.search).get('demo')==='state')showProvince('直隶');
+
 </script></html>
