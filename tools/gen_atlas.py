@@ -290,6 +290,49 @@ def build_land(provinces, fallback):
         return [[x, y] for x, y in fallback]
 
 
+def build_territories(provinces):
+    """州域无缝拼合：闭运算(0.12°)填掉州间缝隙条，每条缝隙并入共享边界最长的邻州。
+
+    返回 name -> 外环坐标。相邻州的 territory 共享同一条边界坐标，视觉上无缝、单线。
+    """
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    polys = {}
+    for name, p in provinces.items():
+        poly = Polygon(p["ring"])
+        if not poly.is_valid:
+            poly = poly.buffer(0)
+        polys[name] = poly
+    u = unary_union(list(polys.values()))
+    closed = u.buffer(0.12, resolution=6).buffer(-0.12, resolution=6)
+    gaps = closed.difference(u)
+    pieces = []
+    if gaps.geom_type == "Polygon" and not gaps.is_empty:
+        pieces = [gaps]
+    elif gaps.geom_type == "MultiPolygon":
+        pieces = list(gaps.geoms)
+    extra = {name: [] for name in polys}
+    for g in pieces:
+        if g.area < 1e-9:
+            continue
+        best, best_len = None, -1.0
+        for name, poly in polys.items():
+            L = g.boundary.intersection(poly.boundary).length
+            if L > best_len:
+                best, best_len = name, L
+        if best is not None:
+            extra[best].append(g)
+    out = {}
+    for name, poly in polys.items():
+        terr = poly
+        for g in extra[name]:
+            terr = terr.union(g)
+        if terr.geom_type == "MultiPolygon":
+            terr = max(terr.geoms, key=lambda gg: gg.area)
+        out[name] = [(round(x, 3), round(y, 3)) for x, y in list(terr.exterior.coords)[:-1]]
+    return out
+
+
 def repair_outside(pts, land):
     """把越出陆地轮廓的点朝前一个内点收缩，直到落界。"""
     out = [list(p) for p in pts]
@@ -327,6 +370,11 @@ def main():
             "commanderies": pts,
             "anchor": [anchor["lng"], anchor["lat"]],
         }
+
+    # 州域无缝拼合：缝隙条并入邻州（渲染用 territory，撒点/校验仍用 ring）
+    territories = build_territories(provinces)
+    for name in provinces:
+        provinces[name]["territory"] = territories[name]
 
     land_ctrl = build_land(provinces, LAND)
     # 并集外轮廓本身已平滑，不再二次样条（防过冲内收）

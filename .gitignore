@@ -5,3 +5,5 @@ __pycache__/
 saves/
 tools/han_tiles/
 tools/preview_shot.png
+tools/map_shot.png
+tools/crop_*.png

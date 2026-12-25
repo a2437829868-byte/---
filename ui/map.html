@@ -194,8 +194,29 @@ const layerCmd = el('g', {});
 const layerDecor = el('g', {});
 
 const provShapes = {}, labelEls = {};
+
+/* ---------- 标签避让基建（先到先占，兜底取最小重叠） ---------- */
+const placed = [];
+function reserveBox(b) { placed.push(b); }
+function overlapArea(b) {
+  let a = 0;
+  for (const o of placed) {
+    const w = Math.min(b[2], o[2]) - Math.max(b[0], o[0]);
+    const h = Math.min(b[3], o[3]) - Math.max(b[1], o[1]);
+    if (w > 0 && h > 0) a += w * h;
+  }
+  return a;
+}
+function reserveText(x, y, w, size, anchor) {
+  // anchor: 'start' | 'middle'；y 为基线；框公式与 placeLabel 完全一致
+  const x0 = anchor === 'middle' ? x - w / 2 : x;
+  const h = size + 5;
+  reserveBox([x0 - 2, y - h + 2, x0 + w, y + 4]);
+}
+
 for (const name of Object.keys(T.provinces)) {
-  const ring = T.provinces[name].ring;
+  const pdata = T.provinces[name];
+  const ring = pdata.territory || pdata.ring;
   const p = el('path', {
     d: fmtPath(ring) + ' Z',
     fill: provColors[name] || '#d8c090', 'fill-opacity': .22,
@@ -233,11 +254,14 @@ function drawMountain(m) {
     }
   }
   const [lx, ly] = px(...pts[Math.floor(pts.length / 2)]);
-  el('text', {x: lx + 8, y: ly - 12, class: 'legend', 'font-size': 11, fill: '#6b4a28', opacity: .8}, g).textContent = m.name + '（山）';
+  const mtxt = m.name + '（山）';
+  mtnLabels.push({text: mtxt, x: lx + 8, y: ly - 12, fill: '#6b4a28', size: 11, parent: g});
 }
+const mtnLabels = [];
 T.mountains.forEach(drawMountain);
 
 /* ---------- 水系 ---------- */
+const riverLabels = [];
 T.rivers.forEach(r => {
   const d = r.pts.map(([lng, lat], i) => {
     const [x, y] = px(lng, lat);
@@ -250,7 +274,7 @@ T.rivers.forEach(r => {
   el('path', {d, fill: 'none', stroke: '#7aacbe', 'stroke-width': r.w * 0.45, 'stroke-linecap': 'round', opacity: .7}, layerRiver);
   const mid = r.pts[Math.floor(r.pts.length / 2)];
   const [tx, ty] = px(mid[0], mid[1]);
-  el('text', {x: tx + 6, y: ty - 6, class: 'legend', 'font-size': 11, fill: '#3a6a86', 'font-style': 'italic'}, layerRiver).textContent = r.name;
+  riverLabels.push({text: r.name, x: tx + 6, y: ty - 6, fill: '#3a6a86', size: 11, parent: layerRiver, italic: true});
 });
 
 /* ---------- 都城 ---------- */
@@ -264,6 +288,9 @@ T.rivers.forEach(r => {
   el('path', {d: star, fill: '#9c2b1e', stroke: '#5c140c', 'stroke-width': 1.2}, layerDecor);
   el('text', {x: x + 14, y: y + 5, 'font-size': 15, fill: '#9c2b1e', 'font-family': 'STKaiti,KaiTi,serif', 'font-weight': 'bold'}, layerDecor)
     .textContent = '都城 · 长安';
+  const capText = '都城 · 长安';
+  const capW = capText.length * 15 * 1.0 + 8;
+  reserveBox([x - 13, y - 13, x + 14 + capW, y + 12]);  // 星标 + 题字整体避让（与文本框公式一致）
 }
 
 /* ---------- 郡治点与地名 ---------- */
@@ -279,34 +306,91 @@ for (const [pname, pdata] of Object.entries(T.provinces)) {
     cmdPoints.push({key, name: rec.name, x, y});
   });
 }
-const placed = [];
-function placeLabel(x, y, text, cls, size) {
-  const w = text.length * size * 0.95 + 6, h = size + 4;
-  const cands = [
-    [x + 7, y + 4], [x - 7 - w, y + 4], [x + 7, y - h + 4], [x - 7 - w, y - h + 4],
-    [x + 7, y - h / 2 + 4], [x - 7 - w, y - h / 2 + 4], [x - w / 2, y - h + 2], [x - w / 2, y + h]
-  ];
-  for (const [lx, ly] of cands) {
-    const box = [lx - 2, ly - h + 2, lx + w, ly + 4];
-    if (box[0] < 4 || box[2] > VB.w - 4 || box[1] < 4 || box[3] > VB.h - 4) continue;
-    if (placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
-    placed.push(box);
-    const t = el('text', {x: lx, y: ly, class: cls, 'font-size': size}, layerLabels);
+/* 固定装饰占位：罗盘 / 题记 / 图例 / 比例尺 */
+reserveBox([1039, 42, 1113, 128]);
+reserveBox([376, 18, 724, 88]);
+reserveBox([26, 764, 240, 886]);
+reserveBox([908, 810, 1052, 848]);
+
+function placeLabel(x, y, text, cls, size, parent, extraAttrs) {
+  const w = text.length * size * 1.0 + 8, h = size + 5;
+  const mkBox = (lx, ly) => [lx - 2, ly - h + 2, lx + w, ly + 4];
+  const inVB = b => b[0] >= 4 && b[2] <= VB.w - 4 && b[1] >= 4 && b[3] <= VB.h - 4;
+  const mkText = (lx, ly, opacity) => {
+    const attrs = Object.assign({x: lx, y: ly, class: cls, 'font-size': size}, extraAttrs || {});
+    if (opacity) attrs.opacity = opacity;
+    // 位移大的标签画引线，避免指代不明
+    const dist = Math.hypot(lx - x, ly - y);
+    if (dist > 22) {
+      const b = mkBox(lx, ly);
+      const tx2 = Math.max(b[0], Math.min(x, b[2])), ty2 = Math.max(b[1], Math.min(y, b[3]));
+      el('line', {x1: x, y1: y, x2: tx2, y2: ty2, stroke: '#8a6a3a', 'stroke-width': .7, opacity: .5, 'stroke-dasharray': '2 2'}, parent || layerLabels);
+    }
+    const t = el('text', attrs, parent || layerLabels);
     t.textContent = text;
     return t;
+  };
+  // 一级：8 方向 × 8 档偏移（近距优先）
+  const cands = [];
+  for (const off of [8, 13, 19, 26, 34, 44, 56, 70]) {
+    cands.push(
+      [x + off, y + 4], [x - off - w, y + 4], [x + off, y - h + 4], [x - off - w, y - h + 4],
+      [x + off, y - h / 2 + 4], [x - off - w, y - h / 2 + 4], [x - w / 2, y - h + 1], [x - w / 2, y + h - 2]
+    );
   }
-  const t = el('text', {x: x + 6, y: y + 3, class: cls, 'font-size': size, opacity: .8}, layerLabels);
-  t.textContent = text;
-  placed.push([x + 4, y - 8, x + w, y + 6]);
-  return t;
+  for (const [lx, ly] of cands) {
+    const box = mkBox(lx, ly);
+    if (!inVB(box)) continue;
+    if (overlapArea(box) === 0) {
+      placed.push(box);
+      return mkText(lx, ly);
+    }
+  }
+  // 二级：极坐标网格搜索（半径 8~112，步长 8；角度步长 15°）
+  for (let r = 8; r <= 112; r += 8) {
+    for (let a = 0; a < 360; a += 15) {
+      const rad = a * Math.PI / 180;
+      const lx = x + r * Math.cos(rad) - w / 2, ly = y + r * Math.sin(rad) + size / 2;
+      const box = mkBox(lx, ly);
+      if (!inVB(box)) continue;
+      if (overlapArea(box) === 0) {
+        placed.push(box);
+        return mkText(lx, ly);
+      }
+    }
+  }
+  // 三级：兜底取最小重叠
+  let best = null, bestA = Infinity;
+  for (const [lx, ly] of cands) {
+    const box = mkBox(lx, ly);
+    if (!inVB(box)) continue;
+    const a = overlapArea(box);
+    if (a < bestA) { bestA = a; best = [lx, ly]; }
+  }
+  const [lx, ly] = best || [x + 6, y + 3];
+  placed.push(mkBox(lx, ly));
+  return mkText(lx, ly, .88);
+}
+
+/* 州名大字先占位，再放山/河题字与郡名，最后画州名 */
+const provLabelPos = {};
+for (const [pname, pdata] of Object.entries(T.provinces)) {
+  const [cx, cy0] = px(pdata.centroid[0], pdata.centroid[1]);
+  const cy = pname === '直隶' ? cy0 - 42 : cy0;
+  provLabelPos[pname] = [cx, cy];
+  reserveText(cx, cy, pname.length * 26 * 1.0 + 8, 26, 'middle');
+}
+for (const m of mtnLabels) {
+  placeLabel(m.x, m.y, m.text, 'legend', m.size, m.parent, {fill: m.fill, opacity: .8});
+}
+for (const r of riverLabels) {
+  placeLabel(r.x, r.y, r.text, 'legend', r.size, r.parent, {fill: r.fill, 'font-style': 'italic'});
 }
 cmdPoints.sort((a, b) => a.y - b.y || a.x - b.x);
 for (const c of cmdPoints) {
   labelEls[c.key] = placeLabel(c.x, c.y, c.name, 'lbl-cmd', 10.5);
 }
-for (const [pname, pdata] of Object.entries(T.provinces)) {
-  const [cx, cy0] = px(pdata.centroid[0], pdata.centroid[1]);
-  const cy = pname === '直隶' ? cy0 - 42 : cy0;  // 避开长安星标
+for (const [pname, [cx, cy]] of Object.entries(provLabelPos)) {
   const t = el('text', {
     x: cx, y: cy, class: 'lbl-prov', 'text-anchor': 'middle',
     'font-size': 26, stroke: '#f0e2c4', 'stroke-width': 3.5, 'paint-order': 'stroke'
