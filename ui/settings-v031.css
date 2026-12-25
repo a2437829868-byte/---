@@ -1,0 +1,27 @@
+/* V0.3.1 · 设置典册，延续墨绿、朱砂与旧金。 */
+.settings-page .settings-hero{background:linear-gradient(115deg,#294c43,#193639 70%,#142e30)}
+.settings-page .settings-back{margin-left:auto;border-color:#9f8656;background:transparent;color:#f5e5c0}
+.settings-page .settings-back:hover{background:#e7d8b9;color:#62452c}
+.settings-page .settings-body{padding-top:14px}
+.settings-feedback{font-size:12px;border:1px solid #cab68e;border-left:3px solid #987f4f;background:#ebe0c6;color:#795d3f;padding:10px 12px;border-radius:2px}
+.settings-feedback.success{border-color:#a8bca3;border-left-color:#577c59;background:#e4ead8;color:#356042}
+.settings-feedback.failure{border-color:#cda079;border-left-color:#9e462d;background:#f0dfc5;color:#97452f}
+.settings-feedback.neutral{border-left-color:#9d8b62}
+.settings-slot{display:flex;gap:12px;align-items:flex-start;background:#fff8e9;border:1px solid #d4c198;border-radius:3px;padding:12px;margin-bottom:8px;min-width:0}
+.settings-crest{width:45px;height:45px;display:grid;place-items:center;flex:none;border:1px solid #b79b64;background:#e5d4b0;color:#865033;font:24px KaiTi,serif;box-shadow:inset 0 0 0 3px #f3e5c4}
+.settings-slot-main{flex:1;min-width:0}
+.settings-slot h4,.settings-file-card strong,.settings-restart strong{font:bold 17px KaiTi,serif;color:#543b26;margin:0}
+.settings-slot h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.settings-badge{font:10px 'Microsoft YaHei',sans-serif;color:#8a7650;border:1px solid #c9b98f;background:#ece3ce;padding:2px 5px;line-height:1.3;border-radius:2px}
+.settings-badge.available{color:#3c6b48;background:#e3ead8;border-color:#a8ba93}
+.settings-slot small{display:block;color:#8a7354;font-size:11px;margin:3px 0}
+.settings-slot p,.settings-file-card p,.settings-restart p{margin:5px 0 8px}
+.settings-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.settings-actions button{min-width:94px}
+.settings-file-card,.settings-restart{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #d4c198;background:#fff9ea;padding:13px;border-radius:3px}
+.settings-file-card>div:first-child,.settings-restart>div:first-child{min-width:0;flex:1}
+.settings-file-card .settings-actions{flex:none}
+.settings-restart{background:#f3e6cd;border-color:#d0a987;border-left:3px solid #ad623b}
+.settings-page .settings-danger{color:#9e3f2c;border-color:#b87558;background:#f8edda;white-space:nowrap;flex:none}
+.settings-page .settings-danger:hover{color:#fff1cc;background:#a2442c}
+@media(max-width:520px){.settings-page .settings-body{padding:10px 12px}.settings-slot{padding:10px;gap:8px}.settings-crest{height:37px;width:37px}.settings-file-card,.settings-restart{align-items:flex-start;flex-direction:column}.settings-page .gov-hero h2{font-size:24px;letter-spacing:2px}}

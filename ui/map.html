@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 田赋军务 V0.3</title>
+<title>庙堂与江湖 · 田赋军务 V0.3.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -48,7 +48,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 </style>
 <link rel="stylesheet" href="governance.css">
 <link rel="stylesheet" href="panels-v03.css">
-<header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button></nav></header>
+<link rel="stylesheet" href="settings-v031.css">
+<header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -95,9 +96,11 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="land-data.js"></script>
 <script src="fiscal-v03.js"></script>
 <script src="military.js"></script>
+<script src="population-v031.js"></script>
 <script src="treasury.js"></script>
 <script src="governance.js"></script>
 <script src="panels-v03.js"></script>
+<script src="settings-v031.js"></script>
 <script src="coast.js"></script>
 <script src="routes.js"></script>
 <script>
@@ -110,16 +113,16 @@ function ferryBanks(i){
 const ledger=makeTreasury(W,CM,A,BY,key=>[...blocked].filter(i=>
  sites[i][4]==='渡' && ferryBanks(i).some(n=>points[n]?.key===key)
 ).map(i=>sites[i][0]));
-restoreGame();
+const initialGame=ledger.saveState();restoreGame();
 const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
 const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#6b2016;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
 
-document.getElementById('stats').innerHTML = [
-  ['13', '州'], ['143', '郡'], [fmt(W.provinces.reduce((n,p)=>n+p.population,0)), '开局人口'], [fmt(Object.values(A.staff).reduce((n,p)=>n+p.都尉.troops,0)+Object.values(A.provinces).reduce((n,p)=>n+p.都督.troops,0)+Object.values(A.posts).reduce((n,p)=>n+p.troops,0)+ledger.militaryInfo('帝国').troops), '兵员'],
+function renderStats(){document.getElementById('stats').innerHTML = [
+  ['13', '州'], ['143', '郡'], [fmt(W.provinces.reduce((n,p)=>n+p.population,0)), '天下人口'], [fmt(Object.values(A.staff).reduce((n,p)=>n+p.都尉.troops,0)+Object.values(A.provinces).reduce((n,p)=>n+p.都督.troops,0)+Object.values(A.posts).reduce((n,p)=>n+p.troops,0)+ledger.militaryInfo('帝国').troops), '兵员'],
   [String(D.people.length - A.unassigned.length), '实任官员'], [String(Object.keys(A.posts).length), '要津']
-].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');}renderStats();
 
 const $=id=>document.getElementById(id),svg=$('atlas');
 function el(tag,attrs,parent=svg){
@@ -680,7 +683,7 @@ $('regions').onclick=e=>{
  if(row)showProvince(row.dataset.name);
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
-$('imperialGov').onclick=()=>showEmpire();
+$('imperialGov').onclick=()=>showEmpire();$('settingsButton').onclick=()=>showSettings();
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(null)});
 function personCard(p) {
@@ -803,7 +806,8 @@ ledger.setGeography({
  edgeOpen:e=>e.split('/').map(Number).every(n=>!blocked.has(n)),
  route:(a,b)=>{const i=nodeFor(a),j=nodeFor(b);return Number.isInteger(i)&&Number.isInteger(j)?shortest(i,j):[];}, routeCost
 });
-$('total').textContent=D.people.length+' 人';renderPeople();paintRoads();render();
+function refreshAfterStateChange(){renderStats();renderPeople();paintRoads();if(showRoads)traceRoute();else render();saveGame();}
+$('total').textContent=D.people.length+' 人';renderStats();renderPeople();paintRoads();render();
 if(new URLSearchParams(location.search).get('demo')==='state')showProvince('直隶');
 
 </script></html>
