@@ -24,8 +24,8 @@ def verify():
     check(ledger.militaryInfo(k).experience===0&&!ledger.militaryInfo(k).mobile,'fixed garrison');
     check(ledger.militaryInfo('帝国').mobile&&ledger.militaryInfo('帝国').troops===3000,'guard');
     check(!ledger.request('move',p,{destination:'凉州/1'},A.provinces[p].州牧.actor).ok,'state garrison cannot move');
-    check(!ledger.setRemit(p,.55,.45,A.provinces[p].州别驾.actor).ok,'rate authority');
-    check(ledger.setRemit(p,.55,.45,A.provinces[p].州牧.actor).ok,'governor rate proposal');
+    check(!ledger.setRemit(p,.45,.45,A.provinces[p].州别驾.actor).ok,'rate authority');
+    const rate=ledger.setRemit(p,.45,.45,A.provinces[p].州牧.actor);check(rate.ok,'governor rate proposal');
     check(ledger.fiscal(k).rate.money===.3,'next-year rate');
     const tax=ledger.request('tax',k,{value:2},A.staff[k].郡丞.actor);
     check(tax.ok&&!ledger.review(tax.id,'户部',true,ledger.actorFor(k,'户部')).ok,'tax approval order');
@@ -35,20 +35,20 @@ def verify():
     const pre=ledger.balanceTotal('money');
     for(let i=0;i<3;i++){
       ledger.advanceQuarter();
-      for(const id of [tax.id,project.id]){
+      for(const id of [tax.id,project.id,rate.id]){
         const q=ledger.requests.find(x=>x.id===id);
-        while(q.status==='待审核'&&ledger.caseTiming(q).ready){const ag=q.chain[q.step];check(ledger.review(q.id,ag,true,ledger.actorFor(k,ag)).ok,'timed '+ag);}
+        while(q.status==='待审核'&&ledger.caseTiming(q).ready){const ag=q.chain[q.step];check(ledger.review(q.id,ag,true,ledger.actorFor(q.area,ag)).ok,'timed '+ag);}
       }
-      if([tax.id,project.id].every(id=>ledger.requests.find(x=>x.id===id).status!=='待审核'))break;
+      if([tax.id,project.id,rate.id].every(id=>ledger.requests.find(x=>x.id===id).status!=='待审核'))break;
     }
-    check([tax.id,project.id].every(id=>ledger.requests.find(x=>x.id===id).status!=='待审核'),'both approved');
+    check([tax.id,project.id,rate.id].every(id=>ledger.requests.find(x=>x.id===id).status!=='待审核'),'both approved');
     check(pre===ledger.balanceTotal('money')+ledger.orders.reduce((n,o)=>n+o.cost-o.remaining,0),'reservation and quarterly expenditure conservation');
     check(ledger.getBuilding(k,'county_market').level===0,'no immediate building effects');
     check(ledger.setArmy(k,2,A.staff[k].都尉.actor).ok&&!ledger.setArmy(k,1,A.commanderies[k].actor).ok,'military authority');
     const m=ledger.militaryInfo(k);
     const r=ledger.settle();
     check(ledger.year===2&&r.moneyResidual===0&&r.grainResidual===0,'one year and national conservation');
-    check(ledger.fiscal(k).rate.money===.55&&ledger.books[k].tax===2,'new rates activated');
+    check(ledger.fiscal(k).rate.money===.45&&ledger.books[k].tax===2,'new rates activated');
     check(ledger.getBuilding(k,'county_market').level===0,'admin efficiency slows construction');
     const u=ledger.militaryInfo(k);
     check(u.hasSettlement&&u.experience===0&&u.receivedPay+u.leakage===u.paid,'military actual pay split');
@@ -57,7 +57,7 @@ def verify():
     check(!ledger.journal.some(x=>x.detail==='盈余上解'&&x.from.includes('/')&&x.to==='帝国'),'no direct county court remit');
     ledger.settle();check(ledger.getBuilding(k,'county_market').level===1,'finished building');
     check(ledger.statementAt(k,1).year===1&&ledger.statementAt(k,2).year===2,'historical fiscal archives');
-    const snap=ledger.saveState();check(snap.version===5&&ledger.loadState(snap),'V3 roundtrip');
+    const snap=ledger.saveState();check(snap.version===6&&ledger.loadState(snap),'V3 roundtrip');
     check(ledger.statementAt(k,1).money.closing===snap.archives[k][0].money.closing,'prior year immutable');
     const office=A.provinces[p].州别驾.actor,nom=ledger.request('appointment',p,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[p].州牧.actor);
     check(nom.ok,'nomination');
@@ -128,12 +128,11 @@ def verify():
       if(!ledger.loadState(pristine))throw Error('reset');
       for(let t=0;t<30;t++){
         if(t===0&&strategy!=='不干预'){
-          for(const a of W.provinces)ledger.setRemit(a.name,.65,.65,A.provinces[a.name].州牧.actor);
-          ledger.setRemit('帝国',.5,.5,ledger.actorFor('帝国','户部'));
+          const ids=W.provinces.map(a=>ledger.setRemit(a.name,.45,.45,A.provinces[a.name].州牧.actor)).concat(ledger.setRemit('帝国',.5,.5,ledger.actorFor('帝国','户部'))).filter(x=>x.ok).map(x=>x.id);
           if(strategy==='加强征收与救助'){
-            const ids=Object.keys(CM).map(k=>ledger.request('tax',k,{value:2},A.staff[k].郡丞.actor)).filter(x=>x.ok).map(x=>x.id);
-            for(let q=0;q<2;q++){ledger.advanceQuarter();for(const id of ids){const x=ledger.requests.find(r=>r.id===id),ag=x.chain[x.step];if(x.status==='待审核'&&ledger.caseTiming(x).ready)ledger.review(id,ag,true,ledger.actorFor(x.area,ag));}}
+            ids.push(...Object.keys(CM).map(k=>ledger.request('tax',k,{value:2},A.staff[k].郡丞.actor)).filter(x=>x.ok).map(x=>x.id));
           }
+          for(let q=0;q<2;q++){ledger.advanceQuarter();for(const id of ids){const x=ledger.requests.find(r=>r.id===id),ag=x.chain[x.step];if(x.status==='待审核'&&ledger.caseTiming(x).ready)ledger.review(id,ag,true,ledger.actorFor(x.area,ag));}}
         }
         if(strategy!=='不干预'){
           if(ledger.quarter===1)ledger.advanceQuarter();

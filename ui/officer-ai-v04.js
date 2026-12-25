@@ -290,6 +290,11 @@ const OFFICER_AI_V04=(()=>{
     const missing=q.cost-books[r.area].money;
     return agency==='户部'?missing<=available(EMPIRE,'money')&&reserve(r.area,'money')===0:missing<=available(EMPIRE,'money')&&reserve(r.area,'money')===0;
    }
+   if(r.kind==='remit')return true;
+   if(r.kind==='aid'){
+    if(r.step<r.chain.length-1)return true;
+    return typeof api.aidPreview==='function'&&api.aidPreview(r.area,r.data.resource,r.data.amount).canPay;
+   }
    if(r.kind==='grain'){
     const target=r.data.to, amount=r.data.amount;
     return own(r.area,target)&&Number.isSafeInteger(amount)&&amount>0&&amount<=available(r.area,'grain')
@@ -317,6 +322,27 @@ const OFFICER_AI_V04=(()=>{
   }
 
 
+ function remittanceProposal(plan){
+  if(!plan||!plan.changed||plan.busy||!plan.valid||!plan.children?.length||typeof api.requestRemit!=='function')return;
+  const a=plan.parent,actor=api.proposalActor('remit',a,{});if(!canAct('remit',a,actor))return;
+  if(api.requests.some(r=>r.kind==='remit'&&r.area===a&&r.year===year&&r.source==='官员自主'))return;
+  const m=plan.resources.money,g=plan.resources.grain;
+  attempt('remit',a,actor,a===EMPIRE?'户部尚书':'州牧','呈请分辖上解率（'+plan.children.length+'辖）',
+   '保障本级年度经费、旧欠与四分之一必需储备；钱需 '+m.required+'、现率预计 '+m.expectedCurrent+'、拟率预计 '+m.expectedProposed+'、仍缺 '+m.unfunded+
+   '；粮需 '+g.required+'、拟率预计 '+g.expectedProposed+'；预留上级目标 '+m.upperProvision+'贯/'+g.upperProvision+'石；预测非实拨',
+   ()=>api.requestRemit(a,plan.rates,actor));
+ }
+ function annualProvinceRemit(){
+  if(typeof api.remittancePlans!=='function')return;
+  for(const plan of api.remittancePlans(provinces))remittanceProposal(plan);
+ }
+ function annualCourtRemit(){
+  // Review state proposals first; the central batch uses approved next-year
+  // county rates, not hypothetical unapproved receipts.
+  if(typeof api.remittancePlan!=='function'||quarter<2||state.lastYear!==year)return;
+  if(quarter<3&&api.requests.some(r=>r.kind==='remit'&&r.area!==EMPIRE&&r.year===year&&r.status==='待审核'&&api.realm(r.area)===EMPIRE))return;
+  remittanceProposal(api.remittancePlan(EMPIRE));
+ }
  function memoranda(){
   const advice=(actor,office,area,detail,reason)=>{
    if(!canAct('memorandum',area,actor)||!books[area]||count(actor,'memorandum'))return;
@@ -398,9 +424,9 @@ const OFFICER_AI_V04=(()=>{
    for(const a of [EMPIRE,...provinces])build(a);
    for(const p of provinces)nomination(p,[p,...children(p)]);
    for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
-   if(!reviewedAlready)reviewAll();memoranda();
+   annualProvinceRemit();if(!reviewedAlready)reviewAll();memoranda();
   }
-  state.history.push(...rows);
+  annualCourtRemit();state.history.push(...rows);
   // Bounded serialized trace, not a new financial entry. Full proposal
   // and payment history still lives in the established treasury books.
   if(state.history.length>12000){const remove=state.history.length-12000;state.history.splice(0,remove);state.historyDropped=(state.historyDropped||0)+remove;}

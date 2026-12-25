@@ -27,7 +27,7 @@ def verify():
           ck(ledger.caseTiming(req()).ready&&rev(req(),'州牧').ok,'local stage one quarter');
           ck(!rev(req(),'户部').ok,'no same-quarter cross-tier approval');
           const middle=ledger.saveState();
-          ck(middle.version===5&&middle.quarter===2,'quarter persisted');
+          ck(middle.version===6&&middle.quarter===2,'quarter persisted');
           ledger.advanceQuarter();
           ck(ledger.quarter===3&&ledger.caseTiming(req()).ready&&rev(req(),'户部').ok,'central stage two quarters');
           ck(req().status!=='待审核','tax decision final');

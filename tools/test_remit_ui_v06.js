@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const current={money:.4,grain:.3},resources={money:{opening:100,ownIncome:200,ownExpense:300,reserve:50,arrears:20,childNeed:80,required:150,eligibleTotal:1000,expectedCurrent:400,expectedProposed:300,unfunded:0},grain:{opening:10,ownIncome:20,ownExpense:40,reserve:25,arrears:15,childNeed:20,required:70,eligibleTotal:200,expectedCurrent:60,expectedProposed:90,unfunded:0}};
+const plan={parent:'帝国',year:1,children:[{area:'直隶',name:'直隶',current,proposed:{money:.3,grain:.45},surplus:{money:1000,grain:200},expectedCurrent:{money:400,grain:60},expectedProposed:{money:300,grain:90}}],rates:[{area:'直隶',money:.3,grain:.45}],resources,changed:true};
+const calls=[];const A={court:[{office:'户部尚书',actor:'H'}],provinces:{直隶:{州牧:{actor:'P'}}},commanderies:{'直隶/1':{actor:'T'}}};
+const ledger={year:1,scope:a=>a==='帝国'?a:a.includes('/')?'郡':'州',realm:a=>'帝国',parent:a=>a==='帝国'?null:a.includes('/')?'直隶':'帝国',requests:[],books:{'帝国':{money:100,grain:10}},remittancePlan:()=>plan,
+ requestRemit:(...args)=>(calls.push(['remit',...args]),{ok:true}),requestAid:(...args)=>(calls.push(['aid',...args]),{ok:true})};
+const ctx={console,ledger,A,BY:{},CM:{'直隶/1':{name:'京兆郡'}},esc,fmt:x=>String(x),nameOf:x=>x,v03Fmt:x=>x===undefined?'—':String(x),v03Amount:(x,u)=>String(x)+' '+u,v03RatePct:x=>Math.round(x*100),v03Pct:x=>x+'%',v03Text:esc,v03GrantCards:()=>'<p>拨款记录</p>',v03Header:()=>'',v03Metric:()=>'',heading:()=>'',v05CaseTiming:()=>({ready:true}),v05Date:()=>'',v05DateLabel:()=>'',v05CaseAgency:r=>r.chain?.[r.step],v05DeskState:()=>({}),v05ResetDesk:()=>{}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','ui','remit-v06.js'),'utf8'),ctx);
+const f={rate:null,childRates:[{area:'直隶',money:.4,grain:.3}]};
+const html=ctx.v06RemittancePanel('帝国',f);
+for(const s of ['征解方案','直隶','40%','30%','45%','data-v06-submit-rates','皇帝','150','90','储备','欠付','净需求'])assert(html.includes(s),'missing '+s);
+assert(!ctx.v06RemittancePanel('直隶/1',{rate:current}).includes('data-v06-submit-rates'));
+assert(ctx.v06ValidateRates(plan,plan.rates).ok);
+assert(!ctx.v06ValidateRates(plan,[{area:'直隶',money:.9,grain:.3}]).ok);
+assert(!ctx.v06ValidateRates(plan,[{area:'直隶',money:.2,grain:.3}]).ok);assert(!ctx.v06ValidateRates(plan,[{area:'直隶',money:.401,grain:.3}]).ok);
+assert(!ctx.v06ValidateRates(plan,[{area:'非直辖',money:.4,grain:.3}]).ok);
+assert(!ctx.v06ValidateRates(plan,[{area:'直隶',money:.4,grain:.3}]).ok);
+const proposal=ctx.v06AidPanel('直隶/1',{grants:[]});
+assert(proposal.includes('data-v06-aid-submit'));assert(proposal.includes('户部'));assert(!ctx.v06AidPanel('帝国',{grants:[]}).includes('data-v06-aid-submit'));
+const caseSummary=ctx.v06CaseSummary({kind:'remit',area:'帝国',data:{rates:plan.rates,plan}});
+assert(caseSummary.includes('直隶')&&caseSummary.includes('30%')&&caseSummary.includes('45%'));
+console.log('V0.6 UI remittance recommendations, per-child limits, authority, aid form and case summary OK');

@@ -57,28 +57,25 @@ function fiscalPanel(a){
  if(!f)return '<div class="v03-empty">暂无本级钱粮资料。</div>';
  const sc=ledger.scope(a),budget=f.forecast||{},m=budget.money||{},g=budget.grain||{},admin=f.admin||{},arrears=f.arrears||{},b=ledger.books[a]||{},status=String(f.status||'未评估');
  const healthy=/安定|正常|平稳|无异常/.test(status);
- const outward=f.outboundRate||f.rate||{},edit=f.childRate||f.rate||{};
- const rateLabel=sc==='帝国'?'州解朝廷':sc==='州'?'辖郡解州':'本郡解州';
  const tax=f.taxEfficiency??admin.taxEfficiency??(sc==='郡'&&typeof ledger.forecast==='function'?ledger.forecast(a)?.taxEfficiency:undefined);
  const assessment=f.taxAssessment||f.tax||f.assessment||{};
  const taxGauges=tax!=null?(typeof tax==='object'?v03Gauge('折钱田赋及人头税实收率',tax.money,'未征解的钱税为贪污、漏征与损耗')+v03Gauge('实物赋粮实收率',tax.grain,'未征解的实物赋粮不入官仓'):v03Gauge('实际征收效率',tax,'理论应征与实收之间的差额为贪污、漏征及损耗')):'';
  const taxLoss=assessment.moneyLost!==undefined||assessment.grainLost!==undefined?'<div class="v03-factors v03-tax-factors"><span>应征钱税 · 贯 <b>'+v03Fmt(v03Num(assessment.assessedCash)+v03Num(assessment.assessedHead))+'</b></span><span>钱税未征解 · 贯 <b>'+v03Fmt(assessment.moneyLost)+'</b></span><span>应征赋粮 · 石 <b>'+v03Fmt(assessment.assessedGrain)+'</b></span><span>赋粮未征解 · 石 <b>'+v03Fmt(assessment.grainLost)+'</b></span></div>':'';
  const taxRates=assessment.grainRate!==undefined?'<p class="v03-note">现行税率：实物田赋 '+v03Pct(v03RatePct(assessment.grainRate))+'；田赋折钱 '+v03Pct(v03RatePct(assessment.moneyRate))+'；人头税 '+v03Fmt(assessment.headRate)+' 贯/人/年。</p>':'';
  const riskGauge=Number.isFinite(f.risk)?v03Gauge('财政失序风险',f.risk,'长期欠付会引发民心下降、叛乱乃至独立',f.risk>=55?'warning':''):'';
- const pending=f.pendingRate?'<div class="v03-note">已核定下年上解：钱 '+v03Pct(v03RatePct(f.pendingRate.money))+'、粮 '+v03Pct(v03RatePct(f.pendingRate.grain))+'。</div>':'';
- const remit=sc==='郡'&&f.independent?'<div class="v03-note">独立郡府：本地税赋全部留存，原属州与朝廷均无征解权。</div>':sc==='郡'
- ?'<div class="v03-policy"><div><h4>现行上解 · '+rateLabel+'</h4><p>受州牧核定，按真实正盈余征解；郡府不得自行改率。</p></div><div class="v03-rate-read"><span>钱 <b>'+v03Pct(v03RatePct(outward.money))+'</b></span><span>粮 <b>'+v03Pct(v03RatePct(outward.grain))+'</b></span></div></div>'
- :'<div class="v03-policy"><div><h4>'+rateLabel+' · 上解比例</h4><p>由'+(sc==='帝国'?'户部尚书':'州牧')+'核定，仅对真实盈余征解，调整后以下一年度为准。</p></div><div class="v03-control-line"><label>钱 <input data-v03-money-rate min="0" max="80" step="1" type="number" aria-label="钱上解比例" value="'+v03RatePct(edit.money)+'"> %</label><label>粮 <input data-v03-grain-rate min="0" max="80" step="1" type="number" aria-label="粮上解比例" value="'+v03RatePct(edit.grain)+'"> %</label><button class="primary" data-v03-rate>核定比例</button></div></div>'+
- (sc==='州'&&f.independent?'<div class="v03-note">独立州府：不向朝廷解送钱粮，仅管理本政权实辖诸郡。</div>':sc==='州'&&f.childRate?'<div class="v03-note">本州上解朝廷：钱 '+v03Pct(v03RatePct(outward.money))+'，粮 '+v03Pct(v03RatePct(outward.grain))+'。</div>':'');
+ const view=v06FinanceView(a),title=v03Header('度','钱粮簿','第 '+f.year+' 年 · '+(sc==='郡'?'郡府专账':sc==='州'?'州府专账 · 不含辖郡重计':'朝廷专账'),status);
+ if(view==='remittance')return '<section class="v03">'+title+v06FiscalNav(a,view)+v06RemittancePanel(a,f)+'</section>';
+ if(view==='aid')return '<section class="v03">'+title+v06FiscalNav(a,view)+v06AidPanel(a,f)+'</section>';
+ const remit=v06Outward(a,f);
  const c=f.consolidated;
  const aggregate=c&&(sc!=='郡')?'<details class="v03-details"><summary>合并钱粮总账 · 本级及下辖</summary><div class="v03-note">内部上解、拨付在合并账中抵消，不能重复计入全国收入。</div>'+v03BookPair(c.forecast||c)+((c.last)?'<h4>前期合并实绩</h4>'+v03BookPair(c.last,true):'')+'</details>':'';
- return '<section class="v03">'+v03Header('度','钱粮簿','第 '+f.year+' 年 · '+(sc==='郡'?'郡府专账':sc==='州'?'州府专账 · 不含辖郡重计':'朝廷专账'),status)+
+ return '<section class="v03">'+title+v06FiscalNav(a,view)+
  '<div class="v03-metrics">'+v03Metric('钱库可用',v03Amount(b.money,'贯'),'预估本年差额 '+v03Balance(v03Net(m),'贯'))+v03Metric('粮仓实存',v03Amount(b.grain,'石'),'预估本年差额 '+v03Balance(v03Net(g),'石'))+v03Metric('累计欠付钱',v03Amount(arrears.money,'贯'),'未实付不计作支出',v03Num(arrears.money)>0?'bad':'')+v03Metric('累计欠付粮',v03Amount(arrears.grain,'石'),'受实际供给约束',v03Num(arrears.grain)>0?'bad':'')+'</div>'+
  '<div class="v03-admin">'+v03Gauge('行政效率',admin.value,'影响税收、营造及军队操练',healthy?'':'warning')+'<div class="v03-factors"><span>主官素质 <b>'+v03Pct(admin.chief)+'</b></span><span>财政状况 <b>'+v03Pct(admin.finance)+'</b></span><span>军队状况 <b>'+v03Pct(admin.military)+'</b></span></div>'+taxGauges+taxLoss+taxRates+riskGauge+'</div>'+
  heading('本年预计收支','分列钱、粮的来源去向')+v03BookPair(budget)+
- '<h3 class="v03-title">逐级征解</h3>'+remit+pending+aggregate+
+ '<h3 class="v03-title">逐级征解</h3>'+remit+'<div class="v06-status-box"><b>各地收支约束下的上解方案</b><p>上解按实辖地区逐一核定，钱、粮分别拟案，按真实可解正盈余计征。需经相应机关审批后，下一财政年起执行。</p><div class="tool-row"><button data-v06-finance-view="remittance">查看征解方案 ›</button><button data-v06-finance-view="aid">请拨钱粮 ›</button></div></div>'+aggregate+
  '<details class="v03-details" '+(!f.last?'':'')+'><summary>'+(f.last?'第 '+f.last.year+' 年 · 结算实录':'上一年 · 结算实录')+'</summary>'+(f.last?'<div class="tool-row"><label>查阅财年 <select data-v03-history>'+ (f.years||[f.last.year]).slice().reverse().map(y=>'<option value="'+y+'">第 '+y+' 年</option>').join('')+'</select></label></div><div data-v03-history-detail>'+v03BookPair(f.last,true)+'</div>':'<div class="v03-empty">尚未结算首个财年；本页预算并非已经收付的账目。</div>')+'</details>'+
- heading('请拨钱粮','上级据实际库藏审批')+v03GrantCards(a,f.grants)+'</section>';
+ '</section>';
 }
 function v03CountyKeys(a){return a==='帝国'?Object.keys(CM).filter(k=>!ledger.realm||ledger.realm(k)==='帝国'):ledger.subordinates?ledger.subordinates(a):ledger.plans?.[a]?.keys||Object.keys(CM).filter(k=>k.split('/')[0]===a);}
 function v03LandEntry(a){
@@ -130,11 +127,6 @@ function bindV03Panel(root,a,act){
  const each=(q,fn)=>root.querySelectorAll(q).forEach(button=>button.onclick=()=>fn(button));
  const val=q=>root.querySelector(q)?.value;
  const hs=root.querySelector('[data-v03-history]');if(hs)hs.onchange=()=>{const x=ledger.statementAt(a,Number(hs.value));root.querySelector('[data-v03-history-detail]').innerHTML=v03BookPair(x,true);};
- each('[data-v03-rate]',()=>act(()=>{
-  const money=Number(val('[data-v03-money-rate]')),grain=Number(val('[data-v03-grain-rate]'));
-  if(!Number.isFinite(money)||!Number.isFinite(grain)||money<0||grain<0||money>80||grain>80)return {ok:false,message:'两项比例均须为 0 至 80%'};
-  return ledger.setRemit(a,money/100,grain/100,v03FiscalActor(a));
- }));
  each('[data-v03-grant]',b=>act(()=>{
   const id=b.dataset.v03Grant,amount=Number(val('[data-v03-grant-input="'+id+'"]'));
   if(!Number.isSafeInteger(amount)||amount<=0)return {ok:false,message:'请输入正整数拨款金额；不拨请用驳回'};
@@ -147,4 +139,5 @@ function bindV03Panel(root,a,act){
   return ledger.request('move','帝国',{destination:val('[data-v03-destination]')},ledger.proposalActor('move','帝国',{}));
  }));
  each('[data-v03-land]',b=>showCommandery(b.dataset.v03Land,'land'));
+ if(typeof bindV06Finance==='function')bindV06Finance(root,a,act);
 }

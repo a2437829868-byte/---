@@ -67,7 +67,7 @@ function ensureCash(l,a,minimum){
  const o=l.orders.find(o=>o.id===r.id);assert.equal(o.progress,0);assert.ok(o.remaining>0);
  const q=advance(l);assert.ok(q.engineeringPaid>0);assert.ok(o.progress>0&&o.progress<.26);assert.equal(l.balanceTotal('money'),before-q.engineeringPaid);
  assert.equal(l.land(K).population,pop);
- const s=l.saveState();assert.equal(s.version,5);assert.equal(s.quarter,3);
+ const s=l.saveState();assert.equal(s.version,6);assert.equal(s.quarter,3);
  const loaded=setup().l;assert.equal(loaded.loadState(s),true);assert.equal(loaded.tick,l.tick);assert.deepEqual(loaded.orders,l.orders);
  const result=loaded.settle();assert.equal(result.moneyResidual,0);assert.equal(result.grainResidual,0);assert.ok(result.constructed>=q.engineeringPaid);assert.equal(loaded.quarter,1);
 }

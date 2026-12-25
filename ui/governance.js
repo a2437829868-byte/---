@@ -1,5 +1,5 @@
 /* Han-style governance panels: one stable window, tabs, explicit approvals and live projections. */
-const SAVE_KEY='dynasty-lite-han-v05';
+const SAVE_KEY='dynasty-lite-han-v06';
 let govArea='直隶',govTab='summary',govNotice='',savedNote='自动存档';
 function money(v){return fmt(v)+' 贯'}
 function grain(v){return fmt(v)+' 石'}
@@ -38,7 +38,7 @@ function saveGame(){
  return autoSaveQueue;
 }
 function restoreGame(){
- try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v04')||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw){const s=JSON.parse(raw);if(ledger.loadState(unpackArchive(s))){restoredStamp=s.__saveStamp||0;lastSaveStamp=restoredStamp;savedNote='已恢复存档';}}}catch(e){savedNote='正在检查大容量存档';}
+ try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v05')||localStorage.getItem('dynasty-lite-han-v04')||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw){const s=JSON.parse(raw);if(ledger.loadState(unpackArchive(s))){restoredStamp=s.__saveStamp||0;lastSaveStamp=restoredStamp;savedNote='已恢复存档';}}}catch(e){savedNote='正在检查大容量存档';}
 }
 async function restoreDatabaseAuto(){
  const serial=autoSaveSerial;
@@ -51,7 +51,7 @@ async function restoreDatabaseAuto(){
  }catch(e){if(savedNote==='正在检查大容量存档')savedNote='未能恢复存档';}
 }
 function exportGame(){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-V0.5-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-V0.6-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
 }
 function yearText(){return '帝国纪年 · '+v05DateLabel()}
 const v05DirectoryState={query:'',filter:'',sort:'province'};
@@ -110,7 +110,7 @@ function summary(a){
   const s=ledger.lastSettlement,all=W.provinces.map(p=>ledger.total(p.name)),f=ledger.fiscal(a).consolidated.forecast;
   return overviewKpis(a,null)+heading('天下总帐','全图库存含独立政权；朝廷合并账仅含直属辖区')+'<div class="state-pills"><div><span>朝廷领州</span><b>'+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+'</b></div><div><span>朝廷领郡</span><b>'+Object.keys(CM).filter(k=>ledger.realm(k)==='帝国').length+'</b></div><div><span>实任 / 候任</span><b>'+ (D.people.length-A.unassigned.length)+' / '+A.unassigned.length+'</b></div><div><span>在建工程</span><b>'+ledger.orders.filter(o=>o.status==='施工中').length+'</b></div></div>'+
   heading('年度收支','汇总各地实际税源')+accountTable({revenue:f.money.totalIncome,expense:f.money.totalExpense,food:f.grain.totalIncome,farm:0,use:f.grain.totalExpense,cash:f.money.balance,grain:f.grain.balance,maintenance:ledger.maintenance(a)})+
-  (s?'<div class="note good">上年度实际收钱 '+money(s.income)+'，实际运营支付 '+money(s.paid)+'，施工实付 '+money(s.constructed)+'；钱粮守恒差额 '+s.moneyResidual+' / '+s.grainResidual+'。</div>':'<div class="note">本轮正式统一结算，郡仅向州上解、州仅向朝廷上解；请到钱粮页核定比例。</div>')+
+  (s?'<div class="note good">上年度实际收钱 '+money(s.income)+'，实际运营支付 '+money(s.paid)+'，施工实付 '+money(s.constructed)+'；钱粮守恒差额 '+s.moneyResidual+' / '+s.grainResidual+'。</div>':'<div class="note">本轮正式统一结算，郡仅向州上解、州仅向朝廷上解；户部据收支按州拟案报皇帝，州牧据收支按郡拟案报户部。</div>')+
   '<div class="tool-row"><button data-central>三省六部官制</button><button data-export>导出存档</button><label class="file-button">导入存档<input id="importSave" type="file" accept=".json"></label></div>';
  }
  if(sc==='州'){
@@ -183,7 +183,8 @@ function ordersTab(a){
 }
 function grainOrder(a,choices){return '<div class="action-card"><small>当前实粮 '+grain(ledger.books[a].grain)+'，年度可调额度 '+grain(ledger.grainLimit(a))+'</small><select id="grainTo">'+opts(choices)+'</select><input id="grainAmount" type="number" min="1" step="1000" value="10000"><button data-grain>呈请调粮</button></div>'}
 function requestTitle(r){
- const d=r.data;
+ const special=typeof v06RequestTitle==='function'?v06RequestTitle(r):null;if(special)return special;
+ const d=r.data||{};
  return {build:'营造 '+(BUILDING_BY[d.building]?.name||''),tax:'调整赋税 · '+['轻徭','常赋','加征'][d.value],appointment:'任 '+(BY[d.candidate]?.name||'')+' 为'+d.role,move:'羽林卫移驻至 '+nameOf(d.destination),grain:'调粮至 '+nameOf(d.to)+' '+fmt(d.amount)+' 石'}[r.kind]||r.kind;
 }
 function papers(a){return caseDeskPanel(a);}

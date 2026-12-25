@@ -51,7 +51,7 @@ function v05ResetDesk(a,group){
 }
 function v05SearchText(c){
  const candidates=c.data||{};
- return [c.id,"#"+c.id,c.kind,c.area,nameOf(c.area),c.parent,c.parent&&nameOf(c.parent),c.actor,BY[c.actor]?.name,candidates.candidate,BY[candidates.candidate]?.name,candidates.role,candidates.destination,candidates.to,candidates.building,c.status,c.source,v05CaseTitle(c),v05CaseAgency(c),c.message,v05Date(v05CaseSubmitted(c))].filter(x=>x!==undefined&&x!==null).join(' ').toLowerCase();
+ return [c.id,"#"+c.id,c.kind,c.area,nameOf(c.area),c.parent,c.parent&&nameOf(c.parent),c.actor,BY[c.actor]?.name,candidates.candidate,BY[candidates.candidate]?.name,candidates.role,candidates.destination,candidates.to,candidates.building,candidates.purpose,...(candidates.rates||[]).map(x=>x.area),c.status,c.source,v05CaseTitle(c),v05CaseAgency(c),c.message,v05Date(v05CaseSubmitted(c))].filter(x=>x!==undefined&&x!==null).join(' ').toLowerCase();
 }
 function v05CaseNumber(c){return '#'+c.id;}
 function v05Authorized(a,c){
@@ -95,8 +95,9 @@ function v05CaseCard(a,c,group){
  if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
  const grantText=c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'';
  const reviews=c.reviews||[];
+ const remitSummary=typeof v06CaseSummary==='function'?v06CaseSummary(c):'';
  const history=reviews.length?'<details class="v05-review-history"><summary>办理记录 '+reviews.length+' 条</summary>'+reviews.map(r=>'<p>'+esc(r.agency||'办理机关')+' · '+esc(BY[r.actor]?.name||r.actor||'')+' · '+esc(r.approve===true?'核准':r.approve===false?'驳回':r.result||r.action||r.status||'已办理')+' · '+v05Date(Number.isInteger(r.tick)?r.tick:(Math.max(1,Number(r.year)||1)-1)*4+Math.max(0,(r.quarter||1)-1))+'</p>').join('')+'</details>':'';
- return '<article class="v05-case-card '+(active&&ready?'ready':'')+(group==='emperor'?' emperor':'')+'" data-v05-case="'+c.id+'"><div class="v05-case-top"><small>'+v05CaseNumber(c)+'</small><strong>'+esc(title)+'</strong><span class="v05-state '+(active?(ready?'ready':'wait'):group==='history'?(c.status==='已完成'||c.status==='已拨足'?'done':'muted'):'wait')+'">'+esc(currentStatus)+'</span></div><div class="v05-case-origin"><button class="v05-text-button" data-v05-area="'+esc(c.area)+'">'+esc(nameOf(c.area))+'</button><span>'+esc(BY[c.actor]?.name||c.actor||'申报机关')+'</span><span>'+esc(c.source||'政务申报')+'</span></div>'+v05TimingHtml(c,t,group)+chips+grantText+(c.message?'<p class="v05-message">'+esc(c.message)+'</p>':'')+history+(actions?'<div class="v05-case-actions">'+actions+'</div>':'')+'</article>';
+ return '<article class="v05-case-card '+(active&&ready?'ready':'')+(group==='emperor'?' emperor':'')+'" data-v05-case="'+c.id+'"><div class="v05-case-top"><small>'+v05CaseNumber(c)+'</small><strong>'+esc(title)+'</strong><span class="v05-state '+(active?(ready?'ready':'wait'):group==='history'?(c.status==='已完成'||c.status==='已拨足'?'done':'muted'):'wait')+'">'+esc(currentStatus)+'</span></div><div class="v05-case-origin"><button class="v05-text-button" data-v05-area="'+esc(c.area)+'">'+esc(nameOf(c.area))+'</button><span>'+esc(BY[c.actor]?.name||c.actor||'申报机关')+'</span><span>'+esc(c.source||'政务申报')+'</span></div>'+v05TimingHtml(c,t,group)+chips+grantText+remitSummary+(c.message?'<p class="v05-message">'+esc(c.message)+'</p>':'')+history+(actions?'<div class="v05-case-actions">'+actions+'</div>':'')+'</article>';
 }
 function caseDeskPanel(a,view){
  const state={...v05DeskState(a),...view},counts=caseDeskCounts(a),sc=ledger.scope(a),realm=ledger.realm(a);

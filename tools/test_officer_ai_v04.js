@@ -142,7 +142,7 @@ assert.equal(traits({dims:{军事:10,行政:20},stats:{军事:90,行政:91}}).�
  const proposed=invoke(x,(kind,area)=>kind==='build'&&area===k);
  assert.ok(proposed.some(t=>t.kind==='build'&&t.ok));
  x.api.advanceQuarter();const reviews=invoke(x,()=>true,{reviewOnly:true});
- assert.ok(reviews.every(r=>['grant','review'].includes(r.kind)));
+ assert.ok(reviews.every(r=>['grant','review'].includes(r.kind)||r.kind==='remit'&&r.area==='帝国'));assert.ok(reviews.filter(r=>r.kind==='remit').length<=1);
  assert.deepEqual(invoke(x,()=>true,{reviewOnly:true}),[]);
  assert.equal(x.api.requests.filter(r=>r.area===k&&r.kind==='build').length,1);
 }

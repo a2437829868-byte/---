@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 季度政务与御前案牍 V0.5</title>
+<title>庙堂与江湖 · 三级财政与征解奏案 V0.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -51,6 +51,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="settings-v031.css">
 <link rel="stylesheet" href="people-panel-v04.css">
 <link rel="stylesheet" href="court-desk-v05.css">
+<link rel="stylesheet" href="remit-v06.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -104,6 +105,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="population-v031.js"></script>
 <script src="treasury.js"></script>
 <script src="save-store-v031.js"></script>
+<script src="remit-v06.js"></script>
 <script src="court-desk-v05.js"></script>
 <script src="governance.js"></script>
 <script src="panels-v03.js"></script>

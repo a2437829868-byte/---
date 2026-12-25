@@ -15,7 +15,7 @@ def verify():
           check(D.people.length===534&&new Set(D.people.map(p=>p.name)).size===534,'historical roster count');
           check(D.people.every(p=>p.stats&&Object.keys(p.stats).sort().join()===['军事','行政','野心','廉洁','悟性','外交'].sort().join()),'six dimensions');
           const first=ledger.saveState(), c='益州/1', a=A.staff[c].都尉.actor, b=A.commanderies[c].actor;
-          check(first.version===5,'save version');
+          check(first.version===6,'save version');
           const r=ledger.relationships;
           const ab=r.favor(a,b),ba=r.favor(b,a);
           r.adjustFavor(a,b,ab>90?-10:10);const changed=r.favor(a,b);
@@ -28,8 +28,8 @@ def verify():
           check(ledger.militaryInfo(c).experience===0&&!ledger.militaryInfo(c).mobile,'no war XP or garrison movement');
           check(ledger.requests.every(x=>!x.reviews.some(r=>r.source==='官员自主'&&r.agency==='皇帝')),'no autonomous emperor review');
           check(ledger.aiHistory().every(x=>x.actor!==A.court.find(s=>s.office==='皇帝').actor),'no emperor auto play');
-          check(ledger.saveState().version===5,'v5 save');
-          const after=ledger.saveState();check(ledger.loadState(after),'v5 restore');
+          check(ledger.saveState().version===6,'v6 save');
+          const after=ledger.saveState();check(ledger.loadState(after),'v6 restore');
           check(ledger.aiHistory().length>0,'history persisted');
           check(ledger.loadState(first),'initial restore');
           ledger.setAutonomy(false);ledger.settle();

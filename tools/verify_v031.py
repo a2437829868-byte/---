@@ -38,7 +38,7 @@ def verify():
     check(state.ok&&ledger.requests.find(x=>x.id===state.id).chain.join('/')==='州牧','state appoint local only');
     ready(state.id);check(ledger.review(state.id,'州牧',true,A.provinces[z].州牧.actor).ok,'governor appointment');
     check(!ledger.budget('益州',c,1,A.provinces.益州.州牧.actor).ok,'no imperial/local transfer to separate county');
-    check(ledger.setRemit(z,.6,.6,A.provinces[z].州牧.actor).ok,'independent government manages own subordinate remits');
+    const change=ledger.setRemit(z,.45,.45,A.provinces[z].州牧.actor);check(change.ok,'independent government manages own subordinate remits');ready(change.id);check(ledger.review(change.id,'州牧',true,A.provinces[z].州牧.actor).ok,'independent rate approved locally');
     const r=ledger.settle();
     check(!ledger.journal.some(j=>j.year===r.year&&j.detail==='盈余上解'&&(j.from===c||j.from===z)),'separate polity no external remits');
     check(r.moneyResidual===0&&r.grainResidual===0,'all polities account conservation');
@@ -57,9 +57,11 @@ def verify():
   p.locator(f'[data-review="{rid}"]').click()
   assert p.evaluate(f"ledger.requests.find(r=>r.id==={rid}).status")=='已完成'
   p.evaluate("showCommandery('益州/1','fiscal')")
-  assert '独立郡府：本地税赋全部留存' in p.locator('#detail').inner_text()
+  assert '本府不受原上级征解' in p.locator('#detail').inner_text()
+  assert p.evaluate("ledger.fiscal('益州/1').rate===null")
   p.evaluate("showProvince('豫州','fiscal')")
-  assert '不向朝廷解送钱粮' in p.locator('#detail').inner_text()
+  assert '本府不受原上级征解' in p.locator('#detail').inner_text()
+  assert p.evaluate("ledger.fiscal('豫州').rate===null")
   p.evaluate("showCommandery('益州/1','land')")
   p.screenshot(path="tools/v031-land-qa.png")
   # Settings are tested in this isolated browser profile, not in the user's actual game.
