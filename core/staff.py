@@ -28,7 +28,6 @@ def fill(people, a, counties):
                         +rng.choice('子文伯景明世仲承思彦元绍知延云季弘怀长清守少建修怀敬允道德靖')
                         +rng.choice('远衡靖衡平信谦宁德安廉直诚方义和昭泽贤武肃朗穆义简忠达毅宣光礼然渊峻威之仁璋恭仪恪迁'))
                 if name not in names:break
-            name=FERRY_COMMANDERS.get(area,name)
             names.add(name)
             age=rng.randint(24,56)
             dims={k:rng.randint(38,91) for k in rules.SIX_DIMS}
@@ -40,8 +39,6 @@ def fill(people, a, counties):
                 home=home,origin_location=home,kind='武' if troops else '文',dims=dims,
                 admin=rules.admin_ability(dims),life_expectancy=rules.life_expectancy(dims),
                 remaining_years=rules.remaining_years(dims,age))
-        if area in FERRY_COMMANDERS:
-            p['historical']=True
         p.update(office=role,area=area)
         seat=dict(office=role,level=level,area=area,actor=p['id'],name=p['name'],admin=p['admin'])
         if troops:
@@ -58,10 +55,23 @@ def fill(people, a, counties):
         a['staff'][key]={role:recruit(role,key,'郡',max(n,300) if role=='郡尉' else 0)
                          for role,*_ in rules.COMMANDERY_OFFICES[1:]}
     network=json.loads((ROOT/'ui/routes.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
+    assert all(post[4]=='渡' for post in network['posts'])
     a['posts']={}
-    for i,name in enumerate(GATES+[post[0] for post in network['posts']]):
-        role='关将' if i<10 else '桥尉' if name.endswith('桥') else '渡将'
-        soldiers=rng.randrange(10,37)*100 if role!='桥尉' else rng.randrange(4,19)*20
-        a['posts'][name]=recruit(role,name,'要津',soldiers)
+    for name in GATES:
+        a['posts'][name]=recruit('关将',name,'要津',rng.randrange(10,37)*100)
+    # Fixed opening-scenario profiles retain IDs, attributes and troops across map changes.
+    profiles=json.loads((ROOT/'data/ferry_profiles.json').read_text(encoding='utf8'))
+    assert set(profiles)==set(FERRY_COMMANDERS)=={post[0] for post in network['posts']}
+    for post in network['posts']:
+        area=post[0]
+        p=dict(profiles[area])
+        pid=p['id']
+        assert pid not in people and p['name']==FERRY_COMMANDERS[area]
+        p.update(office='渡将',area=area,admin=rules.admin_ability(p['dims']),
+                 life_expectancy=rules.life_expectancy(p['dims']),
+                 remaining_years=rules.remaining_years(p['dims'],p['age']))
+        people[pid]=p
+        a['posts'][area]=dict(office='渡将',level='要津',area=area,actor=pid,name=p['name'],
+                              admin=p['admin'],troops=p['troops'],horses=p['horses'])
     a['unassigned']=[]
     assert not pool

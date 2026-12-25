@@ -15,6 +15,9 @@ def verify():
         page.evaluate("""() => {
           const check=(ok,msg)=>{if(!ok)throw Error(msg)};
           check(Object.keys(regions).length===13 && points.length===143,'政区数量');
+          check(sites.length===162 && window.ROUTES.posts.length===8 && window.ROUTES.posts.every(p=>p[4]==='渡'),'仅十关八渡');
+          check(![...$('posts').options].some(o=>o.textContent.includes('桥')),'不显示桥梁驻防');
+          check(D.catalog.find(o=>o.name==='郡守').grade==='正五品' && D.catalog.find(o=>o.name==='郡丞').grade==='从六品','品级目录');
           for(const {key,x,y} of points){
             check(provinces[key.split('/')[0]].isPointInFill(new DOMPoint(x,y)),key);
           }
@@ -58,6 +61,7 @@ def verify():
         page.locator('[data-name="直隶"] button').click()
         page.locator('[data-area="直隶/1"] button').click()
         read = lambda: page.evaluate("ledger.forecast('直隶/1')")
+        assert '正五品' in page.locator('#detail').inner_text() and '从六品' in page.locator('#detail').inner_text()
         regular = read()
         page.locator('[data-policy="tax"][data-value="2"]').click()
         assert read()['cash'] > regular['cash'] and read()['support'] < regular['support']

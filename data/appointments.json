@@ -4978,26 +4978,6 @@
       "troops": 2600,
       "horses": 719
     },
-    "陇东泾水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "陇东泾水桥",
-      "actor": "P0527",
-      "name": "严伯璋",
-      "admin": 75,
-      "troops": 320,
-      "horses": 27
-    },
-    "长安渭水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "长安渭水桥",
-      "actor": "P0528",
-      "name": "施仲威",
-      "admin": 81,
-      "troops": 340,
-      "horses": 80
-    },
     "城陵矶渡": {
       "office": "渡将",
       "level": "要津",
@@ -5068,46 +5048,6 @@
       "troops": 2200,
       "horses": 547
     },
-    "太原汾水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "太原汾水桥",
-      "actor": "P0536",
-      "name": "韦建仁",
-      "admin": 56,
-      "troops": 100,
-      "horses": 18
-    },
-    "萧关泾水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "萧关泾水桥",
-      "actor": "P0537",
-      "name": "史德肃",
-      "admin": 69,
-      "troops": 120,
-      "horses": 18
-    },
-    "华阴渭水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "华阴渭水桥",
-      "actor": "P0538",
-      "name": "贺延贤",
-      "admin": 59,
-      "troops": 180,
-      "horses": 46
-    },
-    "上党汾水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "上党汾水桥",
-      "actor": "P0539",
-      "name": "袁敬恭",
-      "admin": 70,
-      "troops": 200,
-      "horses": 49
-    },
     "孟津渡": {
       "office": "渡将",
       "level": "要津",
@@ -5117,56 +5057,6 @@
       "admin": 64,
       "troops": 1600,
       "horses": 125
-    },
-    "郯济水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "郯济水桥",
-      "actor": "P0541",
-      "name": "杨道威",
-      "admin": 61,
-      "troops": 240,
-      "horses": 20
-    },
-    "盱眙济水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "盱眙济水桥",
-      "actor": "P0542",
-      "name": "柏道义",
-      "admin": 62,
-      "troops": 200,
-      "horses": 29
-    },
-    "冯翊渭水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "冯翊渭水桥",
-      "actor": "P0543",
-      "name": "顾明朗",
-      "admin": 72,
-      "troops": 240,
-      "horses": 29
-    },
-    "上党至太原桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "上党至太原桥",
-      "actor": "P0544",
-      "name": "方怀诚",
-      "admin": 64,
-      "troops": 220,
-      "horses": 35
-    },
-    "定陶泗水桥": {
-      "office": "桥尉",
-      "level": "要津",
-      "area": "定陶泗水桥",
-      "actor": "P0545",
-      "name": "柳怀宣",
-      "admin": 75,
-      "troops": 260,
-      "horses": 39
     }
   }
 }

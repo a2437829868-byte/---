@@ -167,7 +167,7 @@ for group in ['trunks','branches']:
                 if meet.is_empty:continue
                 for pt in getattr(meet,'geoms',[meet]):
                     assert pt.geom_type=='Point'
-                    if rivername in ('泾水','汾水','渭水','济水','泗水') or ferries.get((a,b),(None,))[0]==rivername:
+                    if ferries.get((a,b),(None,))[0]==rivername:
                         cuts.append((path.project(pt),rivername,pt))
             if path.length>math.dist(xy[a],xy[b])*2:print("detour",a,b,round(path.length))
             prev=a
@@ -175,13 +175,8 @@ for group in ['trunks','branches']:
             for stop,name,pt in sorted(cuts,key=lambda c:c[0])+[(path.length,None,None)]:
                 nxt=b
                 if pt:
-                    kind='渡' if name in ('大河','大江','淮水','汉水','岷水','嘉陵水','湘水','赣水') else '桥'
-                    label=sites[a][0].removesuffix('郡')+name+kind
-                    if any(site[0]==label for site in result['posts']):label=sites[b][0].removesuffix('郡')+name+kind
-                    if any(site[0]==label for site in result['posts']):
-                        label=sites[a][0].removesuffix('郡')+'至'+sites[b][0].removesuffix('郡')+kind
-                    if kind=='渡':
-                        label=ferries[a,b][1]
+                    kind='渡'
+                    label=ferries[a,b][1]
                     nxt=len(sites)+len(result['posts'])
                     result['posts'].append([label,pt.x,pt.y,name,kind,a,b])
                 piece=substring(path,last,stop)
@@ -191,7 +186,8 @@ for a,b,_,line in result['paths']:
     path=LineString(line)
     assert not path.intersects(mountains) and not path.intersects(lakes)
     assert path.difference(realm).length<.002
-assert {p[0] for p in result['posts'] if p[4]=='渡'}=={v[1] for v in ferries.values()}
+assert all(p[4]=='渡' for p in result['posts'])
+assert {p[0] for p in result['posts']}=={v[1] for v in ferries.values()}
 for label,x,y,rivername,*_ in result['posts']:
     assert any(n==rivername and stream.distance(Point(x,y))<.01 for n,stream in rivers),label
 print(len(result['paths']),'segments',len(result['posts']),'crossings')

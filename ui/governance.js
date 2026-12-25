@@ -31,7 +31,7 @@ function showProvince(name){
  $('detailTitle').textContent=name+' · 州政　 第 '+plan.year+' 年';
  $('detail').innerHTML=`<div class="gov">
  <div class="crumb"><button id="up">‹ 十三州</button>${gov.region} · ${r.rows.length} 郡</div>
- ${stats(r)}<div class="caption">含州军 ${fmt(gov.州司马.troops)} 人、战马 ${fmt(gov.州司马.horses)} 匹，关桥渡另计</div>
+ ${stats(r)}<div class="caption">含州军 ${fmt(gov.州司马.troops)} 人、战马 ${fmt(gov.州司马.horses)} 匹，关隘、渡口另计</div>
  ${accounts(r)}
  ${danger.length?'<div class="alert">预计缺饷或断粮　'+danger.join('、')+'</div>':''}
  <h3>州府官署</h3>${officers([[gov.州牧,'统筹民政'],[gov.州长史,'督核征收'],[gov.州司马,'训练州郡军'],[gov.州录事参军,'核定粮册'],[gov.州监察使,'巡察属官','洞察']])}

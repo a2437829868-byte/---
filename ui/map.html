@@ -57,8 +57,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <div class="float" id="layers"><button id="btnProvinces" class="on">州界</button><button id="btnNames">郡名</button><button id="btnRelief" class="on">山川</button><button id="btnRoads">路网</button><button id="btnPass">关中四塞</button></div><div class="float" id="planner" hidden>
 <div class="trip"><select id="from" aria-label="起点"></select>至<select id="to" aria-label="终点"></select><button id="findRoute">查路</button><button id="clearRoute">清除</button></div>
 <div id="itinerary"></div>
-<div class="trip"><select id="posts" aria-label="关隘桥梁渡口"></select></div><div class="trip"><button id="reopen" title="解除所有封关">全开</button><div id="closures"></div></div>
-<small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼、舟船或桥梁查看驻防</small></div>
+<div class="trip"><select id="posts" aria-label="关隘渡口"></select></div><div class="trip"><button id="reopen" title="解除所有封关">全开</button><div id="closures"></div></div>
+<small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼或舟船查看驻防</small></div>
 <div id="legend" class="float"><b>十三州舆图</b><br>★ 长安　● 郡治<br>滚轮缩放 · 拖动平移</div>
 <div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" title="全图复位" aria-label="全图复位">⌖</button></div>
 <aside hidden id="directory"><div class="row"><h2>十三州 · 年度收支</h2><button data-close>×</button></div><div id="regions"></div></aside>
@@ -541,7 +541,7 @@ function military(s){
  return '<div class="garrison"><div>驻防主将 · '+s.office+' · '+D.catalog.find(o=>o.name===s.office).grade+'　'+personLink(s)+'</div><strong>'+fmt(s.troops)+' 兵　'+fmt(s.horses)+' 匹战马</strong></div>';
 }
 let focusedPost=null;
-function postType(i){return i<154?'关隘':sites[i][4]==='桥'?'桥梁':'渡口'}
+function postType(i){return i<154?'关隘':'渡口'}
 function syncPosts(){
  const picker=$('posts');picker.replaceChildren(new Option('驻防要津 · '+(sites.length-144)+' 处　已封 '+blocked.size,''));
  for(let i=144;i<sites.length;i++)picker.add(new Option((blocked.has(i)?'封锁 · ':'')+postType(i)+' · '+sites[i][0],i));
@@ -573,18 +573,17 @@ function drawForts(label){
  if(!showRoads&&k<1.8)return;
  const order=sites.map((_,i)=>i).slice(144).sort((a,b)=>(+route.includes(a))-(+route.includes(b)));
  for(const i of order){
-  const [name,x,y]=sites[i],gate=i<154,bridge=sites[i][4]==='桥',hot=route.includes(i)||blocked.has(i)||i===focusedPost;
-  const size=gate||!bridge?1:(k<1.7&&!hot ? .68 : .92);
-  const g=el('g',{'data-gate':i,transform:'translate('+x+' '+y+') scale('+size/s+')',style:'cursor:pointer'},forts);
+  const [name,x,y]=sites[i],gate=i<154,hot=route.includes(i)||blocked.has(i)||i===focusedPost;
+  const g=el('g',{'data-gate':i,transform:'translate('+x+' '+y+') scale('+1/s+')',style:'cursor:pointer'},forts);
   el('title',{},g).textContent=name+' · '+A.posts[name].name+' · '+(blocked.has(i)?'封锁':'通行');
   el('circle',{r:10,fill:'transparent'},g);
-  const symbol=gate?'M-8 7V-3H-5V-7H5V-3H8V7H3V1H-3V7Z':bridge?'M-9 5V-4H9V5H5A5 5 0 0 0 -5 5Z':'M-10 1H10L6 7H-6Z M-1 0V-10L7 -1Z';
-  el('path',{d:symbol,stroke:'#fff1cb','stroke-width':1.4,fill:blocked.has(i)?'#555':gate?(i<=147?'#992713':'#263c36'):bridge?'#80461d':'#125577'},g);
+  const symbol=gate?'M-8 7V-3H-5V-7H5V-3H8V7H3V1H-3V7Z':'M-10 1H10L6 7H-6Z M-1 0V-10L7 -1Z';
+  el('path',{d:symbol,stroke:'#fff1cb','stroke-width':1.4,fill:blocked.has(i)?'#555':gate?(i<=147?'#992713':'#263c36'):'#125577'},g);
   if(blocked.has(i))el('path',{d:'M-8 -8L8 8M8 -8L-8 8',stroke:'#ce220e','stroke-width':3},g);
-  if((gate||!bridge)&&(k>1.5||svg.clientWidth>800)||!gate&&(k>=3||hot&&k>1.6)){
+  if(k>1.5||svg.clientWidth>800||!gate&&(k>=3||hot&&k>1.6)){
    const above=gate?i!==145&&i!==146&&i!==148&&i!==152:false;
    const color=gate?'#832c14':'#154654';
-   if(!label(x,y+(above?-18:18)/s,name,gate?15:13,color)&&!bridge)label(x,y+(above?18:-18)/s,name,13,color);
+   if(!label(x,y+(above?-18:18)/s,name,gate?15:13,color))label(x,y+(above?18:-18)/s,name,13,color);
   }
  }
 }

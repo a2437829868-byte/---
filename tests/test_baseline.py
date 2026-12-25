@@ -92,6 +92,42 @@ class BaselineTest(unittest.TestCase):
         self.assertTrue(all('州监察使' in p for p in a['provinces'].values()))
         self.assertTrue(all(set(s)=={'郡丞','郡尉'} for s in a['staff'].values()))
 
+    def test_only_passes_and_named_ferries(self):
+        import json
+        from core.store import ROOT
+        from core.staff import GATES, FERRY_COMMANDERS
+        data = json.loads((ROOT/'ui/routes.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
+        self.assertEqual(set(p[0] for p in data['posts']), set(FERRY_COMMANDERS))
+        self.assertTrue(all(p[4]=='渡' for p in data['posts']))
+        self.assertEqual(set(self.store.appointments['posts']), set(GATES) | set(FERRY_COMMANDERS))
+        self.assertEqual(len(self.store.people), 534)
+        self.assertFalse(any(p['office']=='桥尉' for p in self.store.people))
+        self.assertNotIn('桥尉', {o['name'] for o in self.store.catalog})
+        client = json.loads((ROOT/'ui/map-data.js').read_text(encoding='utf8').split(' = ',1)[1].strip().rstrip(';'))
+        self.assertEqual(client['catalog'], self.store.catalog)
+        self.assertEqual(client['people'], self.store.people)
+
+    def test_named_ferry_commanders_keep_their_profiles(self):
+        expected = {'城陵矶渡': ('P0529', '鲁肃', 1500, 432, 30), '采石渡': ('P0530', '虞允文', 2400, 498, 48), '风陵渡': ('P0531', '徐晃', 2900, 588, 39), '白马津': ('P0532', '关羽', 2200, 343, 42), '瓜洲渡': ('P0533', '韩世忠', 2500, 443, 55), '沙市渡': ('P0534', '周瑜', 3400, 783, 41), '蒲津渡': ('P0535', '韩信', 2200, 547, 48), '孟津渡': ('P0540', '岳飞', 1600, 125, 44)}
+        self.assertEqual({p['area']:(p['id'],p['name'],p['troops'],p['horses'],p['age']) for p in self.store.people if p['office']=='渡将'}, expected)
+
+    def test_office_rank_hierarchy(self):
+        grades = {o['name']:o['grade'] for o in self.store.catalog}
+        self.assertEqual(grades['皇帝'], '不入品')
+        self.assertEqual(grades['中书令'], '正二品')
+        self.assertEqual(grades['户部尚书'], '正三品')
+        self.assertEqual(grades['州牧'], '从三品')
+        self.assertEqual(grades['郡守'], '正五品')
+        self.assertEqual(grades['郡丞'], '从六品')
+        self.assertEqual(grades['郡尉'], '正六品')
+        self.assertEqual(grades['关将'], '正七品')
+        rank = self.store.world['grades']
+        for high, low in [('中书令','中书侍郎'),('尚书令','尚书左仆射'),('户部尚书','户部侍郎'),
+                          ('州牧','州长史'),('州牧','州司马'),('州牧','州监察使'),
+                          ('州长史','州录事参军'),('州牧','郡守'),('郡守','郡丞'),
+                          ('郡守','郡尉'),('郡尉','关将'),('郡尉','渡将')]:
+            self.assertLess(rank.index(grades[high]), rank.index(grades[low]), (high,low))
+
     def test_office_catalog(self):
         catalog = self.store.catalog
         self.assertFalse([o for o in catalog if o["level"] in ("县", "乡")])

@@ -1,0 +1,170 @@
+{
+  "城陵矶渡": {
+    "id": "P0529",
+    "name": "鲁肃",
+    "sex": "男",
+    "age": 30,
+    "birth_day": -11025,
+    "home": "兖州",
+    "origin_location": "兖州",
+    "kind": "武",
+    "dims": {
+      "悟性": 45,
+      "记忆": 77,
+      "思辨": 69,
+      "洞察": 61,
+      "意志": 77,
+      "体质": 94
+    },
+    "historical": true,
+    "troops": 1500,
+    "horses": 432
+  },
+  "采石渡": {
+    "id": "P0530",
+    "name": "虞允文",
+    "sex": "男",
+    "age": 48,
+    "birth_day": -17869,
+    "home": "扬州",
+    "origin_location": "扬州",
+    "kind": "武",
+    "dims": {
+      "悟性": 42,
+      "记忆": 61,
+      "思辨": 47,
+      "洞察": 70,
+      "意志": 74,
+      "体质": 89
+    },
+    "historical": true,
+    "troops": 2400,
+    "horses": 498
+  },
+  "风陵渡": {
+    "id": "P0531",
+    "name": "徐晃",
+    "sex": "男",
+    "age": 39,
+    "birth_day": -14327,
+    "home": "荆州",
+    "origin_location": "荆州",
+    "kind": "武",
+    "dims": {
+      "悟性": 45,
+      "记忆": 79,
+      "思辨": 70,
+      "洞察": 70,
+      "意志": 63,
+      "体质": 78
+    },
+    "historical": true,
+    "troops": 2900,
+    "horses": 588
+  },
+  "白马津": {
+    "id": "P0532",
+    "name": "关羽",
+    "sex": "男",
+    "age": 42,
+    "birth_day": -15531,
+    "home": "益州",
+    "origin_location": "益州",
+    "kind": "武",
+    "dims": {
+      "悟性": 67,
+      "记忆": 85,
+      "思辨": 63,
+      "洞察": 57,
+      "意志": 93,
+      "体质": 76
+    },
+    "historical": true,
+    "troops": 2200,
+    "horses": 343
+  },
+  "瓜洲渡": {
+    "id": "P0533",
+    "name": "韩世忠",
+    "sex": "男",
+    "age": 55,
+    "birth_day": -20159,
+    "home": "豫州",
+    "origin_location": "豫州",
+    "kind": "武",
+    "dims": {
+      "悟性": 77,
+      "记忆": 61,
+      "思辨": 56,
+      "洞察": 43,
+      "意志": 67,
+      "体质": 90
+    },
+    "historical": true,
+    "troops": 2500,
+    "horses": 443
+  },
+  "沙市渡": {
+    "id": "P0534",
+    "name": "周瑜",
+    "sex": "男",
+    "age": 41,
+    "birth_day": -15282,
+    "home": "荆州",
+    "origin_location": "荆州",
+    "kind": "武",
+    "dims": {
+      "悟性": 81,
+      "记忆": 38,
+      "思辨": 77,
+      "洞察": 38,
+      "意志": 90,
+      "体质": 75
+    },
+    "historical": true,
+    "troops": 3400,
+    "horses": 783
+  },
+  "蒲津渡": {
+    "id": "P0535",
+    "name": "韩信",
+    "sex": "男",
+    "age": 48,
+    "birth_day": -17801,
+    "home": "并州",
+    "origin_location": "并州",
+    "kind": "武",
+    "dims": {
+      "悟性": 91,
+      "记忆": 84,
+      "思辨": 74,
+      "洞察": 57,
+      "意志": 74,
+      "体质": 74
+    },
+    "historical": true,
+    "troops": 2200,
+    "horses": 547
+  },
+  "孟津渡": {
+    "id": "P0540",
+    "name": "岳飞",
+    "sex": "男",
+    "age": 44,
+    "birth_day": -16272,
+    "home": "凉州",
+    "origin_location": "凉州",
+    "kind": "武",
+    "dims": {
+      "悟性": 74,
+      "记忆": 38,
+      "思辨": 74,
+      "洞察": 41,
+      "意志": 83,
+      "体质": 75
+    },
+    "historical": true,
+    "troops": 1600,
+    "horses": 125
+  }
+}
