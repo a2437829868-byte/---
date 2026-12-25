@@ -12,7 +12,7 @@ button,select,input{font-size:15px;border:1px solid #bcaa85;background:transpare
 button:hover,button.on{color:#fff4db;background:#93412c;border-color:#c08457}nav{gap:6px}nav button{border-color:transparent;font-size:17px}
 main{position:relative;height:calc(100dvh - 68px);background:radial-gradient(ellipse,#9fbfb1,#578d8a 65%,#305f63)}
 #atlas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#atlas:active{cursor:grabbing}
-.prov-shape{fill:#fff7ba;fill-opacity:0;stroke:#513f29;stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;cursor:pointer}
+.prov-shape{fill:#fff7ba;fill-opacity:0;stroke:none;stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;cursor:pointer}
 .prov-shape:hover{fill-opacity:.29}.prov-shape.active{fill:#f4a443;fill-opacity:.3;stroke:#a4341b;stroke-width:3;stroke-dasharray:none}
 .cmd-dot{cursor:pointer;fill:#48351e;stroke:#fff3cf;stroke-width:1.3}.cmd-dot:hover,.cmd-dot.active{fill:#ae3016;stroke-width:2.5}
 text{font:bold 23px KaiTi,serif;fill:#312d20;stroke:#ffefca;stroke-width:4;paint-order:stroke;pointer-events:none}
@@ -96,9 +96,100 @@ function el(tag,attrs,parent=svg){
 }
 const px=([x,y])=>[(x-94)*38,(43-y)*42];
 const path=pts=>'M'+pts.map(px).join('L');
-const coast=path(T.land)+'Z';
-for(const [width,color] of [[28,'#ffffff20'],[16,'#d5ebe180'],[8,'#345d58'],[5,'#ffe8b0']])
- el('path',{d:coast,fill:'#eed7a4',stroke:color,'stroke-width':width,'stroke-linejoin':'round'});
+// Shared boundaries in projected atlas coordinates. Adjacent provinces traverse the same line in opposite directions.
+const nodes={X:[44,188],Y:[1041,78],Z:[1086,265],A:[372,140],B:[463,166],C:[749,96],D:[947,180],E:[936,239],F:[996,327],G:[1015,431],H:[768,665],I:[484,676],J:[290,299],K:[510,314],L:[412,351],M:[646,316],N:[702,318],O:[878,337],P:[824,396],Q:[578,443],R:[714,514],S:[822,467],U:[542,447],V:[329,344]};
+const lines={
+ AB:[389,160,416,151,437,174],
+ BC:[485,118,510,130,558,116,583,84,627,88,671,54,712,60],
+ CY:[769,45,822,17,863,25,902,-14,967,-5,993,27,1036,41],YD:[1097,105,1110,151,1084,178,1038,160,1014,139,978,148],
+ DE:[950,199,940,211,965,224],
+ EZ:[976,250,1035,224,1101,234],ZF:[1056,278,1052,321,1018,316],
+ FG:[1037,346,1052,371,1038,400,1052,423],
+ GH:[1033,452,1010,475,1027,499,994,529,1004,567,983,593,1013,634,994,669,966,690,941,661,921,690,900,676,870,709,842,676,806,687],
+ HI:[746,696,704,684,658,722,615,700,560,720,551,684,516,697],
+ IV:[456,648,417,668,385,633,342,642,309,680,268,697,217,683,208,653,169,630,183,599,147,546,188,517,207,478,180,437,213,391,252,384,280,349],
+ VJ:[316,322,301,317],
+ JX:[238,288,215,318,172,292,158,254,108,250,93,215],XA:[52,136,107,116,149,133,199,89,237,98,285,60,352,78],
+ AJ:[355,179,310,202,324,235,287,260],
+ BK:[474,210,458,226,492,258,514,289],
+ CD:[780,122,814,116,845,158,882,154,914,178],
+ CM:[740,146,760,172,723,209,739,235,699,281,665,282],
+ DO:[910,223,905,258,870,274,882,293,875,309,879,326],
+ OP:[876,351,858,361,837,367],
+ OF:[898,340,919,331,944,320,976,335],
+ ON:[873,319,836,305,804,309,773,321,747,309],
+ NM:[673,331],
+ NP:[739,349,749,391,790,397],
+ PS:[828,414,810,445],
+ SG:[870,448,911,438,963,441,987,421],
+ SR:[776,485,748,477],
+ RH:[752,532,761,570,786,591,761,621],
+ RQ:[665,496,632,468,602,471],
+ QU:[],
+ UI:[521,483,525,536,476,568,495,615],
+ UL:[505,397,470,403,451,369],
+ LV:[388,366,353,342],
+ LK:[460,348,478,325],
+ KM:[551,331,570,316,604,326],
+ MQ:[633,356,610,378,591,403]
+};
+const provinceOrder=['凉州','雍州','直隶','并州','幽州','冀州','青州','兖州','徐州','豫州','益州','荆州','扬州'];
+const rings=['JXA','ABKLVJ','LKMQU','BCMK','CYD','CMNOD','DEZFO','NOP','POFGS','MNPSRQ','VLUI','UQRHI','RSGH'];
+
+let state=917;
+function random(){state=state*16807%2147483647;return state/2147483647}
+function edge(pts,rough=.16){
+ const out=[pts[0]];
+ function split(a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  if(Math.hypot(dx,dy)<4){out.push(b);return}
+  const f=(random()-.5)*rough*2;
+  const mid=[(a[0]+b[0])/2-dy*f,(a[1]+b[1])/2+dx*f].map(x=>Math.round(x*10)/10);
+  split(a,mid);split(mid,b);
+ }
+ for(let i=1;i<pts.length;i++)split(pts[i-1],pts[i]);
+ return out;
+}
+const edges={};
+for(const [id,flat] of Object.entries(lines)){
+ const a=[nodes[id[0]]];
+ for(let j=0;j<flat.length;j+=2)a.push(flat.slice(j,j+2));
+ a.push(nodes[id[1]]);
+ state=878+id.charCodeAt(0)*131+id.charCodeAt(1);edges[id]=edge(a,.135);
+ edges[id[1]+id[0]]=edges[id].slice().reverse();
+}
+function chain(ids){
+ const out=[nodes[ids[0]]];
+ for(let i=1;i<ids.length;i++)out.push(...edges[ids.slice(i-1,i+1)].slice(1));
+ return out;
+}
+const realm=chain('XABCYDEZFGHIVJX');
+const regions=Object.fromEntries(provinceOrder.map((n,i)=>[n,chain(rings[i]+rings[i][0])]));
+const outline=pts=>'M'+pts.join('L');
+const coast=outline(realm)+'Z';
+const seaEdge=chain('YDEZFGHI');
+const north=edge([[1350,-320],[1250,-180],[1210,-92],[1175,-52],[1192,-7],[1144,10],[1110,-3],[1085,39],[1051,42],nodes.Y]);
+const south=edge([nodes.I,[463,732],[379,759],[364,819],[301,862],[325,943],[277,1020],[238,1120]]);
+const shore=outline([...north,...seaEdge.slice(1),...south.slice(1)]);
+const mainland=shore+'L-6000 6000V-6000H4600Z';
+const islands=[[1100,342,11,18],[1124,363,5,7],[1076,386,4,8],[1073,511,6,10],[1059,538,9,13],[1075,613,21,47],[1054,662,7,9],[813,763,39,21],[846,742,6,7],[1008,191,9,5],[1040,208,4,5],[1152,305,7,11],[1240,414,26,72],[1260,322,12,20]];
+const islandPaths=islands.map(([x,y,w,h])=>{
+ const ring=Array.from({length:18},(_,i)=>{
+  const a=i*Math.PI/9,r=.7+random()*.55;
+  return [x+w*r*Math.cos(a)-.32*h*Math.sin(a),y+h*r*Math.sin(a)];
+ });
+ return outline(edge([...ring,ring[0]]))+'Z';
+}).join('');
+const world=mainland+islandPaths;
+for(const [width,color] of [[20,'#ffffff1f'],[10,'#bcd8c580'],[4,'#254e4b'],[2,'#f4dda6']])
+ el('path',{d:world,fill:'#a79d75',stroke:color,'stroke-width':width,'stroke-linejoin':'round'});
+const outside=el('clipPath',{id:'continent'});el('path',{d:world},outside);
+const beyond=el('g',{'clip-path':'url(#continent)','pointer-events':'none'});
+const wash=el('linearGradient',{id:'wash',gradientUnits:'userSpaceOnUse',x1:0,y1:-160,x2:170,y2:950});
+for(const [offset,color] of [[0,'#7b9881'],[.32,'#bea577'],[.5,'#a89c74'],[.8,'#728d6e'],[1,'#446e61']])
+ el('stop',{offset,'stop-color':color},wash);
+el('rect',{x:-5500,y:-5500,width:11000,height:11000,fill:'url(#wash)'},beyond);
+el('path',{d:coast,fill:'#efd8a2'});
 const clip=el('clipPath',{id:'land'});el('path',{d:coast},clip);
 const terrain=el('g',{'clip-path':'url(#land)','pointer-events':'none'});
 // Deterministic shaded relief. Elevation and vegetation are decorative only.
@@ -127,9 +218,42 @@ function relief(){
   data[i*4]=225+shade-forest*83+arid*13;data[i*4+1]=207+shade-forest*39-arid*15;data[i*4+2]=157+shade-forest*32-arid*50;data[i*4+3]=255;
  }
  ctx.putImageData(img,0,0);
- el('image',{href:canvas.toDataURL('image/jpeg',.91),width:1152,height:768},terrain);
+ el('image',{href:canvas.toDataURL('image/jpeg',.91),width:1152,height:768,y:-22},terrain);
 }
 relief();
+const tile=el('pattern',{id:'hills',width:2304,height:1536,patternUnits:'userSpaceOnUse',patternTransform:'translate(-509 -308)'});
+terrain.firstChild.id='paper';
+for(const x of [1,-1])for(const y of [1,-1]){
+ el('use',{href:'#paper',transform:'translate('+(x<0?2304:0)+' '+(y<0?1536:0)+') scale('+x+' '+y+') translate(0 22)'},tile);
+}
+el('rect',{x:-5000,y:-5000,width:10000,height:10000,fill:'url(#hills)',opacity:.44,style:'mix-blend-mode:multiply'},beyond);
+const ranges=[
+ [[-230,210],[-140,238],[-81,278],[-40,238],[28,276],[61,300],[99,305],[160,341],[233,350]],
+ [[-163,349],[-72,341],[39,393],[97,382],[171,408]],
+ [[-174,562],[-67,517],[9,531],[64,482],[118,485],[132,455]],
+ [[-92,578],[-31,555],[10,586],[93,573],[118,600],[141,650],[164,677],[243,716],[280,758]],
+ [[-60,67],[34,85],[94,56],[158,66],[232,28],[286,29]],
+ [[307,6],[410,68],[491,53],[547,24],[594,36],[671,8]],
+ [[765,-36],[836,-17],[899,-58]],
+ [[1061,2],[1053,26],[1108,-27],[1161,-26]],
+ [[-47,714],[59,677],[126,719],[182,769],[210,854]]
+];
+for(const ridge of ranges){
+ const g=el('g',{opacity:.65},beyond);
+ for(const [x,y] of edge(ridge,.19).filter((_,i)=>i%4===0)){
+  const h=5+random()*16;
+  const peak=el('g',{transform:'translate('+x+' '+(y+random()*17)+') scale('+h/10+')'},g);
+  el('path',{d:'M-12 5L-4 -2L0 -7L5 -2L12 5L0 3Z',fill:'#d9c391'},peak);
+  el('path',{d:'M0 -7L5 -2L12 5L0 3L2 1L-1 -2Z',fill:'#4e4f39'},peak);
+ }
+}
+for(const [x,y,rx,ry] of [[60,458,24,10],[95,440,11,5],[-53,177,26,9],[415,106,21,6],[726,20,15,5],[111,633,9,5]]){
+ const pts=Array.from({length:16},(_,i)=>[x+Math.cos(i*.393)*rx*(.7+random()*.5),y+Math.sin(i*.393)*ry*(.7+random()*.5)]);
+ el('path',{d:outline(edge([...pts,pts[0]]))+'Z',fill:'#477f80',stroke:'#ccbc8a'},beyond);
+}
+for(const [width,color] of [[8,'#51342055'],[4,'#ffdfa5'],[2.2,'#6b3826']])
+ el('path',{d:coast,fill:'none',stroke:color,'stroke-width':width,'stroke-linejoin':'round','pointer-events':'none'});
+
 // Small ink peaks follow the supplied mountain chains.
 for(const m of T.mountains){
  const pts=m.pts.map(px);
@@ -147,6 +271,10 @@ for(const m of T.mountains){
 }
 for(const r of T.rivers){
  const base=r.pts.map(px),pts=[base[0]];
+ if(r.name==='大河')base.push([930,237],[935,225],[954,221]);
+ if(r.name==='大江')base.push([1058,483]);
+ if(r.name==='淮水')base.push([1012,406],[1046,404]);
+ if(r.name==='济水')base.push([942,268],[961,251],[984,236]);
  for(let j=1;j<base.length;j++){
   const [x,y]=base[j-1],[u,v]=base[j],dist=Math.hypot(u-x,v-y)||1;
   for(let i=1;i<=3;i++){
@@ -162,9 +290,14 @@ for(const r of T.rivers){
  for(const [stroke,size] of [['#f7e9be',width+1.5],['#397e90',width]])
  el('path',{d,fill:'none',stroke,'stroke-width':size},terrain);
 }
+// Paint each internal boundary once so dashes line up at every zoom.
+for(const id of Object.keys(lines).slice(Object.keys(lines).indexOf('AJ'))){
+ el('path',{d:outline(edges[id]),fill:'none',stroke:'#533e26','stroke-width':1.45,'stroke-dasharray':'5 3','vector-effect':'non-scaling-stroke','pointer-events':'none'});
+}
+const centers=Object.fromEntries(Object.keys(regions).map((n,i)=>[n,[[206,161],[397,259],[538,378],[595,204],[918,72],[811,228],[990,278],[786,356],[926,391],[689,417],[329,520],[630,585],[889,560]][i]]));
 const provinces={},points=[],labels=el('g',{'pointer-events':'none'});
 for(const [name,p] of Object.entries(T.provinces)){
- provinces[name]=el('path',{class:'prov-shape','data-prov':name,d:path(p.territory||p.ring)+'Z'});
+ provinces[name]=el('path',{class:'prov-shape','data-prov':name,d:outline(regions[name])+'Z'});
  p.commanderies.forEach((pt,i)=>{
   const key=name+'/'+(i+1),[x,y]=px(pt);
   points.push({key,x,y});
@@ -183,7 +316,7 @@ function setActiveProvince(name){
 function setActiveCmd(key){
  selected=key;
  const point=points.find(p=>p.key===key);
- const [u,v]=point?[point.x,point.y]:px(T.provinces[currentProvince].centroid);
+ const [u,v]=point?[point.x,point.y]:centers[currentProvince];
  const w=svg.clientWidth,h=svg.clientHeight;
  if(w>850){
   const x=(u-cx)*s+w/2;
@@ -195,7 +328,7 @@ function setActiveCmd(key){
 }
 function render(){
  const w=svg.clientWidth,h=svg.clientHeight;
- s=Math.min(w/1180,h/775)*k;
+ s=Math.min(w/1280,h/855)*k;
  svg.setAttribute('viewBox',[cx-w/2/s,cy-h/2/s,w/s,h/s].join(' '));
  $('ratio').textContent=Math.round(k*100)+'%';
  const names=mode==='all'||(mode==='auto'&&k>=1.65);
@@ -214,9 +347,14 @@ function render(){
  label(x,y,'★',w<630?15:22,'#a12714',true);
  if(w>=630||k>1.5)label(x+13/s,y,'长安',16,'#942c16',true,'start');
  const small=w<630;
+ if(!small&&!names){
+  for(const [x,y,title] of [[415,52,'北  原'],[47,356,'西  陲'],[105,683,'南  岭'],[1140,442,'东  海'],[718,766,'南  海']]){
+   if(label(x,y,title,17,'#fff0c4'))labels.lastChild.style.stroke='#29483b88';
+  }
+ }
  for(const [n,p] of Object.entries(T.provinces)){
-  const [u,v]=px(p.centroid);
-  if(!names||k<2.4)label(u+(small&&n==='雍州'?-10/s:0),v-(n==='直隶'?(small?16:32)/s:0),n,small?13:names?18:25,'#372c20',true);
+  const [u,v]=centers[n];
+  if(!names||k<2.4)label(u+(small&&n==='雍州'?-10/s:0),v-(n==='直隶'?(small?12:24)/s:0),n,small?13:names?18:25,'#372c20',true);
  }
  for(const p of points){
   p.dot.setAttribute('r',(p.key===selected?6:names?3.7:small?1.5:2.8)/s);
