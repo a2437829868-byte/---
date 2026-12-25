@@ -20,7 +20,8 @@ function setup(){
 }
 const strong={军事:90,行政:90,野心:75,廉洁:90,悟性:90,外交:85};
 function give(o,id,t=strong){Object.assign(o[id].dims,t);if(o[id].stats)Object.assign(o[id].stats,t);o[id].admin=t.行政??90;}
-function invoke(x,allow,more={}){return runOfficerAI({...x,year:x.api.year,locks:(kind,area)=>!allow(kind,area),...more});}
+function invoke(x,allow,more={}){return runOfficerAI({...x,year:x.api.year,quarter:x.api.quarter,tick:x.api.tick,locks:(kind,area)=>!allow(kind,area),...more});}
+const reviewQuarter=(x,allow)=>{x.api.advanceQuarter();return invoke(x,allow,{reviewOnly:true});};
 const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.books[k].support=80;};
 {
  const x=setup();rich(x);give(x.officers,x.seats.staff[k].都尉.actor);
@@ -42,6 +43,10 @@ const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.b
  let r=invoke(x,(kind,area)=>kind==='tax'&&area===k||kind==='review');
  const q=x.api.requests.find(r=>r.kind==='tax'&&r.area===k);
  assert.ok(q&&q.data.value===1,'low support prompts relief');
+ assert.equal(q.status,'待审核');
+ r.push(...reviewQuarter(x,(kind)=>kind==='review'));
+ assert.equal(q.chain[q.step],'户部');assert.equal(x.api.caseTiming(q).ready,false);
+ r.push(...reviewQuarter(x,(kind)=>kind==='review'));
  assert.ok(['待生效','已完成'].includes(q.status),'real local and central approval chain');
  assert.ok(r.some(t=>t.kind==='tax'&&t.ok));
  assert.ok(!r.some(t=>t.office==='皇帝'));
@@ -51,6 +56,7 @@ const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.b
  let money=x.api.balanceTotal('money');
  const r=invoke(x,(kind,area)=>kind==='build'&&area===k||kind==='review');
  assert.ok(r.some(t=>t.kind==='build'&&t.ok));
+ r.push(...reviewQuarter(x,kind=>kind==='review'));
  assert.ok(x.api.orders.some(o=>o.area===k&&o.status==='施工中'));
  assert.equal(x.api.balanceTotal('money'),money,'reservation remains part of money');
 }
@@ -61,6 +67,7 @@ const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.b
  const before=x.api.books[k].money,all=x.api.balanceTotal('money');
  const grant=x.api.grants.find(g=>g.area===k&&g.resource==='money');
  assert.ok(grant&&grant.amount>0);
+ x.api.advanceQuarter();
  const r=invoke(x,(kind,area)=>kind==='budget'&&area===p||kind==='grant'&&(area===String(grant.id)||area===grant.id));
  assert.ok(r.some(t=>t.kind==='grant'&&t.ok));
  assert.ok(x.api.books[k].money>before);
@@ -71,7 +78,8 @@ const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.b
  x.api.books[k].tax=2;x.api.books[k].support=25;give(x.officers,x.seats.staff[k].郡丞.actor);
  const r=invoke(x,(kind,area)=>kind==='tax'&&area===k||kind==='review');
  const q=x.api.requests.find(r=>r.kind==='tax'&&r.area===k);
- assert.ok(q&&q.realm===p);assert.deepEqual(q.chain,['州牧']);assert.equal(q.status,'待生效');
+ assert.ok(q&&q.realm===p);assert.deepEqual(q.chain,['州牧']);
+ r.push(...reviewQuarter(x,kind=>kind==='review'));assert.equal(q.status,'待生效');
  assert.ok(r.filter(t=>t.kind==='review').every(t=>t.office==='州牧'));
 }
 {
@@ -82,9 +90,11 @@ const rich=x=>{x.api.books[k].money=1000000;x.api.books[k].grain=1000000;x.api.b
  assert.ok(r.some(t=>t.kind==='appointment'&&t.ok));
  const q=x.api.requests.find(r=>r.kind==='appointment'&&r.area===p);
  assert.equal(q.data.role,'都督');
+ r.push(...reviewQuarter(x,kind=>kind==='review'));
  assert.equal(q.status,'待审核','must await the human emperor');
  assert.equal(q.chain[q.step],'皇帝');
- assert.equal(x.seats.provinces[p].都督.actor,weak);
+ r.push(...reviewQuarter(x,kind=>kind==='review'));assert.equal(x.api.caseTiming(q).ready,true);
+ assert.equal(q.status,'待审核');assert.equal(x.seats.provinces[p].都督.actor,weak);
  assert.ok(!r.some(t=>t.office==='皇帝'));
 }
 {
@@ -120,7 +130,29 @@ assert.equal(traits({dims:{军事:10,行政:20},stats:{军事:90,行政:91}}).�
  give(x.officers,x.seats.provinces[p].州牧.actor);x.api.refreshPetitions();
  const stale=x.api.grants.find(g=>g.area===k&&g.resource==='money');assert.ok(stale);
  x.api.books[k].money=20000000;x.api.books[k].arrears.money=0;
- const before=x.api.books[k].money;
+ const before=x.api.books[k].money;x.api.advanceQuarter();
  invoke(x,(kind,area)=>kind==='budget'&&area===p||kind==='grant'&&(String(area)===String(stale.id)));
  assert.equal(x.api.books[k].money,before,'no automatic payment of superseded shortage');
+}
+
+{
+ // Review-only phases cannot duplicate an annual government's tax/build/army
+ // proposals, and repeated calls in the same incoming quarter are idempotent.
+ const x=setup();rich(x);give(x.officers,x.seats.staff[k].郡丞.actor);
+ const proposed=invoke(x,(kind,area)=>kind==='build'&&area===k);
+ assert.ok(proposed.some(t=>t.kind==='build'&&t.ok));
+ x.api.advanceQuarter();const reviews=invoke(x,()=>true,{reviewOnly:true});
+ assert.ok(reviews.every(r=>['grant','review'].includes(r.kind)));
+ assert.deepEqual(invoke(x,()=>true,{reviewOnly:true}),[]);
+ assert.equal(x.api.requests.filter(r=>r.area===k&&r.kind==='build').length,1);
+}
+{
+ const x=setup();x.api.books[p].money=20000000;x.api.books[k].money=0;x.api.books[k].arrears.money=1000000;
+ give(x.officers,x.seats.provinces[p].州牧.actor,{军事:50,行政:40,野心:50,廉洁:40,悟性:50,外交:50});x.api.refreshPetitions();
+ const g=x.api.grants.find(r=>r.area===k&&r.resource==='money');assert.ok(g);
+ x.api.advanceQuarter();const allow=(kind,area)=>kind==='budget'&&area===p||kind==='grant'&&String(area)===String(g.id);
+ const a=invoke(x,allow,{reviewOnly:true});assert.ok(a.some(t=>t.kind==='grant'&&t.ok));assert.equal(g.status,'部分拨付');
+ const paid=g.paid;
+ invoke(x,allow);
+ assert.equal(g.paid,paid,'opening the annual phase after arrival review must not re-pay in the same quarter');
 }

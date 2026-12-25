@@ -6,7 +6,7 @@ function fixture({
   failWrite=false, confirmAnswer=true
 }={}) {
   const values = new Map([['dynasty-lite-han-v03','auto-original'],['other-app','leave me']]);
-  let state={version:3,year:8,books:{帝国:{money:70,grain:50}},archives:{}},calls=0,refreshes=0,writes=0;
+  let state={version:3,year:8,quarter:3,books:{帝国:{money:70,grain:50}},archives:{}},calls=0,refreshes=0,writes=0;
   const clone=x=>JSON.parse(JSON.stringify(x));
   const storage={getItem:k=>values.get(k)??null,setItem(k,v){writes++;if(failWrite)throw new Error('quota');values.set(k,v);}};
   const ledger={saveState:()=>clone(state),loadState(s){calls++;state.year=-999;if(!s||s.books?.帝国?.money<0||s.version!==3)return false;state=clone(s);return true;}};
@@ -18,6 +18,7 @@ function fixture({
   const f=fixture();
   assert.ok((await f.ctl.saveManual()).ok);
   assert.equal((await f.ctl.slotInfo(MANUAL_SETTINGS_KEY)).year,8);
+  assert.equal((await f.ctl.slotInfo(MANUAL_SETTINGS_KEY)).quarter,3,'quarter must be visible in save slot');
   assert.equal(f.values.get('dynasty-lite-han-v03'),'auto-original');
   const saved=f.values.get(MANUAL_SETTINGS_KEY);
   assert.ok((await f.ctl.restart()).ok);
@@ -26,6 +27,7 @@ function fixture({
   assert.equal((await f.ctl.slotInfo(RESTART_BACKUP_KEY)).year,8);
   assert.ok((await f.ctl.restoreBackup()).ok);
   assert.equal(f.ledger.saveState().year,8);
+  assert.equal(f.ledger.saveState().quarter,3,'backup restores quarter');
   assert.equal(f.values.get('other-app'),'leave me');
   assert.ok((await f.ctl.restart()).ok);
   assert.ok((await f.ctl.loadManual()).ok);

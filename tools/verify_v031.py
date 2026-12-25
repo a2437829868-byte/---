@@ -9,6 +9,7 @@ def verify():
   p.goto(Path("ui/map.html").resolve().as_uri())
   p.evaluate("""() => {
     const check=(x,m)=>{if(!x)throw Error(m)};
+    const ready=id=>{for(let i=0;i<4&&!ledger.caseTiming(ledger.requests.find(r=>r.id===id)).ready;i++)ledger.advanceQuarter();};
     ledger.setAutonomy(false);const c='益州/1',z='豫州',k='豫州/1',init=ledger.saveState();
     check(ledger.realm(c)==='帝国','initial realm');
     check(ledger.land(c).population===LAND_DATA[c].population,'start population');
@@ -24,7 +25,7 @@ def verify():
     check(ledger.fiscal(c).rate===null&&ledger.fiscal(z).rate===null,'no tribute from independent government');
     const tax=ledger.request('tax',c,{value:2},A.staff[c].郡丞.actor);check(tax.ok,'independent county tax');
     check(ledger.requests.find(r=>r.id===tax.id).chain.join('/')==='太守','local tax approval');
-    check(ledger.review(tax.id,'太守',true,A.commanderies[c].actor).ok,'approve local tax');
+    ready(tax.id);check(ledger.review(tax.id,'太守',true,A.commanderies[c].actor).ok,'approve local tax');
     check(!ledger.request('grain','帝国',{to:z,amount:1},ledger.proposalActor('grain','帝国',{})).ok,'court cannot transfer to independent state');
     check(!ledger.request('appointment',c,{role:'郡丞',candidate:A.unassigned[0]},A.provinces.益州.州牧.actor).ok,'outside governor no rights');
     const local=ledger.request('appointment',c,{role:'郡丞',candidate:A.unassigned[0]},A.commanderies[c].actor);
@@ -32,10 +33,10 @@ def verify():
     const lr=ledger.requests.find(x=>x.id===local.id);
     check(lr.chain.length===1&&lr.chain[0]==='太守','county appoint local only');
     check(!ledger.review(lr.id,'吏部',true,A.court.find(x=>x.office==='吏部尚书').actor).ok,'no court override');
-    check(ledger.review(lr.id,'太守',true,A.commanderies[c].actor).ok,'county approval');
+    ready(lr.id);check(ledger.review(lr.id,'太守',true,A.commanderies[c].actor).ok,'county approval');
     const state=ledger.request('appointment',z,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[z].州牧.actor);
     check(state.ok&&ledger.requests.find(x=>x.id===state.id).chain.join('/')==='州牧','state appoint local only');
-    check(ledger.review(state.id,'州牧',true,A.provinces[z].州牧.actor).ok,'governor appointment');
+    ready(state.id);check(ledger.review(state.id,'州牧',true,A.provinces[z].州牧.actor).ok,'governor appointment');
     check(!ledger.budget('益州',c,1,A.provinces.益州.州牧.actor).ok,'no imperial/local transfer to separate county');
     check(ledger.setRemit(z,.6,.6,A.provinces[z].州牧.actor).ok,'independent government manages own subordinate remits');
     const r=ledger.settle();
@@ -51,7 +52,7 @@ def verify():
   rid=p.evaluate("ledger.requests.at(-1).id")
   p.evaluate("showEmpire('papers')")
   assert p.locator(f'[data-review="{rid}"]').count()==0
-  p.evaluate("showCommandery('益州/1','papers')")
+  p.evaluate("ledger.advanceQuarter();showCommandery('益州/1','papers')")
   assert p.locator(f'[data-review="{rid}"][data-agency="太守"]').count()==1
   p.locator(f'[data-review="{rid}"]').click()
   assert p.evaluate(f"ledger.requests.find(r=>r.id==={rid}).status")=='已完成'

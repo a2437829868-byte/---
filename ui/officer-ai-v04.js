@@ -24,8 +24,18 @@ const OFFICER_AI_V04=(()=>{
  function run(ctx={}){
   const {year,seats,officers,state}=ctx,api=ctx.api||ctx;
   if(!Number.isSafeInteger(year)||year<1||!seats||!officers||!state||typeof state!=='object'||!api.books||!api.requests||!api.grants)return [];
-  if(Number.isFinite(state.lastYear)&&state.lastYear>=year)return [];
-  state.lastYear=year;state.history??=[];
+  const tick=Number.isSafeInteger(ctx.tick)?ctx.tick:4*(year-1),quarter=Number.isInteger(ctx.quarter)?ctx.quarter:1;
+  const reviewOnly=ctx.reviewOnly===true;
+  const reviewedAlready=Number.isInteger(state.lastReviewTick)&&state.lastReviewTick>=tick;
+  if(reviewOnly){
+   if(Number.isInteger(state.lastReviewTick)&&state.lastReviewTick>=tick)return [];
+  }else{
+   if(Number.isFinite(state.lastYear)&&state.lastYear>=year)return [];
+   state.lastYear=year;
+  }
+  // A full phase includes review work for this tick; the next review phase
+  // may only occur after a real quarterly advance.
+  state.lastReviewTick=tick;state.history??=[];
   if(!Array.isArray(state.history))state.history=[];
   const rows=[], fc=new Map(), spent={}, counters={};
   const countyKeys=[...(ctx.areaKeys||Object.keys(seats.commanderies||{}))].sort(idSort);
@@ -85,7 +95,7 @@ const OFFICER_AI_V04=(()=>{
    let result;
    try{result=fn();}catch(e){result={ok:false,message:String(e.message||e)};}
    if(!result||typeof result!=='object')result={ok:result===true};
-   const row={year,actor,name:person(actor).name||actor,office:office||officeOf(actor),area,kind,detail,reason,ok:result.ok===true,advisory:false,executed:result.ok===true,result:{...result}};
+   const row={year,quarter,tick,actor,name:person(actor).name||actor,office:office||officeOf(actor),area,kind,detail,reason,ok:result.ok===true,advisory:false,executed:result.ok===true,result:{...result}};
    if(requestId!==undefined||result.id!==undefined)row.requestId=requestId??result.id;
    rows.push(row);
    if(row.ok){invalidate(area);increment(actor,kind);}
@@ -108,7 +118,7 @@ const OFFICER_AI_V04=(()=>{
    for(const a of [EMPIRE,...provinces]){
     const actor=a===EMPIRE?court('户部尚书'):leader(a),t=attr(actor);
     if(!actor||actor===emperor)continue;
-    const grants=api.grants.filter(g=>g.parent===a&&openGrant(g)&&own(a,g.area)&&!isLocked('grant',g.id)&&!isLocked('budget',a));
+    const grants=api.grants.filter(g=>g.parent===a&&openGrant(g)&&(!api.caseTiming||api.caseTiming(g).ready)&&own(a,g.area)&&!isLocked('grant',g.id)&&!isLocked('budget',a));
     const severity=g=>{
      const b=books[g.area], f=forecast(g.area), essential=Math.max(1,g.resource==='money'?f.essentialCash:f.essentialGrain);
      return Math.min(180,100*(g.amount-g.paid)/essential)+scalar(b.risk,0)*.35+(100-scalar(b.support,70))*.15
@@ -292,9 +302,9 @@ const OFFICER_AI_V04=(()=>{
     let acted=false;
     const open=api.requests.filter(r=>r.status==='待审核'&&r.kind!=='move'&&!isLocked('review',r.id)).sort((a,b)=>a.id-b.id);
     for(const r of open){
-     const agency=r.chain[r.step];if(!agency||agency==='皇帝'||(r.realm??EMPIRE)!==api.realm(r.area))continue;
+     const agency=r.chain[r.step];if(!agency||agency==='皇帝'||(r.realm??EMPIRE)!==api.realm(r.area)||api.caseTiming&&!api.caseTiming(r).ready)continue;
      const actor=api.actorFor(r.area,agency);
-     if(!actor||actor===emperor||isLocked('review',r.id)||count(actor,'review')>=(agency==='州牧'||agency==='太守'?6:14))continue;
+     if(!actor||actor===emperor||isLocked('review',r.id)||count(actor,'review')>=(api.caseTiming?(agency==='州牧'||agency==='太守'?40:180):(agency==='州牧'||agency==='太守'?6:14)))continue;
      if(!reviewBudget(r,agency))continue;
      const t=attr(actor),role=agency==='州牧'||agency==='太守'?agency:officeOf(actor);
      const row=attempt('review',r.area,actor,role,'核准 '+r.kind+' #'+r.id,
@@ -380,15 +390,16 @@ const OFFICER_AI_V04=(()=>{
 
   // Critical appropriations take precedence over discretionary construction.
   // Existing applications are reviewed before new suggestions.
-  approveGrants();reviewAll();
-  for(const p of provinces)inspect(p);
-  for(const a of [EMPIRE,...provinces,...countyKeys])train(a);
-  for(const a of countyKeys)if(!tax(a))build(a);
-  for(const a of [EMPIRE,...provinces])build(a);
-  for(const p of provinces)nomination(p,[p,...children(p)]);
-  for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
-  reviewAll();
-  memoranda();
+  if(!reviewedAlready){approveGrants();reviewAll();}
+  if(!reviewOnly){
+   for(const p of provinces)inspect(p);
+   for(const a of [EMPIRE,...provinces,...countyKeys])train(a);
+   for(const a of countyKeys)if(!tax(a))build(a);
+   for(const a of [EMPIRE,...provinces])build(a);
+   for(const p of provinces)nomination(p,[p,...children(p)]);
+   for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
+   if(!reviewedAlready)reviewAll();memoranda();
+  }
   state.history.push(...rows);
   // Bounded serialized trace, not a new financial entry. Full proposal
   // and payment history still lives in the established treasury books.

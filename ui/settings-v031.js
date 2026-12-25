@@ -1,7 +1,8 @@
 /* V0.3.1 · 存档设置：手动档、自动档、重开前备档互不混用。 */
 'use strict';
-const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v04';
-const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v04';
+const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v05';
+const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v05';
+const saveDate=s=>'第 '+s.year+' 年 · '+['春','夏','秋','冬'][(s.quarter??1)-1]+'季';
 function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=x=>x,refresh=()=>{},confirm=()=>false}){
  const clone=x=>JSON.parse(JSON.stringify(x));
  const result=(ok,status,message)=>({ok,status,message});
@@ -17,7 +18,7 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
  }
  async function slotInfo(key){
   try{const raw=await storage.getItem(key);if(raw===null)return {exists:false,valid:false};
-   try{const {state,savedAt}=decode(raw);return {exists:true,valid:true,year:state.year,savedAt};}
+   try{const {state,savedAt}=decode(raw);return {exists:true,valid:true,year:state.year,quarter:state.quarter??1,savedAt};}
    catch(e){return {exists:true,valid:false,error:e.message};}
   }catch(e){return {exists:false,valid:false,unavailable:true,error:'浏览器存储不可用。'};}
  }
@@ -27,7 +28,7 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
    const raw=JSON.stringify({format:'dynasty-settings-v031',savedAt:new Date().toISOString(),state});
    // Verify before writing, then rely on storage's atomic per-key setItem.
    decode(raw);await storage.setItem(key,raw);
-   return result(true,'saved','第 '+current.year+' 年存档已保存。');
+   return result(true,'saved',saveDate(current)+'存档已保存。');
   }catch(e){return err('本地存储空间不足或不可用。请先导出 JSON 存档。');}
  }
  function snapshot(){return clone(ledger.saveState());}
@@ -50,15 +51,15 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
  }
  async function loadSlot(key,label){
   let parsed;try{parsed=decode(await storage.getItem(key));}catch(e){return err(label+'不可读取：'+e.message);}
-  if(!confirm('加载'+label+'（第 '+parsed.state.year+' 年）？当前游戏将被替换。'))return cancel();
-  return applyState(parsed.state,'已加载'+label+'：第 '+parsed.state.year+' 年。');
+  if(!confirm('加载'+label+'（'+saveDate(parsed.state)+'）？当前游戏将被替换。'))return cancel();
+  return applyState(parsed.state,'已加载'+label+'：'+saveDate(parsed.state)+'。');
  }
  async function restart(){
-  if(!confirm('确定重新开始？天下将回到第 1 年。手动档不会删除，当前游戏另存为重开前备档。'))return cancel();
+  if(!confirm('确定重新开始？天下将回到第 1 年春季。手动档不会删除，当前游戏另存为重开前备档。'))return cancel();
   let current;try{current=snapshot();}catch(e){return err('无法备份当前游戏，已取消重开。');}
   const backup=await writeSlot(RESTART_BACKUP_KEY,current);
   if(!backup.ok)return result(false,'backup_required','浏览器数据库与本地存储均不可用。请导出 JSON 并确认文件已保存，随后选择“已备份后重开”。当前局尚未改变。');
-  return applyState(initialState,'已重新开始，第 1 年。原手动档及重开前备档均已保留。');
+  return applyState(initialState,'已重新开始，第 1 年春季。原手动档及重开前备档均已保留。');
  }
  function restartWithExternalBackup(){
   if(!confirm('确认已将当前局完整导出到 JSON，并核对文件保存成功？这次无法创建浏览器内备档。'))return cancel();
@@ -66,8 +67,8 @@ function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=
  }
  function importText(raw){
   let parsed;try{parsed=decode(raw);}catch(e){return err('无法解析 JSON 存档：'+e.message);}
-  if(!confirm('导入第 '+parsed.state.year+' 年的存档？当前游戏将被替换。'))return cancel();
-  return applyState(parsed.state,'已成功导入第 '+parsed.state.year+' 年存档。');
+  if(!confirm('导入'+saveDate(parsed.state)+'的存档？当前游戏将被替换。'))return cancel();
+  return applyState(parsed.state,'已成功导入'+saveDate(parsed.state)+'存档。');
  }
  return {slotInfo,saveManual,loadManual:()=>loadSlot(MANUAL_SETTINGS_KEY,'手动档'),
    restoreBackup:()=>loadSlot(RESTART_BACKUP_KEY,'重开前备档'),loadAuto:key=>loadSlot(key,'自动档'),restart,restartWithExternalBackup,importText};
@@ -87,21 +88,21 @@ async function showSettings(){
   if(!x.exists)return '尚无存档';
   if(!x.valid)return '档案无效';
   const time=x.savedAt?new Date(x.savedAt):null;
-  return '第 '+x.year+' 年'+(time&&!isNaN(time.getTime())?' · '+time.toLocaleString('zh-CN',{hour12:false}):'');
+  return saveDate(x)+(time&&!isNaN(time.getTime())?' · '+time.toLocaleString('zh-CN',{hour12:false}):'');
  };
  const card=(name,icon,description,info,actions)=>'<div class="settings-slot"><div class="settings-crest" aria-hidden="true">'+icon+'</div><div class="settings-slot-main"><h4>'+name+' <span class="settings-badge '+(info.valid?'available':'empty')+'">'+(info.valid?'可载入':'空 / 不可用')+'</span></h4><small>'+esc(subtitle(info))+'</small><p>'+description+'</p><div class="settings-actions">'+actions+'</div></div></div>';
  const loadButton=(act,label,info)=>'<button data-settings-act="'+act+'" '+(!info.valid?'disabled':'')+'>'+label+'</button>';
  openPanel('info');
  document.getElementById('detailTitle').textContent='设置 · 存档与重开';
  const el=document.getElementById('detail');
- el.innerHTML='<div class="gov settings-page"><div class="gov-hero settings-hero"><div class="hero-seal">策</div><div><div class="eyebrow">典册 · 系统管理</div><h2>游戏设置</h2><small>帝国纪年 · 第 '+ledger.year+' 年</small></div><button class="settings-back" data-settings-act="back">回到国政</button></div>'+
+ el.innerHTML='<div class="gov settings-page"><div class="gov-hero settings-hero"><div class="hero-seal">策</div><div><div class="eyebrow">典册 · 系统管理</div><h2>游戏设置</h2><small>帝国纪年 · '+saveDate(ledger)+'</small></div><button class="settings-back" data-settings-act="back">回到国政</button></div>'+
  '<div class="gov-content settings-body">'+
- '<div id="settings-feedback" class="settings-feedback'+(settingsNotice?' '+(settingsNotice.ok?'success':settingsNotice.status==='cancelled'?'neutral':'failure'):'')+'" role="status" aria-live="polite">'+(settingsNotice?esc(settingsNotice.message):'每年结算自动保存；手动档独立于自动档。')+'</div>'+
+ '<div id="settings-feedback" class="settings-feedback'+(settingsNotice?' '+(settingsNotice.ok?'success':settingsNotice.status==='cancelled'?'neutral':'failure'):'')+'" role="status" aria-live="polite">'+(settingsNotice?esc(settingsNotice.message):'每季度推进自动保存；手动档独立于自动档。')+'</div>'+
  '<div class="section-heading"><h3>本地典册</h3><span>本浏览器 · 不与云端同步</span></div>'+
  card('手动存档','录','独立存档槽，保存此刻的国政、钱粮、人物及工程进度。',manual,'<button class="primary" data-settings-act="save">保存存档</button>'+loadButton('load','加载存档',manual))+
  '<div class="section-heading"><h3>新局</h3><span>重开前有二次确认</span></div><div class="settings-restart"><div><strong>重新开始</strong><p>将天下恢复至开局状态。优先使用大容量本地数据库备档；旧手动档不会被删除。</p></div><button class="settings-danger" data-settings-act="restart">重新开始</button></div>'+(settingsNotice?.status==='backup_required'?'<div class="settings-feedback failure"><button data-settings-act="external-restart">已备份后重开</button><button data-settings-act="export">导出 JSON</button></div>':'')+
  '<div class="section-heading"><h3>恢复备档</h3><span>自动与重开前档案</span></div>'+
- card('自动存档','时','正常操作及年度结算自动保存。手动保存不会覆盖此槽。',auto,loadButton('auto','恢复自动档',auto))+
+ card('自动存档','时','正常操作及季度推进自动保存。手动保存不会覆盖此槽。',auto,loadButton('auto','恢复自动档',auto))+
  card('重开前备档','备','重新开始时，旧局会先保存在此；且不会删除手动档。',backup,loadButton('backup','恢复旧局',backup))+
  '<div class="section-heading"><h3>文件存档</h3><span>可跨电脑迁移 · JSON</span></div><div class="settings-file-card"><div><strong>导出与导入</strong><p>把完整存档保存为 JSON 文件，或加载此前导出的档案。</p></div><div class="settings-actions"><button data-settings-act="export">导出 JSON</button><button data-settings-act="import">导入 JSON</button><input id="settings-import" type="file" accept=".json,application/json" hidden></div></div>'+
  '</div></div>';

@@ -46,10 +46,10 @@ function v03GrantCards(a,list){
  if(!grants.length)return '<div class="v03-empty">尚无本级拨粮、拨款申请。</div>';
  return '<div class="v03-grants">'+grants.map(g=>{
   const unit=V03_UNITS[g.resource]||'',want=v03Num(g.amount),paid=v03Num(g.paid),left=Math.max(0,want-paid);
-  const state=String(g.status??'待审核'),pending=!/驳回|撤销|完成|结清|已拨足|失效|独立|closed|rejected|fulfilled/i.test(state)&&left>0;
-  const cap=Math.max(0,Math.min(left,v03Num(ledger.books?.[a]?.[g.resource])));
+  const state=String(g.status??'待审核'),pending=!/驳回|撤销|完成|结清|已拨足|失效|独立|逾期|closed|rejected|fulfilled/i.test(state)&&left>0;
+  const cap=Math.max(0,Math.min(left,v03Num(ledger.books?.[a]?.[g.resource]))),timing=typeof ledger.caseTiming==='function'?ledger.caseTiming(g):null,ready=!timing||timing.ready&&!timing.overdue;
   return '<article class="v03-grant"><div class="v03-grant-head"><b>'+esc(v03Area(g.area))+' · 请拨'+(g.resource==='money'?'钱':'粮')+'</b><span class="v03-chip '+(pending?'warning':'ok')+'">'+v03Text(state)+'</span></div><p>'+esc(v03Area(g.parent))+' → '+esc(v03Area(g.area))+'　　第 '+v03Text(g.year)+' 年</p><div class="v03-grant-totals"><span>申报 <b>'+v03Amount(want,unit)+'</b></span><span>已实拨 <b>'+v03Amount(paid,unit)+'</b></span><span>未拨 <b class="'+(left?'loss':'')+'">'+v03Amount(left,unit)+'</b></span></div>'+
-  (a===g.parent&&pending?'<div class="v03-control-line"><label>准拨金额 <input type="number" min="1" max="'+left+'" step="1" value="'+cap+'" data-v03-grant-input="'+esc(g.id)+'" aria-label="拨付金额"></label><button class="primary" data-v03-grant="'+esc(g.id)+'" '+(!cap?'disabled':'')+'>代行准拨</button><button data-v03-reject="'+esc(g.id)+'">驳回</button></div>':'')+'</article>';
+  (a===g.parent&&pending&&!ready?'<p class="v03-note">'+(timing.overdue?'逾期不可审批':'在途 · 到案 '+(typeof v05Date==='function'?v05Date(timing.readyTick):'后办理'))+'</p>':'')+(a===g.parent&&pending&&ready?'<div class="v03-control-line"><label>准拨金额 <input type="number" min="1" max="'+left+'" step="1" value="'+cap+'" data-v03-grant-input="'+esc(g.id)+'" aria-label="拨付金额"></label><button class="primary" data-v03-grant="'+esc(g.id)+'" '+(!cap?'disabled':'')+'>代行准拨</button><button data-v03-reject="'+esc(g.id)+'">驳回</button></div>':'')+'</article>';
  }).join('')+'</div>';
 }
 function fiscalPanel(a){

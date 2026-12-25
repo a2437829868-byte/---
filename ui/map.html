@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 人物与自主政务 V0.4</title>
+<title>庙堂与江湖 · 季度政务与御前案牍 V0.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -50,7 +50,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="panels-v03.css">
 <link rel="stylesheet" href="settings-v031.css">
 <link rel="stylesheet" href="people-panel-v04.css">
-<header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></header>
+<link rel="stylesheet" href="court-desk-v05.css">
+<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -64,7 +65,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼或舟船查看驻防</small></div>
 <div id="legend" class="float"><b>十三州舆图</b><br>★ 长安　● 郡治<br>滚轮缩放 · 拖动平移</div>
 <div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" title="全图复位" aria-label="全图复位">⌖</button></div>
-<aside hidden id="directory"><div class="row"><h2>十三州 · 年度收支</h2><button data-close>×</button></div><div id="regions"></div></aside>
+<aside hidden id="directory"><div class="row"><h2>十三州 · 地方管理</h2><button data-close>×</button></div><div id="regions"></div></aside>
 <aside hidden id="info"><div class="row"><h2 id="detailTitle"></h2><button data-close>×</button></div><div id="detail"></div></aside>
 <div class="panel" hidden id="roster">
     <div class="row"><h2>官员名录 · <span id="total"></span></h2><button data-close>×</button></div>
@@ -103,6 +104,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="population-v031.js"></script>
 <script src="treasury.js"></script>
 <script src="save-store-v031.js"></script>
+<script src="court-desk-v05.js"></script>
 <script src="governance.js"></script>
 <script src="panels-v03.js"></script>
 <script src="settings-v031.js"></script>
@@ -128,7 +130,7 @@ const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#6b20
 function renderStats(){document.getElementById('stats').innerHTML = [
   ['13', '州'], ['143', '郡'], [fmt(W.provinces.reduce((n,p)=>n+p.population,0)), '天下人口'], [fmt(Object.values(A.staff).reduce((n,p)=>n+p.都尉.troops,0)+Object.values(A.provinces).reduce((n,p)=>n+p.都督.troops,0)+Object.values(A.posts).reduce((n,p)=>n+p.troops,0)+ledger.militaryInfo('帝国').troops), '兵员'],
   [String(D.people.length - A.unassigned.length), '实任官员'], [String(Object.keys(A.posts).length), '要津']
-].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');}renderStats();
+].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');document.getElementById('globalDate').textContent=v05DateLabel();refreshEmperorBadge();}renderStats();
 
 const $=id=>document.getElementById(id),svg=$('atlas');
 function el(tag,attrs,parent=svg){
@@ -686,10 +688,11 @@ function openPanel(id){
 }
 $('regions').onclick=e=>{
  const row=e.target.closest('[data-name]');
- if(row)showProvince(row.dataset.name);
+ if(row){const tab=e.target.closest('[data-v05-dir-tab]')?.dataset.v05DirTab;if(tab==='papers')v05ResetDesk(row.dataset.name,'local');showProvince(row.dataset.name,tab||'summary');}
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
-$('imperialGov').onclick=()=>showEmpire();$('settingsButton').onclick=()=>showSettings();
+$('imperialGov').onclick=()=>showEmpire();$('settingsButton').onclick=()=>showSettings();$('emperorInbox').onclick=()=>openEmperorDesk();
+$('topAdvance').onclick=()=>{try{const r=v05QuarterAction();govNotice=r?.message||'';refreshAfterStateChange();if(!$('directory').hidden)directory();else if(!$('info').hidden&&document.querySelector('.gov-tabs'))renderGov(govArea,govTab);else if(!$('info').hidden&&$('detailTitle').textContent==='设置 · 存档与重开')showSettings();}catch(e){govNotice=e.message;showEmpire();}};
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(null)});
 function personCard(p) {
