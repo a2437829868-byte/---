@@ -9,7 +9,7 @@ def verify():
   p.goto(Path("ui/map.html").resolve().as_uri())
   p.evaluate("""() => {
     const check=(x,m)=>{if(!x)throw Error(m)};
-    const c='益州/1',z='豫州',k='豫州/1',init=ledger.saveState();
+    ledger.setAutonomy(false);const c='益州/1',z='豫州',k='豫州/1',init=ledger.saveState();
     check(ledger.realm(c)==='帝国','initial realm');
     check(ledger.land(c).population===LAND_DATA[c].population,'start population');
     check(ledger.land(c).growthRate>=0.004,'growth data');

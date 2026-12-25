@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 田赋军务 V0.3.1 存档修复</title>
+<title>庙堂与江湖 · 人物与自主政务 V0.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -49,6 +49,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="governance.css">
 <link rel="stylesheet" href="panels-v03.css">
 <link rel="stylesheet" href="settings-v031.css">
+<link rel="stylesheet" href="people-panel-v04.css">
 <header><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1><div id="stats"></div><nav><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -74,7 +75,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>编号</th><th>姓名</th><th>年龄</th><th>籍贯</th><th>类别</th><th>任职</th><th>辖区</th><th class="num">行政能力</th><th class="num">预期寿命</th><th class="num">余寿</th><th>六维</th></tr></thead>
+        <thead><tr><th>编号</th><th>姓名</th><th>年龄</th><th>架空归属</th><th>类别</th><th>任职</th><th>辖区</th><th class="num">行政能力</th><th class="num">预期寿命</th><th class="num">余寿</th><th>六维</th></tr></thead>
         <tbody id="people"></tbody>
       </table>
     </div>
@@ -91,6 +92,9 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
   </div>
 </main>
 <script src="map-data.js"></script>
+<script src="people-v04.js"></script>
+<script src="officer-ai-v04.js"></script>
+<script src="people-panel-v04.js"></script>
 <script src="atlas.js"></script>
 <script src="building-catalog.js"></script>
 <script src="land-data.js"></script>
@@ -105,6 +109,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="coast.js"></script>
 <script src="routes.js"></script>
 <script>
+PEOPLE_V04.apply(window.LITE_DATA);
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
 const T = window.ATLAS;
 // The western approach to Fengling runs through Tong Pass from Huayin.
@@ -690,10 +695,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openPanel(null)});
 function personCard(p) {
   const rank=D.catalog.find(o=>o.name===p.office)?.grade||'';
 
-  const dims = Object.entries(p.dims).map(([k, v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
-  return `${p.historical?'<p>历史名将 · 跨朝代架空任命，属性为游戏设定</p>':''}<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>籍贯：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')} ${rank}</span></span><span>辖区：${esc(CM[p.area]?.name || p.area || '—')}</span></div>
+  const dims = Object.entries(PEOPLE_V04.stats(p)).map(([k, v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
+  return `${v04Identity(p)}<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>架空归属：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')} ${rank}</span></span><span>辖区：${esc(CM[p.area]?.name || p.area || '—')}</span></div>
     <div class="kv"><span>行政能力：<b>${p.admin} / 100</b></span><span>预期寿命：<b>${p.life_expectancy} 岁</b></span><span>余寿估计：<b>${p.remaining_years} 岁</b></span></div>
-    ${p.troops?"<p>统兵 "+fmt(p.troops)+" 人　战马 "+fmt(p.horses)+" 匹</p>":""}<div class="dims">${dims}</div>`;
+    ${p.troops?"<p>统兵 "+fmt(p.troops)+" 人　战马 "+fmt(p.horses)+" 匹</p>":""}<h3 class="v04-title">人物六维</h3><div class="dims">${dims}</div>${v04Relations(p)}${v04PersonLog(p)}`;
 }
 function renderPeople() {
   const q = document.getElementById('q').value.trim().toLowerCase(), f = document.getElementById('f').value;
@@ -705,13 +710,13 @@ function renderPeople() {
   });
   document.getElementById('cnt').textContent = `显示 ${list.length} / ${D.people.length} 人`;
   document.getElementById('people').innerHTML = list.map(p =>
-    `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office ? `<span class="pill">${esc(p.office)}</span>` : '<span class="pill empty">未任</span>'}</td><td>${esc(p.area || '—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(p.dims).map(([k, v]) => k + v).join(' ')}</td></tr>`
+    `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office ? `<span class="pill">${esc(p.office)}</span>` : '<span class="pill empty">未任</span>'}</td><td>${esc(p.area || '—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(PEOPLE_V04.stats(p)).map(([k, v]) => k + v).join(' ')}</td></tr>`
   ).join('');
 }
-document.getElementById('court').innerHTML = A.court.map(c => {
+function renderCourt(){document.getElementById('court').innerHTML = A.court.map(c => {
   const o = D.catalog.find(x => x.name === c.office && x.level === '中央') || {};
   return `<tr><td>${esc(c.office.split('/')[0])}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(o.grade || '')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc((o.rights || []).join('|'))}</td></tr>`;
-}).join('');
+}).join('');}renderCourt();
 document.getElementById('detail').addEventListener('click', e => {
   const p = e.target.closest('[data-person]');
   if (p) { showPerson(p.dataset.person); e.preventDefault(); return; }
@@ -727,6 +732,7 @@ function showPerson(id) {
   const p = BY[id]; if (!p) return;
   document.getElementById('detailTitle').textContent = `${p.name} · 人物档案`;
   document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button id="btnBack" style="background:#f0e2c4;border:1px solid #b89b6e;border-radius:3px;padding:5px 12px;cursor:pointer">返回州郡视图</button></p>`;
+  bindV04Person(p);
   const back = document.getElementById('btnBack');
   if (back) back.onclick = () => {
     const prov = p.area && p.area.split('/')[0];
@@ -807,7 +813,7 @@ ledger.setGeography({
  edgeOpen:e=>e.split('/').map(Number).every(n=>!blocked.has(n)),
  route:(a,b)=>{const i=nodeFor(a),j=nodeFor(b);return Number.isInteger(i)&&Number.isInteger(j)?shortest(i,j):[];}, routeCost
 });
-function refreshAfterStateChange(){renderStats();renderPeople();paintRoads();if(showRoads)traceRoute();else render();saveGame();}
+function refreshAfterStateChange(){renderStats();renderPeople();renderCourt();paintRoads();if(showRoads)traceRoute();else render();saveGame();}
 $('total').textContent=D.people.length+' 人';renderStats();renderPeople();paintRoads();render();
 if(new URLSearchParams(location.search).get('demo')==='state')showProvince('直隶');
 restoreDatabaseAuto();

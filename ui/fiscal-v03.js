@@ -17,10 +17,10 @@ const FISCAL_RULES=(()=>{
  function remittance({income,expense,priorArrears,balance,reserve,rate}) {
   return int(Math.min(Math.max(0,income-expense-priorArrears),Math.max(0,balance-reserve))*clamp(rate,0,.8));
  }
- function discipline(b,shortage,mutiny) {
+ function discipline(b,shortage,mutiny,politicalStress=0) {
   shortage=clamp(shortage,0,1);
   b.crisisYears=shortage>=.25?(b.crisisYears||0)+1:0;
-  b.risk=clamp((b.risk||0)+(shortage?Math.ceil(18*shortage)+(mutiny?8:0):mutiny?8:-8));
+  b.risk=clamp((b.risk||0)+(shortage?Math.max(0,Math.ceil(18*shortage)+(mutiny?8:0)+Math.round(clamp(politicalStress,-4,5))):mutiny?8:-8));
   b.support=clamp((b.support??70)+(shortage?-(5+Math.ceil(10*shortage)):mutiny?-4:4));
   if(b.status==='独立')return b;
   b.status=b.crisisYears>=4&&b.support<35&&b.risk>=75?'独立':b.crisisYears>=3&&b.support<35&&b.risk>=55?'叛乱':b.crisisYears>=2?'地方不稳':shortage?'财政告急':'安定';

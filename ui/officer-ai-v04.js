@@ -1,0 +1,401 @@
+
+/* V0.4 deterministic annual civil-service decision layer.
+ * Decisions only call the existing treasury authority APIs. No direct taxes,
+ * cash, troops, construction progress, approvals or relationships are edited.
+ * Emperor commands and independent political decisions stay with the player.
+ */
+const OFFICER_AI_V04=(()=>{
+ const EMPIRE='帝国';
+ const clamp=(x,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Number.isFinite(x)?x:lo));
+ const scalar=(v,fallback=50)=>Number.isFinite(v)?v:fallback;
+ const sum=x=>Object.values(x||{}).reduce((a,b)=>a+scalar(b,0),0);
+ const idSort=(a,b)=>String(a).localeCompare(String(b),'zh-CN',{numeric:true});
+ const pending=r=>['待审核','待资金','待生效','执行中'].includes(r.status);
+ const openGrant=r=>['待审核','待款','部分拨付'].includes(r.status);
+ function traits(person={}){
+  const d={...(person?.dims||{}),...(person?.attributes||{}),...(person?.stats||{})}, admin=clamp(scalar(d.行政,scalar(person?.admin,50)));
+  const at=(k,fallback)=>clamp(scalar(d[k],scalar(person?.[k],fallback)));
+  return {
+   军事:at('军事',.45*at('意志',admin)+.30*at('洞察',admin)+.25*at('思辨',admin)),
+   行政:at('行政',admin),野心:at('野心',50),
+   廉洁:at('廉洁',50),悟性:at('悟性',admin),外交:at('外交',.5*at('思辨',admin)+.5*at('记忆',admin))
+  };
+ }
+ function run(ctx={}){
+  const {year,seats,officers,state}=ctx,api=ctx.api||ctx;
+  if(!Number.isSafeInteger(year)||year<1||!seats||!officers||!state||typeof state!=='object'||!api.books||!api.requests||!api.grants)return [];
+  if(Number.isFinite(state.lastYear)&&state.lastYear>=year)return [];
+  state.lastYear=year;state.history??=[];
+  if(!Array.isArray(state.history))state.history=[];
+  const rows=[], fc=new Map(), spent={}, counters={};
+  const countyKeys=[...(ctx.areaKeys||Object.keys(seats.commanderies||{}))].sort(idSort);
+  const provinces=[...(ctx.provinceNames||Object.keys(seats.provinces||{}))].sort(idSort);
+  const books=api.books, lock=ctx.locks||ctx.actionLocks;
+  const isLocked=(kind,area)=>{
+   if(typeof lock==='function')return !!lock(kind,area);
+   const key=kind+':'+area;
+   return lock instanceof Set?lock.has(key):Array.isArray(lock)?lock.includes(key):!!lock?.[key];
+  };
+  const per=(actor,category)=>actor+':'+category;
+  const count=(actor,category)=>counters[per(actor,category)]||0;
+  const increment=(actor,category)=>{const key=per(actor,category);counters[key]=(counters[key]||0)+1;};
+  const person=actor=>officers[actor]||{};
+  const attr=actor=>traits(person(actor));
+  const court=office=>seats.court?.find(x=>x.office===office)?.actor;
+  const leader=a=>a===EMPIRE?court('皇帝'):seats.provinces?.[a]?.州牧?.actor||seats.commanderies?.[a]?.actor;
+  const officeOf=actor=>person(actor).office||seats.court?.find(x=>x.actor===actor)?.office||'官员';
+  const emperor=court('皇帝');
+  const sameRealm=(a,b)=>api.realm(a)!=null&&api.realm(a)===api.realm(b);
+  const actualParent=a=>api.parent(a);
+  const own=(p,k)=>actualParent(k)===p&&sameRealm(p,k);
+  const children=p=>(api.subordinates(p)||[]).filter(k=>own(p,k)).sort(idSort);
+  function relationship(a,b){
+   if(!a||!b||typeof ctx.relation!=='function')return 0;
+   try{const v=ctx.relation(a,b);return clamp(scalar(typeof v==='object'?v?.score??v?.value:v,0),-100,100);}catch(_){return 0;}
+  }
+  function loyal(a,b){
+   if(typeof ctx.loyalty!=='function'||!a||!b)return 50;
+   try{return clamp(scalar(ctx.loyalty(a,b),50));}catch(_){return 50;}
+  }
+  function courtLoyal(a){
+   if(typeof ctx.courtLoyalty==='function')try{return clamp(scalar(ctx.courtLoyalty(a),50));}catch(_){}
+   return loyal(a,emperor);
+  }
+  function forecast(a){if(!fc.has(a))fc.set(a,api.forecast(a));return fc.get(a);}
+  function invalidate(a){
+   fc.delete(a);if(seats.provinces?.[a])for(const child of children(a))fc.delete(child);const p=actualParent(a);if(p)fc.delete(p);
+   fc.delete(EMPIRE);
+  }
+  function due(a,res){
+   const f=forecast(a), b=books[a];
+   return scalar(res==='money'?f.essentialCash:f.essentialGrain,0)+scalar(b?.arrears?.[res],0)+(res==='money'?scalar(f.maintenance,0):0);
+  }
+  function annualIncome(a,res){
+   const f=forecast(a);return scalar(f?.statement?.[res]?.totalIncome,res==='money'?scalar(f.revenue,0):scalar(f.food,0)+scalar(f.farm,0));
+  }
+  function reserve(a,res){
+   const f=forecast(a), essential=scalar(res==='money'?f.essentialCash:f.essentialGrain,0), need=due(a,res);
+   // Cash on hand must cover the projected remaining commitments, never
+   // consume essential funding or the emergency quarter-year buffer.
+   return Math.max(Math.ceil(essential*.25),Math.ceil(need-annualIncome(a,res)+essential*.20),0);
+  }
+  function available(a,res){return Math.max(0,Math.floor(scalar(books[a]?.[res],0)-reserve(a,res)));}
+  function attempt(kind,area,actor,office,detail,reason,fn,requestId){
+   if(!actor||actor===emperor)return null;
+   let result;
+   try{result=fn();}catch(e){result={ok:false,message:String(e.message||e)};}
+   if(!result||typeof result!=='object')result={ok:result===true};
+   const row={year,actor,name:person(actor).name||actor,office:office||officeOf(actor),area,kind,detail,reason,ok:result.ok===true,advisory:false,executed:result.ok===true,result:{...result}};
+   if(requestId!==undefined||result.id!==undefined)row.requestId=requestId??result.id;
+   rows.push(row);
+   if(row.ok){invalidate(area);increment(actor,kind);}
+   return row;
+  }
+  const canAct=(kind,a,actor)=>!!actor&&actor!==emperor&&!isLocked(kind,a);
+  const hasRequest=(a,kind)=>api.requests.some(r=>r.area===a&&r.kind===kind&&(pending(r)||r.year===year));
+  const activeBuild=a=>api.orders?.some(o=>o.area===a&&o.status==='施工中')||false;
+
+  function liveGrantGap(a,res){
+   const f=forecast(a),b=books[a],essential=scalar(res==='money'?f.essentialCash:f.essentialGrain,0);
+   const local=essential+scalar(b?.arrears?.[res],0);
+   const sub=seats.provinces?.[a]?children(a).reduce((n,k)=>n+liveGrantGap(k,res),0):0;
+   return Math.max(0,Math.ceil(local+sub-scalar(b?.[res],0)-annualIncome(a,res)));
+  }
+  // Treasury ministers and local governors allocate only existing approved
+  // jurisdictional shortages; no speculative revenue or cross-realm transfer.
+  function approveGrants(){
+   const cap=a=>a===EMPIRE?12:5;
+   for(const a of [EMPIRE,...provinces]){
+    const actor=a===EMPIRE?court('户部尚书'):leader(a),t=attr(actor);
+    if(!actor||actor===emperor)continue;
+    const grants=api.grants.filter(g=>g.parent===a&&openGrant(g)&&own(a,g.area)&&!isLocked('grant',g.id)&&!isLocked('budget',a));
+    const severity=g=>{
+     const b=books[g.area], f=forecast(g.area), essential=Math.max(1,g.resource==='money'?f.essentialCash:f.essentialGrain);
+     return Math.min(180,100*(g.amount-g.paid)/essential)+scalar(b.risk,0)*.35+(100-scalar(b.support,70))*.15
+      +.10*t.外交*relationship(actor,leader(g.area))/100;
+    };
+    grants.sort((x,y)=>severity(y)-severity(x)||x.id-y.id);
+    for(const g of grants){
+     if(count(actor,'grant')>=cap(a)||!openGrant(g))break;
+     const remaining=Math.min(g.amount-g.paid,liveGrantGap(g.area,g.resource));if(remaining<=0)continue;
+     const room=g.resource==='grain'&&typeof api.capacity==='function'?Math.max(0,api.capacity(g.area)-books[g.area].grain):Infinity;
+     // Competent, honest governors handle larger fractions promptly; weak
+     // governments may process only a portion of an identical real petition.
+     const fraction=(t.行政+t.廉洁>=135)?1:Math.max(.45,.55+.003*t.行政+.0015*t.廉洁);
+     const amount=Math.floor(Math.min(remaining,available(a,g.resource),room,remaining*fraction));
+     if(amount<Math.min(remaining,50))continue;
+     const r=attempt('grant',g.area,actor,a===EMPIRE?'户部尚书':'州牧',
+      '实拨'+(g.resource==='money'?'钱':'粮')+' '+amount,
+      '辖区请拨尚缺 '+remaining+'，先保留本级应支与应急储备；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0),
+      ()=>api.decideGrant(g.id,amount,actor),g.id);
+     if(r?.ok){invalidate(a);invalidate(g.area);}
+    }
+   }
+  }
+
+  function train(a){
+   const actor=a===EMPIRE?court('兵部尚书'):seats.provinces?.[a]?.都督?.actor||seats.provinces?.[a]?.护州中郎将?.actor||seats.staff?.[a]?.都尉?.actor;
+   if(!canAct('army',a,actor))return;
+   const u=api.militaryInfo(a), b=books[a],f=forecast(a),t=attr(actor);
+   if(!u||u.mutiny||!u.troops)return;
+   const cashCoverage=(b.money+annualIncome(a,'money'))/Math.max(1,due(a,'money'));
+   const grainCoverage=(b.grain+annualIncome(a,'grain'))/Math.max(1,due(a,'grain'));
+   const short=cashCoverage<1||grainCoverage<1||u.receivedRate<55||scalar(b.arrears?.money,0)>0||scalar(b.arrears?.grain,0)>0;
+   let mode=1,reason='保持守备，不作擅自调动';
+   if(short){mode=0;reason='军需/领饷不足，先保基本给养，暂缓高消耗强训';}
+   else if(t.军事+.15*t.野心>=72&&u.training<88&&cashCoverage>=1.10&&grainCoverage>=1.22){mode=2;reason='钱粮充足、操练仍有提升空间，军事 '+t.军事.toFixed(0)+'，加强操练';}
+   if(mode!==b.army)attempt('army',a,actor,a===EMPIRE?'兵部尚书':seats.provinces?.[a]?'都督':'都尉',
+    ['减操守备','常规操练','加强操练'][mode],reason,()=>api.setArmy(a,mode,actor));
+  }
+
+  // Inspectors judge observable collection leakage, pay impairment and
+  // arrears. High probity makes illicit favoritism less influential.
+  function inspect(p){
+   const actor=seats.provinces[p]?.刺史?.actor,t=attr(actor);
+   if(!canAct('audit',p,actor)||api.plans[p]?.audit||t.廉洁<40&&t.悟性<55)return;
+   const candidates=[p,...children(p)].map(a=>{
+    const f=forecast(a),u=api.militaryInfo(a),b=books[a],avgTax=f.taxEfficiency?100-(f.taxEfficiency.money+f.taxEfficiency.grain)/2:0;
+    const leakage=100-scalar(u?.fullPayRate,100),arrear=Math.min(40,scalar(b.arrears?.money,0)/Math.max(1,f.essentialCash)*30);
+    const affinity=relationship(actor,leader(a));
+    return {area:a,score:.65*avgTax+.45*leakage+arrear+.20*scalar(b.risk,0)-(1-t.廉洁/100)*Math.max(0,affinity)*.16,
+     tax:avgTax,pay:leakage};
+   }).sort((a,b)=>b.score-a.score||idSort(a.area,b.area));
+   const worst=candidates[0];if(!worst||worst.score<14-(t.悟性-50)*.08)return;
+   const target=worst.area===p?'州府':worst.area;
+   attempt('audit',p,actor,'刺史','稽核 '+target,
+    '征收/军饷异常与欠款评分 '+worst.score.toFixed(1)+'；税收损耗 '+worst.tax.toFixed(0)+'%，名义军饷漏发风险 '+worst.pay.toFixed(0)+'%；廉洁 '+t.廉洁.toFixed(0),
+    ()=>api.audit(p,target,actor));
+   invalidate(worst.area);
+  }
+
+  function tax(a){
+   if(isLocked('tax',a)||hasRequest(a,'tax'))return false;
+   const b=books[a],actor=api.proposalActor('tax',a,{}),t=attr(actor);
+   if(!canAct('tax',a,actor))return false;
+   const f=forecast(a),support=scalar(b.support,70),risk=scalar(b.risk,0),fiscalStress=f.unpaid||f.hungry||f.cash<0||f.grain<0;
+   const room=b.money+annualIncome(a,'money')>=due(a,'money')*.95&&b.grain+annualIncome(a,'grain')>=due(a,'grain')*.95;
+   let next=b.tax,reason='';
+   if(b.tax>0&&(support<46||risk>=55)&&(room||support<30||t.廉洁>=80)){
+    next=b.tax-1;reason='民心 '+support+'、风险 '+risk+'，提议缓征养民；行政 '+t.行政.toFixed(0);
+   }else if(b.tax<2&&fiscalStress&&support>=Math.max(58,72-(t.野心-50)*.2)&&risk<45&&t.行政>=57){
+    next=b.tax+1;reason='财政支出压力且民心仍稳，提议增赋补缺；行政 '+t.行政.toFixed(0)+'、野心 '+t.野心.toFixed(0);
+   }
+   if(next===b.tax)return false;
+   const r=attempt('tax',a,actor,'郡丞','呈请税赋：'+['减赋','常赋','加赋'][next],reason,
+     ()=>api.request('tax',a,{value:next},actor));
+   return !!r?.ok;
+  }
+
+  function build(a){
+   if(isLocked('build',a)||hasRequest(a,'build')||activeBuild(a))return;
+   const f=forecast(a),b=books[a],u=api.militaryInfo(a),scope=api.scope?.(a)||(a===EMPIRE?'帝国':seats.provinces?.[a]?'州':'郡');
+   if(!f||f.unpaid||f.hungry||scalar(b.financeHealth,100)<72||sum(b.arrears)>0)return;
+   const ids=scope==='郡'?['county_farm','county_water','county_market','county_granary','county_drill']:
+    scope==='州'?['province_granary','province_market','province_works','province_camp','province_farm']:
+    ['imperial_granary','imperial_transport','imperial_works'];
+   const l=scope==='郡'?api.land(a):null, ratio=typeof api.capacity==='function'?b.grain/Math.max(1,api.capacity(a)):0;
+   const candidates=[];
+   for(const id of ids){
+    const q=api.quote(a,id),actor=api.proposalActor('build',a,{building:id}),t=attr(actor);
+    if(!q||!canAct('build',a,actor)||api.eligible(a,id,[]))continue;
+    const martial=['county_drill','province_camp','province_farm'].includes(id);
+    if((martial?t.军事:t.行政)<55||q.cost>available(a,'money')||q.cost>Math.max(0,b.money)*.60)continue;
+    let score=0;
+    if(id==='county_farm')score=25+35*clamp((l.arableCap-l.cultivated)/Math.max(1,l.arableCap),0,1)+15*clamp((l.fertility-.6),0,1);
+    if(id==='county_water')score=30+25*clamp(l.cultivated/Math.max(1,l.arableCap),0,1);
+    if(id==='county_market')score=25+scalar(f.tax?.moneyLost,0)/Math.max(1,scalar(f.tax?.money,0))*40;
+    if(id.includes('granary'))score=ratio>.7?56:ratio>.4?32:16;
+    if(id==='county_drill'||id==='province_camp')score=16+Math.max(0,85-scalar(u.training,50))*.45+t.军事*.15;
+    if(id==='province_farm')score=b.army===0?40:20;
+    if(id==='province_market'||id==='province_works'||id==='imperial_transport'||id==='imperial_works')score=30;
+    score+=(t.悟性-50)*.18+(martial?t.军事:t.行政)*.18+(t.野心-50)*.08-q.cost/Math.max(1,available(a,'money'))*22;
+    candidates.push({id,actor,score,q,martial});
+   }
+   candidates.sort((x,y)=>y.score-x.score||idSort(x.id,y.id));
+   const best=candidates[0];if(!best||best.score<36)return;
+   const role=scope===EMPIRE?'工部侍郎':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
+   const r=attempt('build',a,best.actor,role,'呈请营造 '+best.id+'（'+best.q.level+'级）',
+    '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+'；评估 '+best.score.toFixed(1),
+    ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
+   if(r?.ok)spent[a]=(spent[a]||0)+best.q.cost;
+  }
+  function roleGrade(actor,role){
+   const t=attr(actor);
+   if(['都督','护州中郎将','都尉'].includes(role))return .70*t.军事+.30*t.廉洁;
+   if(role==='刺史')return .65*t.廉洁+.25*t.悟性+.10*t.行政;
+   if(role==='太守')return .55*t.行政+.25*t.外交+.20*t.廉洁;
+   return .60*t.行政+.25*t.廉洁+.15*t.悟性;
+  }
+  function nomination(govArea,controlled){
+   const gov=leader(govArea),t=attr(gov);
+   if(!gov||gov===emperor||isLocked('appointment',govArea)||t.行政<50)return;
+   const seatsOpen=(seats.unassigned||[]).filter(id=>officers[id]&&!officers[id].office&&!api.requests.some(r=>r.kind==='appointment'&&pending(r)&&r.data.candidate===id)).sort(idSort);
+   if(!seatsOpen.length)return;
+   const options=[];
+   for(const a of controlled){
+    if(isLocked('appointment',a)||hasRequest(a,'appointment'))continue;
+    const roles=seats.provinces[a]?['州别驾','都督','刺史']:['太守','郡丞','都尉'];
+    for(const role of roles){
+     if(a===govArea&&!seats.provinces[a]&&role==='太守')continue;
+     const old=seats.provinces[a]?.[role]?.actor||(role==='太守'?seats.commanderies[a]?.actor:seats.staff[a]?.[role]?.actor);
+     if(!old||old===gov)continue;
+     const previous=roleGrade(old,role);
+     if(previous>57)continue;
+     for(const cand of seatsOpen){
+      const base=roleGrade(cand,role),gain=base-previous;
+      if(gain<17)continue;
+      const bias=relationship(gov,cand)*(.02+.0007*(100-t.廉洁)+.00025*t.野心)
+       +(loyal(cand,gov)-50)*(.025+.00065*t.野心);
+            const alignment=api.realm(govArea)===EMPIRE?courtLoyal(gov):0;
+      // A court-loyal governor favours comparably capable loyal nominees;
+      // an ambitious, disloyal or independent governor prefers dependable
+      // local subordinates. Neither preference bypasses qualifications.
+      const allegiance=alignment>=60?(courtLoyal(cand)-50)*.13*alignment/100:
+       (loyal(cand,gov)-courtLoyal(cand))*.08*(1-alignment/100)*t.野心/100;
+      const score=gain*(seats.provinces[a]?1.18:1)+bias+allegiance;
+      options.push({a,role,old,cand,previous,base,gain,score});
+     }
+    }
+   }
+   options.sort((a,b)=>b.score-a.score||idSort(a.a,b.a)||idSort(a.role,b.role)||idSort(a.cand,b.cand));
+   const best=options[0];if(!best)return;
+   const actor=api.proposalActor('appointment',best.a,{role:best.role,candidate:best.cand});
+   if(actor!==gov)return;
+   attempt('appointment',best.a,gov,seats.provinces[govArea]?'州牧':'太守',
+    '荐任 '+best.role+'：'+(person(best.cand).name||best.cand),
+    '现任匹配 '+best.previous.toFixed(1)+'，候选 '+best.base.toFixed(1)+'；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0)+'、野心 '+t.野心.toFixed(0)+'、朝廷忠诚 '+courtLoyal(gov).toFixed(0),
+    ()=>api.request('appointment',best.a,{role:best.role,candidate:best.cand},gov));
+  }
+
+  // Review valid submissions within the existing chain. Do not act as the
+  // emperor, issue/review moves, or bypass explicit player review locks.
+  function reviewBudget(r,agency){
+   if(r.kind==='build'){
+    const q=r.quote||api.quote(r.area,r.data.building);
+    if(!q||!Number.isFinite(q.cost))return false;
+    if(r.step<r.chain.length-1)return true;
+    if(q.cost<=available(r.area,'money'))return true;
+    if(q.cost<=books[r.area].money)return false; // would consume essential reserve
+    if(!r.chain.includes('户部')||api.realm(r.area)!==EMPIRE)return false;
+    const missing=q.cost-books[r.area].money;
+    return agency==='户部'?missing<=available(EMPIRE,'money')&&reserve(r.area,'money')===0:missing<=available(EMPIRE,'money')&&reserve(r.area,'money')===0;
+   }
+   if(r.kind==='grain'){
+    const target=r.data.to, amount=r.data.amount;
+    return own(r.area,target)&&Number.isSafeInteger(amount)&&amount>0&&amount<=available(r.area,'grain')
+      &&(typeof api.capacity!=='function'||books[target].grain+amount<=api.capacity(target));
+   }
+   return ['tax','appointment'].includes(r.kind);
+  }
+  function reviewAll(){
+   for(let pass=0;pass<6;pass++){
+    let acted=false;
+    const open=api.requests.filter(r=>r.status==='待审核'&&r.kind!=='move'&&!isLocked('review',r.id)).sort((a,b)=>a.id-b.id);
+    for(const r of open){
+     const agency=r.chain[r.step];if(!agency||agency==='皇帝'||(r.realm??EMPIRE)!==api.realm(r.area))continue;
+     const actor=api.actorFor(r.area,agency);
+     if(!actor||actor===emperor||isLocked('review',r.id)||count(actor,'review')>=(agency==='州牧'||agency==='太守'?6:14))continue;
+     if(!reviewBudget(r,agency))continue;
+     const t=attr(actor),role=agency==='州牧'||agency==='太守'?agency:officeOf(actor);
+     const row=attempt('review',r.area,actor,role,'核准 '+r.kind+' #'+r.id,
+      '本机关审核、符合当前辖域，钱粮留足；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0),
+      ()=>api.review(r.id,agency,true,actor),r.id);
+     if(row?.ok){acted=true;invalidate(r.area);}
+    }
+    if(!acted)break;
+   }
+  }
+
+
+ function memoranda(){
+  const advice=(actor,office,area,detail,reason)=>{
+   if(!canAct('memorandum',area,actor)||!books[area]||count(actor,'memorandum'))return;
+   const t=attr(actor),head=area===EMPIRE?emperor:leader(area);
+   const r=attempt('memorandum',area,actor,office,'奏议· '+detail,
+    reason+'；悟性 '+t.悟性.toFixed(0)+'，外交 '+t.外交.toFixed(0)+'，对上级忠诚 '+loyal(actor,head).toFixed(0),
+    ()=>({ok:true,advisory:true,status:'仅奏议·未执行'}));
+   if(r){r.advisory=true;r.executed=false;}
+  };
+  const loyalCounties=countyKeys.filter(k=>api.realm(k)===EMPIRE),loyalProvinces=provinces.filter(k=>api.realm(k)===EMPIRE);
+  const courtAreas=[...loyalProvinces,...loyalCounties];
+  const crisis=courtAreas.filter(a=>['财政告急','地方不稳','叛乱'].includes(books[a].status)||books[a].risk>=45);
+  const lowSupport=[...loyalCounties].sort((a,b)=>books[a].support-books[b].support||idSort(a,b))[0];
+  const pendingDocs=api.requests.filter(r=>r.realm===EMPIRE&&pending(r));
+  const higher=pendingDocs.filter(r=>r.chain?.[r.step]==='皇帝');
+  const pendingGrant=api.grants.filter(g=>openGrant(g)&&api.realm(g.area)===EMPIRE&&own(g.parent,g.area));
+  const grantMoney=pendingGrant.filter(r=>r.resource==='money').reduce((n,g)=>n+g.amount-g.paid,0);
+  const grantGrain=pendingGrant.filter(r=>r.resource==='grain').reduce((n,g)=>n+g.amount-g.paid,0);
+  const projects=(api.orders||[]).filter(o=>api.realm(o.area)===EMPIRE&&o.status==='施工中');
+  const pop=loyalCounties.reduce((n,k)=>n+scalar(forecast(k).pop,0),0);
+  const armyAreas=courtAreas.filter(a=>api.militaryInfo(a)?.mutiny);
+  const army=api.militaryInfo(EMPIRE);
+  const losses=[...loyalCounties].sort((a,b)=>scalar(forecast(b).tax?.moneyLost,0)-scalar(forecast(a).tax?.moneyLost,0)||idSort(a,b));
+  const worstLoss=losses[0];
+  const nominations=pendingDocs.filter(r=>r.kind==='appointment').length;
+  const fiscalForecast=forecast(EMPIRE);
+  const descriptions={
+   '中书令':['汇整政务要案','辖区财政/秩序异常 '+crisis.length+' 处，现有待行或待审文案 '+pendingDocs.length+' 件；建议先理危急政务'],
+   '中书侍郎':['拟议政务次序','钱粮请拨尚欠 '+grantMoney+' 贯、'+grantGrain+' 石，待行营造 '+projects.length+' 项；建议依实需排序'],
+   '中书舍人':['整理待发文案','尚待处理 '+pendingDocs.length+' 件，其中待天子裁定 '+higher.length+' 件；不代行诏命'],
+   '侍中':['覆核政令程序','待天子裁定 '+higher.length+' 件，所有未结文案 '+pendingDocs.length+' 件；建议逐件核验权限'],
+   '门下侍郎':['覆议财力与政令','中央库钱 '+books[EMPIRE].money+' 贯，预计本级必需开支 '+fiscalForecast.essentialCash+'；建议不得以未到账赋税虚拨'],
+   '给事中':['备查审核文书','待审核 '+pendingDocs.filter(r=>r.status==='待审核').length+' 件；未批文案不可视为已经施行'],
+   '尚书令':['核阅百司执行','辖内未结公文 '+pendingDocs.length+'、施工 '+projects.length+' 项；异常辖区 '+crisis.length+' 处'],
+   '尚书左仆射':['统筹钱粮请拨','实有待拨 '+pendingGrant.length+' 件：'+grantMoney+' 贯、'+grantGrain+' 石；保留本级必要支出'],
+   '尚书右仆射':['核览工程执行','开工 '+projects.length+' 项，待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件；建议先完成已预留工程'],
+   '吏部尚书':['核阅铨选案','现有待任命 '+nominations+' 件，尚待天子裁定 '+higher.length+' 件；不能代皇帝裁定'],
+   '吏部侍郎':['备选人才录','当前候任人才 '+(seats.unassigned||[]).filter(id=>!officers[id]?.office).length+' 名，尚待审核荐任 '+nominations+' 件'],
+   '户部尚书':['核阅国库请拨','国库实有 '+books[EMPIRE].money+' 贯、'+books[EMPIRE].grain+' 石，未足请拨 '+pendingGrant.length+' 件'],
+   '户部侍郎':['核算州郡请拨','实际未足申请 '+grantMoney+' 贯、'+grantGrain+' 石，尚未拨付部分不得计入地方收入'],
+   '礼部尚书':['察民情与礼教','朝廷辖区当前登记人口 '+pop+'，民情异常辖区 '+crisis.length+' 处；宜先解决民生后议文教'],
+   '礼部侍郎':['民情备忘',lowSupport?'民心最低的辖郡 '+lowSupport+'，民心 '+books[lowSupport].support+'；建议关注赋役与教化需求':'当前无所属郡可据'],
+   '兵部尚书':['查阅军政状态','羽林卫 '+(army?.troops||0)+' 人，操练 '+scalar(army?.training,0).toFixed(1)+'，辖内已哗变驻军 '+armyAreas.length+' 处'],
+   '兵部侍郎':['整备守军备忘','驻军哗变 '+armyAreas.length+' 处；羽林卫现驻 '+(army?.location||'长安')+'，未经合法调令保持驻地'],
+   '刑部尚书':['奏陈秩序风险','辖区叛乱 '+crisis.filter(a=>books[a].status==='叛乱').length+' 处、军队哗变 '+armyAreas.length+' 处；仅作风险记录，不擅定罪'],
+   '刑部侍郎':['稽查征收异常',worstLoss?'该年预测税钱损耗最高辖郡 '+worstLoss+'，损耗 '+scalar(forecast(worstLoss).tax?.moneyLost,0)+' 贯；建议有权机关核查':'当前无辖郡记录'],
+   '工部尚书':['审视工程储备','在建 '+projects.length+' 项，已预留应按历年进度核销；未批工程不得耗库'],
+   '工部侍郎':['汇总待审营造','待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件，在建 '+projects.length+' 项；不凭空开工']
+  };
+  for(const s of seats.court||[]){
+   const t=descriptions[s.office];if(t&&!rows.some(r=>r.actor===s.actor&&r.ok&&!r.advisory))advice(s.actor,s.office,EMPIRE,t[0],t[1]);
+  }
+  // The county chief can report concrete shortages when no separate county
+  // petition/appropriation authority is exposed. Do not create fictitious decisions.
+  for(const a of [...provinces,...countyKeys]){
+   const b=books[a],f=forecast(a),actor=leader(a);
+   if(rows.some(r=>r.actor===actor&&r.ok)||!(f.unpaid||f.hungry||b.risk>=35))continue;
+   advice(actor,seats.provinces[a]?'州牧':'太守',a,'察本辖钱粮',
+    '库钱 '+b.money+' 贯、库粮 '+b.grain+' 石；预计本级必需 '+f.essentialCash+' 贯、'+f.essentialGrain+' 石，风险 '+b.risk+'；建议先呈请拨款、保必要经费');
+  }
+  const defaultOwners={'萧关':'雍州','大散关':'直隶','武关':'直隶','潼关':'直隶','剑门关':'益州','井陉关':'冀州','雁门关':'并州','玉门关':'凉州','夔门':'益州','榆关':'幽州','蒲津渡':'直隶','风陵渡':'直隶','孟津渡':'豫州','白马津':'兖州','沙市渡':'荆州','城陵矶渡':'荆州','采石渡':'扬州','瓜洲渡':'扬州'};
+  const ownerFn=ctx.postOwner||api.postOwner,infoFn=ctx.postInfo||api.postInfo||ctx.postMilitaryInfo||api.postMilitaryInfo;
+  for(const [name,s] of Object.entries(seats.posts||{}).sort(([a],[b])=>idSort(a,b))){
+   const a=typeof ownerFn==='function'?ownerFn(name):defaultOwners[name];if(!books[a])continue;
+   const u=typeof infoFn==='function'?infoFn(name):null;
+   const status=u?'，操练 '+scalar(u.training,0).toFixed(1)+'、实领 '+scalar(u.receivedRate,0).toFixed(1)+'%'+(u.mutiny?'（已哗变）':''):'';
+   advice(s.actor,s.office||'守备官',a,'驻地报告 '+name,
+    '编制实录 '+scalar(s.troops,0)+' 兵、'+scalar(s.horses,0)+' 马'+status+'；无擅自封锁或离防命令');
+  }
+ }
+
+  // Critical appropriations take precedence over discretionary construction.
+  // Existing applications are reviewed before new suggestions.
+  approveGrants();reviewAll();
+  for(const p of provinces)inspect(p);
+  for(const a of [EMPIRE,...provinces,...countyKeys])train(a);
+  for(const a of countyKeys)if(!tax(a))build(a);
+  for(const a of [EMPIRE,...provinces])build(a);
+  for(const p of provinces)nomination(p,[p,...children(p)]);
+  for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
+  reviewAll();
+  memoranda();
+  state.history.push(...rows);
+  // Bounded serialized trace, not a new financial entry. Full proposal
+  // and payment history still lives in the established treasury books.
+  if(state.history.length>12000){const remove=state.history.length-12000;state.history.splice(0,remove);state.historyDropped=(state.historyDropped||0)+remove;}
+  return rows;
+ }
+ return {run,traits};
+})();
+function runOfficerAI(ctx){return OFFICER_AI_V04.run(ctx);}
+if(typeof module!=='undefined')module.exports={run:runOfficerAI,runOfficerAI,traits:OFFICER_AI_V04.traits};

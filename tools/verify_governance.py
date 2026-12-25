@@ -12,7 +12,7 @@ def verify():
   page.goto(url+"?demo=state")
   page.evaluate("""() => {
     const check=(x,m)=>{if(!x)throw Error(m)};
-    check(ledger.year===1,'new year');
+    check(ledger.year===1,'new year');ledger.setAutonomy(false);
     check(ledger.balanceTotal('money')===8250000&&ledger.balanceTotal('grain')===6000000,'opening reserve');
     check(Object.values(LAND_DATA).reduce((n,r)=>n+r.population,0)===60000000,'population');
     const k='直隶/1', p='直隶', f=ledger.forecast(k),l=ledger.land(k);
@@ -48,7 +48,7 @@ def verify():
     check(!ledger.journal.some(x=>x.detail==='盈余上解'&&x.from.includes('/')&&x.to==='帝国'),'no direct county court remit');
     ledger.settle();check(ledger.getBuilding(k,'county_market').level===1,'finished building');
     check(ledger.statementAt(k,1).year===1&&ledger.statementAt(k,2).year===2,'historical fiscal archives');
-    const snap=ledger.saveState();check(snap.version===3&&ledger.loadState(snap),'V3 roundtrip');
+    const snap=ledger.saveState();check(snap.version===4&&ledger.loadState(snap),'V3 roundtrip');
     check(ledger.statementAt(k,1).money.closing===snap.archives[k][0].money.closing,'prior year immutable');
     const office=A.provinces[p].州别驾.actor,nom=ledger.request('appointment',p,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[p].州牧.actor);
     check(nom.ok,'nomination');
@@ -113,7 +113,7 @@ def verify():
   # Separate new context to exercise multiple strategies and exact conservation for 30 years.
   p=browser.new_page();p.goto(url)
   results=p.evaluate("""() => {
-    const pristine=ledger.saveState(),results=[];
+    ledger.setAutonomy(false);const pristine=ledger.saveState(),results=[];
     for(const strategy of ['不干预','加强征收与救助','重农营造']){
       if(!ledger.loadState(pristine))throw Error('reset');
       for(let t=0;t<30;t++){

@@ -1,6 +1,13 @@
-# 庙堂与江湖 · 田赋与三级财政 V0.3.1
+# 庙堂与江湖 · 人物与自主政务 V0.4
 
 十三州、143郡、6000万开局人口的汉风架空历史策略模拟。**打开 ui/map.html 即可离线试玩**，不用后端。历史资料用于相对校准；地图分区和数值不是实测汉代复原图。
+
+## V0.4
+- 开局为跨朝代历史群英会：1911年前的历史或演义人物，原编号与官制席位保留；六维改为军事、行政、野心、廉洁、悟性、外交。
+- 独立记录人物之间双向好感、对上级与朝廷忠诚。任用综合职位能力、关系与忠诚；审批和实际拨款会改变关系。历史身份不等同游戏任命。
+- 结算年度前官员按职权自主处理营造、税务、军训、拨款、任命与监察，明确实际动作和建议的区别。玩家政令优先、高级任命仍由皇帝亲批，守军不能移动；独立政权不受朝廷控制。财务、军饷、人口继续实际结算。
+- 新增「官员政务」页签、个人六维档案、双向好感搜索和履职记录；自主决策可以关闭。新版本存档与旧版隔离，旧 JSON 可迁入且保留原姓名。
+- [人物与自主政务设计](docs/people-governance-v04.md)。
 
 ## V0.3.1
 - 独立郡府切断原上级，太守自行核准本郡税案、营造与属官任用；独立州府由州牧审批本政权及其仍辖郡的任免税案，不再经过吏部、户部、兵部、工部或皇帝。州府只与本政权辖郡内部财政转移，帝国合并账及案牍不含独立地方。独立后原待批帝国政令和跨政权拨款失效；已出资工程继续实施。全图钱粮守恒涵盖独立政权。
@@ -42,6 +49,10 @@ node tools/test_military_v03.js
 node tools/test_panels_v03.js
 node tools/test_population_v031.js
 node tools/test_settings_v031.js
+node tools/test_people_v04.js
+node tools/test_officer_ai_v04.js
+python tools/verify_v04.py
+python tools/verify_v04_long.py
 python tools/verify_v031.py
 python tools/verify_save_quota.py
 python tools/verify_map.py

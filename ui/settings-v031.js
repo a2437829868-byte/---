@@ -1,7 +1,7 @@
 /* V0.3.1 · 存档设置：手动档、自动档、重开前备档互不混用。 */
 'use strict';
-const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v031';
-const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v031';
+const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v04';
+const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v04';
 function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=x=>x,refresh=()=>{},confirm=()=>false}){
  const clone=x=>JSON.parse(JSON.stringify(x));
  const result=(ok,status,message)=>({ok,status,message});
