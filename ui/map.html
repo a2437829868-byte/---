@@ -7,30 +7,27 @@
 <style>
   :root{--navy:#1b365d;--navy2:#244a7a;--blue:#2b6cb0;--line:#d8e1ec;--bg:#f2f5f9;--card:#fff;--text:#1f2937;--muted:#607087;--soft:#eaf1f8}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","微软雅黑",-apple-system,sans-serif;font-size:13px;line-height:1.6}
-  header{background:var(--navy);color:#fff;padding:18px 28px}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","微软雅黑",-apple-system,sans-serif;font-size:13px;line-height:1.6}
+  header{background:var(--navy);color:#fff;padding:16px 26px}
   header h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.5px}
   header p{margin:4px 0 0;color:#c8d8ec;font-size:12px}
-  .wrap{max-width:1400px;margin:0 auto;padding:18px 24px 40px}
-  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
-  .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);padding:12px 16px;border-radius:6px}
-  .stat b{display:block;font-size:20px;color:var(--navy);font-weight:600}
+  .wrap{max-width:1600px;margin:0 auto;padding:16px 22px 40px}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);padding:10px 14px;border-radius:6px}
+  .stat b{display:block;font-size:19px;color:var(--navy);font-weight:600}
   .stat span{color:var(--muted);font-size:12px}
-  .grid{display:grid;grid-template-columns:420px 1fr;gap:16px;align-items:start}
+  .grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);gap:14px;align-items:start}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-  .panel h2{margin:0;background:var(--navy2);color:#fff;font-size:14px;font-weight:600;padding:10px 14px}
-  .panel .sub{padding:8px 14px;color:var(--muted);font-size:12px;background:var(--soft);border-bottom:1px solid var(--line)}
-  .map{padding:14px;display:flex;flex-direction:column;gap:8px}
-  .row{display:flex;gap:8px}
-  .prov{flex:1;border:1px solid var(--line);background:#fbfdff;border-radius:5px;padding:8px 10px;cursor:pointer;transition:.15s}
-  .prov:hover{border-color:var(--blue);background:var(--soft)}
-  .prov.active{border-color:var(--blue);background:#dfeaf7;box-shadow:inset 3px 0 0 var(--blue)}
-  .prov .t{font-weight:600;color:var(--navy);font-size:14px}
-  .prov .m{color:var(--muted);font-size:11px;margin-top:2px}
-  .prov .g{color:var(--text);font-size:12px;margin-top:4px}
-  .detail{padding:14px}
+  .panel h2{margin:0;background:var(--navy2);color:#fff;font-size:14px;font-weight:600;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+  .panel h2 .mini{font-size:11px;font-weight:400;color:#c8d8ec}
+  .sub{padding:8px 14px;color:var(--muted);font-size:12px;background:var(--soft);border-bottom:1px solid var(--line)}
+  #map{width:100%;height:640px}
+  .mapbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--soft);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .mapbar button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;color:var(--navy)}
+  .mapbar button:hover{border-color:var(--blue);background:#e6f0fb}
+  .detail{padding:14px;max-height:640px;overflow:auto}
   .detail h3{margin:0 0 8px;font-size:15px;color:var(--navy);font-weight:600}
-  .kv{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px;color:var(--muted);font-size:12px}
+  .kv{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;color:var(--muted);font-size:12px}
   .kv b{color:var(--text);font-weight:600}
   table{width:100%;border-collapse:collapse}
   th{background:var(--navy2);color:#fff;text-align:left;font-weight:500;padding:7px 9px;font-size:12px;white-space:nowrap}
@@ -42,7 +39,7 @@
   .bar{height:6px;background:#e4ebf3;border-radius:3px;overflow:hidden;min-width:68px}
   .bar i{display:block;height:100%;background:var(--blue)}
   .tools{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
-  .tools input{flex:1;max-width:320px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
+  .tools input{flex:1;max-width:340px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
   .tools select{padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
   .tools span{color:var(--muted);font-size:12px}
   .scroll{max-height:420px;overflow:auto}
@@ -52,23 +49,34 @@
   .dim b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
   .pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#d9e8f8;color:var(--navy);font-size:11px}
   .pill.empty{background:#eef1f5;color:var(--muted)}
-  .note{color:var(--muted);font-size:11px;padding:10px 14px;border-top:1px solid var(--line)}
-  .section{margin-top:16px}
+  .note{color:var(--muted);font-size:11px;padding:8px 14px;border-top:1px solid var(--line)}
+  .section{margin-top:14px}
 </style>
+<script>
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
 </head>
 <body>
 <header>
   <h1>庙堂与江湖 · 简化版｜主地图与初始人物</h1>
-  <p>十三州一百四十三郡 · 中央三省六部 / 州牧 / 郡守 · 六维属性 · 架空政区示意（非真实地理底图）</p>
+  <p>十三州一百四十三郡 · 中央三省六部 / 州牧 / 郡守 · 六维属性 · 腾讯地图官方矢量底图</p>
 </header>
 <div class="wrap">
   <div class="stats" id="stats"></div>
   <div class="grid">
     <div class="panel">
-      <h2>主地图 · 十三州区块示意</h2>
-      <div class="sub">按方位排布的架空政区示意，不含真实地理坐标与国界；点击州查看州牧与辖郡</div>
-      <div class="map" id="map"></div>
-      <div class="note" id="mapNote"></div>
+      <h2>主地图 · 十三州与一百四十三郡 <span class="mini">点击州徽或郡点查看职官</span></h2>
+      <div class="sub">底图为腾讯地图官方矢量底图；州郡落点为架空推演示意（非真实历史郡治坐标、非政区边界）</div>
+      <div id="map"></div>
+      <div class="mapbar">
+        <button id="btnReset">全图复位</button>
+        <button id="btnProvinces">只看州治</button>
+        <button id="btnAll">显示州郡</button>
+        <span>深蓝徽章 = 州牧驻地 ｜ 浅蓝圆点 = 郡守驻地</span>
+      </div>
     </div>
     <div class="panel">
       <h2 id="detailTitle">州郡与职官</h2>
@@ -108,48 +116,145 @@ const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
 const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#1b365d;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
-let currentProvince = '直隶';
 
 document.getElementById('stats').innerHTML = [
   ['13', '州'], ['143', '郡'], [fmt(150000000), '开局人口'], ['260', '初始人物'],
   [String(260 - A.unassigned.length), '实任主官'], [String(A.unassigned.length), '未任候选']
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
 
-const layout = [
-  ['幽州','并州','冀州'],
-  ['凉州','雍州','青州'],
-  ['','直隶','兖州'],
-  ['益州','豫州','徐州'],
-  ['','荆州','扬州']
-];
-document.getElementById('map').innerHTML = layout.map(row => `<div class="row">` + row.map(name => {
-  if (!name) return `<div class="prov" style="background:transparent;border-color:transparent;cursor:default"></div>`;
-  const p = W.provinces.find(x => x.name === name), g = A.provinces[name]['州牧'];
-  return `<div class="prov" data-prov="${name}"><div class="t">${name}</div><div class="m">${p.commanderies}郡 · ${fmt(p.population)}人</div><div class="g">州牧 ${esc(g.name)} · 行政 ${g.admin}</div></div>`;
-}).join('') + `</div>`).join('');
-document.getElementById('mapNote').textContent = '州牧 13 席、郡守 143 席、中央三省六部 22 席已全部任官；州属官 39 席与郡属官 429 席暂空缺待补。';
+const ANCHORS = {
+  '直隶': {lat:34.34, lng:108.94, spread:1.3},
+  '豫州': {lat:33.70, lng:113.60, spread:2.1},
+  '兖州': {lat:35.50, lng:116.20, spread:1.6},
+  '雍州': {lat:35.50, lng:106.30, spread:1.5},
+  '凉州': {lat:37.90, lng:102.20, spread:2.4},
+  '冀州': {lat:38.20, lng:115.20, spread:1.9},
+  '青州': {lat:36.70, lng:118.40, spread:1.5},
+  '徐州': {lat:34.10, lng:117.30, spread:1.4},
+  '并州': {lat:37.80, lng:112.40, spread:1.5},
+  '幽州': {lat:40.10, lng:116.40, spread:1.9},
+  '荆州': {lat:30.60, lng:112.20, spread:2.1},
+  '扬州': {lat:31.80, lng:119.40, spread:1.9},
+  '益州': {lat:30.60, lng:104.20, spread:2.1}
+};
+const POINTS = {};
+for (const p of W.provinces) {
+  const a = ANCHORS[p.name], n = p.commanderies;
+  const cols = Math.ceil(Math.sqrt(n * 1.35)), rows = Math.ceil(n / cols);
+  POINTS[p.name] = {lat: a.lat, lng: a.lng};
+  for (let i = 1; i <= n; i++) {
+    const r = Math.floor((i - 1) / cols), c = (i - 1) % cols;
+    POINTS[p.name + '/' + i] = {
+      lat: +(a.lat + (r - (rows - 1) / 2) * (a.spread / Math.max(rows, 1))).toFixed(4),
+      lng: +(a.lng + (c - (cols - 1) / 2) * (a.spread / Math.max(cols, 1))).toFixed(4)
+    };
+  }
+}
+const svgURI = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+const provIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#1b365d" stroke="#ffffff" stroke-width="3"/><circle cx="22" cy="22" r="12" fill="#2b6cb0"/><path d="M22 14l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6-4.1-3.9 5.6-.7z" fill="#ffffff"/></svg>');
+const cmdIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="#63a4e8" stroke="#ffffff" stroke-width="2"/></svg>');
+const cmdActiveIcon = svgURI('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="#d97706" stroke="#ffffff" stroke-width="2.5"/></svg>');
 
-function showProvince(name){
-  currentProvince = name;
-  document.querySelectorAll('.prov[data-prov]').forEach(el => el.classList.toggle('active', el.dataset.prov === name));
+let map, markers, labels, infoWindow, activeId = null;
+if (typeof TMap !== 'undefined') {
+  map = new TMap.Map('map', {
+    center: new TMap.LatLng(34.8, 112.5),
+    zoom: 4.6,
+    minZoom: 3,
+    maxZoom: 12
+  });
+  const geoms = [];
+  for (const p of W.provinces) {
+    const pt = POINTS[p.name], g = A.provinces[p.name]['州牧'];
+    geoms.push({id: 'P:' + p.name, styleId: 'prov', position: new TMap.LatLng(pt.lat, pt.lng),
+      properties: {title: p.name + ' · 州牧 ' + g.name, kind: 'prov', key: p.name}});
+  }
+  for (const key of Object.keys(CM)) {
+    const pt = POINTS[key], h = A.commanderies[key], r = CM[key];
+    geoms.push({id: 'C:' + key, styleId: 'cmd', position: new TMap.LatLng(pt.lat, pt.lng),
+      properties: {title: r.name + ' · 郡守 ' + h.name, kind: 'cmd', key: key}});
+  }
+  markers = new TMap.MultiMarker({
+    id: 'dynasty-points', map: map,
+    styles: {
+      prov: new TMap.MarkerStyle({width: 40, height: 40, anchor: {x: 20, y: 20}, src: provIcon}),
+      cmd: new TMap.MarkerStyle({width: 16, height: 16, anchor: {x: 8, y: 8}, src: cmdIcon}),
+      active: new TMap.MarkerStyle({width: 22, height: 22, anchor: {x: 11, y: 11}, src: cmdActiveIcon})
+    },
+    geometries: geoms
+  });
+  labels = new TMap.MultiLabel({
+    id: 'dynasty-labels', map: map,
+    styles: {
+      prov: new TMap.LabelStyle({color: '#1b365d', size: 13, offset: {x: 0, y: -26},
+        backgroundColor: 'rgba(255,255,255,0.92)', padding: '2px 6px', borderRadius: 4,
+        borderWidth: 1, borderColor: '#b9cde3', alignment: 'center', verticalAlignment: 'middle'})
+    },
+    geometries: W.provinces.map(p => {
+      const pt = POINTS[p.name];
+      return {id: 'L:' + p.name, styleId: 'prov', position: new TMap.LatLng(pt.lat, pt.lng), content: p.name};
+    })
+  });
+  infoWindow = new TMap.InfoWindow({map: map, position: new TMap.LatLng(34.8, 112.5), offset: {x: 0, y: -22}});
+  infoWindow.close();
+  markers.on('click', evt => {
+    const g = evt.geometry;
+    if (!g) return;
+    const prop = g.properties;
+    if (prop.kind === 'prov') showProvince(prop.key, true);
+    else showCommandery(prop.key, true);
+    infoWindow.setPosition(g.position);
+    infoWindow.setContent(`<div style="font-family:Microsoft YaHei,sans-serif;font-size:12px;color:#1b365d"><b>${esc(prop.title)}</b></div>`);
+    infoWindow.open();
+    map.easeTo({center: g.position, zoom: prop.kind === 'prov' ? 5.6 : 6.6});
+  });
+  labels.on('click', evt => {
+    if (evt.geometry && evt.geometry.id.startsWith('L:')) showProvince(evt.geometry.id.slice(2), true);
+  });
+  document.getElementById('btnReset').onclick = () => {
+    infoWindow.close(); map.easeTo({center: new TMap.LatLng(34.8, 112.5), zoom: 4.6});
+  };
+  document.getElementById('btnProvinces').onclick = () => {
+    markers.setGeometries(geoms.filter(g => g.properties.kind === 'prov'));
+  };
+  document.getElementById('btnAll').onclick = () => markers.setGeometries(geoms);
+}
+
+function highlight(id){
+  if (!markers) return;
+  const geoms = markers.getGeometries().map(g => Object.assign({}, g, {styleId: g.id === 'C:' + id ? 'active' : g.properties.kind}));
+  markers.setGeometries(geoms);
+  activeId = id;
+}
+function showProvince(name, fromMap){
   const p = W.provinces.find(x => x.name === name), g = A.provinces[name]['州牧'];
   const rows = Object.entries(CM).filter(([k]) => k.startsWith(name + '/')).map(([k, r]) => {
     const h = A.commanderies[k];
-    return `<tr class="click" data-area="${k}"><td>${k}</td><td>${esc(r.name)}</td><td class="num">${fmt(Number(r.population))}</td><td>${esc(r.geography)}</td><td>${personLink(h)}</td><td class="num">${h.admin} ${bar(h.admin)}</td></tr>`;
+    return `<tr class="click" data-area="${k}"><td>${esc(r.name)}</td><td class="num">${fmt(Number(r.population))}</td><td>${personLink(h)}</td><td class="num">${h.admin} ${bar(h.admin)}</td></tr>`;
   }).join('');
   document.getElementById('detailTitle').textContent = name + ' · 州牧与辖郡';
   document.getElementById('detail').innerHTML =
     `<h3>${name}（${p.commanderies} 郡）</h3>
      <div class="kv"><span>地理：${esc(p.region)}</span><span>人口：<b>${fmt(p.population)}</b></span><span>州牧：<b>${esc(g.name)}</b>（${g.actor}，行政 ${g.admin}）</span></div>
-     <table><thead><tr><th>编号</th><th>郡名</th><th class="num">人口</th><th>地理</th><th>郡守</th><th class="num">行政能力</th></tr></thead><tbody>${rows}</tbody></table>`;
+     <table><thead><tr><th>郡名</th><th class="num">人口</th><th>郡守</th><th class="num">行政能力</th></tr></thead><tbody>${rows}</tbody></table>`;
+  if (!fromMap && map && POINTS[name]) {
+    map.easeTo({center: new TMap.LatLng(POINTS[name].lat, POINTS[name].lng), zoom: 5.6});
+    infoWindow.close();
+  }
+  highlight(null);
 }
-function showCommandery(key){
+function showCommandery(key, fromMap){
   const r = CM[key], h = A.commanderies[key], p = BY[h.actor];
   document.getElementById('detailTitle').textContent = r.name + ' · 郡守档案';
   document.getElementById('detail').innerHTML =
     `<h3>${esc(r.name)}（${key}）</h3>
      <div class="kv"><span>所属州：<b>${key.split('/')[0]}</b></span><span>人口：<b>${fmt(Number(r.population))}</b></span><span>地理：${esc(r.geography)}</span><span>郡守：<b>${esc(h.name)}</b>（${h.actor}）</span></div>
      ${personCard(p)}`;
+  if (!fromMap && map && POINTS[key]) {
+    map.easeTo({center: new TMap.LatLng(POINTS[key].lat, POINTS[key].lng), zoom: 6.6});
+    infoWindow.close();
+  }
+  highlight(key);
 }
 function personCard(p){
   const dims = Object.entries(p.dims).map(([k,v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
@@ -170,13 +275,10 @@ function renderPeople(){
     `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office?`<span class="pill">${esc(p.office)}</span>`:'<span class="pill empty">未任</span>'}</td><td>${esc(p.area||'—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(p.dims).map(([k,v])=>k+v).join(' ')}</td></tr>`
   ).join('');
 }
-document.getElementById('court').innerHTML = A.court.map(c =>
-  `<tr><td>${esc(c.office.split('/')[0])}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(D.catalog.find(o=>o.name===c.office&&o.level==='中央')?.grade||'')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc(D.catalog.find(o=>o.name===c.office&&o.level==='中央')?.rights.join('|')||'')}</td></tr>`
-).join('');
-
-document.getElementById('map').addEventListener('click', e => {
-  const el = e.target.closest('[data-prov]'); if (el) showProvince(el.dataset.prov);
-});
+document.getElementById('court').innerHTML = A.court.map(c => {
+  const o = D.catalog.find(x => x.name === c.office && x.level === '中央') || {};
+  return `<tr><td>${esc(c.office.split('/')[0])}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(o.grade||'')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc((o.rights||[]).join('|'))}</td></tr>`;
+}).join('');
 document.getElementById('detail').addEventListener('click', e => {
   const p = e.target.closest('[data-person]');
   if (p){ showPerson(p.dataset.person); e.preventDefault(); return; }
@@ -191,12 +293,19 @@ document.getElementById('court').addEventListener('click', e => {
 function showPerson(id){
   const p = BY[id]; if (!p) return;
   document.getElementById('detailTitle').textContent = `${p.name} · 人物档案`;
-  document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button onclick="showProvince('${esc(p.area && p.area.split('/')[0] in A.provinces ? p.area.split('/')[0] : currentProvince)}')">返回州郡视图</button></p>`;
+  document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button id="btnBack">返回州郡视图</button></p>`;
+  const back = document.getElementById('btnBack');
+  if (back) back.onclick = () => {
+    const prov = p.area && p.area.split('/')[0];
+    if (prov && A.provinces[prov]) showProvince(prov);
+    else if (p.area && CM[p.area]) showCommandery(p.area);
+    else showProvince('直隶');
+  };
   document.querySelector('.grid').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.getElementById('q').addEventListener('input', renderPeople);
 document.getElementById('f').addEventListener('change', renderPeople);
-showProvince(currentProvince);
+showProvince('直隶');
 renderPeople();
 </script>
 </body>
