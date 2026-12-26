@@ -1,0 +1,80 @@
+/* V0.21 one delegated, accessible tooltip for plain game detail text. */
+(function(root){
+ 'use strict';
+ if(typeof document==='undefined'||!root||root.V021DetailTooltip)return;
+ let active=null,tip=null,pinned=false,timer=null,observer=null;
+ const selector='[data-v021-tip]';
+ const trigger=e=>e?.target instanceof Element?e.target.closest(selector):null;
+ const native=e=>e.matches('button,input,select,textarea,a[href],summary,[contenteditable="true"]');
+ const action=e=>{if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
+ function prepare(rootNode){
+  const nodes=[];if(rootNode instanceof Element&&rootNode.matches(selector))nodes.push(rootNode);
+  if(rootNode?.querySelectorAll)nodes.push(...rootNode.querySelectorAll(selector));
+  for(const el of nodes){
+   if(!native(el)&&!el.hasAttribute('tabindex'))el.tabIndex=0;
+   if(!native(el)&&!el.hasAttribute('role'))el.setAttribute('role','button');
+   if(!el.getAttribute('aria-label')&&!el.textContent.trim())el.setAttribute('aria-label',el.dataset.v021TipTitle||'查看说明');
+  }
+ }
+ function cancel(){if(timer!==null){clearTimeout(timer);timer=null;}}
+ function hide(){
+  cancel();if(active)active.removeAttribute('aria-describedby');tip?.remove();
+  active=null;tip=null;pinned=false;
+ }
+ function position(){
+  if(!active?.isConnected||!tip)return;
+  const r=active.getBoundingClientRect(),b=tip.getBoundingClientRect(),gap=9;
+  if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){hide();return;}
+  const left=Math.max(gap,Math.min(innerWidth-b.width-gap,r.left+(r.width-b.width)/2));
+  let top=r.bottom+gap;if(top+b.height>innerHeight-gap)top=Math.max(gap,r.top-b.height-gap);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+ }
+ function show(el,pin=false){
+  if(!el?.isConnected||!el.dataset.v021Tip?.trim())return;
+  hide();if(typeof root.r19TooltipDismiss==="function")root.r19TooltipDismiss();else root.r19ClearTooltip?.();active=el;pinned=pin;
+  tip=document.createElement('div');tip.className='v021-detail-tooltip';tip.id='v021-detail-tooltip';tip.setAttribute('role','tooltip');
+  const title=el.dataset.v021TipTitle||'说明';
+  const head=document.createElement('h4');head.textContent=title;tip.append(head);
+  const body=document.createElement('div');body.className='v021-detail-body';body.textContent=el.dataset.v021Tip;tip.append(body);
+  tip.addEventListener('pointerenter',cancel);
+  tip.addEventListener('pointerleave',()=>{if(!pinned&&active!==document.activeElement)delayHide();});
+  document.body.append(tip);el.setAttribute('aria-describedby',tip.id);position();
+ }
+ function delayHide(){cancel();timer=setTimeout(()=>{if(!pinned&&active!==document.activeElement)hide();},160);}
+ function isInside(el,target){return !!el&&target instanceof Node&&el.contains(target);}
+ function mount(){
+  prepare(document.body);
+  observer=new MutationObserver(records=>{
+   if(active&&(!active.isConnected||!active.getClientRects().length)){hide();}
+   for(const record of records)for(const node of record.addedNodes)if(node instanceof Element&&node!==tip)prepare(node);
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('pointerover',e=>{
+   if(e.pointerType==='touch')return;const el=trigger(e);
+   if(!el||isInside(el,e.relatedTarget))return;
+   if(pinned&&active!==el)return;cancel();
+   if(active!==el)show(el);
+  });
+  document.addEventListener('pointerout',e=>{
+   const el=trigger(e);if(!el||el!==active||isInside(el,e.relatedTarget)||isInside(tip,e.relatedTarget)||pinned)return;
+   delayHide();
+  });
+  document.addEventListener('focusin',e=>{const el=trigger(e);if(el&&active!==el)show(el);});
+  document.addEventListener('focusout',e=>{const el=trigger(e);if(el===active&&!isInside(el,e.relatedTarget)&&!isInside(tip,e.relatedTarget))hide();});
+  document.addEventListener('pointerdown',e=>{if(active&&!isInside(active,e.target)&&!isInside(tip,e.target))hide();});
+  document.addEventListener('click',e=>{
+   const el=trigger(e);if(!el)return;
+   if(action(el))return; // Never intercept a genuine existing game action.
+   e.preventDefault();
+   if(active===el&&pinned)hide();else show(el,true);
+  });
+  document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&active){hide();e.preventDefault();e.stopPropagation();return;}
+   const el=trigger(e);if(el&&!native(el)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(active===el&&pinned)hide();else show(el,true);}
+  },true);
+  document.addEventListener('scroll',e=>{if(active&&!isInside(tip,e.target)){if(pinned||isInside(active,document.activeElement))position();else hide();}},true);
+  window.addEventListener('resize',hide);
+ }
+ root.V021DetailTooltip=Object.freeze({prepare,show,hide});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})(typeof window==="undefined"?null:window);

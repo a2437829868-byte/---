@@ -66,3 +66,13 @@
  #r14RegistryRows>.r14-empty{grid-column:1/-1}
 }
 @container (min-width:1500px){#r14RegistryRows{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* V0.21: headline numbers stay visible, long statute text moves into a keyboard/touchable detail badge. */
+.r21-registry-effects .r15-reward-grid{margin-top:5px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.r21-registry-effects .r15-reward-grid>button{display:block;text-align:left;font:inherit;background:#eee6ce;border:1px solid #d7c39a;border-radius:4px;padding:7px 9px;min-width:0;color:#244d43;cursor:help}
+.r21-registry-effects .r15-reward-grid>button:hover,.r21-registry-effects .r15-reward-grid>button:focus-visible{outline:2px solid #b29459;outline-offset:1px}
+.r21-registry-effects .r15-reward-grid b{margin:2px 0;font-size:18px}
+.r21-registry-detail-links{display:flex;align-items:center;gap:6px;margin:6px 0 0;flex-wrap:wrap}
+.r21-registry-detail-links .r15-rights-list,.r21-registry-detail-links .r15-effect-policy{display:inline-flex;align-items:center;width:auto;margin:0;padding:4px 7px;border:1px solid #d0bc8e;border-radius:3px;background:#f3ecd8;color:#41584b;font-size:11px;line-height:1.35;cursor:help}
+
+.r15-registry-legend{align-items:center;justify-content:space-between;gap:8px}.r15-registry-legend .v021-info-mark{flex:none;margin-left:4px}.r21-registry-detail-links .r15-rights-list,.r21-registry-detail-links .r15-effect-policy{min-height:27px;white-space:normal}

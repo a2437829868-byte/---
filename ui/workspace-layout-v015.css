@@ -137,3 +137,43 @@ main[data-workspace-active]:not([data-workspace-active=""])>#rose{display:none}
 .r16-board .r16-status{padding:8px 11px;gap:3px}
 .r103-area-shell:has(.r16-board)>.r10-area-content>.r10-notice{padding:5px 10px;margin:0 0 8px;font-size:11px}
 .r16-board .r16-card{scroll-margin-top:6px}
+
+/* V0.21：密度适中，数值裸露，定义和口径移至统一说明层。 */
+.r21-info,.v03-info{display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px;width:15px;height:15px;border:1px solid #bca77d;border-radius:50%;background:#f3e7cd;color:#866d45;font:700 10px/1 Arial,sans-serif;cursor:help;letter-spacing:0;flex:none}
+.r21-info:focus-visible,.v03-info:focus-visible{outline:2px solid #54806b;outline-offset:2px}
+.r16-board .r16-card{padding:12px 14px}
+.r16-board .r16-card .r102-sheet-head{margin:0 0 8px;padding:0 0 8px 9px}
+.r16-board .r102-sheet-head h3{font-size:20px;margin:0}
+.r16-board .r16-card .r102-sheet-head:before{bottom:8px}
+.r16-board .r16-kpi{gap:5px;padding:9px 12px}
+.r16-board .r16-kpi>strong{font-size:21px}
+.r16-board .r16-status{gap:4px;padding:8px 10px}
+.r16-board .r16-card .r16-row{padding:5px 0}
+.r16-board .r16-card .r16-gauge{margin:6px 0 2px}
+.r16-board .r16-card .r16-gauge>i{margin:3px 0;height:5px}
+.r16-board .r16-money>strong{margin:4px 0 7px}
+.r16-board .r16-budget-detail{margin:7px 0 4px}
+.r16-board .r16-budget-detail summary{padding:7px 9px}
+.r16-board .r16-rule{padding-top:7px;margin-top:4px;align-items:center;justify-content:flex-start}
+.r102-county-dashboard.r21-empire-board{display:flex;flex-direction:column;align-items:stretch;width:100%}
+.r21-empire-board .r112-territory-note{gap:6px;padding:6px 10px}
+.r21-empire-board .r112-territory-note .r102-link{padding:4px 8px;font-size:11px}
+.r21-empire-primary{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.r21-empire-primary>.r102-sheet:first-child:nth-last-child(4){grid-row:span 3}
+.r21-empire-board .r21-empire-sheet{padding:12px}
+.r21-empire-board .r21-empire-sheet .r102-sheet-head{padding-bottom:7px;margin-bottom:8px}
+.r21-empire-board .r21-empire-sheet .r102-sheet-head h3{font-size:20px}
+.r21-empire-metric{padding:8px}
+.r21-empire-metric>strong{font-size:19px;margin:5px 0 1px}
+.r21-empire-board .r102-gauge{margin-top:6px}
+.r21-empire-board .r112-subtitle{margin:9px 0 7px;padding:5px 0 4px;justify-content:flex-start;gap:3px}
+.r21-compact-budget{padding:9px 10px!important}
+.r21-compact-budget>strong{font-size:23px;margin:6px 0}
+.r21-compact-budget .r16-budget-detail{margin:4px 0}
+.r21-compact-budget .r16-budget-detail summary{padding:6px;font-size:10px}
+.r21-budget-rows{padding:5px 8px}
+.r21-budget-rows .r112-year-row{padding:5px 0 0;margin-top:5px}
+.r21-empire-board .r102-metrics{gap:6px}
+.r21-empire-board .r102-quickstrip>div{padding:8px 12px}
+.r21-empire-board .r102-quickstrip b{font-size:19px}
+@container (max-width: 720px){.r21-empire-primary{grid-template-columns:1fr}.r21-empire-primary>.r102-sheet:first-child:nth-last-child(4){grid-row:auto}.r16-board .r16-kpi>strong{font-size:18px}}

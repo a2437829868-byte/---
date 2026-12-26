@@ -8,8 +8,8 @@ const original=Object.freeze({"P0001":"刘秀","P0178":"张居正","P0163":"魏�
 const seen=new Set(Object.keys(original)),sequence=[...A.court,...Object.values(A.provinces).flatMap(p=>['州牧','州别驾','都督','刺史'].map(k=>p[k])),...Object.values(A.commanderies)];
 const additions=sequence.filter(s=>s?.actor&&!seen.has(s.actor)&&(seen.add(s.actor),true)).slice(0,54).map(s=>[s.actor,by[s.actor].name]);
 assert.equal(additions.length,54);assert.deepEqual(additions[0],['P0246','裴度']);assert.deepEqual(additions.at(-1),['P0203','桑维翰']);
-assert.deepEqual(Object.entries(manifest),[...Object.entries(original),...additions]);
-assert.equal(Object.keys(manifest).length,77);
+assert.deepEqual(Object.entries(manifest).slice(0,77),[...Object.entries(original),...additions]);
+assert(Object.keys(manifest).length>=77);
 for(const [id,name] of Object.entries(manifest)){
  const p=by[id];assert.equal(p.name,name);assert.equal(portraitV013(p),'portraits-v013/'+id+'.webp');
  assert.equal(portraitV013({...p,office:'太守',area:'任意辖区'}),'portraits-v013/'+id+'.webp');

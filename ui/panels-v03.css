@@ -177,3 +177,40 @@
  .v03 .v03-grain-potential>strong{font-size:25px}
  .v03 .v03-link-action{width:100%}
 }
+
+/* V0.21 compact summary fields, leave detailed books and action controls intact. */
+.v03 .v03-pagehead{padding:8px 12px;margin-bottom:8px}
+.v03 .v03-pagehead h3{display:flex;align-items:center;gap:2px}
+.v03 .v03-metric{padding:8px 11px;box-shadow:none}
+.v03 .v03-metric>b{margin:4px 0 1px}
+.v03 .v03-metric>small{margin-top:4px}
+.v03 .v03-admin,.v03 .v03-pay,.v03 .v03-origin,.v03 .v03-grain-potential,.v03 .v03-landchart{padding:10px 13px;margin:8px 0}
+.v03 .v03-gauge{margin:4px 0 8px}
+.v03 .v03-gauge-track{height:6px;margin:4px 0}
+.v03 .v03-factors{margin:6px 0 8px}
+.v03 .v03-factors span,.v03 .v03-factors span:last-child{padding:7px;gap:2px}
+.v03 .v03-factors b{font-size:20px}
+.v03 .v03-card-caption{margin:0 0 5px;justify-content:flex-start;gap:6px}
+.v03 .v03-card-caption .v03-info{margin-left:0}
+.v03 .v03-grain-potential{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.v03 .v03-grain-potential .v03-card-caption{flex-basis:100%}
+.v03 .v03-grain-potential>strong{margin:0;flex:1}
+.v03 .v03-grain-potential .v03-link-action{margin:0;padding:8px 12px}
+.v03 .v03-source{margin-top:6px;padding-top:6px}
+@media(max-width:420px){.v03 .v03-grain-potential .v03-link-action{flex-basis:100%}}
+
+.v21-land-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.v21-land-grid>div{min-width:0}
+.v21-land-grid .v03-origin{margin:8px 0}
+.v21-land-growth>.v03-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:980px){
+ .v03 .v03-admin,.v03 .v03-pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;align-items:start}
+ .v03 .v03-admin>.v03-gauge,.v03 .v03-pay>.v03-gauge{margin:3px 0}
+ .v03 .v03-admin>.v03-card-caption{grid-column:1/-1;margin:0}
+ .v03 .v03-admin>.v03-tax-factors,.v03 .v03-pay>.v03-pay-items,.v03 .v03-pay>.v03-note{grid-column:1/-1}
+ .v03 .v03-admin>.v03-factors{margin:0}
+ .v03 .v03-pay>.v03-pay-items{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .v03 .v03-pay>.v03-resource{margin:0}
+ .v03 .v03-pay>.v03-caption{margin:0}
+}
+@media(max-width:720px){.v21-land-grid{grid-template-columns:1fr;gap:0}}

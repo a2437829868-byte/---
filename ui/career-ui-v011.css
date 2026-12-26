@@ -229,3 +229,18 @@ main #info .r17-person-shell{--r17-gold:#b59a60;--r17-ink:#203b37;--r17-muted:#8
 @media(max-width:450px){.r19-trait-slots{gap:6px}.r19-trait-board{padding:8px}.r10-shell .r19-trait-tile,.r19-empty-slot{width:36px;height:38px;min-width:36px}.r19-trait-glyph{font-size:19px}.r19-compact-slots{gap:4px}.r10-shell .r19-trait-tile.r19-compact{width:30px;height:32px;min-width:30px}.r19-compact .r19-trait-glyph{font-size:16px}.r19-trait-tooltip{width:min(270px,calc(100vw - 18px))}}
 
 .r10-shell .r19-trait-tile[data-r19-rarity="卓越"]{border:2px solid #b89048;box-shadow:0 0 0 1px #e8d7ac,inset 0 0 0 1px #eac77866} .r20-trait-basis{border-top:1px solid #b0956370;margin-top:9px;padding-top:8px}.r20-trait-basis>small{display:block;color:#d9c192;font-size:11px}.r20-trait-basis>b{display:block;color:#f7e5b9;font-size:12px;margin-top:4px}.r19-trait-tooltip .r20-trait-basis p{font-size:12px;margin:4px 0;line-height:1.5}.r20-trait-basis>.r20-trait-source{font-size:10px;color:#c9b99a;overflow-wrap:anywhere;word-break:break-word}
+/* V0.21 tighter identity and career figures: explanations sit behind the figure. */
+.r21-bio{white-space:nowrap;overflow:hidden!important;text-overflow:ellipsis;padding-bottom:1px;border-bottom:1px dotted #c4ad7070;max-width:fit-content}
+.r21-duty-chip{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:6px 8px;background:#dbe3cc;border:1px solid #bfc7a7;border-radius:3px;margin-top:6px}
+.r21-duty-chip b{color:#34574b;font:700 16px KaiTi,serif}.r21-duty-chip small{font-size:10px;color:#697858;text-align:right}
+.r17-traits .r10-stat[data-v021-tip]>span::after,.r11-metric[data-v021-tip]>small::after{content:" ·";color:#ad8950;font-weight:700}
+.r17-person-shell .r11-metric{min-height:0;padding:7px 5px;gap:3px}
+.r17-person-shell .r11-metric b{font-size:21px}
+.r11-pay>span[data-v021-tip],.r11-payline[data-v021-tip]{border-bottom:1px dotted #b99b6666}
+.r21-summary-chip{display:inline-block;font-size:11px;padding:3px 6px;border:1px solid #d1bc95;border-radius:3px;background:#efe2c3}
+#r16-personal-treasury .v021-info-mark{margin:4px 0 0 0}
+.r19-trait-glyph:has(.r21-trait-badge-svg){display:grid;place-items:center;width:28px;height:28px}
+.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:23px;height:23px}
+.r19-tooltip-glyph .r21-trait-badge-svg{width:31px;height:31px}
+.r19-trait-tile{position:relative}
+@media(max-width:450px){.r21-duty-chip{padding:4px 6px}.r21-duty-chip b{font-size:14px}.r21-duty-chip small{font-size:9px}.r19-trait-glyph:has(.r21-trait-badge-svg){width:25px;height:25px}.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:21px;height:21px}}
