@@ -235,14 +235,20 @@ const OFFICER_AI_V04=(()=>{
    const ids=scope==='郡'?['county_farm','county_water','county_market','county_granary','county_drill']:
     scope==='州'?['province_granary','province_market','province_works','province_camp','province_farm']:
     ['imperial_granary','imperial_transport','imperial_works'];
+   const prefix={郡:'county',州:'province',帝国:'imperial'}[scope];
+   ids.push(...['academy','seeds','register','instructors'].map(k=>prefix+'_'+k));
    const l=scope==='郡'?api.land(a):null, ratio=typeof api.capacity==='function'?b.grain/Math.max(1,api.capacity(a)):0;
    const candidates=[];
    for(const id of ids){
     const q=api.quote(a,id),actor=api.proposalActor('build',a,{building:id}),t=attr(actor);
     if(!q||!canAct('build',a,actor)||api.eligible(a,id,[]))continue;
-    const martial=['county_drill','province_camp','province_farm'].includes(id);
+    const martial=['county_drill','province_camp','province_farm'].includes(id)||id.endsWith('_instructors');
     if((martial?t.军事:t.行政)<55||q.cost>available(a,'money')||q.cost>Math.max(0,b.money)*.60)continue;
     let score=0;
+    if(id.endsWith('_academy'))score=30+Math.max(0,85-scalar(f.admin?.value,60))*.6;
+    if(id.endsWith('_register'))score=31+clamp(scalar(f.tax?.moneyLost,0)/Math.max(1,scalar(f.tax?.money,0)),0,1)*40;
+    if(id.endsWith('_seeds'))score=ratio<.25?44:26;
+    if(id.endsWith('_instructors'))score=b.army===2?30+Math.max(0,85-scalar(u.training,50))*.45:10;
     if(id==='county_farm')score=25+35*clamp((l.arableCap-l.cultivated)/Math.max(1,l.arableCap),0,1)+15*clamp((l.fertility-.6),0,1);
     if(id==='county_water')score=30+25*clamp(l.cultivated/Math.max(1,l.arableCap),0,1);
     if(id==='county_market')score=25+scalar(f.tax?.moneyLost,0)/Math.max(1,scalar(f.tax?.money,0))*40;

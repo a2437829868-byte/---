@@ -145,7 +145,7 @@ function ministryCard(){
   '<div class="v08-grid"><div><span>核定项目</span><span>钱 · 贯</span><span>粮 · 石</span></div>'+
   row('年初国库',base.money,base.grain)+row('户部 15%',finance.money,finance.grain)+
   row('工部 12%',works.money,works.grain)+row('御批线 10%',money,grain)+'</div>'+
-  '<small>部银是年度预算参考额度，共用国库。最低 5 万贯、1 万石。单案动用国库达到对应御批线才呈皇帝，其余由三省六部办理。地方自费不计，同案分拨累计。</small></section>';
+  '<small>部银是年度预算参考额度，共用国库。最低 5 万贯、1 万石。日常补缺与赈济由三省六部核拨。仅工程与军需达到对应御批线才呈皇帝，工程只计国库承担部分。</small></section>';
 }
 function reliefCard(a){
  if(ledger.scope(a)==='郡')return '';

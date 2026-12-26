@@ -97,12 +97,12 @@ def verify():
           window.adviser=A.court.find(x=>x.office==='侍中').actor;
           Object.assign(BY[adviser].stats,{廉洁:99,悟性:99});
           ledger.books[P].risk=60;
-          const x=ledger.requestAid(P,'money',ledger.threshold('户部','money'),'救济',
-                    ledger.proposalActor('aid',P,{}));
+          const x=ledger.requestAid(P,'money',ledger.threshold('户部','money'),'军饷',
+                    ledger.proposalActor('aid',P,{}),'military');
           if(!x.ok)throw Error(x.message);
           window.petition=ledger.requests.find(r=>r.id===x.id);
           ledger.advanceQuarter();
-          for(const office of ['户部','中书令','尚书令']){
+          for(const office of ['兵部','户部','中书令','尚书令']){
             const r=ledger.review(x.id,office,true,ledger.actorFor(P,office));
             if(!r.ok)throw Error(office+r.message);
           }
@@ -154,6 +154,21 @@ def verify():
         assert "其中待州审" in page.inner_text(".v08-grid")
         assert "到账待转辖郡" in page.inner_text(".v08-grid")
         assert run("document.querySelector('.gov-content').scrollWidth<=innerWidth")
+        for area in ['帝国','直隶','直隶/1']:
+            run("a=>renderGov(a,'summary')",area)
+            click('.gov-tabs [data-tab="buffs"]')
+            assert page.locator('.v09-buffs article').count()==['帝国','直隶','直隶/1'].index(area)+1
+            assert run("document.querySelector('.gov-content').scrollWidth<=innerWidth")
+            page.locator('[data-v09-build]').last.click()
+            assert page.locator('[data-build$="_academy"]').count()==1
+        run("renderGov('直隶','fiscal')")
+        click('[data-v06-finance-view="aid"]')
+        page.fill('[data-v06-aid-amount]',str(run("ledger.threshold('户部','money')")))
+        for cat,office in [('works','工部'),('military','兵部'),('relief','户部')]:
+            page.select_option('[data-v09-category]',cat)
+            path=page.inner_text('[data-v06-aid-preview]')
+            assert office in path and ('皇帝' in path)==(cat!='relief'), path
+        print("Mobile bonus tabs, construction and aid routing OK")
         assert not errors, errors
         b.close()
         print("Memorial pagination, conversion and local desk OK")

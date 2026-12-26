@@ -99,7 +99,7 @@ function hero(a,title,subtitle){
 function tabs(a,tab){
  if(a!=='帝国')return localTabs(a,tab);
  const c=caseDeskCounts(a),count=a==='帝国'?c.emperor:c.local;
- return '<nav class="gov-tabs">'+[['summary','总览'],['land','田籍'],['fiscal','钱粮'],['military','军务'],['build','营造'],['orders','朝政'],['papers','案牍'+v07Badge(count)],['ai','奏议'+v07Badge(pendingMemos(a).length)]].map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav>';
+ return '<nav class="gov-tabs">'+[['summary','总览'],['land','田籍'],['fiscal','钱粮'],['military','军务'],['build','营造'],['buffs','加成'],['orders','朝政'],['papers','案牍'+v07Badge(count)],['ai','奏议'+v07Badge(pendingMemos(a).length)]].map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav>';
 }
 function v05QuickNav(a){
  const c=caseDeskCounts(a),m=pendingMemos(a);
@@ -133,6 +133,24 @@ function roadPlan(a,id,l,node){
  if(id==='county_road')return node?[node]:roadEdgeChoices(a).slice(0,1).map(x=>x.id);
  if(id==='imperial_road'){const end=Number(node??104),rr=shortest(143,end);return rr.slice(1,[0,3,5,8][l]+1).map((n,i)=>[rr[i],n].sort((x,y)=>x-y).join('/'));}
  return [];
+}
+function buffPanel(a){
+ const {groups,totals}=ledger.buffs(a),cap=ledger.capacity(a),stored=ledger.books[a].grain;
+ const labels={admin:'行政效率',yield:'耕地肥力',tax:'征收效率',drill:'强化操练',storage:'仓容增幅'};
+ const reach={帝国:'全国',州:'全州',郡:'本郡'};
+ const amount=(key,n)=>'+'+Number(n.toFixed(2))+(['yield','storage'].includes(key)?'%':' 点');
+ const stats=Object.keys(labels).map(key=>'<div><small>'+labels[key]+'</small><strong>'+amount(key,totals[key])+'</strong></div>').join('');
+ return '<section class="v09-buffs">'+heading('施政加成',nameOf(a)+' · 合计')+
+  '<div class="v09-stats">'+stats+'</div><p>同类加成逐级相加。行政与征收效率最高 100%，肥力最高 1.65。肥力、征收在辖郡结算，强化操练还受军饷和行政效率影响。</p>'+
+  '<div class="v09-stock"><b>本级粮仓</b><span>'+fmt(stored)+' / '+fmt(cap)+' 石</span><progress value="'+Math.min(stored,cap)+'" max="'+cap+'"></progress></div>'+
+  heading('加成来源','按实际管辖范围生效')+
+  groups.map(({area,list})=>{
+   const span=reach[ledger.scope(area)];
+   return '<article><header><b>'+span+' · '+esc(nameOf(area))+'</b><button data-v09-build="'+esc(area)+'">前往营造 ›</button></header>'+
+    (list.length?list.map(x=>'<div class="v09-source"><div><b>'+esc(x.name)+' · '+x.level+' 级</b><small>'+(x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运')+'</small></div><span>'+
+      (x.stat?labels[x.stat]+' <b>'+amount(x.stat,x.amount)+'</b>'+(x.extra?'<small>'+esc(x.extra)+'</small>':''):x.operating?esc(x.effect):'停运期间无加成')+'</span></div>').join(''):
+     '<p>暂无生效建筑。兴建学府、农署、征税机构、教场或粮仓，可惠及'+span+'。</p>')+'</article>';
+  }).join('')+'<p>各项数值按运转率折算。建筑耐久低于 40 时停效，独立政权不再承接原上级加成。</p></section>';
 }
 function buildCards(a){
  const defs=BUILDINGS.filter(b=>b.scope===ledger.scope(a)),enabled=defs.filter(b=>b.enabled);
@@ -196,7 +214,7 @@ function renderGov(a,tab='summary'){
  openPanel('info');
  $('detailTitle').textContent=sc==='帝国'?'帝国 · 国政':nameOf(a)+(sc==='州'?' · 州府':' · 郡府');
  const subtitle=sc==='帝国'?'三省六部 · 实领 '+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+' 州':(sc==='州'?A.provinces[a].region+' · '+ledger.subordinates(a).length+' 郡':CM[a].geography)+(ledger.realm(a)!=='帝国'?' · 自治政权 '+nameOf(ledger.realm(a)):'');
- const data=(tab==='summary'&&sc==='帝国'?v05QuickNav(a):'')+{summary,build:buildCards,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
+ const data=(tab==='summary'&&sc==='帝国'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
  $('detail').innerHTML='<div class="gov gov-'+sc+'">'+hero(a,sc==='帝国'?'中华帝国':nameOf(a),subtitle)+tabs(a,tab)+'<div class="gov-content">'+(govNotice?'<div role="status" class="note notice">'+esc(govNotice)+'</div>':'')+(ledger.realm(a)!=='帝国'?'<div class="note warning">自治政权 '+esc(nameOf(ledger.realm(a)))+' · 此处操作以当地官职身份办理；不受朝廷节制。</div>':'')+data+'</div><div class="finish"><div><b>'+yearText()+'</b><small>'+savedNote+' · 冬季结束核算年度收支</small></div><button id="settle" class="primary">推进一季度 ›</button></div></div>';
  bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);$('info').scrollTop=0;
 }
@@ -207,6 +225,7 @@ function bindGov(a){
  const root=$('detail'),p=ledger.prov(a),sc=ledger.scope(a);
  const act=(f)=>{const scroll=root.querySelector('.gov-content')?.scrollTop||0,tab=govTab;try{const r=f();govNotice=r?.ok===false?r.message:r?.message||'政令已记录。';saveGame();renderStats();renderGov(a,tab);renderPeople();renderCourt();if(['papers','ai'].includes(tab))root.querySelector('.gov-content').scrollTop=scroll;}catch(e){govNotice=e.message;renderGov(a,tab);}};
  const each=(q,fn)=>root.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b));
+ each('[data-v09-build]',b=>renderGov(b.dataset.v09Build,'build'));
  bindV03Panel(root,a,act);bindV07(root,a,act);bindV04Governance(root,a,act);bindCaseDesk(root,a,act);
  each('[data-tab]',b=>{
   govNotice='';

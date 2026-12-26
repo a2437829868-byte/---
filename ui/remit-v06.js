@@ -89,21 +89,21 @@ function v06AidPath(a){const p=v06Parent(a);if(!p)return '';const realm=ledger.r
 function v06AidRows(a){
  return (ledger.requests||[]).filter(r=>r.kind==='aid'&&(r.area===a||a==='帝国'&&ledger.realm(r.area)==='帝国'||ledger.scope(a)==='州'&&ledger.realm(r.area)===ledger.realm(a)&&ledger.parent(r.area)===a)).sort((x,y)=>y.id-x.id);
 }
-function v06AidPreviewMarkup(a,resource,amount){
+function v06AidPreviewMarkup(a,resource,amount,category='relief'){
  if(typeof ledger.aidPreview!=='function')return '<p>呈案后按实际库存、政权管辖及安全储备核拨。</p>';
  if(!Number.isSafeInteger(amount)||amount<=0)return '<div class="v06-notice">请输入正整数请拨数量，方可测算可拨额。</div>';
  const p=ledger.aidPreview(a,resource,amount),unit=resource==='money'?'贯':'石';
- const path=ledger.aidChain?.(a,resource,amount);
+ const path=ledger.aidChain?.(a,resource,amount,category);
  return (path?'<p class="v06-notice">本案送审　'+esc(path.join(' → '))+'</p>':'')+'<div class="v06-aid-preview"><div><span>实际拨付来源</span><b>'+esc(p.source?nameOf(p.source):'无合法来源')+'</b></div><div><span>来源需保留储备</span><b>'+v06TextAmount(p.reserve,unit)+'</b></div><div><span>目前可拨上限</span><b class="'+(p.available<amount?'loss':'gain')+'">'+v06TextAmount(p.available,unit)+'</b></div>'+(resource==='grain'?'<div><span>收粮方剩余仓容</span><b>'+v06TextAmount(p.capacityRoom,unit)+'</b></div>':'')+'<p class="v06-aid-path">实拨路径：'+(p.path||[]).map(x=>esc(nameOf(x))).join(' → ')+'；'+esc(p.reason||'待核准')+'。'+(p.canPay?'当下测算可供实拨，仍须完成审批。':'可先呈案；实际资金不足时批准后仍须等待。')+'</p></div>';
 }
 function v06AidPanel(a,f){
- const rows=v06AidRows(a),path=v06AidPath(a),actor=v06AidActor(a),form=path&&actor?'<div class="v06-aid-form"><div><h4>自主呈请拨款 / 拨粮</h4><p>上解后如仍有军饷、赈济、营造或其他确需，可由本府主官主动呈案，按实际库藏审批；批准不等同于已拨付。</p></div><div class="v06-aid-fields"><label>资源<select data-v06-aid-resource aria-label="请拨资源"><option value="money">钱 · 贯</option><option value="grain">粮 · 石</option></select></label><label>金额 / 数量<input data-v06-aid-amount type="number" min="1" step="1" value="10000" aria-label="请拨数量"></label><label class="purpose">具体用途<input data-v06-aid-purpose type="text" maxlength="100" placeholder="例：修渠补款、赈济、支付军饷" aria-label="请拨用途"></label></div><div data-v06-aid-preview>'+v06AidPreviewMarkup(a,'money',10000)+'</div><div class="v06-form-foot"><div><b>常规送审 · '+esc(path)+'</b><small>本府主官具名，按请拨数额送审。</small></div><button class="primary" data-v06-aid-submit>呈请拨付 ›</button></div></div>':'<div class="v06-status-box"><b>'+ (a==='帝国'?'朝廷为最终核拨机关':'本政权无上级拨付机关')+'</b><p>'+ (a==='帝国'?'使用案牍六部审批栏办理各州郡请拨案；此处查看申请及实付记录。':'独立政权无权向原上级请拨，仅能依本府库藏运行。')+'</p></div>';
+ const rows=v06AidRows(a),path=v06AidPath(a),actor=v06AidActor(a),form=path&&actor?'<div class="v06-aid-form"><div><h4>自主呈请拨款 / 拨粮</h4><p>上解后如仍有军饷、赈济、营造或其他确需，可由本府主官主动呈案，按实际库藏审批；批准不等同于已拨付。</p></div><div class="v06-aid-fields"><label class="purpose">款项类别<select data-v09-category><option value="relief">补缺与赈济</option><option value="works">工程专项</option><option value="military">军饷与军粮</option></select></label><label>资源<select data-v06-aid-resource aria-label="请拨资源"><option value="money">钱 · 贯</option><option value="grain">粮 · 石</option></select></label><label>金额 / 数量<input data-v06-aid-amount type="number" min="1" step="1" value="10000" aria-label="请拨数量"></label><label class="purpose">具体用途<input data-v06-aid-purpose type="text" maxlength="100" placeholder="例：修渠补款、赈济、支付军饷" aria-label="请拨用途"></label></div><div data-v06-aid-preview>'+v06AidPreviewMarkup(a,'money',10000)+'</div><div class="v06-form-foot"><div><b>'+(ledger.aidChain?'补缺与赈济无需御批':'补缺常规路径 · '+esc(path))+'</b><small>本府主官具名，按类别与数额送审，详见上方本案送审路径。</small></div><button class="primary" data-v06-aid-submit>呈请拨付 ›</button></div></div>':'<div class="v06-status-box"><b>'+ (a==='帝国'?'朝廷为最终核拨机关':'本政权无上级拨付机关')+'</b><p>'+ (a==='帝国'?'使用案牍六部审批栏办理各州郡请拨案；此处查看申请及实付记录。':'独立政权无权向原上级请拨，仅能依本府库藏运行。')+'</p></div>';
  const list=rows.length?'<div class="v06-aid-list">'+rows.slice(0,30).map(r=>'<article><div><button class="v06-area-link" data-v06-case-jump="'+r.id+'">#'+r.id+' '+esc(nameOf(r.area))+' · '+(r.data.resource==='money'?'请拨钱':'请拨粮')+' ›</button><span class="v03-chip '+(['待审核','待资金'].includes(r.status)?'warning':'ok')+'">'+esc(r.status)+'</span></div><p>申报 '+v06TextAmount(r.data.amount,r.data.resource==='money'?'贯':'石')+' · '+esc(r.data.purpose||'用途未载')+'</p><p>'+esc(r.message||'尚未拨付，待办')+'</p></article>').join('')+'</div>':'<div class="v03-empty">暂无主动请拨案。</div>';
  return '<section class="v06-aid">'+(typeof reliefCard==='function'&&ledger.scope(a)==='州'?reliefCard(a):'')+form+heading('自主请拨记录','申请、审批与实际拨付状态')+list+heading('财政缺口请拨','原有缺口申报按实际库藏办理')+v03GrantCards(a,f.grants)+'</section>';
 }
 function v06RequestTitle(r){
  if(r.kind==='remit')return nameOf(r.area)+' · 上解比例奏案';
- if(r.kind==='aid')return nameOf(r.area)+' · 请拨'+(r.data?.resource==='money'?'钱':'粮')+' '+fmt(r.data?.amount||0)+(r.data?.resource==='money'?' 贯':' 石');
+ if(r.kind==='aid')return nameOf(r.area)+' · '+({works:'工程专项',military:'军需',relief:'补缺赈济'}[r.data.category]||'补缺赈济')+' · 请拨'+(r.data?.resource==='money'?'钱':'粮')+' '+fmt(r.data?.amount||0)+(r.data?.resource==='money'?' 贯':' 石');
  return null;
 }
 function v06CaseSummary(r){
@@ -139,11 +139,12 @@ function bindV06Finance(root,a,act){
  each('[data-v06-jump-plan]',()=>root.querySelector('#v06PlanTitle')?.scrollIntoView({block:'start',behavior:'smooth'}));
  each('[data-v06-area]',b=>{const k=b.dataset.v06Area;v06FinanceViews.set(k,'overview');CM[k]?showCommandery(k,'fiscal'):showProvince(k,'fiscal');});
  const radio=root.querySelector('[data-v06-aid-submit]'),resInput=root.querySelector('[data-v06-aid-resource]'),amountInput=root.querySelector('[data-v06-aid-amount]'),aidPreviewBox=root.querySelector('[data-v06-aid-preview]');
- if(radio&&resInput&&amountInput&&aidPreviewBox){const preview=()=>{aidPreviewBox.innerHTML=v06AidPreviewMarkup(a,resInput.value,Number(amountInput.value));};resInput.onchange=amountInput.oninput=preview;}
+ const category=root.querySelector('[data-v09-category]');
+ if(radio&&resInput&&amountInput&&aidPreviewBox){const preview=()=>{aidPreviewBox.innerHTML=v06AidPreviewMarkup(a,resInput.value,Number(amountInput.value),category?.value);};if(category)category.onchange=preview;resInput.onchange=amountInput.oninput=preview;}
  if(radio)radio.onclick=()=>act(()=>{
   const resource=root.querySelector('[data-v06-aid-resource]')?.value,amount=Number(root.querySelector('[data-v06-aid-amount]')?.value),purpose=(root.querySelector('[data-v06-aid-purpose]')?.value||'').trim();
   if(!['money','grain'].includes(resource)||!Number.isSafeInteger(amount)||amount<=0||!purpose||purpose.length>100)return {ok:false,message:'请填写正整数请拨数量及明确用途（1–100字）'};
-  return ledger.requestAid(a,resource,amount,purpose,v06AidActor(a));
+  return ledger.requestAid(a,resource,amount,purpose,v06AidActor(a),category?.value||'relief');
  });
  const inputs=[...root.querySelectorAll('[data-v06-rate-area]')];
  if(!inputs.length)return;

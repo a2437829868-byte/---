@@ -99,7 +99,7 @@ function v05CaseCard(a,c,group){
  if(c.caseType==='request'&&group==='progress'&&c.status==='待资金')actions+='<button data-retry="'+c.id+'">补款后重试</button>';
  if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
  const elevated=active&&c.caseType==='grant'&&c.parent==='帝国'&&ledger.threshold&&c.amount>=ledger.threshold('户部',c.resource);
- const grantText=(elevated?'<p class="v05-message">本案累计核拨达到 '+fmt(ledger.threshold('户部',c.resource))+(c.resource==='money'?' 贯':' 石')+' 将转中书令、尚书令与皇帝审议。</p>':'')+(c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'');
+ const grantText=(elevated?'<p class="v05-message">本案累计核拨达到 '+fmt(ledger.threshold('户部',c.resource))+(c.resource==='money'?' 贯':' 石')+' 将转中书令、尚书令审议。</p>':'')+(c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'');
  const reviews=c.reviews||[];
  const remitSummary=typeof v06CaseSummary==='function'?v06CaseSummary(c):'';
  const history=reviews.length?'<details class="v05-review-history"><summary>办理记录 '+reviews.length+' 条</summary>'+reviews.map(r=>'<p>'+esc(r.agency||'办理机关')+' · '+esc(BY[r.actor]?.name||r.actor||'')+' · '+esc(r.approve===true?'核准':r.approve===false?'驳回':r.result||r.action||r.status||'已办理')+' · '+v05Date(Number.isInteger(r.tick)?r.tick:(Math.max(1,Number(r.year)||1)-1)*4+Math.max(0,(r.quarter||1)-1))+'</p>').join('')+'</details>':'';

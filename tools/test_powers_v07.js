@@ -29,11 +29,11 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert.equal(k.ok,true);assert.deepEqual(l.requests.at(-1).chain,['吏部','中书令']);
 }
 {
- // 大额钱粮（≥年初国库10%）升级：中书令→尚书令→皇帝；小额止步原链。
+ // 大额补缺止于尚书令；小额止步原链。
  const x=setup(),l=x.l;
  
  const big=l.request('aid',P,{resource:'money',amount:l.threshold('户部','money'),purpose:'测试大额请拨'},l.proposalActor('aid',P,{}));
- assert.equal(big.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部','中书令','尚书令','皇帝']);
+ assert.equal(big.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部','中书令','尚书令']);
  const small=l.request('aid',P,{resource:'grain',amount:1000,purpose:'测试小额请拨'},l.proposalActor('aid',P,{}));
  assert.equal(small.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部']);
 }
@@ -43,7 +43,7 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  l.books[P].risk=60;
  const shi=x.seats.court.find(s=>s.office==='侍中').actor;
  Object.assign(x.officers[shi].dims,{廉洁:90,悟性:80});
- const r=l.request('aid',P,{resource:'money',amount:l.threshold('户部','money'),purpose:'封驳测试'},l.proposalActor('aid',P,{}));
+ const r=l.request('aid',P,{resource:'money',amount:l.threshold('户部','money'),category:'works',purpose:'封驳测试'},l.proposalActor('aid',P,{}));
  assert.equal(r.ok,true);const c=l.requests.at(-1);
  drain(l,c);
  assert.equal(c.status,'待审核');assert.equal(c.vetoes,1,'门下对大额风险案封驳一次');
@@ -110,7 +110,7 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
 }
 
 {
- // Splitting one grant into two installments must not bypass imperial review.
+ // Splitting one grant into two installments must not bypass senior ministerial review.
  const {l}=setup();
  l.setAutonomy(false);
  const s=l.saveState(),cap=l.threshold('户部','money'),id=++s.seq;
@@ -124,7 +124,7 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert(result.ok&&result.id);
  assert.equal(l.books[P].money,before+cap-1);
  const r=l.requests.find(x=>x.id===result.id);
- assert.deepEqual(r.chain,['户部','中书令','尚书令','皇帝']);
+ assert.deepEqual(r.chain,['户部','中书令','尚书令']);
  assert.equal(r.step,1);
  assert.equal(r.deadlineTick,3);
  assert(!l.decideGrant(id,1,h).ok);
@@ -132,9 +132,7 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  const bill=l.requests.find(x=>x.id===result.id);
  assert(approve(l,bill).ok&&approve(l,bill).ok);
  assert(!approve(l,bill).ok);
- l.advanceQuarter();
- assert(approve(l,bill).ok);
- if(bill.vetoes)assert(approve(l,bill).ok);
+
  assert.equal(l.books[P].money,before+cap);
  assert.equal(l.grants.find(g=>g.id===id).status,'已拨足');
 }
@@ -179,7 +177,11 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
   assert.equal(cap,base[res]);
   assert.equal(l.threshold('工部',res),cap);
   assert.deepEqual(l.aidChain(P,res,cap-1),['户部']);
-  assert.deepEqual(l.aidChain(P,res,cap),['户部','中书令','尚书令','皇帝']);
+  for(const [category,office] of [['military','兵部'],['works','工部']]){
+   assert.deepEqual(l.aidChain(P,res,cap-1,category),[office,'户部']);
+   assert.deepEqual(l.aidChain(K,res,cap,category),['州牧',office,'户部','中书令','尚书令','皇帝']);
+  }
+  assert.deepEqual(l.aidChain(P,res,cap),['户部','中书令','尚书令']);
  }
  const initial=row(),before=l.balanceTotal('money');
  const proposal=l.requestAid(K,'money',13456,'修渠',l.proposalActor('aid',K,{}));
@@ -254,6 +256,61 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert.equal(l.reliefReport(p)[0].money.earmarked,share);
  l.setAutonomy(true);l.advanceQuarter();
  assert.equal(l.books[k].money,share);
- assert.equal(l.reliefReport(p)[0].money.earmarked,0);
+ // A second, larger tranche now clears in this quarter without imperial review.
+ const second=l.requests.find(r=>r.grantId&&r.area===p&&r.status==='已完成'&&r.data.resource==='money');
+ assert(second&&second.paid>0&&!second.chain.includes('皇帝'));
+ assert.equal(l.books[p].money,18000-share+second.paid);
+ assert.equal(l.balanceTotal('money'),total);
+ assert(l.reliefReport(p)[0].money.earmarked<=second.paid);
 }
-console.log('V0.8 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵三级权限、招募拆建 OK');
+{
+ const {l}=setup(),s=l.saveState(),start=l.forecast(K),soil=l.land(K).fertility;
+ assert(l.capacity(E)>=1000000&&l.capacity(P)>=200000&&l.capacity(K)>=50000);
+ for(const [area,prefix] of [[E,'imperial'],[P,'province'],[K,'county']]){
+  for(const key of ['academy','register','seeds','instructors','granary']){
+   const id=prefix+'_'+key;
+   assert(l.quote(area,id)&&!l.eligible(area,id,[]));
+   s.buildings[area][id]={level:1,operating:1,condition:100,missed:0,edges:[]};
+  }
+ }
+ assert(l.loadState(s));
+ assert.deepEqual(l.buffs(K).totals,{admin:6,yield:12,tax:6,drill:3,storage:15});
+ assert.equal(l.buffs('直隶/2').totals.admin,4);
+ assert.equal(l.buffs('豫州').totals.admin,2);
+ assert.equal(l.capacity(E),1575000);
+ assert.equal(l.militaryInfo(K).trainingBonus,3);
+ assert(l.administration(K).value>start.admin.value);
+ assert(l.forecast(K).taxEfficiency.money>start.taxEfficiency.money);
+ assert(l.land(K).fertility>soil);
+ const state=l.saveState();
+ state.books[P].status='独立';
+ state.buildings[P].province_academy.operating=.5;
+ state.buildings[K].county_academy.condition=39;
+ assert(l.loadState(state));
+ assert.equal(l.buffs(K).totals.admin,1);
+ assert.equal(l.buffs(K).totals.storage,10);
+ assert.equal(l.buffs(K).groups.length,2);
+}
+{
+ const {l}=setup();
+ const d={to:P,amount:l.threshold('户部','grain')};
+ assert(l.request('grain',E,d,l.proposalActor('grain',E,d)).ok);
+ assert(!l.requests.at(-1).chain.includes('皇帝'));
+ const s=l.saveState(),r=s.requests.at(-1);
+ r.chain.push('皇帝');r.tierByStep.push(2);r.readyTick=r.submittedTick+2;r.step=r.chain.length-1;
+ assert(l.loadState(s));
+ assert.equal(l.requests.at(-1).chain[l.requests.at(-1).step],'尚书令');
+ assert(l.loadState(l.saveState()));
+}
+{
+ const {l}=setup(),d={building:'county_academy',edges:[]};
+ l.setAutonomy(false);
+ assert(l.request('build',K,d,l.proposalActor('build',K,d)).ok);
+ drain(l,l.requests.at(-1));
+ assert.equal(l.buffs(K).totals.admin,0);
+ for(let t=0;t<12&&!l.buffs(K).totals.admin;t++)l.advanceQuarter();
+ assert.equal(l.buffs(K).totals.admin,2);
+ assert.equal(l.buffs(P).totals.admin,0);
+ assert.equal(l.buffs('直隶/2').totals.admin,0);
+}
+console.log('V0.9 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵三级权限、招募拆建 OK');

@@ -8,7 +8,7 @@ function localTabs(a,tab) {
   const cases=caseDeskCounts(a).local;
   const groups=[
     ['总览',['summary']], ['钱粮',['fiscal','land']], ['军务',['military']],
-    ['营造',['build']], ['官署',['ai','orders']], ['案牍'+(cases?'<span class="v07-count">'+cases+'</span>':''),['papers']]
+    ['营造',['build']], ['加成',['buffs']], ['官署',['ai','orders']], ['案牍'+(cases?'<span class="v07-count">'+cases+'</span>':''),['papers']]
   ];
   const names={fiscal:'收支与征解',land:'田籍',ai:'官员政务',orders:'地方政令'};
   const button=(value,label,on)=>'<button data-tab="'+value+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'>'+label+'</button>';

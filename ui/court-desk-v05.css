@@ -19,7 +19,7 @@ body>header#masthead{height:var(--v05-masthead);display:grid;grid-template-colum
 #emperorInboxCount{padding:0 5px;border-radius:8px;min-width:17px;display:inline-block;text-align:center;background:#d0bd86;color:#362c1c;font:bold 12px/1.7 Georgia,sans-serif}
 #emperorInboxCount.has-ready{background:#f3b886;color:#6d291b}
 main{height:calc(100dvh - var(--v05-masthead))}
-.gov .gov-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+.gov .gov-tabs{grid-template-columns:repeat(9,minmax(0,1fr))}
 .gov .gov-tabs button{letter-spacing:0;font-size:13px;white-space:normal}
 .gov .gov-content .v05-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
 .gov .v05-quick-nav button{text-align:left;display:grid;gap:4px;padding:8px 9px;border-color:#d6c19b;background:#fff9e9;color:#56432c}
@@ -119,7 +119,7 @@ main{height:calc(100dvh - var(--v05-masthead))}
  #masthead .v05-clock button{padding:5px 6px;font-size:11px}
  #masthead nav{gap:2px}
  #masthead nav button{font-size:12px;padding:6px 7px}
- .gov .gov-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .gov .gov-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
  .gov .gov-tabs button{font-size:12px;padding:7px 3px}
  .gov .gov-content .v05-quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  .v05-desk-banner{padding:9px;gap:7px}.v05-seal{width:34px;height:34px;font-size:21px}.v05-desk-banner h3{font-size:20px}.v05-banner-stamp{font-size:11px!important}

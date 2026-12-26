@@ -1,6 +1,18 @@
 /* V0.2 Han-inspired scenario design. All costs are integer guan; locked projects disclose their future effects. */
 const BUILDINGS=[
- ['imperial_granary','帝国','民政','长安太仓',18,[20,40,70],'国粮容量 +20/40/70 万石；救济年额度 5/10/20 万石',true],
+ ['imperial_academy','帝国','民政','太学',10,[2, 4, 6],'全国行政效率 +2/4/6点',true,'','admin'],
+ ['imperial_seeds','帝国','基础','司农试田',12,[4, 8, 12],'全国耕地肥力 +4/8/12%，作用于辖郡，肥力上限 1.65',true,'','yield'],
+ ['imperial_register','帝国','民政','度支院',9,[2, 4, 6],'全国钱粮征收效率 +2/4/6点，辖郡税收效率上限 100%',true,'','tax'],
+ ['imperial_instructors','帝国','军事','武学馆',9,[1, 2, 3],'全国强化操练基础增量 +1/2/3点，受实领与行政效率影响',true,'','drill'],
+ ['province_academy','州','民政','州学',3,[2, 4, 6],'全州行政效率 +2/4/6点',true,'','admin'],
+ ['province_seeds','州','基础','劝农署',4,[4, 8, 12],'全州耕地肥力 +4/8/12%，作用于辖郡，肥力上限 1.65',true,'','yield'],
+ ['province_register','州','民政','计簿曹',3,[2, 4, 6],'全州钱粮征收效率 +2/4/6点，辖郡税收效率上限 100%',true,'','tax'],
+ ['province_instructors','州','军事','教阅司',3,[1, 2, 3],'全州强化操练基础增量 +1/2/3点，受实领与行政效率影响',true,'','drill'],
+ ['county_academy','郡','民政','郡学',0.9,[2, 4, 6],'本郡行政效率 +2/4/6点',true,'','admin'],
+ ['county_seeds','郡','基础','良种圃',1.5,[4, 8, 12],'本郡耕地肥力 +4/8/12%，作用于辖郡，肥力上限 1.65',true,'','yield'],
+ ['county_register','郡','民政','户籍所',1,[2, 4, 6],'本郡钱粮征收效率 +2/4/6点，辖郡税收效率上限 100%',true,'','tax'],
+ ['county_instructors','郡','军事','乡兵教场',1.2,[1, 2, 3],'本郡强化操练基础增量 +1/2/3点，受实领与行政效率影响',true,'','drill'],
+ ['imperial_granary','帝国','民政','长安太仓',18,[50,100,180],'国粮容量 +50/100/180 万石，全国仓容 +5/10/15%；救济年额度 5/10/20 万石',true],
  ['imperial_transport','帝国','民政','均输大仓',12,[8,16,28],'全国调拨年容量 +8/16/28 万石',true],
  ['imperial_works','帝国','民政','上林尚方',14,[2,3,5],'中央工程槽位 +2/3/5；新批工部工程造价 −4/7/10%',true],
  ['imperial_camp','帝国','军事','北军大营',20,[5000,10000,16000],'中央军训练容量 +5,000/10,000/16,000；战备 +3/5/7点',false,'待中央军编制'],
@@ -8,7 +20,7 @@ const BUILDINGS=[
  ['imperial_horses','帝国','军事','太仆牧苑',12,[300,600,1000],'年增马300/600/1,000匹；年耗粮0.8/1.6/2.6万石',false,'待军马库存'],
  ['imperial_road','帝国','基础','京畿驰道',10,[12,20,28],'连续3/5/8段官道通行成本 −12/20/28%',true],
  ['imperial_post','帝国','基础','京师置传',8,[4,8,12],'中央每年额外受理4/8/12件紧急奏报',false,'待奏报容量'],
- ['province_granary','州','民政','常平大仓',5,[6,12,20],'州仓容量 +6/12/20 万石；年救济额度1/2/4万石',true],
+ ['province_granary','州','民政','常平大仓',5,[15,30,50],'州仓容量 +15/30/50 万石，全州仓容 +5/10/15%；年救济额度1/2/4万石',true],
  ['province_market','州','民政','均输大市',6,[5,9,12],'相通且有大廛的3/5/8郡钱税征收效率 +5/9/12个百分点',true],
  ['province_works','州','民政','州工官苑',4,[1,2,3],'州级同时营造 +1/2/3 项',true],
  ['province_camp','州','军事','中军大营',7,[2000,4000,6000],'州军训练容量 +2/4/6千人；操练度加成，受行政效率和领饷率限制',true],
@@ -19,7 +31,7 @@ const BUILDINGS=[
  ['county_farm','郡','民政','广田苑',1.8,[6,12,18],'已垦地 +6/12/18%；不得超过地理/人口上限',true],
  ['county_market','郡','民政','诸市大廛',1.4,[12,22,30],'改善钱税征收效率，最高共增加15个百分点；道路阻断时停效',true],
  ['county_workshop','郡','民政','百工院',1.3,[18,32,45],'工税基 +18/32/45%；须匹配地方资源',false,'待工商业细分'],
- ['county_granary','郡','民政','郡廪仓',.9,[1,2,3.5],'储粮容量 +1/2/3.5万石；自然粮损 −1/2/3个百分点',true],
+ ['county_granary','郡','民政','郡廪仓',.9,[3,6,10],'储粮容量 +3/6/10万石，本郡仓容 +5/10/15%；自然粮损 −1/2/3个百分点',true],
  ['county_water','郡','基础','官渠陂堰',2,[8,14,20],'有效土地肥力 +8/14/20%；灾害损失 −10/20/30%（待灾害模块）',true],
  ['county_road','郡','基础','郡官道',1.3,[10,18,25],'关联路段成本 −10/18/25%；改善钱税征收效率 +3/5/8个百分点',true],
  ['county_post','郡','基础','邮亭传舍',.7,[1,2,3],'增加1/2/3件紧急奏报容量',false,'待奏报容量'],
@@ -29,7 +41,7 @@ const BUILDINGS=[
  ['county_armory','郡','军事','郡守备武库',1.2,[300,600,1000],'整备300/600/1,000人；战备 +2/4/6点',false,'待独立装备库存'],
  ['county_tuntian','郡','军事','兵屯田营',1.2,[200,400,800],'分派200/400/800名实兵屯田，年每人产9/10/11石',false,'待郡兵屯田分配'],
  ['county_wall','郡','军事','郡城垣',2.4,[4,7,10],'守备整备 +4/7/10点，损耗率 −2/4/6pp',false,'待守备细化']
-].map(([id,scope,category,name,c,values,effect,enabled,locked])=>({id,scope,category,name,base:Math.round(c*10000),values,effect,enabled,locked:locked||''}));
+].map(([id,scope,category,name,c,values,effect,enabled,locked,buff])=>({buff,id,scope,category,name,base:Math.round(c*10000),values,effect,enabled,locked:locked||''}));
 const BUILDING_BY=Object.fromEntries(BUILDINGS.map(b=>[b.id,b]));
 function buildingCost(b,level){return Math.round(b.base*[0,1,1.6,2.4][level]);}
 function buildingUpkeep(b,level){return Math.round(b.base*[0,.06,.10,.16][level]);}
