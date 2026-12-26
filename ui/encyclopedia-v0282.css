@@ -1,0 +1,54 @@
+#r282-encyclopedia[hidden]{display:none!important}
+#r282-encyclopedia{position:fixed;z-index:190000;inset:0;background:rgba(10,28,28,.75);display:grid;place-items:center;box-sizing:border-box;padding:18px;color:#253d38;font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.65}
+#r282-encyclopedia *{box-sizing:border-box}
+#r282-encyclopedia .r282-book{width:min(1440px,100%);height:100%;max-height:1100px;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;border:1px solid #ab8955;border-radius:12px;overflow:hidden;background:#f6efdc;box-shadow:0 24px 90px #001716bd}
+#r282-encyclopedia .r282-head{display:flex;align-items:center;gap:24px;padding:16px 27px;background:linear-gradient(120deg,#142f2e,#274743);color:#eed9a5;border-bottom:1px solid #aa8955}
+#r282-encyclopedia .r282-brand{display:flex;align-items:center;gap:15px;flex:none}
+#r282-encyclopedia .r282-brand>span{display:grid;place-items:center;border:2px solid #dbb677;background:#a04733;color:#fce6b2;line-height:1.05;padding:8px;font:24px "KaiTi",serif}
+#r282-encyclopedia .r282-brand small{font-size:11px;letter-spacing:.16em}
+#r282-encyclopedia .r282-head h1{font:700 29px "KaiTi",serif;color:#f4dab1;margin:0}
+#r282-encyclopedia .r282-search{flex:1;min-width:0;max-width:760px;display:flex;align-items:center;gap:12px;margin-left:auto}
+#r282-encyclopedia .r282-search label{flex:none;font-size:13px}
+#r282-encyclopedia input{min-width:0;width:100%;border:1px solid #b39b72;background:#fff8e8;color:#273f37;padding:12px 14px;border-radius:5px;font:inherit}
+#r282-encyclopedia button{cursor:pointer;font:inherit;line-height:1.45;border:1px solid transparent;color:inherit;background:none;padding:6px 10px}
+#r282-encyclopedia button:focus-visible,#r282-encyclopedia input:focus-visible{outline:2px solid #ad672e;outline-offset:-2px}
+#r282-encyclopedia .r282-close{font:32px sans-serif;width:44px;height:44px;flex:none;color:#f9dfab;border:1px solid #9e895f;border-radius:5px;background:#203d38}
+#r282-encyclopedia .r282-cats{position:relative;display:flex;gap:4px;overflow-x:auto;padding:9px 13px;background:#e8dec5;border-bottom:1px solid #c4a978;scrollbar-width:thin}
+#r282-encyclopedia .r282-cats button{flex:1 0 auto;min-width:88px;text-align:center;white-space:nowrap;border-radius:5px;font-weight:600}
+#r282-encyclopedia .r282-cats button span{display:block;font-size:10px;letter-spacing:.15em;opacity:.72}
+#r282-encyclopedia .r282-cats button[aria-pressed=true]{background:#2b4b43;color:#f8e7ba;border-color:#876c42}
+#r282-encyclopedia button:hover{background:#e4d5af}
+#r282-encyclopedia .r282-main{min-height:0;display:grid;grid-template-columns:minmax(220px,27%) minmax(0,1fr)}
+#r282-encyclopedia .r282-index{min-height:0;display:flex;flex-direction:column;background:#eee4ce;border-right:1px solid #c9ad7b;min-width:0}
+#r282-encyclopedia .r282-count{padding:13px 15px;font-size:12px;font-weight:700;color:#806441;border-bottom:1px solid #c9ad7b}
+#r282-encyclopedia .r282-list{overflow-y:auto;min-height:0;padding:7px 8px 14px}
+#r282-encyclopedia .r282-result{display:block;text-align:left;width:100%;padding:10px 12px;border-bottom:1px solid #daccaa;border-left:3px solid transparent;min-width:0;background:transparent;border-radius:0}
+#r282-encyclopedia .r282-result b,#r282-encyclopedia .r282-result small{display:block;overflow-wrap:anywhere}
+#r282-encyclopedia .r282-result b{font-size:15px;color:#263e38}
+#r282-encyclopedia .r282-result small{font-size:11px;line-height:1.6;color:#77664b;margin-top:3px}
+#r282-encyclopedia .r282-result.current{border-left-color:#a24831;background:#e0d4b6}
+#r282-encyclopedia .r282-no-match{padding:18px;color:#77664b}
+#r282-encyclopedia .r282-article{overflow-y:auto;overflow-x:hidden;min-width:0;min-height:0;padding:29px clamp(18px,3vw,52px) 48px;background:linear-gradient(90deg,#fffaf0,#f6efdc)}
+#r282-encyclopedia .r282-kicker{font-size:12px;color:#8a6644;letter-spacing:.18em}
+#r282-encyclopedia .r282-article h2{font:700 36px "KaiTi",serif;margin:4px 0 8px;color:#173f3b}
+#r282-encyclopedia .r282-lede{font-size:16px;color:#7d6749;border-bottom:1px solid #b99b61;padding-bottom:18px;margin:0 0 23px}
+#r282-encyclopedia section{margin:0 0 24px}
+#r282-encyclopedia section h3{font:700 21px "KaiTi",serif;border-left:3px solid #ab4e36;padding-left:10px;margin:0 0 10px;color:#234840}
+#r282-encyclopedia section p{margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+#r282-encyclopedia .r282-formula{background:#e6eadb;border:1px solid #c5c8a4;padding:12px 15px;margin:10px 0;border-left:3px solid #577e66}
+#r282-encyclopedia .r282-formula span{display:block;color:#5d6a56;font-size:12px;font-weight:700}
+#r282-encyclopedia .r282-formula strong{overflow-wrap:anywhere;display:block;font-size:16px;color:#254e43;margin:5px 0}
+#r282-encyclopedia .r282-formula p{color:#5d6a56;margin:3px 0}
+#r282-encyclopedia .r282-table{max-width:100%;overflow-x:auto;border:1px solid #cfba8b;margin:12px 0}
+#r282-encyclopedia table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+#r282-encyclopedia th{background:#dcd1af;color:#3e5449}
+#r282-encyclopedia td,#r282-encyclopedia th{padding:9px 10px;border-bottom:1px solid #dfd4b5;vertical-align:top;overflow-wrap:anywhere;min-width:55px}
+#r282-encyclopedia td:last-child{min-width:100px}
+#r282-encyclopedia tbody tr:nth-child(even){background:#f0e7d1}
+#r282-encyclopedia .r282-link{color:#315b4f;border-color:#c3ad80;background:#f0e7d2;border-radius:4px;margin:4px 5px 3px 0;text-align:left;display:inline-block;font-size:13px}
+#r282-encyclopedia .r282-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#263e39;color:#e9d8ad;padding:8px 17px;font-size:11px}
+#r282-encyclopedia .r282-foot [data-r282-index]{display:none}
+#r282-encyclopedia .r282-foot kbd{white-space:nowrap;font:inherit}
+@media(max-width:700px){#r282-encyclopedia{padding:0}#r282-encyclopedia .r282-book{border-radius:0;width:100%;height:100%;max-height:none}#r282-encyclopedia .r282-head{padding:10px 12px;gap:10px;flex-wrap:wrap;justify-content:space-between}#r282-encyclopedia .r282-brand small{font-size:9px}#r282-encyclopedia .r282-head h1{font-size:23px}#r282-encyclopedia .r282-search{order:3;flex:1 0 100%;max-width:none;margin:0}#r282-encyclopedia .r282-search label{display:none}#r282-encyclopedia .r282-close{width:38px;height:38px}#r282-encyclopedia .r282-cats{padding:5px;gap:2px;max-width:100%; min-width:0}#r282-encyclopedia .r282-cats button{min-width:75px;font-size:13px;padding:4px 6px}#r282-encyclopedia .r282-main{display:block;overflow:hidden}#r282-encyclopedia .r282-index{height:100%;border:0}#r282-encyclopedia .r282-article{height:100%;display:none;padding:22px 15px 30px}#r282-encyclopedia.r282-reading .r282-article{display:block}#r282-encyclopedia.r282-reading .r282-index{display:none}#r282-encyclopedia .r282-article h2{font-size:28px}#r282-encyclopedia .r282-lede{font-size:14px}#r282-encyclopedia .r282-foot{padding:7px 9px}#r282-encyclopedia.r282-reading .r282-foot [data-r282-index]{display:block;flex:none;border-color:#baa36e;border-radius:4px;color:#eeddb7}#r282-encyclopedia .r282-foot kbd{display:none}}
+
+#r282-encyclopedia .r282-close{display:grid;place-items:center;padding:0;line-height:1}
