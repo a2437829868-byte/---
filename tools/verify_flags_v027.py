@@ -82,9 +82,9 @@ with sync_playwright() as pw:
         role(page,'兵部尚书')
         assert page.evaluate('()=>ledger.canSetArmyFlag("帝国")')
         page.evaluate('()=>showEmpire("military")')
-        panel=page.locator('.r27-field-standard')
+        panel=page.locator('[data-v273-unit="帝国"]')
         assert panel.count()==1
-        assert '锯齿飞旌' in panel.inner_text()
+        assert '锯齿飞旌' in panel.locator('.v273-unit-art').get_attribute('data-v021-tip')
         press(panel.locator('[data-v027-open]'),touch)
         page.locator('#r27-flag-dialog').wait_for()
         assert page.locator('[data-r27-apply]').is_disabled()

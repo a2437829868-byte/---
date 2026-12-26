@@ -49,7 +49,10 @@ with sync_playwright() as pw:
    for tab in ['fiscal','land','military']:
     btn=p.locator(f'.r103-tabs [data-role-tab={tab}], .gov-tabs [data-tab={tab}]').first
     btn.click()
-    v03=p.locator('.v03').first;v03.wait_for()
+    v03=p.locator('.v273-military' if tab=='military' else '.v03').first;v03.wait_for()
+    if tab=='military':
+     fold=v03.locator('details[data-v273-fold*="pay|"]').first
+     if not fold.evaluate('(e)=>e.open'):fold.locator(':scope > summary').click()
     if tab=='fiscal':
      inspect(v03.locator('[data-v021-tip-title="行政效率"]'),'主官素质：')
      assert v03.locator('.v03-book [data-v021-tip-title="预计岁计"]').count()==0

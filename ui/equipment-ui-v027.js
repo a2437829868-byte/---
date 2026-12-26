@@ -145,7 +145,9 @@ function r27ArmoryPanel(area,key,u){
    const options=entries(rows,action);if(options)transfer+='<form class="r27-actions" data-r27-transfer="'+action+'" data-r27-area="'+r27E(warehouse)+'" data-r27-unit="'+r27E(unit.id)+'"><label>'+label+' · 品类<select name="item" aria-label="'+label+'品类">'+options+'</select></label><label>数量<input name="quantity" aria-label="'+label+'数量" type="number" min="1" step="1" value="1" required></label><button type="submit">'+label+'</button></form>';
   }
  }
- return r27Pane('r27-armory','武库与兵装',r27Area(warehouse)+(unit?' · '+unit.name:''),'<div class="r27-meter-row">'+stats+'</div>'+r27Disclosure('武库待发明细',inventory)+r27Disclosure('本部队领装明细',rows)+(transfer?r27Disclosure('军备调拨',transfer,true):'')+(a.canManage&&typeof roleAccess!=='undefined'&&(roleAccess.canRead(area,'build')||roleAccess.canRead(area,'milBuild'))?'<div class="r27-actions"><button data-role-area="'+r27E(area)+'" data-role-tab="build" type="button">前往营造 · 工匠作坊 ›</button></div>':''));
+ const inner='<div class="r27-meter-row">'+stats+'</div>'+r27Disclosure('武库待发明细',inventory)+r27Disclosure('本部队领装明细',rows)+(transfer?r27Disclosure('军备调拨',transfer):'')+(a.canManage&&typeof roleAccess!=='undefined'&&(roleAccess.canRead(area,'build')||roleAccess.canRead(area,'milBuild'))?'<div class="r27-actions"><button data-role-area="'+r27E(area)+'" data-role-tab="build" type="button">前往营造 · 工匠作坊 ›</button></div>':'');
+ const summary=r27Area(warehouse)+' · 待发 '+r27N(stock.reduce((n,x)=>n+(x.quantity||0),0))+' 件 · 已配 '+r27N(items.reduce((n,x)=>n+(x.quantity||0),0))+' 件';
+ return '<section id="r27-armory" class="v273-armory">'+v273Fold('armory|'+key,'武库与兵装',inner,summary)+'</section>';
 }
 function r27WorkshopPanel(area){
  if(!r27Model()||typeof ledger.equipmentArsenal!=='function')return '';

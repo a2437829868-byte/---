@@ -142,6 +142,42 @@ add('帝国','empire','金龙抱日 · 帝国玺纹',()=>O(32,32,8,'gold','dark'
  P('M16 15L22 11 28 17 35 11 41 15 36 21 32 22Q44 20 49 29Q56 45 42 51Q29 58 18 48L11 40 16 31 24 34 20 42Q28 51 40 44Q47 39 43 32Q39 27 30 29L24 27 19 29 15 24 20 21Z','gold','dark',1.6)+
  P('M22 13L19 7 25 10 30 7 28 14ZM38 17L45 15 47 19 41 22ZM14 35L8 31 9 39 14 41ZM44 50L50 54 48 47Z','accent','dark',1)+
  L('M24 19L25 21 28 19M28 49L33 52M37 47L42 47M48 37L51 33M17 45L14 45','dark',1.2)+O(26,20,1,'dark','light',.6));
+// V0.27.4 十八要津：铜缘关城纹与青漆舟渡纹。仅为地域辨识用途，非复刻史迹。
+const posts=Object.create(null);
+function postAdd(name,kind,p,motif,draw){
+ C=palette[p];
+ const edge=kind==='gate'?'M18 3H46L61 18V46L46 61H18L3 46V18Z':'M32 2Q52 2 61 19V45Q52 62 32 62Q12 62 3 45V19Q12 2 32 2Z';
+ const inset=kind==='gate'?'M19 7H45L57 19V45L45 57H19L7 45V19Z':'M32 6Q49 6 57 20V44Q49 58 32 58Q15 58 7 44V20Q15 6 32 6Z';
+ posts[name]=Object.freeze({kind,motif,body:P(edge,'shade','gold',1.65)+P(inset,'bg','dark',1.0)+'<g transform="translate(32 32) scale(.89) translate(-32 -32)">'+draw()+'</g>'});
+}
+const riverPost=(y=42)=>P('M6 '+y+'Q19 '+(y-5)+' 31 '+y+'T56 '+y+'L59 '+(y-2)+'V55H5Z','blue')+L('M8 '+(y+6)+'Q19 '+(y+1)+' 31 '+(y+6)+'T56 '+(y+6),'light',1.5);
+const guard=(x,y,w=30,h=20)=>G(x,y,w/40,gate(0,19,40,h*40/w));
+const flagPost=(x,y)=>L('M'+x+' '+y+'v17','gold',1.6)+P('M'+x+' '+y+'l11 3 -11 5Z','accent','dark',1);
+const ferryBoat=(mode='sail')=>P('M8 39H56L48 48Q32 52 16 48Z','accent','dark',1.65)+L('M12 42H52','gold',1.5)+
+ (mode==='sail'?L('M31 13V39','gold',2)+P('M32 15L47 36H32Z','light')+P('M29 20L19 36H29Z','gold')+L('M34 22L41 32','accent',1.1):
+ mode==='canopy'?P('M17 39V33Q29 20 42 33V39Z','light')+L('M21 33Q31 24 39 33M30 28V39','accent',1.3)+L('M12 35L7 30M47 41L54 31','gold',1.7):
+ mode==='raft'?R(12,33,40,6,'gold')+L('M18 33V39M24 33V39M30 33V39M36 33V39M42 33V39M48 33V39','dark',.8)+L('M28 33V18L37 20','gold',1.5)+P('M29 18L38 21 29 25Z','accent'):
+ P('M18 39H44V30H18Z','gold')+roof(15,30,32,9)+L('M24 32V39M38 32V39','accent',1.3));
+postAdd('萧关','gate','west','陇右关城 · 朔风',()=>P('M5 49V22L15 10 23 15 22 42 16 53Z','accent')+P('M59 49V19L49 12 40 23 42 43 49 53Z','green')+guard(14,8,36,22)+flagPost(47,10)+L('M13 54H51','gold',1.5));
+postAdd('大散关','gate','gorge','蜀道关门 · 林岭',()=>P('M5 50L12 18 19 10 30 31 41 15 47 9 59 50Z','green')+P('M12 48L19 10 24 26 20 39Z','accent')+guard(13,12,38,21)+P('M7 41L12 26 17 41ZM49 40L53 25 58 40Z','dark','gold',.9)+L('M12 54H52','light',1.1));
+postAdd('武关','gate','capital','商洛关道 · 朱城',()=>P('M7 43L17 14 27 27 42 12 57 43Z','green')+P('M7 43L16 25 30 42 48 24 57 44Z','accent')+guard(10,9,44,23)+P('M27 50L37 50 41 57H23Z','light')+L('M27 53H37','accent'));
+postAdd('潼关','gate','river','河渭会口 · 雄关',()=>P('M6 43L19 10 30 28 44 11 58 42Z','green')+riverPost(44)+guard(13,5,38,22)+P('M8 44L19 39 28 43 18 47Z','gold')+L('M8 50Q21 45 34 50T56 50','light',1.2));
+postAdd('剑门关','gate','shu','蜀道天险 · 剑门',()=>P('M5 53V13L11 7 17 16 21 5 26 14 24 40 19 52Z','green')+P('M59 53V12L53 6 48 14 44 5 39 13 40 39 45 52Z','accent')+guard(17,15,30,20)+L('M10 18L14 36M49 18L46 34','light',1.4));
+postAdd('井陉关','gate','northplain','太行陉道 · 石门',()=>P('M6 52V14L14 8 24 14 24 27 17 43 21 52Z','accent')+P('M58 52V15L50 8 42 14 40 27 47 43 44 52Z','green')+P('M25 56L33 42 29 35 35 25 31 13H37L42 26 35 36 39 43 33 56Z','gold')+guard(18,16,28,17)+L('M26 54L34 43','light',1.2));
+postAdd('雁门关','gate','frontier','雁塞北道 · 双峰',()=>P('M6 47L17 10 30 32 44 11 58 47Z','green')+guard(12,12,40,22)+P('M12 11Q17 7 21 11Q26 7 30 11Q25 10 21 16Q17 10 12 11ZM40 8Q44 5 47 8Q51 5 55 8Q50 7 47 12Q44 7 40 8Z','light','dark',.9)+L('M8 53H56','gold',1.3));
+postAdd('玉门关','gate','desert','河西西口 · 沙月',()=>O(46,13,7,'light','dark')+P('M5 40Q16 25 30 37Q45 25 59 41L54 53H10Z','accent')+P('M10 49L14 30H50L54 49Z','gold')+P('M13 29H19V23H25V29H30V23H35V29H41V23H47V29H51V34H13Z','light')+P('M26 49V40Q32 34 38 40V49Z','dark')+L('M16 39H24M40 39H49M12 45H24M40 45H52','accent',1.5)+L('M12 54Q33 50 52 54','light',1.2));
+postAdd('夔门','gate','lake','巴蜀东口 · 江峡',()=>P('M5 51V13L14 7 21 16 23 29 17 43 19 52Z','green')+P('M59 50V14L50 7 43 18 41 29 48 43 45 52Z','accent')+P('M21 27L37 27 42 37 50 54H12L19 42Z','blue')+L('M26 28Q23 39 29 44T39 55','light',1.9)+guard(17,9,30,17)+L('M7 22L14 14M49 16L56 24','gold',1.2));
+postAdd('榆关','gate','coast','辽西走廊 · 海墙',()=>P('M6 40L19 13 35 31 47 16 58 40Z','green')+riverPost(44)+P('M7 42L18 32 36 35 47 29 57 35V40L47 34 36 41 19 38Z','gold')+guard(14,5,36,21)+L('M10 50Q22 46 33 50T56 50','light',1.2));
+postAdd('城陵矶渡','ferry','lake','江湖交汇 · 湖津',()=>P('M5 35L15 14 28 26 39 11 58 35Z','green')+riverPost(36)+G(8,4,.76,ferryBoat('canopy'))+L('M8 53Q20 49 31 53T56 53','light',1.2));
+postAdd('采石渡','ferry','trade','江岸采石 · 帆渡',()=>P('M5 42V12L16 8 25 17 23 30 29 42Z','green')+riverPost(38)+G(2,1,1,ferryBoat('sail'))+L('M8 16L15 11M10 23L20 20','light',1.1));
+postAdd('风陵渡','ferry','river','大河风陵 · 山河渡',()=>P('M5 35L15 9 27 27 37 16 58 36Z','green')+riverPost(38)+G(5,7,.86,ferryBoat('raft'))+P('M51 20L57 27H48Z','gold')+L('M53 27V34','gold',1.5));
+postAdd('白马津','ferry','northplain','济濮水道 · 津舟',()=>P('M5 41L7 28 21 21 43 27 58 40Z','green')+riverPost(41)+L('M12 39V17Q18 12 21 18M12 21Q5 15 8 12M12 25Q18 17 22 21','gold',1.7)+G(7,5,.88,ferryBoat('canopy'))+L('M16 13Q20 16 18 23','light',1.1));
+postAdd('瓜洲渡','ferry','lake','江北瓜洲 · 漕舟',()=>P('M5 41L19 26 44 28 58 41Z','green')+riverPost(41)+G(39,4,.42,gate(0,20,40,20))+G(2,0,.96,ferryBoat('sail'))+L('M47 37V42M54 37V42','gold',1.4));
+postAdd('沙市渡','ferry','marsh','江汉沙市 · 市津',()=>P('M5 40L14 28 49 28 59 40Z','green')+riverPost(40)+G(15,-1,.63,gate(0,20,40,21))+G(3,10,.9,ferryBoat('house'))+L('M50 27V38M55 27V38','gold',1.3));
+postAdd('蒲津渡','ferry','west','河渭津口 · 横舟',()=>P('M5 39L17 18 29 27 45 18 59 39Z','green')+riverPost(39)+G(2,5,.98,ferryBoat('raft'))+L('M9 34L5 26M9 34L12 24M54 34L58 25M54 34L52 24','gold',1.6));
+postAdd('孟津渡','ferry','central','大河孟津 · 中原渡',()=>P('M5 40Q20 23 30 28Q45 23 59 40Z','green')+riverPost(40)+G(3,3,.96,ferryBoat('canopy'))+P('M43 27H57V32H43Z','gold')+P('M46 32H57V36H46Z','light')+L('M51 27V19','accent',1.7));
+const POST_BADGES_V0274=Object.freeze(posts);
+
 const REGION_BADGES_V0272=Object.freeze(store);
 const escapeMarkup=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function knownCounty(area){
@@ -167,11 +203,11 @@ function regionBadgeV0272(area,options={}){
  const numeric=Number(o.size),size=Number.isFinite(numeric)&&numeric>0?Math.max(16,Math.min(128,Math.round(numeric))):44;
  const css=typeof o.className==='string'?o.className.trim().split(/\s+/).filter(t=>/^[A-Za-z0-9_-]+$/.test(t)).slice(0,5).join(' '):'';
  const cls='r272-region-badge'+(css?' '+css:'');
- const province=Object.hasOwn(store,key)?store[key]:null;
+ const province=Object.hasOwn(store,key)?store[key]:null,post=Object.hasOwn(posts,key)?posts[key]:null;
  const name=knownCounty(key)||(typeof o.name==='string'&&o.name.trim()?o.name.trim():key.split('/').at(-1)||'郡');
  const safeName=Array.from(name).slice(0,16).join('');
- return '<svg xmlns="http://www.w3.org/2000/svg" class="'+cls+'" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true" focusable="false" data-r272-region-kind="'+(province?'province':'seal')+'"><title>'+escapeMarkup(province?key+' · '+province.motif:safeName)+'</title>'+(province?province.body:seal(safeName))+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="'+cls+'" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true" focusable="false" data-r272-region-kind="'+(province?'province':post?post.kind:'seal')+'"><title>'+escapeMarkup(province?key+' · '+province.motif:post?key:safeName)+'</title>'+(province?province.body:post?post.body:seal(safeName))+'</svg>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={regionBadgeV0272,REGION_BADGES_V0272};
-if(root){root.regionBadgeV0272=regionBadgeV0272;root.REGION_BADGES_V0272=REGION_BADGES_V0272;}
+if(typeof module!=='undefined'&&module.exports)module.exports={regionBadgeV0272,REGION_BADGES_V0272,POST_BADGES_V0274};
+if(root){root.regionBadgeV0272=regionBadgeV0272;root.REGION_BADGES_V0272=REGION_BADGES_V0272;root.POST_BADGES_V0274=POST_BADGES_V0274;}
 })(typeof globalThis!=='undefined'?globalThis:this);

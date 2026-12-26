@@ -10,6 +10,9 @@ def open_detail(p,section,title):
     outer=section.locator('details[data-r27-fold=equipment]').first
     if outer.count() and not outer.evaluate('(e)=>e.open'):
         outer.locator(':scope > summary').click()
+    armor=section.locator('details[data-v273-fold]').first
+    if armor.count() and not armor.evaluate('(e)=>e.open'):
+        armor.locator(':scope > summary').click()
     details=section.locator('details.r27-disclosure').filter(has_text=title).first
     if not details.evaluate('(e)=>e.open'):
         details.locator('summary').click()

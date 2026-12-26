@@ -35,6 +35,8 @@ function makeRoleAccess(ledger,seats,people){
  function managed(a,s=get()){
   if(!a||!s.area)return false;
   if(isEmpire(s))return true;
+  // A fixed post is attached to its parent's books, not a separate realm.
+  if(s.level==='要津')return a===s.area&&seats.posts?.[a]?.actor===s.actor;
   const h=ledger.recruitPayer(a)||a,own=areaOf(s);
   if(isCentral(s))return ledger.realm(h)==='帝国';
   if(ledger.realm(h)!==ledger.realm(own))return false;

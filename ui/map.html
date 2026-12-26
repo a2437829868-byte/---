@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 旌旗百工 V0.27.3</title>
+<title>庙堂与江湖 · 武备关津 V0.28</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -65,8 +65,10 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="buildings-ui-v025.css">
 <link rel="stylesheet" href="flag-v027.css">
 <link rel="stylesheet" href="equipment-ui-v027.css">
+<link rel="stylesheet" href="military-ui-v0273.css">
 <link rel="stylesheet" href="compact-ui-v027.css">
 <link rel="stylesheet" href="region-badges-v0272.css">
+<link rel="stylesheet" href="post-preview-v0274.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -153,7 +155,9 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="building-icons-v025.js"></script>
 <script src="buildings-ui-v025.js"></script>
 <script src="equipment-ui-v027.js"></script>
+<script src="military-ui-v0273.js"></script>
 <script src="compact-ui-v027.js"></script>
+<script src="post-preview-v0274.js"></script>
 <script>
 PEOPLE_V04.apply(window.LITE_DATA);
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
@@ -592,7 +596,7 @@ for(let i=144;i<=147;i++){
  $('closures').append(btn);
 }
 function toggleGate(i){
- if(A.posts[sites[i]?.[0]]?.actor!==ledger.playerActor){roleNotice="无权越级封关；仅驻地官员可操作。";roleHome();return;}
+ if(A.posts[sites[i]?.[0]]?.actor!==ledger.playerActor||roleCurrent().area!==sites[i]?.[0]){roleNotice="无权越级封关；仅本职驻地官员可操作。";roleHome();return;}
  ledger.lockPlayerActor();if(blocked.has(i))blocked.delete(i);else blocked.add(i);
  for(const b of $('closures').children){
   const shut=blocked.has(+b.dataset.gate);
@@ -613,8 +617,9 @@ function syncPosts(){
 function showPost(i,locate=false){
  focusedPost=i;
  const [name,x,y,note]=sites[i],sentry=A.posts[name];
- if(!roleAccess.canRead(name,"military")){roleFrame("舆图 · "+name,'<div class="r10-lead"><h2>'+esc(name)+'</h2><p>'+esc(note)+'</p><p>无权查看驻防内部情报。</p></div><button data-role-home>返回人物</button>',"restricted");return;}
- $("info").classList.remove("r10-info");
+ if(typeof V021DetailTooltip!=='undefined')V021DetailTooltip.hide();if(typeof r27ClearRegionTips==='function')r27ClearRegionTips();
+ if(!roleAccess.canRead(name,"military")){roleFrame("舆图 · "+name,postDetailHeadingV0274(name,note)+'<div class="r10-lead"><p>无权查看驻防内部情报。</p></div><button data-role-home>返回人物</button>',"restricted");return;}
+ $("info").classList.remove("r10-info","r103-area-mode");
  if(locate){
   k=Math.max(k,3.3);
   const scale=Math.min(svg.clientWidth/1390,svg.clientHeight/966)*k;
@@ -623,14 +628,15 @@ function showPost(i,locate=false){
  const banks=sites[i][4]==='渡'?ferryBanks(i).filter(n=>points[n]).map(n=>sites[n][0]):[];
  openPanel('info');
  $('detailTitle').textContent=postType(i)+' · '+name;
- $('detail').innerHTML='<h3>'+(blocked.has(i)?'已封锁':'准许通行')+'</h3><p>'+esc(note)+'</p>'+(banks.length?'<div class="alert">封渡将使'+banks.join('、')+'的钱税收入各减少 15%，多渡累计至 30%。</div>':'')+military(sentry)+
+ const guardReadable=roleAccess.canSeeSeat(sentry)&&roleAccess.canSeePerson(sentry.actor);
+ $('detail').innerHTML=postDetailHeadingV0274(name,note)+(banks.length?'<div class="alert">封渡将使'+banks.join('、')+'的钱税收入各减少 15%，多渡累计至 30%。</div>':'')+(guardReadable?military(sentry):'<div class="garrison"><strong>'+fmt(sentry.troops)+' 兵　'+fmt(sentry.horses)+' 匹战马</strong></div>')+
  '<div class="kv">相邻道路　'+links[i].map(([n])=>sites[n][0]).join('、')+'</div>'+
  '<button id="controlPost" class="on">'+(blocked.has(i)?'恢复通行':'封锁此处')+'</button>　<button id="locatePost">定位</button>'+
  (ledger.realm(ledger.recruitPayer(name))==='帝国'?'<button id="raisePost">兵部募军</button>':'')+
- '<p id="statusRoute"></p>'+personCard(BY[sentry.actor]);
+ '<p id="statusRoute"></p>'+(guardReadable?personCard(BY[sentry.actor]):'');
  if($('raisePost'))$('raisePost').hidden=roleCurrent().office!=='兵部尚书';
  if($('raisePost'))$('raisePost').onclick=()=>{v07View.mode='recruit';v07View.base=name;govNotice='';showEmpire('military')};
- $('controlPost').hidden=sentry.actor!==ledger.playerActor;
+ $('controlPost').hidden=sentry.actor!==ledger.playerActor||roleCurrent().area!==name;
  $('controlPost').onclick=()=>toggleGate(i);
  $('locatePost').onclick=()=>showPost(i,true);
  $('statusRoute').textContent='当前路线　'+$('itinerary').textContent;

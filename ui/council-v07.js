@@ -58,32 +58,27 @@ function v07Raise(a){
   '<div data-v07-quote aria-live="polite"></div><div class="v07-row"><small>即刻成军并扣款</small><button class="primary" data-v07-raise disabled>核准招募</button></div></section>';
 }
 function v07FieldDesk(a){
+ const s=roleCurrent(),canCommand=s.office==='兵部尚书'&&roleAccess.canRead('帝国','military',s);
  if(a!=='帝国'){
-  if(ledger.realm(a)!=='帝国')return '';
-  return '<div class="v07-row"><b>本地守军 · 固定驻防</b><button data-v07-open-raise="'+esc(a)+'">兵部招募独立军 ›</button></div>';
+  if(ledger.realm(a)!=='帝国'||!canCommand)return '';
+  return '<div class="v273-local-actions"><button data-v07-open-raise="'+esc(a)+'">兵部招募独立军 ›</button></div>';
  }
- const armies=ledger.mobileArmies();
- const u=armies.find(x=>x.area===v07View.army)||armies[0];
+ if(!roleAccess.canRead('帝国','military',s))return '';
+ const armies=ledger.mobileArmies().filter(x=>ARMY_FLAGS_V027.unitVisible(x));
+ const u=armies.find(x=>x.area===v07View.army)||armies[0];if(!u)return '';
  v07View.army=u.area;
+ if(!canCommand&&v07View.mode!=='roster')v07View.mode='roster';
  const roster=v07View.mode==='roster';
- const header='<div class="v07-row v07-switch"><button data-v07-mode="roster" aria-pressed="'+roster+'">机动军 · '+armies.length+' 支</button><button data-v07-mode="recruit" aria-pressed="'+!roster+'">招募新军</button><span>兵部尚书 '+v07Minister('兵部尚书')+'</span></div>';
+ const header=v273ImperialOverview(armies)+'<div class="v07-row v07-switch v273-desk-header"><button data-v07-mode="roster" aria-pressed="'+roster+'">机动军名册 · '+armies.length+' 支</button>'+(canCommand?'<button data-v07-mode="recruit" aria-pressed="'+!roster+'">招募新军</button>':'')+'<span>兵部尚书 '+v07Minister('兵部尚书')+'</span></div>';
  if(!roster)return header+v07Raise(a);
- const origin=ledger.plans[u.location]?.keys[0]||u.location;
- const from=ledger.prov(ledger.recruitPayer(origin));
- const places=Object.keys(CM).filter(k=>k!==origin&&ledger.realm(k)==='帝国');
- const order=u.order;
- const dest=places.includes(v07View.destination)?v07View.destination:
-  places.find(k=>ledger.prov(k)===from&&ledger.marchPlan(u.area,k).ok)||places[0];
- const command=order?'<div class="v07-row"><b>'+esc(order.status)+' · '+esc(nameOf(order.destination))+'</b><button data-v07-case="'+order.id+'">调令 #'+order.id+' ›</button></div>':
-  '<div class="v07-fields"><label>移驻目的地<select data-v03-destination>'+opts(places.map(k=>[k,ledger.prov(k)+' · '+nameOf(k)]),dest)+'</select></label>'+
-  '<button class="primary" data-v03-move disabled>呈请移驻</button></div><p data-v07-route aria-live="polite"></p>';
- return header+'<section class="v07-card v07-field">'+
-  '<div class="v07-row"><select aria-label="机动军编制" data-v07-army>'+opts(armies.map(x=>[x.area,x.name+' · '+nameOf(x.location)+(x.order?' · '+x.order.status:'')]),u.area)+'</select>'+
-  '<b>'+fmt(u.troops)+' 人　'+fmt(u.horses)+' 马</b></div>'+ARMY_FLAGS_V027.panel(u)+command+
-  '<small>冬末执行，国库按实际路线付费。羽林卫或五千人及以上须御批，其余跨州由尚书令核准，州内由兵部直办。</small></section>';
+ const origin=ledger.plans[u.location]?.keys[0]||u.location,from=ledger.prov(ledger.recruitPayer(origin));
+ const places=Object.keys(CM).filter(k=>k!==origin&&ledger.realm(k)==='帝国'),order=u.order;
+ const dest=places.includes(v07View.destination)?v07View.destination:places.find(k=>ledger.prov(k)===from&&ledger.marchPlan(u.area,k).ok)||places[0];
+ const command=order?'<div class="v07-row"><b>'+esc(order.status)+' · '+esc(nameOf(order.destination))+'</b><button data-v07-case="'+order.id+'">调令 #'+order.id+' ›</button></div>':canCommand?'<div class="v07-fields"><label>移驻目的地<select data-v03-destination>'+opts(places.map(k=>[k,ledger.prov(k)+' · '+nameOf(k)]),dest)+'</select></label><button class="primary" data-v03-move disabled>呈请移驻</button></div><p data-v07-route aria-live="polite"></p><small>冬末执行，国库按实际路线付费；御批及尚书审批依现行调令制度。</small>':'<p class="r27-note">暂无调令 · 移驻须按本职权限呈办。</p>';
+ return header+'<section class="v07-field v273-roster"><div class="v273-roster-top"'+(armies.length===1?' hidden':'')+'><span>机动军编制</span><select aria-label="机动军编制" data-v07-army>'+opts(armies.map(x=>[x.area,x.name+' · '+nameOf(x.location)]),u.area)+'</select></div>'+armies.map(x=>v273Row(x,'帝国',{selected:x.area===u.area,roster:true})).join('')+v273Fold('order|'+u.area,'调令与移驻',command,order?esc(order.status+' · '+nameOf(order.destination)):'驻扎 · '+u.name)+'</section>';
 }
 function bindV07(root,a,act){
- ARMY_FLAGS_V027.bind(root);
+ ARMY_FLAGS_V027.bind(root);if(typeof v273Bind==='function')v273Bind(root);
  const one=q=>root.querySelector(q);
  const on=(key,fn)=>root.querySelectorAll('[data-v07-'+key+']').forEach(b=>b.onclick=()=>fn(b));
  const issue=(kind,area,data)=>ledger.request(kind,area,data,ledger.proposalActor(kind,area,data));
@@ -95,7 +90,7 @@ function bindV07(root,a,act){
  on('remit',()=>{v06FinanceViews.set('帝国','remittance');govNotice='';showEmpire('fiscal');});
  on('open-raise',b=>{v07View.mode='recruit';v07View.base=b.dataset.v07OpenRaise;reopen();});
  on('mode',b=>{v07View.mode=b.dataset.v07Mode;reopen();});
- if(army)army.onchange=()=>{v07View.army=army.value;v07View.destination='';reopen();};
+ if(army){army.onchange=()=>{v07View.army=army.value;v07View.destination='';reopen();};for(const b of root.querySelectorAll('[data-v273-select]'))b.onclick=()=>{if(army.value===b.dataset.v273Select){const detail=root.querySelector('.v273-selected-detail');const pay=detail?.querySelector('details[data-v273-fold]');if(pay)pay.open=true;detail?.scrollIntoView({block:'nearest'});return;}army.value=b.dataset.v273Select;army.onchange();};}
  if(army&&dest){
   const btn=one('[data-v03-move]'),route=one('[data-v07-route]');
   dest.onchange=()=>{
