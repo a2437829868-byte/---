@@ -1,0 +1,34 @@
+
+.r14-registry{display:grid;gap:12px}
+.r14-registry-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:19px 21px;background:linear-gradient(120deg,#214640,#315b50);border:1px solid #ac955c;color:#f7e6ba;border-radius:5px}
+.r14-registry-hero h2{font:700 36px KaiTi,STKaiti,serif;margin:5px 0 7px;color:#ffedbc;letter-spacing:4px}
+.r14-registry-hero small,.r14-registry-hero p{font-size:12px;line-height:1.6;color:#f0d9a9;margin:0}
+.r14-registry-stamp{border:2px double #e5c88c;background:#a3513c;color:#fff1c8;font:700 26px/1.05 KaiTi,serif;padding:9px;flex:none}
+.r14-registry-scope{background:#e3dec4;color:#615a43;padding:9px 12px;font-size:12px;border-left:3px solid #a89058}
+.r14-registry-tabs,.r14-registry-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.r14-registry-tabs button{flex:1;min-width:95px;padding:9px;border:1px solid #bca577;color:#284b43;background:#f1ead6}
+.r14-registry-tabs button.on{background:#2a5048;color:#f8e8bf;border-color:#2a5048}
+.r14-registry-filters input{flex:1 1 180px;min-width:130px}
+.r14-registry-filters select{flex:0 1 auto;min-width:110px}
+.r14-registry-filters #r14RegistryCount{color:#7e7051;font-size:12px;margin-left:auto}
+.r14-grade{margin:10px 0 19px;border-top:1px solid #ad9568}
+.r14-grade h3{margin:0 0 7px;padding:8px 0 2px;display:flex;justify-content:space-between;align-items:center;color:#244b42;font:700 21px KaiTi,serif}
+.r14-grade h3 small{font:12px "Microsoft YaHei",sans-serif;color:#8b7755}
+.r14-office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.r14-office-row{padding:12px 13px;background:#f9f4e5;border:1px solid #c8b283;border-radius:4px;min-width:0}
+.r14-office-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.r14-office-head h4{margin:0;color:#20443c;font:700 21px KaiTi,serif;overflow-wrap:anywhere}
+.r14-office-head p,.r14-rights,.r14-note{font-size:12px;line-height:1.6;margin:4px 0;color:#7c6c51}
+.r14-rights{color:#4d5448}.r14-note{border-top:1px dashed #d4c39d;padding-top:6px}
+.r14-office-status{white-space:nowrap;border-radius:2px;border:1px solid #cbb98e;padding:3px 5px;font-size:10px;color:#776e57;flex:none}
+.r14-office-status.held{background:#dfe7d1;color:#3a5e47}.r14-office-status.vacant{background:#f4e1ba;color:#95532e}.r14-office-status.reserved{background:#e5dfd0;color:#766c51}
+.r14-holders{margin-top:7px;border-top:1px solid #e0d3b2}.r14-holders summary{cursor:pointer;color:#305349;font-size:12px;padding:6px 0}
+.r14-holder-grid{display:grid;grid-template-columns:1fr;gap:4px}
+.r10-shell .r14-holder{display:grid;grid-template-columns:32px minmax(0,1fr) 8px;align-items:center;text-align:left;gap:7px;background:#f0e8d0;border:1px solid #d6c7a0;padding:4px 7px;color:#24433c;width:100%;min-width:0}
+.r14-holder b,.r14-holder small{display:block;overflow-wrap:anywhere}.r14-holder b{font:700 15px KaiTi,serif}.r14-holder small{font-size:10px;color:#827150}.r14-holder em{font-size:17px;font-style:normal}.r14-holder-seal{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ae9668;background:#35594f;color:#fff0c8;font:18px KaiTi,serif;overflow:hidden}
+.r14-vacancy-list{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#9b5c2d}.r14-vacancy-list label{border:1px solid #d8b979;padding:4px}
+.r14-empty{padding:24px 12px;text-align:center;color:#827150;border:1px dashed #cbb98d}
+@media(max-width:580px){.r14-registry-hero{padding:13px 11px;gap:9px}.r14-registry-hero h2{font-size:29px}.r14-office-grid{grid-template-columns:1fr}.r14-registry-filters input{flex-basis:100%}.r14-registry-filters select{flex:1;min-width:90px}.r14-registry-tabs button{min-width:45%;padding:6px}}
+
+
+@media(min-width:1200px) and (max-width:1550px){#masthead #stats{justify-content:flex-start;gap:7px}#masthead .stat{font-size:9px}#masthead .stat b{font-size:14px;margin-right:2px}#masthead nav button{padding:6px 6px;font-size:13px}}

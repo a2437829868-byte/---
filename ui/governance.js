@@ -116,6 +116,7 @@ function accountTable(r){
 function badge(text,kind=''){return '<span class="status '+kind+'">'+esc(text)+'</span>'}
 function summary(a){
  const sc=ledger.scope(a),b=ledger.books[a];
+ if(sc==='帝国'&&typeof roleEmpireDashboard==='function')return roleEmpireDashboard(a)+'<div class="tool-row"><button data-central>三省六部官制</button><button data-role-registry>官职表</button><button data-export>导出存档</button><label class="file-button">导入存档<input id="importSave" type="file" accept=".json"></label></div>';
  if(sc==='帝国'){
   const s=ledger.lastSettlement,all=W.provinces.map(p=>ledger.total(p.name)),f=ledger.fiscal(a).consolidated.forecast;
   return overviewKpis(a,null)+heading('天下总帐','全图库存含独立政权；朝廷合并账仅含直属辖区')+'<div class="state-pills"><div><span>朝廷领州</span><b>'+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+'</b></div><div><span>朝廷领郡</span><b>'+Object.keys(CM).filter(k=>ledger.realm(k)==='帝国').length+'</b></div><div><span>实任 / 候任</span><b>'+ (D.people.length-A.unassigned.length)+' / '+A.unassigned.length+'</b></div><div><span>在建工程</span><b>'+ledger.orders.filter(o=>o.status==='施工中').length+'</b></div></div>'+
@@ -217,7 +218,7 @@ function renderGov(a,tab='summary'){
  openPanel('info');
  $('detailTitle').textContent=sc==='帝国'?'帝国 · 国政':nameOf(a)+(sc==='州'?' · 州府':' · 郡府');
  const subtitle=sc==='帝国'?'三省六部 · 实领 '+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+' 州':(sc==='州'?A.provinces[a].region+' · '+ledger.subordinates(a).length+' 郡':CM[a].geography)+(ledger.realm(a)!=='帝国'?' · 自治政权 '+nameOf(ledger.realm(a)):'');
- const data=(tab==='summary'&&sc==='帝国'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
+ const data=(tab==='summary'&&sc==='帝国'&&typeof roleEmpireDashboard!=='function'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
  $('detail').innerHTML='<div class="gov gov-'+sc+'">'+r103AreaHeading(a,roleCurrent(),{legacy:true})+'<div class="r103-toolbar r103-legacy-tools"><button data-nav="directory">辖域</button><button data-role-home>‹ 人物</button><button data-role-inbox>案牍</button>'+(a!=='帝国'?'<button data-nav="empire">帝国</button>':'')+(CM[a]?localJump(ledger.prov(a),'summary','‹ '+esc(ledger.prov(a))):'')+'</div>'+tabs(a,tab)+'<div class="gov-content">'+(govNotice?'<div role="status" class="note notice">'+esc(govNotice)+'</div>':'')+(ledger.realm(a)!=='帝国'?'<div class="note warning">自治政权 '+esc(nameOf(ledger.realm(a)))+' · 此处操作以当地官职身份办理；不受朝廷节制。</div>':'')+data+'</div><div class="finish"><div><b>'+yearText()+'</b><small>'+savedNote+' · 冬季结束核算年度收支</small></div><button id="settle" class="primary">推进一季度 ›</button></div></div>';
  const sub=$('detail').querySelector('.local-sub');if(sub)$('detail').querySelector('.gov-content').prepend(sub);bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);roleBind($('detail'));if(tab==='orders'&&(sc==='帝国'||sc==='州'&&ledger.parent(a)==='帝国')){$('detail').querySelector('.gov-content').insertAdjacentHTML('afterbegin',roleImperialAppointment(sc==='帝国'?null:a));roleBind($('detail'));}roleFilterActions($('detail'),a);r103BindPanelLinks($('detail'),a);$('info').scrollTop=0;
 }

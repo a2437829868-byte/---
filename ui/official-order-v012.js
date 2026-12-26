@@ -27,15 +27,13 @@ function distribute(amounts,principal,funded){
  const retained=funded-staff;if(principal in due)lines[principal]=retained;
  return {total,funded,staff,staffDue,retained,lines,due};
 }
-// A local institution has exactly ONE annual appropriation. Subordinate
-// salaries are carved out of this sum, never another treasury expense.
-function localDistribute(total,level,funded=total){
- total=Math.max(0,Math.round(total||0));
- const state=level==='州',chief=state?'州牧署':'太守署';
- const ratios=state?{'别驾署':20,'都督署':20,'刺史署':20}:{'郡丞署':35,'都尉署':25};
- const due=Object.fromEntries(Object.entries(ratios).map(([k,v])=>[k,Math.floor(total*v/100)]));
- due[chief]=total-Object.values(due).reduce((a,b)=>a+b,0);
- return {...distribute(due,chief,funded),chief,ratios:{...ratios,[chief]:40}};
+// Every substantive office is an institution of its own. Anonymous clerks
+// and advisers are an operating expense, never a named officer's salary.
+function institutionDistribute(total,funded=total){
+ total=Math.max(0,Math.round(total||0));funded=Math.max(0,Math.min(total,Math.floor(funded||0)));
+ const staffDue=Math.floor(total*60/100),personalDue=total-staffDue;
+ const staff=Math.min(staffDue,funded),retained=funded-staff;
+ return {total,funded,staffDue,personalDue,staff,retained,staffArrears:staffDue-staff,personalArrears:personalDue-retained,staffRatio:60,personalRatio:40};
 }
 function plan(cycle,candidates){
  if(!Number.isInteger(cycle)||cycle<6||cycle%6)return [];
@@ -55,6 +53,6 @@ function plan(cycle,candidates){
  }
  return rows;
 }
-const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,localDistribute,plan};
+const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,institutionDistribute,plan,rankCatalog:()=>gradeOrder.flatMap((grade,i)=>[{grade,track:'文',name:civil[i]},{grade,track:'武',name:military[i]}])};
 root.OFFICIAL_ORDER_V012=OFFICIAL_ORDER_V012;if(typeof module!=='undefined')module.exports={OFFICIAL_ORDER_V012};
 })(typeof globalThis==='undefined'?this:globalThis);

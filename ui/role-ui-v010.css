@@ -167,3 +167,16 @@ dialog.r10-petition-dialog::backdrop{background:#102825aa;backdrop-filter:blur(2
 .r10-shell .r112-county-actions .r102-link{font-size:11px;padding:6px 3px}
 .r112-state-offices{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.r112-county-list{grid-template-columns:1fr}.r112-state-offices{grid-template-columns:1fr}.r112-province-dashboard .r102-sheet-head small{display:block}.r112-province-dashboard .r102-metrics{gap:6px}.r112-province-dashboard .r102-metric>strong{font-size:18px}}
+
+/* 全国总览：各地与中央区分，继承州郡卡片体系与固定导航。 */
+.r114-empire-dashboard .r112-territory-note{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;background:#e5ead5;border:1px solid #bbc4a4;border-radius:4px;color:#426150;padding:9px 12px;font-size:11px}
+.r114-empire-dashboard .r112-territory-note b{font-size:13px}
+.r114-empire-dashboard .r102-quickstrip{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.r114-empire-dashboard .r112-empire-actions{display:flex;gap:5px;flex-wrap:wrap}
+.r114-empire-dashboard .r112-empire-actions button{font-size:11px;padding:6px 8px}
+.gov .r114-empire-dashboard .r102-link{font:12px "Microsoft YaHei";white-space:nowrap;padding:6px 10px;background:#e9dfc8;border:1px solid #c5ae83;color:#2f5046;border-radius:5px}
+.gov .r114-empire-dashboard .r102-link:hover{background:#315951;color:#fff2cd}
+.gov .r114-empire-dashboard .r102-office-list button{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;text-align:left;padding:9px;background:#f6efdd;border:1px solid #b7a47d;border-radius:5px}
+.gov .r114-empire-dashboard .r102-office-list button:hover{background:#e4d6b7}
+.gov .r114-empire-dashboard .r102-sheet-head h3{font:700 21px/1.25 KaiTi,STKaiti,serif;color:#214340}
+@media(max-width:560px){.r114-empire-dashboard .r102-quickstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.r114-empire-dashboard .r112-empire-actions button{font-size:11px;padding:6px 7px}.gov .r114-empire-dashboard .r102-link{padding:6px 7px}}

@@ -12,13 +12,11 @@ const p=O.distribute({太守署:6000,郡丞署:5000,都尉署:3000},'太守署',
 assert.equal(p.total,14000);assert.equal(p.funded,10000);assert.equal(p.staff,8000);assert.equal(p.retained,2000);assert.equal(Object.values(p.lines).reduce((a,b)=>a+b,0),10000);
 const q=O.distribute({太守署:6000,郡丞署:5000,都尉署:3000},'太守署',4000);
 assert.equal(q.staff,4000);assert.equal(q.retained,0);assert.equal(q.lines.郡丞署,2500);assert.equal(q.lines.都尉署,1500);
-const local=O.localDistribute(32453,'州');
-assert.equal(local.total,32453);assert.equal(local.staffDue,19470);assert.equal(local.due.州牧署,12983);
-assert.deepEqual(local.lines,{别驾署:6490,都督署:6490,刺史署:6490,州牧署:12983});
-const scarce=O.localDistribute(32453,'州',9000);
-assert.equal(scarce.funded,9000);assert.equal(scarce.retained,0);assert.deepEqual(scarce.lines,{别驾署:3000,都督署:3000,刺史署:3000,州牧署:0});
-const county=O.localDistribute(6001,'郡');
-assert.deepEqual(county.due,{郡丞署:2100,都尉署:1500,太守署:2401});
+const own=O.institutionDistribute(32453);
+assert.equal(own.total,32453);assert.equal(own.staff,19471);assert.equal(own.personalDue,12982);assert.equal(own.retained,12982);
+const scarce=O.institutionDistribute(32453,9000);
+assert.equal(scarce.funded,9000);assert.equal(scarce.staff,9000);assert.equal(scarce.retained,0);assert.equal(scarce.staffArrears,10471);assert.equal(scarce.personalArrears,12982);
+const part=O.institutionDistribute(32453,25000);assert.equal(part.staff,19471);assert.equal(part.retained,5529);assert.equal(part.staffArrears,0);assert.equal(part.personalArrears,7453);
 const rows=O.plan(6,[
  {actor:'good',area:'郡A',office:'太守',score:86,power:190},
  {actor:'poor',area:'州A',office:'州牧',score:30,power:45},

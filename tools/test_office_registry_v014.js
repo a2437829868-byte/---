@@ -1,0 +1,23 @@
+
+'use strict';
+const assert=require('node:assert/strict');
+const {registryV014}=require('../ui/office-registry-v014.js');
+const C=[{name:'皇帝',grade:'不入品',level:'中央',org:'朝廷',rights:[]},{name:'州牧',grade:'从三品',level:'州',org:'州府',rights:['统筹州郡']},{name:'太守',grade:'正五品',level:'郡',org:'郡府',rights:[]}];
+const S=[{actor:'e',office:'皇帝',level:'中央',area:'全国'},{actor:'g',office:'州牧',level:'州',area:'豫州'},{actor:'g',office:'太守',level:'郡',area:'豫州/1'},{actor:'secret',office:'太守',level:'郡',area:'凉州/1'},{actor:null,office:'太守',level:'郡',area:'豫州/2'}];
+const P=[{id:'e',name:'刘秀',nobleLevel:0},{id:'g',name:'荀彧',nobleLevel:2},{id:'secret',name:'秘密人物',nobleLevel:2}];
+const style=id=>id==='g'?{grade:'从三品',rank:'银青光禄大夫',track:'文',appointments:[{office:'州牧',area:'豫州',title:'豫州牧'},{office:'太守',area:'豫州/1',title:'陈留太守'}]}:id==='secret'?{grade:'正五品',rank:'朝议大夫',track:'文',appointments:[]}:null;
+const args={catalog:C,slots:S,people:P,style,nobles:[{level:1,name:'关内侯',salary:500},{level:2,name:'亭侯',salary:1000}],ranks:[{grade:'从三品',track:'文',name:'银青光禄大夫'}],canReadSeat:s=>s.actor==='g',canReadVacancy:s=>s.area==='豫州/2',canReadPerson:p=>p.id==='g',full:false};
+const r=registryV014(args);
+assert.equal(r.office.find(x=>x.name==='太守').occupied.length,1);
+assert.equal(r.office.find(x=>x.name==='太守').vacant.length,1);
+assert(!JSON.stringify(r).includes('秘密人物'));assert(!JSON.stringify(r).includes('secret'));assert(!JSON.stringify(r).includes('凉州/1'));
+assert(r.commission.some(x=>x.name==='都督中外诸军事'&&x.reserved&&x.occupied.length===0));
+assert(r.commission.find(x=>x.name==='兼领').occupied.some(x=>x.actor==='g'&&x.office==='太守'));
+assert.equal(r.noble.find(x=>x.name==='亭侯').occupied.length,1);
+assert.equal(r.rank.find(x=>x.name==='银青光禄大夫').occupied.length,1);
+const royal=registryV014({...args,full:true,canReadSeat:()=>true,canReadVacancy:()=>true,canReadPerson:()=>true});
+assert.equal(royal.office.find(x=>x.name==='太守').occupied.length,2);
+assert.equal(royal.noble.find(x=>x.name==='亭侯').occupied.length,2);
+assert(royal.office.find(x=>x.name==='太尉').reserved);
+assert(royal.office.find(x=>x.name==='太守').vacant[0].area==='豫州/2');
+console.log('V0.14 office registry: actual holders, vacant seats, reserved titles, rank, commissions, nobility, privacy passed.');

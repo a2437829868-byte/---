@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 州府与人物立绘 V0.13</title>
+<title>庙堂与江湖 · 帝国总览与官秩表 V0.14</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -55,9 +55,10 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="local-desk.css">
 <link rel="stylesheet" href="role-ui-v010.css">
 <link rel="stylesheet" href="portraits-v013.css">
+<link rel="stylesheet" href="office-registry-v014.css">
 <link rel="stylesheet" href="career-ui-v011.css">
 <link rel="stylesheet" href="case-reader-v010.css">
-<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
+<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -115,6 +116,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="case-reader-v010.js"></script>
 <script src="career-ui-v011.js"></script>
 <script src="portraits-v013.js"></script>
+<script src="office-registry-v014.js"></script>
 <script src="role-ui-v010.js"></script>
 <script src="save-store-v031.js"></script>
 <script src="remit-v06.js"></script>
@@ -732,7 +734,7 @@ $('regions').onclick=e=>{
  if(row){const tab=e.target.closest('[data-v05-dir-tab]')?.dataset.v05DirTab;if(tab==='papers')v05ResetDesk(row.dataset.name,'local');showProvince(row.dataset.name,tab||'summary');}
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
-$('playerButton').onclick=()=>{roleNotice='';roleShowPicker();};$('imperialGov').onclick=()=>{roleNotice='';roleHome();};$('settingsButton').onclick=()=>{$('info').classList.remove('r10-info','r103-area-mode');showSettings();};$('emperorInbox').onclick=()=>{roleNotice='';roleInbox();};
+$('playerButton').onclick=()=>{roleNotice='';roleShowPicker();};$('officeRegistryButton').onclick=()=>{roleNotice='';r14OfficeRegistry();};$('imperialGov').onclick=()=>{roleNotice='';roleHome();};$('settingsButton').onclick=()=>{$('info').classList.remove('r10-info','r103-area-mode');showSettings();};$('emperorInbox').onclick=()=>{roleNotice='';roleInbox();};
 $('topAdvance').onclick=()=>{try{const r=v05QuarterAction();govNotice=r?.message||'';refreshAfterStateChange();if(!$('directory').hidden)directory();else if(!$('info').hidden&&document.querySelector('.gov-tabs'))renderGov(govArea,govTab);else if(!$('info').hidden&&$('detailTitle').textContent==='设置 · 存档与重开')showSettings();else if(!$('info').hidden&&$('info').classList.contains('r10-info'))roleRerender();}catch(e){govNotice=e.message;showEmpire();}};
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))openPanel(null)});
