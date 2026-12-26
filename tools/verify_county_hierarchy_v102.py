@@ -39,7 +39,7 @@ with sync_playwright() as pw:
  return t.includes(fmt(b.money))&&t.includes(fmt(b.grain))&&t.includes(signed(f.money.balance))&&t.includes(signed(f.grain.balance));
  }""")
  p.screenshot(path=str(qa/'county-desktop.png'))
- p.evaluate("document.getElementById('detail').scrollTop=document.getElementById('detail').scrollHeight")
+ p.evaluate("document.querySelector('.r10-area-content').scrollTop=document.querySelector('.r10-area-content').scrollHeight")
  p.screenshot(path=str(qa/'county-bottom.png'))
  p.click('#playerButton');p.locator(f'[data-role-choose="{magistrate}"]').click()
  p.locator('[data-role-scroll="r10-relation-tree"]').click()

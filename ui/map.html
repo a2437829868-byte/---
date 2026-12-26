@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 郡治总览与直属上下级 V0.10.2</title>
+<title>庙堂与江湖 · 统一官署界面 V0.10.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -726,7 +726,7 @@ $('regions').onclick=e=>{
  if(row){const tab=e.target.closest('[data-v05-dir-tab]')?.dataset.v05DirTab;if(tab==='papers')v05ResetDesk(row.dataset.name,'local');showProvince(row.dataset.name,tab||'summary');}
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
-$('playerButton').onclick=()=>{roleNotice='';roleShowPicker();};$('imperialGov').onclick=()=>{roleNotice='';roleHome();};$('settingsButton').onclick=()=>{$('info').classList.remove('r10-info');showSettings();};$('emperorInbox').onclick=()=>{roleNotice='';roleInbox();};
+$('playerButton').onclick=()=>{roleNotice='';roleShowPicker();};$('imperialGov').onclick=()=>{roleNotice='';roleHome();};$('settingsButton').onclick=()=>{$('info').classList.remove('r10-info','r103-area-mode');showSettings();};$('emperorInbox').onclick=()=>{roleNotice='';roleInbox();};
 $('topAdvance').onclick=()=>{try{const r=v05QuarterAction();govNotice=r?.message||'';refreshAfterStateChange();if(!$('directory').hidden)directory();else if(!$('info').hidden&&document.querySelector('.gov-tabs'))renderGov(govArea,govTab);else if(!$('info').hidden&&$('detailTitle').textContent==='设置 · 存档与重开')showSettings();else if(!$('info').hidden&&$('info').classList.contains('r10-info'))roleRerender();}catch(e){govNotice=e.message;showEmpire();}};
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))openPanel(null)});

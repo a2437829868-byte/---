@@ -55,9 +55,13 @@ function rolePersonBody(p,s=roleAccess.get(p.id),self=p.id===ledger.playerActor)
 
 }
 function roleFrame(title,markup,screen){
- const changed=roleScreen!==screen;roleScreen=screen;openPanel('info');$('info').classList.add('r10-info');$('detailTitle').textContent=title;
- $('detail').innerHTML='<div class="r10-shell">'+(roleNotice?'<div role="status" class="r10-notice">'+esc(roleNotice)+'</div>':'')+markup+'</div>';
+ const changed=roleScreen!==screen;roleScreen=screen;openPanel('info');$('info').classList.add('r10-info');$('info').classList.toggle('r103-area-mode',screen==='area');$('detailTitle').textContent=title;
+ const notice=roleNotice?'<div role="status" class="r10-notice">'+esc(roleNotice)+'</div>':'';
+ const area=screen==='area';
+ if(area&&notice)markup=markup.replace('<div class="r10-area-content">','<div class="r10-area-content">'+notice);
+ $('detail').innerHTML='<div class="r10-shell'+(area?' r103-area-shell':'')+'">'+(area?'':notice)+markup+'</div>';
  roleBind($('detail'));if(changed||screen==='area'||screen==='person')$('detail').scrollTop=0;
+ if(area){const scroller=$('detail').querySelector('.r10-area-content');if(scroller)scroller.scrollTop=0;}
 }
 function roleShowPicker(){
  const s=roleCurrent();
@@ -150,7 +154,7 @@ function roleArea(a,tab='summary'){
  if(A.posts[a]){const i=sites.findIndex(x=>x[0]===a);if(i>=0)showPost(i,true);return;}
  if(roleEmperor()){if(tab==='remit')v06FinanceViews.set(a,'remittance');renderGov(a,tab==='remit'?'fiscal':tab);return;}
  roleSelectedArea=a;roleSelectedTab=tab;
- const tabs=['summary',...(d.includes('fiscal')?['fiscal']:[]),...(d.includes('land')&&CM[a]?['land']:[]),...(d.includes('military')?['military']:[]),...(d.includes('build')||d.includes('milBuild')?['build']:[]),...(d.includes('buffs')?['buffs']:[]),'orders'];
+ const tabs=['summary',...(d.includes('fiscal')?['fiscal']:[]),...(d.includes('land')?['land']:[]),...(d.includes('military')?['military']:[]),...(d.includes('build')||d.includes('milBuild')?['build']:[]),...(d.includes('buffs')?['buffs']:[]),'orders'];
  if(tab==='remit'&&d.includes('fiscal'))tabs.push('remit');
  if(!tabs.includes(tab))tab='summary';roleSelectedTab=tab;
  let data;
@@ -163,18 +167,18 @@ function roleArea(a,tab='summary'){
  else if(tab==='military')data=militaryPanel(a);
  else if(tab==='buffs')data=buffPanel(a);
  else data=roleAreaSummary(a);
- roleFrame(roleAreaName(a)+' · '+roleTitle(s),'<div class="r10-topnav"><button data-role-home>‹ 人物</button><button data-role-directory>辖域</button><button data-role-inbox>案牍</button></div>'+(tab==='summary'&&CM[a]&&['fiscal','land','military','people','audit'].every(k=>d.includes(k))?'':'<div class="r10-lead compact"><small>本人职权范围</small><h2>'+esc(roleAreaName(a))+'</h2><p>'+esc(ROLE_DUTIES[s.office]||'本职政务')+'</p></div>')+'<nav class="r10-area-tabs">'+tabs.map(t=>'<button data-role-area="'+esc(a)+'" data-role-tab="'+t+'" class="'+(t===tab?'on':'')+'">'+esc(t==='remit'?'征解方案':ROLE_LABEL[t]||t)+'</button>').join('')+'</nav><div class="r10-area-content">'+data+'</div>','area');
+ roleFrame(roleAreaName(a)+' · '+roleTitle(s),r103AreaHeading(a,s)+'<div class="r103-toolbar"><button data-role-home>‹ 人物</button><button data-role-directory>辖域</button><button data-role-inbox>案牍</button><small>仅列本职可阅事项</small></div><nav class="r10-area-tabs r103-tabs" aria-label="辖区管理">'+tabs.map(t=>'<button data-role-area="'+esc(a)+'" data-role-tab="'+t+'" class="'+(t===tab?'on':'')+'" aria-current="'+(t===tab?'page':'false')+'">'+esc(t==='remit'?'征解方案':ROLE_LABEL[t]||t)+'</button>').join('')+'</nav><div class="r10-area-content">'+data+'</div>','area');
  const root=$('detail'),act=f=>roleAction(f);
- if(['fiscal','remit','military'].includes(tab)&&ledger.books[a]){
-  bindV03Panel(root,a,act);bindV07(root,a,act);
-  roleFilterActions(root,a);
+ if(ledger.books[a]){
+  bindV03Panel(root,a,act);bindV07(root,a,act);roleFilterActions(root,a);r103BindPanelLinks(root,a);
  }
- if(tab==='buffs')for(const b of root.querySelectorAll('[data-v09-build]'))b.onclick=()=>roleArea(b.dataset.v09Build,'build');
+ const active=root.querySelector('.r103-tabs .on');
+ if(active){const nav=active.parentElement,ar=active.getBoundingClientRect(),nr=nav.getBoundingClientRect();if(ar.right>nr.right)nav.scrollLeft+=ar.right-nr.right+5;else if(ar.left<nr.left)nav.scrollLeft-=nr.left-ar.left+5;}
 }
 function roleRerender(){if(roleScreen==='legacy')renderGov(govArea,govTab);else if(roleScreen==='inbox')roleInbox();else if(roleScreen==='area'&&roleSelectedArea)roleArea(roleSelectedArea,roleSelectedTab);else if(roleScreen==='person'&&rolePersonId)roleShowPerson(rolePersonId);else if(roleScreen==='directory')roleDirectory();else roleHome();}
 function roleAction(fn){
- const active=document.getElementById('r10PetitionDialog');const infoScroll=$('detail')?.scrollTop||0;
- try{const v=fn();if(active?.open)active.close();roleNotice=v?.ok===false?v.message:v?.message||'政令已记录，请查阅审批进度。';govNotice='';refreshAfterStateChange();roleRerender();if(roleScreen==='inbox')$('detail').scrollTop=infoScroll;}
+ const active=document.getElementById('r10PetitionDialog');const infoScroll=$('detail')?.scrollTop||0,areaScroll=$('detail').querySelector('.r10-area-content')?.scrollTop||0,previousArea=roleSelectedArea,previousTab=roleSelectedTab;
+ try{const v=fn();if(active?.open)active.close();roleNotice=v?.ok===false?v.message:v?.message||'政令已记录，请查阅审批进度。';govNotice='';refreshAfterStateChange();roleRerender();if(roleScreen==='inbox')$('detail').scrollTop=infoScroll;else if(roleScreen==='area'&&roleSelectedArea===previousArea&&roleSelectedTab===previousTab){const panel=$('detail').querySelector('.r10-area-content');if(panel)panel.scrollTop=areaScroll;}}
  catch(e){roleNotice=e.message;roleRerender();}
 }
 function roleBind(root){
@@ -233,7 +237,7 @@ function roleFilterActions(root,a){
  for(const b of root.querySelectorAll('[data-cancel],[data-retry]')){const r=ledger.requests.find(x=>x.id===Number(b.dataset.cancel??b.dataset.retry));if(r?.actor!==id){b.hidden=true;b.disabled=true;}}
  for(const b of root.querySelectorAll('[data-v05-grant],[data-v05-reject-grant],[data-v03-grant],[data-v03-reject]')){const g=ledger.grants.find(x=>x.id===Number(b.dataset.v05Grant??b.dataset.v05RejectGrant??b.dataset.v03Grant??b.dataset.v03Reject));if(!roleAccess.canGrant(g)){b.hidden=true;b.disabled=true;}}
  hide('[data-v04-memo-convert],[data-v04-memo-dismiss],#v04-ai-toggle');
- if(!roleEmperor())hide('[data-v07-desk],[data-v07-case],[data-v07-province],[data-v07-remit]');
+ if(!roleEmperor()&&!roleAccess.canRead('帝国','fiscal'))hide('[data-v07-remit]');
 }
 
 /* The petition reader is an independent, modal document. The list is not an approval surface. */
@@ -294,7 +298,7 @@ function roleCountyDashboard(a){
  if(r.hungry||b.arrears.grain>0)warn.push(['粮饷告急','fiscal']);
  if(m?.mutiny)warn.push(['守军哗变','military']);else if(m?.lowPayYears>0)warn.push(['连续低饷','military']);
  if(status!=='安定')warn.push([status,'summary']);
- const welcome='<div class="r102-overview-hero"><div class="r102-overview-seal">郡<br>治</div><div><small>'+esc(ledger.parent(a)?nameOf(ledger.parent(a))+' · 所辖郡':'自治郡')+' · '+esc(v05DateLabel())+'</small><h3>'+esc(c.name)+'<span>郡府总览</span></h3><p>'+esc(c.geography||'郡治地理')+'</p></div><span class="r102-state '+(warn.length?'is-warn':'')+'">'+esc(warn.length&&status==='安定'?'需留意':status)+'</span></div>';
+
  const summary='<div class="r102-overview-status">'+(warn.length?warn.map(([v,t])=>go(t,esc(v))).join(''):'<b>当前运行平稳</b><span>未发现现行欠付、哗变或基本开支缺口</span>')+'</div>';
  const cap=ledger.capacity(a),fill=cap?100*b.grain/cap:0;
  function fiscalCard(key,label,u,stock){
@@ -310,7 +314,7 @@ function roleCountyDashboard(a){
  const officials=[chief,staff.郡丞,staff.都尉].filter(o=>o&&roleAccess.canSeePerson(o.actor));
  out.push('<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>郡署政务</h3><small>现任主官、民政与军事</small></div>'+go('orders','本职政令')+'</div><div class="r102-office-list">'+officials.map(o=>'<button data-person="'+esc(o.actor)+'"><span class="r102-office-seal">'+esc(o.office.slice(-1))+'</span><span><small>'+esc(o.office)+'</small><b>'+esc(BY[o.actor]?.name||o.name)+'</b></span><span class="r102-office-role">'+esc(o.actor===s.actor?'当前扮演':o.office==='郡丞'?'民政':o.office==='都尉'?'军务':'本郡主官')+'</span></button>').join('')+'</div><div class="r102-duty-links">'+go('build','在建工程 '+active.length+' 项')+'<button class="r102-link" data-role-inbox>待办与执行 '+current.length+' 案 ›</button></div></section>');
  const quick='<div class="r102-quickstrip"><div><small>人口</small><b>'+esc(val(x.population,'人'))+'</b></div><div><small>驻军</small><b>'+esc(val(m?.troops,'人'))+'</b></div><div><small>行政效率</small><b>'+esc(perc(f.admin.value))+'</b></div><div><small>民心</small><b>'+esc(perc(b.support))+'</b></div></div>';
- return '<div class="r102-county-dashboard" data-county-dashboard="'+esc(a)+'">'+welcome+quick+summary+out.join('')+'</div>';
+ return '<div class="r102-county-dashboard" data-county-dashboard="'+esc(a)+'">'+quick+summary+out.join('')+'</div>';
 }
 function roleDirectHierarchy(p){
  const rel=ledger.relationships,id=p.id,upper=rel?.superiorOf(id),sup=BY[upper],all=roleAccess.list(),children=all.filter(o=>o.actor!==id&&rel?.superiorOf(o.actor)===id&&roleAccess.canSeePerson(o.actor));
@@ -321,4 +325,42 @@ function roleDirectHierarchy(p){
  const up=sup?card(roleAccess.get(upper),'superior'):'<p class="r102-hierarchy-empty">无直属上级</p>';
  const sub=children.length?'<div class="r102-hierarchy-grid">'+children.map(o=>card(o,'subordinate')).join('')+'</div>':'<p class="r102-hierarchy-empty">暂无直属下属</p>';
  return '<section id="r10-relation-tree" class="r10-block r102-hierarchy"><h3>直属上下级</h3><div class="r102-hierarchy-group"><small>直属上级</small>'+up+'</div><div class="r102-hierarchy-self"><span>'+esc(p.name)+'</span><small>'+(p.id===ledger.playerActor?'当前扮演':'查看人物')+'</small></div><div class="r102-hierarchy-group"><small>直属下属 · '+children.length+' 人</small>'+sub+'</div></section>';
+}
+
+function r103AreaHeading(a,s=roleCurrent(),options={}){
+ const scope=ledger.scope(a)||'要津',name=scope==='帝国'?'中华帝国':nameOf(a);
+ const b=ledger.books[a],region=scope==='帝国'?'长安 · 三省六部':scope==='州'?A.provinces[a]?.region:CM[a]?.geography;
+ const parent=ledger.parent(a),basis=scope==='帝国'?'国政':parent?nameOf(parent)+' · '+scope+'府':'自治'+scope+'府';
+ const role=options.legacy?'朝廷查阅':roleTitle(s);
+ const status=b&&roleAccess.canRead(a,'audit')?(b.status||'安定'):'';
+ const score=scope==='帝国'?'國':scope==='州'?'州':'郡';
+ return '<div class="r103-area-heading" data-fixed-area-title="'+esc(a)+'"><div class="r103-area-seal">'+score+'<small>印</small></div><div class="r103-area-name"><div class="r103-area-kicker">'+esc(basis)+' · '+esc(v05DateLabel())+'</div><h2>'+esc(name)+'</h2><p>'+esc(region||'辖区政务')+'</p></div><div class="r103-area-role"><span>'+esc(role)+'</span>'+(status?'<small class="'+(status==='安定'?'ok':'warn')+'">'+esc(status)+'</small>':'')+'</div></div>';
+}
+function r103BindPanelLinks(root,a){
+ const bind=(q,fn)=>root.querySelectorAll(q).forEach(b=>{if(!b.hidden)b.onclick=e=>{e?.preventDefault?.();e?.stopPropagation?.();fn(b);};});
+ const navigate=(area,tab)=>{
+  if(!area)return;roleNotice='';govNotice='';
+  if(tab==='papers'){roleInbox();return;}
+  if(tab==='fiscal')v06FinanceViews.set(area,'overview');
+  if(roleEmperor())renderGov(area,tab||'summary');else roleArea(area,tab||'summary');
+ };
+ const restricted=(b,area,domain)=>{
+  if(!roleAccess.canRead(area,domain)){b.disabled=true;b.title='不在当前职权范围';return true;}return false;
+ };
+ bind('.r10-area-content [data-tab]',b=>navigate(a,b.dataset.tab));
+ bind('[data-v03-land]',b=>navigate(b.dataset.v03Land,'land'));
+ bind('[data-v06-area]',b=>navigate(b.dataset.v06Area,'fiscal'));
+ bind('[data-v07-province]',b=>navigate(b.dataset.v07Province,'fiscal'));
+ bind('[data-v07-remit]',()=>{v06FinanceViews.set('帝国','remittance');roleEmperor()?renderGov('帝国','fiscal'):roleArea('帝国','fiscal');});
+ bind('[data-v07-desk]',()=>roleInbox());
+ bind('[data-v06-case-jump],[data-v07-case],[data-v05-forward]',b=>roleOpenPetition(b.dataset.v06CaseJump||b.dataset.v07Case||b.dataset.v05Forward,'request'));
+ bind('[data-v09-build]',b=>navigate(b.dataset.v09Build,'build'));
+ root.querySelectorAll('[data-v09-build]').forEach(b=>{if(!roleAccess.canRead(b.dataset.v09Build,'build')&&!roleAccess.canRead(b.dataset.v09Build,'milBuild')){b.disabled=true;b.title='加成可见，来源官署不在本职查阅范围';}});
+ for(const [q,field,domain] of [['[data-v03-land]','v03Land','land'],['[data-v06-area]','v06Area','fiscal'],['[data-v07-province]','v07Province','fiscal']]){
+  root.querySelectorAll(q).forEach(b=>restricted(b,b.dataset[field],domain));
+ }
+ root.querySelectorAll('[data-v06-case-jump],[data-v07-case],[data-v05-forward]').forEach(b=>{
+  const r=rolePetitionRecord(b.dataset.v06CaseJump||b.dataset.v07Case||b.dataset.v05Forward,'request');
+  if(!rolePetitionReadable(r,'request')){b.disabled=true;b.title='该案尚不在本职查阅范围';}
+ });
 }

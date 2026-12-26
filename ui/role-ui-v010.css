@@ -106,3 +106,45 @@ dialog.r10-petition-dialog::backdrop{background:#102825aa;backdrop-filter:blur(2
 
 .r102-quickstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:-5px}.r102-quickstrip>div{min-width:0;border:1px solid #d6c19b;border-radius:4px;background:#f7edd4;padding:7px 9px}.r102-quickstrip small,.r102-quickstrip b{display:block}.r102-quickstrip small{font-size:10px;color:#796d51}.r102-quickstrip b{font:700 17px KaiTi,"Microsoft YaHei";color:#2c5145;overflow-wrap:anywhere;margin-top:2px}
 @media(max-width:560px){.r102-quickstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.r102-quickstrip b{font-size:16px}}
+
+/* V0.10.3 固定标题、导航与独立滚动正文 */
+#info.r103-area-mode>#detail{overflow:hidden}
+#info.r103-area-mode .r103-area-shell{height:100%;display:flex;flex-direction:column;min-height:0;padding:0;background:#f8f0dc;overflow:hidden}
+.r103-area-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 17px;flex:none;min-height:84px;background:linear-gradient(110deg,#244842,#3e6056);border-bottom:2px solid #bda36e;color:#f5e7c2}
+.r103-area-seal{display:grid;place-items:center;min-width:43px;height:52px;background:#a34e35;border:2px solid #d5b27a;outline:1px solid #905036;outline-offset:-5px;color:#fff0c7;font:25px/1 KaiTi,serif}
+.r103-area-seal small{font:11px KaiTi,serif;color:#f0d4ac;margin-top:-3px}
+.r103-area-name{min-width:0}.r103-area-name h2{font:700 29px/1.15 KaiTi,STKaiti,serif;color:#fff0c9;margin:3px 0;letter-spacing:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r103-area-kicker{font:11px "Microsoft YaHei";color:#e1cd99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r103-area-name p{font-size:11px;color:#dedfce;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r103-area-role{display:grid;gap:4px;justify-items:end;text-align:right;font:12px "Microsoft YaHei";color:#e9d8ad}.r103-area-role small{background:#d7c28e;color:#294238;border-radius:20px;padding:3px 9px;font-size:10px}.r103-area-role small.warn{background:#a95139;color:#ffefcb}
+.r103-toolbar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 13px;background:#eee2c7;border-bottom:1px solid #d6c19a;min-height:41px;overflow:auto;scrollbar-width:none}
+.r103-toolbar button,.r103-toolbar .ld-jump{padding:5px 9px;background:#f8eed7;border:1px solid #c0aa7c;color:#335148;border-radius:4px;white-space:nowrap;font:12px "Microsoft YaHei";flex:none}
+.r103-toolbar button:hover{background:#31584b;color:#ffedc9}.r103-toolbar>small{margin-left:auto;color:#8b7858;font-size:10px;white-space:nowrap}
+.r10-area-tabs.r103-tabs{position:static;flex:none;display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;scrollbar-width:none;margin:0;padding:7px 12px;border-bottom:1px solid #c9b58c;background:#f0e4c9;min-height:47px;align-items:center}
+.r103-tabs button{flex:none;white-space:nowrap;font-size:13px;padding:8px 13px;line-height:1.2;border-radius:4px}
+.r103-area-shell>.r10-area-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px 16px 22px;color:#342e23}
+.r103-area-shell .r102-quickstrip{margin-top:0}
+.r103-area-shell .r10-area-content>section,.r103-area-shell .r10-area-content>.v03{min-width:0}
+.r103-area-shell .r10-notice{margin:0 0 10px}
+.gov .r103-area-heading{flex:none}.gov .r103-toolbar{flex:none}.gov .gov-content>.local-sub{position:static;margin:0 0 12px}
+.gov .gov-tabs{display:flex;flex-wrap:nowrap;gap:3px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:none;min-height:47px;padding:7px 12px;background:#f0e4c9}
+.gov .gov-tabs button{flex:none;white-space:nowrap;font:13px "Microsoft YaHei";letter-spacing:0;background:#f8eed8;border:1px solid #c0aa7f;border-radius:4px;padding:8px 13px;color:#305146;line-height:1.2}
+.gov .gov-tabs button.on{background:#31584b;color:#fff1d0;border:1px solid #31584b;font-weight:400}
+.gov .gov-tabs button:hover{background:#46685a;color:#fff5d7}
+.gov .gov-content{padding:14px 16px 22px}
+@media(max-width:560px){
+ .r103-area-heading{padding:9px 11px;gap:7px;min-height:68px}.r103-area-seal{min-width:36px;height:43px;font-size:20px}.r103-area-name h2{font-size:23px}.r103-area-kicker{font-size:9px}.r103-area-name p{font-size:10px}.r103-area-role{font-size:10px}.r103-area-role small{font-size:9px}
+ .r103-toolbar{padding:5px 8px;min-height:36px}.r103-toolbar>small{display:none}.r103-toolbar button,.r103-toolbar .ld-jump{font-size:11px;padding:5px 7px}
+ .r10-area-tabs.r103-tabs,.gov .gov-tabs{padding:6px 8px;min-height:40px}.r103-tabs button,.gov .gov-tabs button{font-size:12px;padding:7px 9px}.r103-area-shell>.r10-area-content,.gov .gov-content{padding:10px 11px 18px}
+}
+
+/* Secondary entries are section markers, never a second jurisdiction headline. */
+.r103-area-shell .v03-pagehead,.gov .v03-pagehead,.r103-area-shell .v06-hero,.gov .v06-hero{background:#eee4cc!important;color:#325046!important;border:1px solid #d0bc91!important;border-radius:5px;padding:10px 13px;box-shadow:none}
+.r103-area-shell .v03-pagehead h3,.gov .v03-pagehead h3,.r103-area-shell .v06-hero h3,.gov .v06-hero h3{font:700 20px/1.25 KaiTi,"Microsoft YaHei";letter-spacing:0;color:#294b40!important;margin:0}
+.r103-area-shell .v03-pagehead small,.gov .v03-pagehead small,.r103-area-shell .v03-pagehead p,.gov .v03-pagehead p,.r103-area-shell .v06-hero p,.gov .v06-hero p{color:#7b6c52!important;font-size:11px}
+.r103-area-shell .v03-seal,.gov .v03-seal,.r103-area-shell .v06-stamp,.gov .v06-stamp{background:#b08250!important;color:#fff2d9!important;border-color:#d0ae77!important}
+.r103-area-shell .v03-heading-tag,.gov .v03-heading-tag,.r103-area-shell .v06-hero-tools span,.gov .v06-hero-tools span{background:#f8eed7!important;color:#6b5e42!important;border:1px solid #cdb689}
+@media(max-width:560px){.r103-area-shell .v03-pagehead,.gov .v03-pagehead,.r103-area-shell .v06-hero,.gov .v06-hero{padding:8px 9px}.r103-area-shell .v03-pagehead h3,.gov .v03-pagehead h3,.r103-area-shell .v06-hero h3,.gov .v06-hero h3{font-size:17px}}
+
+@media(max-width:420px){.r10-area-tabs.r103-tabs button,.gov .gov-tabs button{font-size:11px;padding:7px 6px}.r10-area-tabs.r103-tabs,.gov .gov-tabs{gap:2px;padding-left:7px;padding-right:7px}}
+@media(max-width:350px){.r10-area-tabs.r103-tabs,.gov .gov-tabs{flex-wrap:wrap;overflow:visible}}

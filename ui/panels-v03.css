@@ -133,3 +133,47 @@
 
 .v03-tax-factors{grid-template-columns:repeat(4,minmax(0,1fr))}.v03-tax-factors b{font-size:15px;overflow-wrap:anywhere}.v03-book-net>span:last-child{white-space:nowrap}
 @media(max-width:420px){.v03-tax-factors{grid-template-columns:repeat(2,minmax(0,1fr))}.v03-tax-factors span:nth-child(2){border-right:0}}
+
+
+/* Shared detail modules: separate metrics, explanatory notes and interactive actions. */
+.v03 .v03-explainer,.v03 .v03-admin,.v03 .v03-pay,.v03 .v03-landchart{border-radius:5px;background:#faf5e8;border:1px solid #d7c6a1}
+.v03 .v03-explainer{padding:14px 16px}
+.v03 .v03-metric{border-radius:4px}
+.v03 .v03-card-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#806b47;font-size:12px;font-weight:600;letter-spacing:1px;line-height:1.45;margin:0 0 8px}
+.v03 .v03-card-caption small{font-size:11px;font-weight:400;letter-spacing:0;color:#8d7c60}
+.v03 .v03-factors{background:transparent;border:0;padding:0;gap:8px;margin:8px 0 10px;text-align:left}
+.v03 .v03-factors span,.v03 .v03-factors span:last-child{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border:1px solid #d9cba9;background:#fffaf0;border-radius:4px;font-size:12px}
+.v03 .v03-factors b{font:23px/1.15 Georgia,"Microsoft YaHei",serif;color:#2d554a;overflow-wrap:anywhere}
+.v03 .v03-factors small{color:#897455;font-size:11px;line-height:1.35}
+.v03 .v03-tax-factors b{font-size:17px}
+.v03 .v03-chiprow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v03 .v03-chip{border:1px solid #d7c9a9;background:#eee6d0;color:#6e5c3e;padding:5px 9px;border-radius:3px;font-size:11px;line-height:1.35}
+.v03 .v03-chip b{color:#2d554a;font-size:12px}
+.v03 .v03-chip-quiet{background:#f3eddf;color:#8b7b60;border-color:#e0d4b9}
+.v03 .v03-caption{display:block;color:#8a7654;font-size:11px;line-height:1.6;margin:7px 0}
+.v03 .v03-formula{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0;color:#6f644a}
+.v03 .v03-formula span{border:1px solid #d8c8a4;padding:5px 8px;background:#f0e8d5;font-size:12px;border-radius:3px}
+.v03 .v03-formula i{font-style:normal;color:#a68a56}
+.v03 .v03-grain-potential>strong{font-size:32px;line-height:1.3;color:#294f43}
+.v03 .v03-link-action{margin-top:10px;display:inline-flex;align-items:center;justify-content:center;background:#31584b;color:#fff4d5;border:1px solid #31584b;padding:10px 14px;cursor:pointer;border-radius:4px;font-size:12px}
+.v03 .v03-link-action:hover,.v03 .v03-link-action:focus-visible{background:#24463d;border-color:#24463d;color:#fffaf0}
+.v03 .v03-source{margin-top:12px;padding-top:10px;border-top:1px solid #dfd2b5}
+.v03 .v03-source span{color:#897552;font-size:11px;font-weight:600}
+.v03 .v03-source p{margin:4px 0!important;font-size:12px!important;color:#79684c!important;line-height:1.5}
+.v03 .v03-pay-items{gap:8px;background:transparent;border:0;padding:0}
+.v03 .v03-pay-items span{padding:9px 10px;background:#fffaf0;border:1px solid #d9cba9;border-radius:4px}
+.v03 .v03-resource{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin-top:12px;background:#eee6d0;color:#766343;border-radius:3px;font-size:12px}
+.v03 .v03-resource b{font-size:16px;color:#2d554a}
+@media(max-width:650px){
+ .v03 .v03-explainer{padding:11px}
+ .v03 .v03-factors{gap:5px}
+ .v03 .v03-factors span,.v03 .v03-factors span:last-child{padding:7px;font-size:11px}
+ .v03 .v03-factors b{font-size:19px}
+}
+@media(max-width:420px){
+ .v03 .v03-factors{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v03 .v03-factors:not(.v03-tax-factors) span:last-child{grid-column:1/-1}
+ .v03 .v03-factors b{font-size:18px}
+ .v03 .v03-grain-potential>strong{font-size:25px}
+ .v03 .v03-link-action{width:100%}
+}
