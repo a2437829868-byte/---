@@ -132,9 +132,10 @@ function roadEdgeChoices(a){
 }
 function roadPlan(a,id,l,node){
  if(id==='county_road')return node?[node]:roadEdgeChoices(a).slice(0,1).map(x=>x.id);
- if(id==='imperial_road'){const end=Number(node??104),rr=shortest(143,end);return rr.slice(1,[0,3,5,8][l]+1).map((n,i)=>[rr[i],n].sort((x,y)=>x-y).join('/'));}
+ if(id==='imperial_road'){const end=Number(node??104),rr=shortest(143,end),cap=typeof buildingRoadLimit==='function'?buildingRoadLimit(BUILDING_BY[id],l):([0,3,5,8][l]||8);return rr.slice(1,cap+1).map((n,i)=>[rr[i],n].sort((x,y)=>x-y).join('/'));}
  return [];
 }
+
 function buffPanel(a){
  const {groups,totals}=ledger.buffs(a),cap=ledger.capacity(a),stored=ledger.books[a].grain;
  const labels={admin:'行政效率',yield:'耕地肥力',tax:'征收效率',drill:'强化操练',storage:'仓容增幅'};
@@ -142,43 +143,22 @@ function buffPanel(a){
  const amount=(key,n)=>'+'+Number(n.toFixed(2))+(['yield','storage'].includes(key)?'%':' 点');
  const stats=Object.keys(labels).map(key=>'<div><small>'+labels[key]+'</small><strong>'+amount(key,totals[key])+'</strong></div>').join('');
  return '<section class="v09-buffs">'+heading('施政加成',nameOf(a)+' · 合计')+
-  '<div class="v09-stats">'+stats+'</div><p>同类加成逐级相加。行政与征收效率最高 100%，肥力最高 1.65。肥力、征收在辖郡结算，强化操练还受军饷和行政效率影响。</p>'+
+  '<div class="v09-stats">'+stats+'</div><p>同类加成逐级相加。行政与征收效率最高 100%，普通肥力上限 1.65，名胜水利可提高当地上限。操练、研习、俸粮及地方工程收益按相应机制结算；悬停来源查阅各项名义运转收益。</p>'+
   '<div class="v09-stock"><b>本级粮仓</b><span>'+fmt(stored)+' / '+fmt(cap)+' 石</span><progress value="'+Math.min(stored,cap)+'" max="'+cap+'"></progress></div>'+
   heading('加成来源','按实际管辖范围生效')+
   groups.map(({area,list})=>{
    const span=reach[ledger.scope(area)];
-   return '<article><header><b>'+span+' · '+esc(nameOf(area))+'</b><button data-v09-build="'+esc(area)+'">前往营造 ›</button></header>'+
-    (list.length?list.map(x=>'<div class="v09-source"><div><b>'+esc(x.name)+' · '+x.level+' 级</b><small>'+(x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运')+'</small></div><span>'+
-      (x.stat?labels[x.stat]+' <b>'+amount(x.stat,x.amount)+'</b>'+(x.extra?'<small>'+esc(x.extra)+'</small>':''):x.operating?esc(x.effect):'停运期间无加成')+'</span></div>').join(''):
-     '<p>暂无生效建筑。兴建学府、农署、征税机构、教场或粮仓，可惠及'+span+'。</p>')+'</article>';
+   return '<article><div class="v025-buff-heading"><b>'+span+' · '+esc(nameOf(area))+'</b><button data-v09-build="'+esc(area)+'">前往营造 ›</button></div>'+
+    (list.length?list.map(x=>{
+      const detail=r25EffectString(x.effect),statLabel=x.stat&&labels[x.stat];
+      const tip=[x.name+' · 第 '+x.level+' 阶',x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运，无收益',detail,'名义运转收益仍受实际行政、地理、容量和效率限制。'].filter(Boolean).join('\n');
+      return '<div class="v09-source v025-buff-source"'+r21Tip(x.name,tip)+'><div class="v025-buff-name">'+(typeof buildingIconV025==='function'&&BUILDING_BY[x.id]?buildingIconV025(BUILDING_BY[x.id]):'')+'<div><b>'+esc(x.name)+' · '+x.level+' 阶</b><small>'+(x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运')+'</small></div></div><span>'+
+       (statLabel?statLabel+' <b>'+amount(x.stat,x.amount)+'</b>':x.operating?esc(detail.split('；')[0]):'停运期间无加成')+'</span></div>';
+     }).join(''):
+     '<p>暂无生效建筑。兴建学府、公廨、水利、武备或官仓，可惠及'+span+'。</p>')+'</article>';
   }).join('')+'<p>各项数值按运转率折算。建筑耐久低于 40 时停效，独立政权不再承接原上级加成。</p></section>';
 }
-function buildCards(a){
- const defs=BUILDINGS.filter(b=>b.scope===ledger.scope(a)),enabled=defs.filter(b=>b.enabled);
- return heading('营造簿','占用 '+ledger.orders.filter(o=>o.area===a&&o.status==='施工中').length+' / '+ledger.slots(a)+' 工程槽位')+
- '<div class="note">基本工期4／8／12季度，每季按进度支付工程款，当前营造效率 '+Math.round(50+ledger.administration(a).value/2)+'%；升级需预留全额工程款 '+money(ledger.reserved(a))+'，维护按年支出。</div>'+
- ['民政','军事','基础'].map(group=>heading(group==='基础'?'基础设施':group+'营造')+'<div class="building-grid">'+enabled.filter(b=>b.category===group).map(b=>{
-  const current=ledger.getBuilding(a,b.id),q=ledger.quote(a,b.id),o=ledger.orders.find(o=>o.area===a&&o.building===b.id&&o.status==='施工中');
-  const completed=typeof ledger.pendingBuilding==='function'?ledger.pendingBuilding(a,b.id):null;
-  const req=ledger.requests.find(r=>r.kind==='build'&&r.area===a&&r.data.building===b.id&&['待审核','待资金'].includes(r.status));
-  const art=group==='民政'?'禾':group==='军事'?'武':'道',l=q?.level||3;
-  let selector='',edges;
-  if(b.id==='county_road'){
-   const choices=roadEdgeChoices(a);edges=roadPlan(a,b.id,l,current.edges?.[0]||choices[0]?.id);
-   selector='<select data-road="'+b.id+'" aria-label="关联道路">'+choices.map(e=>'<option value="'+e.id+'" '+(edges[0]===e.id?'selected':'')+'>'+esc(e.label)+'</option>').join('')+'</select>';
-  }else if(b.id==='imperial_road'){
-   edges=roadPlan(a,b.id,l,104);selector='<select data-road="'+b.id+'" aria-label="驰道目标">'+points.map((p,i)=>'<option value="'+i+'" '+(i===104?'selected':'')+'>'+CM[p.key].name+'</option>').join('')+'</select><small>选择长安出发的方向；只建设前 '+[0,3,5,8][l]+' 段。</small>';
-  }
-  const why=q?ledger.eligible(a,b.id,edges):'已达三阶';
-  return '<article class="building-card '+(current.level?'built':'')+'"><div class="build-top"><div class="building-mark">'+art+'</div><div><h4>'+b.name+'</h4><span>'+group+' · '+(current.level?'第 '+current.level+' 阶 / 状况 '+current.condition+'%':'尚未建设')+'</span></div><div class="tier">'+[1,2,3].map(n=>'<i class="'+(n<=current.level?'active':'')+'"></i>').join('')+'</div></div><p class="effect">'+b.effect+'</p>'+selector+
-  (o?'<div class="progress"><i style="width:'+100*o.progress/o.years+'%"></i></div><div class="build-row">'+badge('施工 '+Math.round(100*o.progress/o.years)+'%','amber')+'<small>剩余预留 '+fmt(o.remaining)+'</small></div>':
-  completed?'<div class="build-row">'+badge('已竣工','green')+'<small>第 '+completed.activationYear+' 年春投运</small></div>':
-  req?'<div class="build-row">'+badge(req.status,'amber')+'<button data-tab="papers">查看案牍</button></div>':
-  q?'<div class="build-meta"><span>造价 <b>'+money(q.cost)+'</b></span><span>工期 <b>'+(q.years*4)+' 季</b></span><span>维护 <b>'+money(q.upkeep)+'/年</b></span></div><button class="build-action" data-build="'+b.id+'" '+(why?'disabled title="'+esc(why)+'"':'')+'>'+(why?esc(why):current.level?'呈请扩建':'呈请营造')+'</button>':
-  '<div class="build-row">'+badge('盛建三阶','green')+'<small>正在运营</small></div>')+'</article>';
- }).join('')+'</div>').join('')+
- '<details class="locked"><summary>未解锁的营造 · '+defs.filter(b=>!b.enabled).length+' 种</summary><div class="building-grid">'+defs.filter(b=>!b.enabled).map(b=>'<article class="building-card locked-card"><h4>'+b.name+' '+badge(b.locked)+'</h4><p>'+b.effect+'</p><small>一阶造价 '+money(buildingCost(b,1))+'，维护 '+money(buildingUpkeep(b,1))+'/年</small></article>').join('')+'</div></details>';
-}
+function buildCards(a){return r25BuildCards(a);}
 function opts(list,selected){return list.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(k)===String(selected)?'selected':'')+'>'+esc(v)+'</option>').join('')}
 function militaryButtons(a){return '<div class="choice-bar">'+['休整','常备','操练'].map((n,i)=>'<button data-army="'+i+'" class="'+(ledger.books[a].army===i?'on':'')+'">'+n+'</button>').join('')+'</div>'}
 function ordersTab(a){

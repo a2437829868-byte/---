@@ -126,7 +126,7 @@ function r14OfficeRegistry(){
   let breakdown='';
   if(e.mode==='office'&&pay){
    const staff=range(Math.max(0,pay.grossMin-pay.max),Math.max(0,pay.grossMax-pay.min)),place=typeof courtPlaceV024==='function'?courtPlaceV024(x.name):'署衙';
-   breakdown=place+'年拨：'+range(pay.grossMin,pay.grossMax)+'\n主官法定职俸：'+range(pay.min,pay.max)+'\n幕僚、小吏经费'+(pay.min!==pay.max?'（区间估算）':'')+'：'+staff+'\n幕僚、小吏经费 = '+place+'年拨 − 主官法定职俸。'+e.policy;
+   breakdown=place+'基础年拨（未计公廨扩建）：'+range(pay.grossMin,pay.grossMax)+'\n主官法定职俸：'+range(pay.min,pay.max)+'\n幕僚、小吏经费'+(pay.min!==pay.max?'（区间估算）':'')+'：'+staff+'\n基础幕僚、小吏经费 = '+place+'基础年拨 − 主官法定职俸。'+e.policy;
   }else if(e.mode==='personal'||e.mode==='concurrent')breakdown=e.policy;
   const primary=e.rights.slice(0,2),extra=e.rights.slice(2);
   const rightItems=items=>items.map(t=>'<li>'+clean(t)+'</li>').join('');

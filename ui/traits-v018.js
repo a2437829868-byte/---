@@ -142,8 +142,8 @@ function has(p,name){
  const d=derived(p);return d.lookup.has(id)||d.rows.some(t=>t.definition.name===name);
 }
 function modifiers(p){return derived(p).modifiers;}
-function chances(p){const s=stats(p),mod=modifiers(p);
- return {annualChance:clamp(Math.round(15+.65*s.悟性+mod.studyChance),5,90),traitChance:clamp(Math.round(10+.45*s.悟性+mod.studyChance*.5),5,65),bonusChance:clamp(Math.round(.15*s.悟性),0,100)};
+function chances(p,school=0){const s=stats(p),mod=modifiers(p);school=Number.isFinite(school)?Math.max(0,school):0;
+ return {annualChance:clamp(Math.round(15+.65*s.悟性+mod.studyChance+school),5,90),traitChance:clamp(Math.round(10+.45*s.悟性+(mod.studyChance+school)*.5),5,65),bonusChance:clamp(Math.round(.15*s.悟性),0,100)};
 }
 function options(p,path){
  const d=ensure(p),found=derived(p).lookup;const valid=paths.includes(path);
@@ -155,8 +155,8 @@ function details(t){const def=t.definition,level=t.level,effects=Object.fromEntr
  const description=def.description+'；当前'+level+'阶：'+Object.entries(effects).map(([key,n])=>keys[key]+' '+(n>=0?'+':'')+n+(key==='studyChance'?' 个百分点':'')).join('，')+'。';
  return {id:t.id,name:def.name,level,maxLevel:MAX_LEVEL,description,category:def.category,path:def.path,icon:def.icon,rarity:def.rarity,effects,origin:t.origin};
 }
-function profile(p){const d=ensure(p);if(!d)return null;const der=derived(p),v=options(p,d.path);
- const historicalBasis=historicalEntry(p);return {historicalBasis:historicalBasis?{basis:historicalBasis.basis,note:historicalBasis.note,source:historicalBasis.source}:null,traits:der.rows.map(details),slotsUsed:d.traits.length,slotsMax:MAX_SLOTS,path:d.path,years:d.years,events:copy(d.events),next:{...chances(p),nextTraitInYears:d.path?3-d.years%3:null,eligibleNew:v.fresh.length,eligibleUpgrade:v.upgrades.length,canGainTrait:!!(v.fresh.length||v.upgrades.length)},acquired:{...der.acquired},modifiers:{...der.modifiers}};
+function profile(p,school=0){const d=ensure(p);if(!d)return null;const der=derived(p),v=options(p,d.path);
+ const historicalBasis=historicalEntry(p);return {historicalBasis:historicalBasis?{basis:historicalBasis.basis,note:historicalBasis.note,source:historicalBasis.source}:null,traits:der.rows.map(details),slotsUsed:d.traits.length,slotsMax:MAX_SLOTS,path:d.path,years:d.years,events:copy(d.events),next:{...chances(p,school),nextTraitInYears:d.path?3-d.years%3:null,eligibleNew:v.fresh.length,eligibleUpgrade:v.upgrades.length,canGainTrait:!!(v.fresh.length||v.upgrades.length)},acquired:{...der.acquired},modifiers:{...der.modifiers}};
 }
 function select(p,path,year){
  const d=ensure(p);if(!d||!(path===null||paths.includes(path))||!Number.isInteger(year)||year<1||year<d.lastYear)return {ok:false,message:'请选择当前年度的行政、军事、外交之一，或停止研习'};
@@ -165,14 +165,14 @@ function select(p,path,year){
  return {ok:true,message:path?'已开始'+path+'研习':'已停止研习'};
 }
 function pickFresh(ids,key){const weight=id=>catalog[id].rarity==='卓越'?1:catalog[id].rarity==='稀有'?2:4;let ticket=random(key)*ids.reduce((n,id)=>n+weight(id),0);for(const id of ids){ticket-=weight(id);if(ticket<0)return id;}return ids[ids.length-1];}
-function annual(p,year){
+function annual(p,year,school=0){
  const d=ensure(p);
  if(!d||!Number.isInteger(year)||year<=d.lastYear||year<1)return {ok:false,gain:0,trait:null,path:d?.path??null,year,message:'该年已结算或年度无效'};
  const previous=d.lastYear;d.lastYear=year;const path=d.path;
  if(!path||year<d.startedYear)return {ok:true,gain:0,trait:null,path,year,message:'本年未研习'};
  if(previous>0&&year>previous+1){d.years=0;d.startedYear=year;}
  d.years++;
- const chance=chances(p),s=stats(p),key=identity(p)+'|'+year+'|'+path+'|';
+ const chance=chances(p,school),s=stats(p),key=identity(p)+'|'+year+'|'+path+'|';
  let gain=0,trait=null,action=null,note='';
  if(random(key+'ability')*100<chance.annualChance){
   const amount=1+(random(key+'bonus')*100<chance.bonusChance?1:0);

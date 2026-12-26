@@ -1,0 +1,69 @@
+/* V0.25 compact illustrated construction ledger. Geometry is invariant during hover. */
+.v025-buildings{min-width:0;width:100%;color:#33493f;line-height:1.38}
+.v025-buildings *{box-sizing:border-box}
+.v025-build-header{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(110deg,#25483e,#173532);border:1px solid #9c8b57;border-radius:5px;padding:12px 15px;color:#f4e8c2}
+.v025-build-header h2{font:700 25px/1.1 KaiTi,STKaiti,serif;color:#f8e2b0;margin:2px 0 4px}
+.v025-build-header>div:first-child>small{font-size:11px;letter-spacing:1px;color:#cdbd91}
+.v025-build-header p{margin:0;font-size:12px;color:#e4d6b5}
+.v025-build-stats{display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}
+.v025-build-stats>span{background:#34574a;border:1px solid #a69a664d;border-radius:3px;min-width:84px;padding:5px 9px;display:flex;flex-direction:column;gap:0}
+.v025-build-stats small{font-size:10px;color:#d4c9a7}
+.v025-build-stats b{font:700 17px/1.26 Georgia,"Microsoft YaHei",sans-serif;color:#fff0c8}
+.v025-build-legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 2px 2px;color:#806e4c;font-size:11px}
+.v025-build-legend>span:first-child{color:#436356;font-weight:700;border-bottom:1px dotted #7d977d}
+.v025-build-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6f9674;margin-right:3px}
+.v025-build-legend>span:nth-child(3) i{background:#b68b41}
+.v025-building-group{margin:10px 0 13px}
+.v025-building-group>.v025-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid #d3bb8c;margin:0 0 6px;padding:0 2px 4px}
+.v025-building-group>.v025-group-heading h3{font:700 19px/1.15 KaiTi,STKaiti,serif;color:#2c4f42;margin:0}
+.v025-building-group>.v025-group-heading span{font-size:11px;color:#8e7a55}
+.v025-building-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:7px;align-items:start}
+.v025-building{min-width:0;border:1px solid #d0be96;background:#fbf5e6;border-radius:5px;box-shadow:0 1px 3px #614e3310;display:grid;gap:4px;padding:6px 8px;margin:0}
+.v025-building.v025-built{border-color:#9eb49a;background:linear-gradient(120deg,#f7f5e7,#eef0e0)}
+.v025-building.v025-wonder{border-color:#b9985a;background:linear-gradient(120deg,#fff7df,#f2e9ce)}
+.v025-building[data-v025-state=locked]{opacity:.78;border-color:#d6c8ac;background:#f5efdf}
+.v025-building[data-v025-state=working]{border-color:#bd9d60}
+.v025-building-main{display:flex;gap:6px;align-items:center;min-width:0;justify-content:space-between;height:43px}
+.v025-building-detail{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:43px;border-radius:3px}
+.v025-building-detail:hover{background:#dac69d31}
+.v025-building-detail:focus-visible{outline:2px solid #a88b54;outline-offset:0}
+.v025-building-detail .building-icon-v025,.v025-icon-fallback{display:block;flex:0 0 42px;width:42px;height:42px;max-width:42px;max-height:42px}
+.v025-icon-fallback{display:grid;place-items:center;font:700 23px KaiTi;color:#786037}
+.v025-building-name{min-width:0;display:grid;gap:2px}
+.v025-building-name strong{font:700 18px/1.2 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;color:#324c3e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v025-building-name small,.v025-level-wrap small{font-size:10px;color:#827456;line-height:1.2}
+.v025-level-wrap{flex:none;text-align:right;display:grid;gap:3px}
+.v025-level{font:700 14px/1.1 Georgia,serif;color:#31594a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v025-building-progress{height:3px;border-radius:4px;overflow:hidden;background:#e2d8ba}
+.v025-building-progress i{display:block;height:100%;background:#749472;border-radius:4px}
+.v025-building[data-v025-state=working] .v025-building-progress i{background:#b58b43}
+.v025-building.v025-wonder .v025-building-progress i{background:#b0924e}
+.v025-building-foot{display:flex;align-items:center;gap:5px;min-width:0;min-height:23px}
+.v025-building-status{font-size:10px;color:#7e7156;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.v025-building[data-v025-state=working] .v025-building-status,.v025-building[data-v025-state=pending] .v025-building-status{color:#956426;font-weight:700}
+.v025-building[data-v025-state=complete] .v025-building-status,.v025-building[data-v025-state=awaiting] .v025-building-status{color:#4b7458;font-weight:700}
+.v025-building-cost{margin-left:auto;font-size:11px;color:#4c6353;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v025-buildings .v025-upgrade,.gov .v025-buildings .v025-upgrade,.r10-area-content .v025-buildings .v025-upgrade{border:1px solid #a59871;border-radius:3px;background:#e4e8d5;color:#315447;font:700 11px/1.2 "Microsoft YaHei",sans-serif;white-space:nowrap;padding:4px 7px;margin:0;min-width:49px;flex:none}
+.v025-buildings .v025-upgrade:hover:not(:disabled){background:#31584c;color:#fff0c8;border-color:#31584c}
+.v025-buildings .v025-upgrade:disabled{color:#a18e6b;border-color:#d4c6a9;background:#eee6d4;opacity:1;cursor:not-allowed}
+.v025-road-option{display:flex;align-items:center;gap:5px;color:#7a694b;font-size:10px;min-width:0}
+.v025-road-option>span{white-space:nowrap}
+.v025-building .v025-road-option select{min-width:0;width:auto;flex:1;color:#3d574a;background:#f5f0df;border:1px solid #cdbc98;font:11px/1.2 "Microsoft YaHei",sans-serif;padding:2px 4px;height:23px;margin:0}
+.v025-locked{border-top:1px solid #d6c5a2;color:#8a7857;margin:10px 0;padding-top:5px}
+.v025-locked summary{cursor:pointer;font-size:12px;padding:5px 0 9px}
+@media(max-width:600px){.v025-build-header{padding:9px 11px;gap:8px}.v025-build-header h2{font-size:22px}.v025-build-header p{font-size:11px}.v025-build-stats{gap:5px;width:100%}.v025-build-stats>span{min-width:0;flex:1 1 66px;padding:5px 6px}.v025-build-stats b{font-size:15px}.v025-build-legend{gap:7px}.v025-build-legend>span:last-child{display:none}.v025-building-group{margin:8px 0 10px}}
+
+.v025-buff-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#385e4e;padding:2px 0}
+.v025-buff-heading button{font-size:11px;padding:4px 7px}
+.v025-buff-source{min-height:42px}
+.v025-buff-source>.v025-buff-name{display:flex;align-items:center;gap:7px;min-width:0}
+.v025-buff-name .building-icon-v025{width:31px;height:31px;flex:0 0 31px}
+.v025-buff-name>div{min-width:0;font-size:13px}
+.v025-buff-source>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Pair categories on desktop to avoid dedicating an entire row to one or two projects. */
+@media(min-width:1250px){
+ .v025-build-pair{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .v025-build-pair>.v025-building-group{grid-column:span var(--v025-span,6);min-width:0}
+ .v025-build-pair .v025-building-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
+}

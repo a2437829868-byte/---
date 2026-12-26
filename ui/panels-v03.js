@@ -29,7 +29,7 @@ function v22RatioDetail(n,d,u=''){
 }
 function v22YieldDetail(t){
  if(!t||![t.cultivated,t.fertility,t.grainPotential].every(Number.isFinite))return '';
- return '已垦田地：'+v22Val(t.cultivated,'亩')+'\n有效肥力：'+t.fertility+'\n单位产量：1.2 石 / 标准亩\n总产（向下取整）：'+v22Val(t.grainPotential,'石')+'\n此为民间产粮估计，不是实物税收。';
+ return '已垦田地：'+v22Val(t.cultivated,'亩')+'\n有效肥力：'+t.fertility+'（当地上限 '+(t.fertilityCap??1.65)+'；大型水利奇观可提高）\n单位产量：1.2 石 / 标准亩\n总产（向下取整）：'+v22Val(t.grainPotential,'石')+'\n此为民间产粮估计，不是实物税收。';
 }
 function v22GrowthDetail(t){
  if(!t||typeof POPULATION_RULES==='undefined'||!Number.isFinite(t.growthCivilQuality)||!Number.isFinite(t.growthRate))return '';
@@ -49,7 +49,7 @@ function v22ReadinessDetail(u){
 }
 function v22CombatDetail(u){
  if(!u||![u.troops,u.training,u.experience,u.receivedRate,u.grainRate,u.combat].every(Number.isFinite))return '';
- return ['兵员：'+v22Val(u.troops,'人'),'操练系数：0.35 + 0.65 × '+u.training+'% = '+v03Fmt(.35+.65*u.training/100),'经验系数：1 + 0.5 × '+u.experience+'% = '+v03Fmt(1+.5*u.experience/100),(u.hasSettlement?'饷粮系数：':'预计饷粮系数：')+v03Fmt(.4+.6*u.receivedRate/100)+' × '+v03Fmt(.4+.6*u.grainRate/100),...(u.mutiny?['哗变系数：0.15']:[]),'以上因子相乘并取整（系数显示有四舍五入）：'+v22Val(u.combat)].join('\n');
+ return ['兵员：'+v22Val(u.troops,'人'),'操练系数：0.35 + 0.65 × '+u.training+'% = '+v03Fmt(.35+.65*u.training/100),'经验系数：1 + 0.5 × '+u.experience+'% = '+v03Fmt(1+.5*u.experience/100),(u.hasSettlement?'饷粮系数：':'预计饷粮系数：')+v03Fmt(.4+.6*u.receivedRate/100)+' × '+v03Fmt(.4+.6*u.grainRate/100),...(u.mutiny?['哗变系数：0.15']:[]),...(u.fortificationBonus?['驻地城防系数：1 + '+v03Fmt(u.fortificationBonus)+'%（野战不享受）']:[]),'以上因子相乘并取整（系数显示有四舍五入）：'+v22Val(u.combat)].join('\n');
 }
 function v22FullPayDetail(u){
  if(!u||!Number.isFinite(u.fullPayRate)||!Number.isFinite(u.militaryQuality))return '';

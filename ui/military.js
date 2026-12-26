@@ -57,24 +57,24 @@ function makeMilitary(seats,officers,opts={}){
  function combat(u){
   const skill=.35+.65*u.training/100,experience=1+.50*u.experience/100;
   const pay=.40+.60*u.receivedRate/100,grain=.40+.60*u.grainRate/100;
-  return Math.round(u.troops*skill*experience*pay*grain*(u.mutiny?.15:1));
+  return Math.round(u.troops*skill*experience*pay*grain*(u.mutiny?.15:1)*(1+(u.fortificationBonus||0)/100));
  }
- function forecast(area,mode=1,adminEfficiency=100,trainingBonus=0){
+ function forecast(area,mode=1,adminEfficiency=100,trainingBonus=0,fortificationBonus=0){
   if(!has(units,area))return null;const u=units[area];
   const p=seat(area),quality=militaryQuality(area),fullPayRate=fullPay(area);
   // No payment has yet occurred at initial opening. Display expected receipt
   // rather than inventing a historical receipt; hasSettlement distinguishes it.
   const view={...u,receivedRate:u.hasSettlement?u.receivedRate:fullPayRate,
    commander:p?.actor||null,commanderName:officers[p?.actor]?.name||p?.name||'',militaryQuality:quality,
-   fullPayRate,adminEfficiency:percent(num(adminEfficiency,100)),trainingBonus:Math.max(0,num(trainingBonus)),
+   fullPayRate,adminEfficiency:percent(num(adminEfficiency,100)),trainingBonus:Math.max(0,num(trainingBonus)),fortificationBonus:u.kind==='garrison'?clamp(num(fortificationBonus),0,100):0,
    ...costs(area,mode)};
   view.combat=combat(view);
   view.readiness=Math.round(.55*view.training+.20*view.experience+.15*view.receivedRate+.10*view.grainRate);
   if(view.mutiny)view.readiness=Math.round(view.readiness*.25);
   return view;
  }
- function settle(area,{paid,grainPaid,mode=1,adminEfficiency=100,trainingBonus=0}={}){
-  const u=units[area],f=forecast(area,mode,adminEfficiency,trainingBonus);
+ function settle(area,{paid,grainPaid,mode=1,adminEfficiency=100,trainingBonus=0,fortificationBonus=0}={}){
+  const u=units[area],f=forecast(area,mode,adminEfficiency,trainingBonus,fortificationBonus);
   if(!f||!has(units,area))return null;
   if(!integer(paid)||paid>f.expectedPay||!integer(grainPaid)||grainPaid>f.expectedGrain)
    throw new RangeError('军费结算必须为非负整数且不得超出本年实需');
@@ -94,7 +94,7 @@ function makeMilitary(seats,officers,opts={}){
   Object.assign(u,{training:percent(u.training+drill-deterioration),receivedPay,leakage,receivedRate,fundedRate,
    grainRate,unpaid:f.expectedPay-paid,hasSettlement:true,lowPayYears,recoveryYears,mutiny});
   // Return actual ledger split, never surplus or fictional receipts.
-  return {...forecast(area,mode,adminEfficiency,trainingBonus),paid,grainPaid,receivedPay,leakage};
+  return {...forecast(area,mode,adminEfficiency,trainingBonus,fortificationBonus),paid,grainPaid,receivedPay,leakage};
  }
  function authorized(actor){
   return typeof actor==='string'&&seats.court?.some(s=>['皇帝','兵部尚书'].includes(s.office)&&s.actor===actor);

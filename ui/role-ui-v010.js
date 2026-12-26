@@ -178,14 +178,7 @@ function roleOperations(a){
  if(A.posts[a]&&s.actor===A.posts[a].actor)parts.push('<section class="r10-form-card"><h4>驻地通行</h4><button data-role-post="'+esc(a)+'">查看关渡与通行控制 ›</button></section>');
  return parts.join('')||'<div class="r10-note">此地没有可由本人直接办理的政令。可查阅依法送达的案牍；未实现的职权不提供虚假按钮。</div>';
 }
-function roleBuild(a){
- const s=roleCurrent(),ds=roleAccess.domains(s),defs=BUILDINGS.filter(b=>b.scope===ledger.scope(a)&&b.enabled&&(b.category==='军事'?ds.includes('milBuild'):ds.includes('build')));
- return '<div class="r10-note">工程按原有预算、法定审批、季度工期办理。只展示本职可阅的建筑类别。</div>'+defs.map(b=>{
-  const c=ledger.getBuilding(a,b.id),q=ledger.quote(a,b.id),o=ledger.orders.find(x=>x.area===a&&x.building===b.id&&x.status==='施工中'),can=roleAccess.canPropose('build',a,{building:b.id}),edges=b.id==='county_road'?roadEdgeChoices(a):b.id==='imperial_road'?points.map((p,i)=>({id:String(i),label:nameOf(p.key)})):[];
-  const why=!q?'已达最高等级':ledger.eligible(a,b.id,roadPlan(a,b.id,q.level,edges[0]?.id));
-  return '<form class="r10-form-card" data-role-command="build" data-role-command-area="'+esc(a)+'" data-building="'+esc(b.id)+'"><h4>'+esc(b.name)+' <span>'+esc(b.category)+' · Lv.'+c.level+'</span></h4><p>'+esc(b.description||b.effect||b.category)+' · '+(q?'扩建 '+fmt(q.cost)+' 贯 / '+q.years*4+' 季':'已达上限')+'</p>'+(o?'<p>建设中 · '+o.progress.toFixed(1)+' / '+o.years+' 年</p>':'')+(can&&q&&!o?(edges.length?r10Select('edge',edges.map(x=>[x.id,x.label]),'路段'):'')+'<button type="submit" '+(why?'disabled title="'+esc(why)+'"':'')+'>'+(why?esc(why):'呈请营造')+'</button>':'<small>查阅 · 非本人呈请职权</small>')+'</form>';
- }).join('');
-}
+function roleBuild(a){return r25BuildCards(a);}
 function roleAreaSummary(a){
  const s=roleCurrent(),d=roleAccess.domains(s),b=ledger.books[a],rows=[];
  if(a==='帝国'&&roleAccess.isCentral(s)&&roleAccess.managed(a,s))return roleEmpireDashboard(a);

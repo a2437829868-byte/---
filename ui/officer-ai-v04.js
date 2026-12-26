@@ -253,16 +253,27 @@ const OFFICER_AI_V04=(()=>{
     scope==='州'?['province_granary','province_market','province_works','province_camp','province_farm']:
     ['imperial_granary','imperial_transport','imperial_works'];
    const prefix={郡:'county',州:'province',帝国:'imperial'}[scope];
-   ids.push(...['academy','seeds','register','instructors'].map(k=>prefix+'_'+k));
+   ids.push(...['academy','seeds','register','instructors','office','armory'].map(k=>prefix+'_'+k));
+   if(scope==='帝国')ids.push('imperial_camp','specialty_greatwall','specialty_canal');
+   if(scope==='州')ids.push('province_water','province_transport');
+   if(scope==='郡')ids.push('county_camp','county_wall','specialty_dujiangyan','specialty_zhengguo');
    const l=scope==='郡'?api.land(a):null, ratio=typeof api.capacity==='function'?b.grain/Math.max(1,api.capacity(a)):0;
    const candidates=[];
    for(const id of ids){
     const q=api.quote(a,id),actor=api.proposalActor('build',a,{building:id}),t=attr(actor),d=disposition(actor);
     if(!q||!canAct('build',a,actor)||api.eligible(a,id,[]))continue;
-    const martial=['county_drill','province_camp','province_farm'].includes(id)||id.endsWith('_instructors');
+    const martial=typeof BUILDING_BY!=='undefined'?BUILDING_BY[id]?.category==='军事':['county_drill','province_camp','province_farm'].includes(id)||id.endsWith('_instructors');
     if((martial?t.军事:t.行政)+6*d.diligence<55||q.cost>available(a,'money')||q.cost>Math.max(0,b.money)*.60)continue;
+    const old=api.getBuilding(a,id).level,addedMaintenance=Math.max(0,q.upkeep-(typeof buildingUpkeep==='function'?buildingUpkeep(BUILDING_BY[id],old):0));
+    const extraOffice=id.endsWith('_office')?Math.max(0,scalar(f.civil,0)*.05):0;
+    if((addedMaintenance+extraOffice)>Math.max(0,b.money-q.cost)/5)continue;
     let score=0;
     if(id.endsWith('_academy'))score=30+Math.max(0,85-scalar(f.admin?.value,60))*.6;
+    if(id.endsWith('_office'))score=32+Math.max(0,85-scalar(f.admin?.value,60))*.8;
+    if(id==='province_water'||id==='specialty_dujiangyan'||id==='specialty_zhengguo')score=l?30+25*clamp(l.cultivated/Math.max(1,l.arableCap),0,1):30;
+    if(id.endsWith('_camp')||id.endsWith('_armory'))score=b.army===2?25+Math.max(0,85-scalar(u.training,50))*.45:8;
+    if(id==='county_wall'||id==='specialty_greatwall')score=28+Math.max(0,85-scalar(u.training,50))*.35;
+    if(id==='specialty_canal'||id==='province_transport')score=ratio>.65?45:24;
     if(id.endsWith('_register'))score=31+clamp(scalar(f.tax?.moneyLost,0)/Math.max(1,scalar(f.tax?.money,0)),0,1)*40;
     if(id.endsWith('_seeds'))score=ratio<.25?44:26;
     if(id.endsWith('_instructors'))score=b.army===2?30+Math.max(0,85-scalar(u.training,50))*.45:10;
@@ -278,8 +289,8 @@ const OFFICER_AI_V04=(()=>{
    }
    candidates.sort((x,y)=>y.score-x.score||idSort(x.id,y.id));
    const best=candidates[0];if(!best||best.score<36)return;
-   const role=scope===EMPIRE?'工部尚书':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
-   const r=attempt('build',a,best.actor,role,'呈请营造 '+best.id+'（'+best.q.level+'级）',
+   const role=scope===EMPIRE?(best.martial?'兵部尚书':'工部尚书'):scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
+   const r=attempt('build',a,best.actor,role,'呈请营造 '+(typeof BUILDING_BY!=='undefined'?BUILDING_BY[best.id]?.name||best.id:best.id)+'（'+best.q.level+'级）',
     '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+'；评估 '+best.score.toFixed(1),
     ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
    if(r?.ok)spent[a]=(spent[a]||0)+best.q.cost;

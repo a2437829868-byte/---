@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 天威与修业 V0.24</title>
+<title>庙堂与江湖 · 营造与地利 V0.25</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -62,6 +62,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="case-reader-v010.css">
 <link rel="stylesheet" href="workspace-layout-v015.css">
 <link rel="stylesheet" href="roster-v023.css">
+<link rel="stylesheet" href="buildings-ui-v025.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -142,6 +143,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="routes.js"></script>
 <script src="person-preview-v023.js"></script>
 <script src="roster-v023.js"></script>
+<script src="building-icons-v025.js"></script>
+<script src="buildings-ui-v025.js"></script>
 <script>
 PEOPLE_V04.apply(window.LITE_DATA);
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
