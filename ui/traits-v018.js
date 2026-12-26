@@ -6,6 +6,8 @@
 const paths=Object.freeze(['行政','军事','外交']),MAX_SLOTS=12,MAX_LEVEL=3;
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));const copy=x=>JSON.parse(JSON.stringify(x));
 const people=()=>root.PEOPLE_V04||(typeof module!=='undefined'&&typeof require==='function'?require('./people-v04.js'):null);
+const historical=()=>root.HISTORICAL_TRAITS_V020||(typeof module!=='undefined'&&typeof require==='function'?require('./historical-traits-v020.js').HISTORICAL_TRAITS_V020:null);
+const historicalEntry=p=>{const row=historical()?.[p?.id];return row&&row.name===p.name?row:null;};
 const stats=p=>people()?.stats(p)||Object.fromEntries(['军事','行政','野心','廉洁','悟性','外交'].map(k=>[k,clamp(Number(p?.stats?.[k])||0,0,100)]));
 function random(key){let h=2166136261;for(const ch of String(key)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)/4294967296;}
 const identity=p=>String(p?.id??p?.name??'未辨识人物');
@@ -74,46 +76,61 @@ function validateCommon(d){
 function validateDevelopment(d){
  if(!validateCommon(d))return false;
  if(d.version===1)return Array.isArray(d.personality)&&d.personality.length===5&&new Set(d.personality).size===5&&axes.slice(0,5).every(([,,,a,b])=>d.personality.filter(id=>id===a[0]||id===b[0]).length===1)&&!!d.acquired&&paths.every(k=>Number.isInteger(d.acquired[k])&&d.acquired[k]>=0&&d.acquired[k]<=3);
- if(d.version!==2||!Array.isArray(d.traits)||d.traits.length>MAX_SLOTS)return false;
+ if(![2,3].includes(d.version)||!Array.isArray(d.traits)||d.traits.length>MAX_SLOTS)return false;
  const ids=new Set(),groups=new Set();
- for(const t of d.traits){const def=t&&catalog[t.id];if(!def||!Number.isInteger(t.level)||t.level<1||t.level>MAX_LEVEL||ids.has(t.id)||def.axis&&groups.has(def.axis))return false;ids.add(t.id);if(def.axis)groups.add(def.axis);}
+ for(const t of d.traits){const def=t&&catalog[t.id];if(!def||!Number.isInteger(t.level)||t.level<1||t.level>MAX_LEVEL||ids.has(t.id)||def.axis&&groups.has(def.axis)||t.origin!==undefined&&!['history','start','study'].includes(t.origin))return false;ids.add(t.id);if(def.axis)groups.add(def.axis);}
  return true;
 }
 const seenState=new WeakMap(),cache=new WeakMap();
 function initial(p){
+ const entry=historicalEntry(p);
+ if(entry)return entry.traits.filter(id=>catalog[id]).map(id=>({id,level:1,origin:'history'}));
+ if(historical()?.[p?.id]||['历史人物','演义人物'].includes(p?.identity))return []; // renamed or unmatched historical identity: never guess.
  const s=stats(p),key=identity(p);
- // Most characters begin with one to three traits; a small fraction start blank.
+ // Fictional extras: sparse neutral tendencies, without guessing moral virtue/vice.
  const draw=random(key+'|starting-slots'),count=draw<.05?0:draw<.28?1:draw<.70?2:3;
- const candidates=axes.map(([axis,stat,flip,a,b])=>{
+ const permitted=new Set(['diligent','bold','circumspect','sociable','reserved','patient','stern','curious','modest','assertive','frugal']);
+ const candidates=axes.flatMap(([axis,stat,flip,a,b])=>{
   const tendency=flip?100-s[stat]:s[stat],prob=clamp(.12+.76*tendency/100,.12,.88);
   const id=random(key+'|personality|'+axis)<prob?a[0]:b[0];
-  return {id,weight:random(key+'|personality-order|'+axis)+Math.abs(tendency-50)/150};
+  return permitted.has(id)?[{id,weight:random(key+'|personality-order|'+axis)+Math.abs(tendency-50)/150}]:[];
  }).sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
- return candidates.slice(0,count).map(({id})=>({id,level:1}));
+ return candidates.slice(0,count).map(({id})=>({id,level:1,origin:'start'}));
 }
 function migrate(p,d){
- const key=identity(p),count=1+Math.floor(random(key+'|legacy-slots')*3);
- const traits=d.personality.slice().sort((a,b)=>random(key+'|legacy|'+b)-random(key+'|legacy|'+a)||a.localeCompare(b)).slice(0,count).map(id=>({id,level:1}));
- for(const path of paths)if(d.acquired[path])traits.push({id:'study:'+path+':core',level:d.acquired[path]});
- return {version:2,traits,path:d.path,startedYear:d.startedYear,lastYear:d.lastYear,years:d.years,events:copy(d.events)};
+ const entry=historicalEntry(p),historicalIdentity=entry||historical()?.[p?.id]||['历史人物','演义人物'].includes(p?.identity);
+ let earned=[],prior=[];
+ if(d.version===1){
+  for(const path of paths)if(d.acquired[path])earned.push({id:'study:'+path+':core',level:d.acquired[path],origin:'study'});
+  const key=identity(p),count=1+Math.floor(random(key+'|legacy-slots')*3);
+  prior=d.personality.slice().sort((a,b)=>random(key+'|legacy|'+b)-random(key+'|legacy|'+a)||a.localeCompare(b)).slice(0,count).map(id=>({id,level:1,origin:'start'}));
+ }else{
+  earned=d.traits.filter(t=>catalog[t.id]?.path||t.origin==='study').map(t=>({...t,origin:'study'}));
+  prior=d.traits.filter(t=>!earned.some(e=>e.id===t.id)).map(t=>({...t,origin:'start'}));
+ }
+ const starters=historicalIdentity?initial(p):prior;
+ const traits=earned.slice();for(const t of starters)if(traits.length<MAX_SLOTS&&!traits.some(x=>x.id===t.id||catalog[x.id].axis&&catalog[x.id].axis===catalog[t.id].axis))traits.push(t);
+ // Display the new starting traits first when migrating, while keeping all earned levels.
+ if(historicalIdentity)traits.sort((a,b)=>(a.origin==='history'?0:1)-(b.origin==='history'?0:1));
+ return {version:3,traits,path:d.path,startedYear:d.startedYear,lastYear:d.lastYear,years:d.years,events:copy(d.events)};
 }
 function ensure(p){
  if(!p||typeof p!=='object')return null;
  const d=p.development;
- if(d&&d.version===2&&seenState.get(p)===d)return d;
+ if(d&&d.version===3&&seenState.get(p)===d)return d;
  if(d&&validateDevelopment(d)){
-  if(d.version===1)p.development=migrate(p,d);
- }else p.development={version:2,traits:initial(p),path:null,startedYear:null,lastYear:0,years:0,events:[]};
+  if(d.version!==3)p.development=migrate(p,d);
+ }else p.development={version:3,traits:initial(p),path:null,startedYear:null,lastYear:0,years:0,events:[]};
  seenState.set(p,p.development);cache.delete(p);return p.development;
 }
 function derived(p){
  const d=ensure(p);if(!d)return {lookup:new Map(),rows:[],modifiers:zero(),acquired:Object.fromEntries(paths.map(x=>[x,0]))};
  const old=cache.get(p);
  // At most twelve cheap ID/level comparisons; no JSON/validator/list allocation on cache hits.
- if(old&&old.state===d&&old.rows.length===d.traits.length&&old.rows.every((x,i)=>x.id===d.traits[i]?.id&&x.level===d.traits[i]?.level))return old;
+ if(old&&old.state===d&&old.rows.length===d.traits.length&&old.rows.every((x,i)=>x.id===d.traits[i]?.id&&x.level===d.traits[i]?.level&&x.origin===(d.traits[i]?.origin??(catalog[x.id]?.path?'study':'start'))))return old;
  const rows=[],lookup=new Map(),mods=zero(),acquired=Object.fromEntries(paths.map(x=>[x,0]));
  for(const t of d.traits){const def=catalog[t.id];if(!def||!Number.isInteger(t.level)||t.level<1||t.level>3)continue;
-  const row={id:t.id,level:t.level,definition:def};rows.push(row);lookup.set(t.id,row);if(def.path)acquired[def.path]+=t.level;
+  const row={id:t.id,level:t.level,origin:t.origin??(def.path?'study':'start'),definition:def};rows.push(row);lookup.set(t.id,row);if(def.path)acquired[def.path]+=Math.max(0,t.level-(row.origin==='history'?1:0));
   for(const [key,n] of Object.entries(def.effects))mods[key]+=n*t.level;
  }
  const result={state:d,rows,lookup,modifiers:Object.freeze(mods),acquired:Object.freeze(acquired)};cache.set(p,result);return result;
@@ -136,10 +153,10 @@ function options(p,path){
 }
 function details(t){const def=t.definition,level=t.level,effects=Object.fromEntries(Object.entries(def.effects).map(([k,n])=>[k,n*level]));
  const description=def.description+'；当前'+level+'阶：'+Object.entries(effects).map(([key,n])=>keys[key]+' '+(n>=0?'+':'')+n+(key==='studyChance'?' 个百分点':'')).join('，')+'。';
- return {id:t.id,name:def.name,level,maxLevel:MAX_LEVEL,description,category:def.category,path:def.path,icon:def.icon,rarity:def.rarity,effects};
+ return {id:t.id,name:def.name,level,maxLevel:MAX_LEVEL,description,category:def.category,path:def.path,icon:def.icon,rarity:def.rarity,effects,origin:t.origin};
 }
 function profile(p){const d=ensure(p);if(!d)return null;const der=derived(p),v=options(p,d.path);
- return {traits:der.rows.map(details),slotsUsed:d.traits.length,slotsMax:MAX_SLOTS,path:d.path,years:d.years,events:copy(d.events),next:{...chances(p),nextTraitInYears:d.path?3-d.years%3:null,eligibleNew:v.fresh.length,eligibleUpgrade:v.upgrades.length,canGainTrait:!!(v.fresh.length||v.upgrades.length)},acquired:{...der.acquired},modifiers:{...der.modifiers}};
+ const historicalBasis=historicalEntry(p);return {historicalBasis:historicalBasis?{basis:historicalBasis.basis,note:historicalBasis.note,source:historicalBasis.source}:null,traits:der.rows.map(details),slotsUsed:d.traits.length,slotsMax:MAX_SLOTS,path:d.path,years:d.years,events:copy(d.events),next:{...chances(p),nextTraitInYears:d.path?3-d.years%3:null,eligibleNew:v.fresh.length,eligibleUpgrade:v.upgrades.length,canGainTrait:!!(v.fresh.length||v.upgrades.length)},acquired:{...der.acquired},modifiers:{...der.modifiers}};
 }
 function select(p,path,year){
  const d=ensure(p);if(!d||!(path===null||paths.includes(path))||!Number.isInteger(year)||year<1||year<d.lastYear)return {ok:false,message:'请选择当前年度的行政、军事、外交之一，或停止研习'};
@@ -167,7 +184,7 @@ function annual(p,year){
   else if(random(key+'trait')*100<chance.traitChance){
    if(v.upgrades.length&&(!v.fresh.length||random(key+'upgrade-kind')<.42)){
     const t=v.upgrades[Math.floor(random(key+'upgrade-pick')*v.upgrades.length)];t.level++;trait=catalog[t.id].name;action='upgrade';note='；'+trait+'升至'+t.level+'阶';
-   }else{const id=pickFresh(v.fresh,key+'new-pick');d.traits.push({id,level:1});trait=catalog[id].name;action='new';note='；获得'+trait+'（一阶）';}
+   }else{const id=pickFresh(v.fresh,key+'new-pick');d.traits.push({id,level:1,origin:'study'});trait=catalog[id].name;action='new';note='；获得'+trait+'（一阶）';}
    cache.delete(p);
   }else note='；本轮未获新特质或升级';
  }

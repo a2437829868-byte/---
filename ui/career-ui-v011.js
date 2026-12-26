@@ -186,14 +186,14 @@ const r19TraitLevel=t=>Math.max(1,Math.min(3,Number(t.level)||1));
 const r19TraitMax=t=>Math.max(r19TraitLevel(t),Math.min(3,Number(t.maxLevel)||(t.category==='研习'?3:1)));
 const r19SlotMax=d=>Math.max(1,Math.min(12,Number(d.slotsMax)||12));
 const r19SlotUsed=d=>Math.min(r19SlotMax(d),Math.max(0,Number.isFinite(d.slotsUsed)?d.slotsUsed:(d.traits||[]).length));
-function r19TraitButton(t,compact=false){
- const level=r19TraitLevel(t),max=r19TraitMax(t),name=t.name||'未名特质',description=t.description||'暂无效果说明',category=t.category||'特质',path=t.path||'',rarity=t.rarity||'',icon=t.icon||name.slice(0,1),label=[name,category,path,rarity,'等级 '+level+'/'+max,description].filter(Boolean).join(' · ');
+function r19TraitButton(t,compact=false,historicalBasis=null){
+ const level=r19TraitLevel(t),max=r19TraitMax(t),name=t.name||'未名特质',description=t.description||'暂无效果说明',category=t.category||'特质',path=t.path||'',rarity=t.rarity||'',icon=t.icon||name.slice(0,1),history=t.origin==='history'&&historicalBasis?historicalBasis:null,label=[name,category,path,rarity,'等级 '+level+'/'+max,description,history?.basis,history?.note,history?.source].filter(Boolean).join(' · ');
  const pips=Array.from({length:max},(_,i)=>'<i'+(i<level?' class="filled"':'')+'></i>').join('');
- return '<button type="button" class="r19-trait-tile'+(compact?' r19-compact':'')+'" data-r19-trait="'+r11E(t.id||name)+'" data-r18-trait="'+r11E(t.id||name)+'" data-r19-name="'+r11E(name)+'" data-r19-description="'+r11E(description)+'" data-r19-category="'+r11E(category)+'" data-r19-path="'+r11E(path)+'" data-r19-rarity="'+r11E(rarity)+'" data-r19-level="'+level+'" data-r19-max="'+max+'" aria-label="'+r11E(label)+'" aria-haspopup="true"><span class="r19-trait-glyph" aria-hidden="true">'+r11E(icon)+'</span><span class="r19-trait-pips" aria-hidden="true">'+pips+'</span></button>';
+ return '<button type="button" class="r19-trait-tile'+(compact?' r19-compact':'')+'" data-r19-trait="'+r11E(t.id||name)+'" data-r18-trait="'+r11E(t.id||name)+'" data-r19-name="'+r11E(name)+'" data-r19-description="'+r11E(description)+'" data-r19-category="'+r11E(category)+'" data-r19-path="'+r11E(path)+'" data-r19-rarity="'+r11E(rarity)+'" data-r19-origin="'+r11E(t.origin||'')+'" data-r19-basis="'+r11E(history?.basis||'')+'" data-r19-note="'+r11E(history?.note||'')+'" data-r19-source="'+r11E(history?.source||'')+'" data-r19-level="'+level+'" data-r19-max="'+max+'" aria-label="'+r11E(label)+'" aria-haspopup="true"><span class="r19-trait-glyph" aria-hidden="true">'+r11E(icon)+'</span><span class="r19-trait-pips" aria-hidden="true">'+pips+'</span></button>';
 }
 function r19TraitSlots(d,compact=false){
  const list=Array.isArray(d.traits)?d.traits:[],max=r19SlotMax(d),used=r19SlotUsed(d),empty=compact?'':Array.from({length:Math.max(0,max-used)},()=>'<span class="r19-empty-slot" aria-label="空余特质槽位">·</span>').join('');
- return '<div class="r19-trait-slots'+(compact?' r19-compact-slots':'')+'">'+list.slice(0,max).map(t=>r19TraitButton(t,compact)).join('')+empty+'</div>';
+ return '<div class="r19-trait-slots'+(compact?' r19-compact-slots':'')+'">'+list.slice(0,max).map(t=>r19TraitButton(t,compact,d.historicalBasis)).join('')+empty+'</div>';
 }
 let r19TooltipAbort=null;
 function r19ClearTooltip(){const old=document.getElementById('r19-trait-tooltip');if(old){document.querySelector('[aria-describedby="r19-trait-tooltip"]')?.removeAttribute('aria-describedby');old.remove();}}
@@ -205,7 +205,8 @@ function r19BindTraits(root){
   r19ClearTooltip();active=button;pinned=pin;
   const dat=button.dataset,tip=document.createElement('div');tip.id='r19-trait-tooltip';tip.setAttribute('role','tooltip');tip.className='r19-trait-tooltip';
   const meta=[dat.r19Category,dat.r19Rarity,dat.r19Path,'等级 '+dat.r19Level+'/'+dat.r19Max].filter(Boolean).join(' · ');
-  tip.innerHTML='<header><span class="r19-tooltip-glyph">'+r11E(button.querySelector('.r19-trait-glyph')?.textContent||'')+'</span><div><b>'+r11E(dat.r19Name)+'</b><small>'+r11E(meta)+'</small></div></header><p>'+r11E(dat.r19Description)+'</p>';
+  const history=dat.r19Origin==='history'&&(dat.r19Basis||dat.r19Note||dat.r19Source)?'<div class="r20-trait-basis"><small>历史开局依据 · 游戏抽象</small><b>'+r11E(dat.r19Basis)+'</b><p>'+r11E(dat.r19Note)+'</p>'+(dat.r19Source?'<small class="r20-trait-source">出处：'+r11E(dat.r19Source)+'</small>':'')+'</div>':'';
+  tip.innerHTML='<header><span class="r19-tooltip-glyph">'+r11E(button.querySelector('.r19-trait-glyph')?.textContent||'')+'</span><div><b>'+r11E(dat.r19Name)+'</b><small>'+r11E(meta)+'</small></div></header><p>'+r11E(dat.r19Description)+'</p>'+history;
   document.body.append(tip);button.setAttribute('aria-describedby',tip.id);
   const r=button.getBoundingClientRect(),box=tip.getBoundingClientRect(),gap=9;
   const left=Math.max(gap,Math.min(innerWidth-box.width-gap,r.left+(r.width-box.width)/2));

@@ -19,6 +19,17 @@ with sync_playwright() as p:
         page.wait_for_selector('#r19-trait-tooltip')
         assert profile['traits'][0]['name'] in page.locator('#r19-trait-tooltip').inner_text()
         assert profile['traits'][0]['description'] in page.locator('#r19-trait-tooltip').inner_text()
+        if profile['traits'][0].get('origin')=='history' and profile.get('historicalBasis'):
+            basis=profile['historicalBasis']
+            tip=page.locator('#r19-trait-tooltip')
+            assert tip.locator('.r20-trait-basis').count()==1
+            assert basis['note'] in tip.inner_text()
+            assert basis['basis'] in tip.inner_text()
+            if basis.get('source'):
+                assert basis['source'] in tip.inner_text()
+                assert tip.locator('a').count()==0
+        else:
+            assert page.locator('#r19-trait-tooltip .r20-trait-basis').count()==0
         assert page.evaluate("()=>{const r=document.querySelector('#r19-trait-tooltip').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}")
         page.screenshot(path=str(root/'tools'/f'trait-v019-tooltip-{w}.png'))
         if mobile:page.locator('.r10-profile-text h2').tap()
