@@ -156,3 +156,36 @@ assert.equal(traits({dims:{军事:10,行政:20},stats:{军事:90,行政:91}}).�
  invoke(x,allow);
  assert.equal(g.paid,paid,'opening the annual phase after arrival review must not re-pay in the same quarter');
 }
+
+{
+ // Memoranda closed loop (production path): shortage advice is persisted
+ // with a convertible suggestion; conversion files a real petition marked
+ // 奏议转呈; ignored advice expires after two years.
+ global.runOfficerAI=runOfficerAI;global.PEOPLE_V04=global.PEOPLE_V04||require('../ui/people-v04.js');
+ const x=setup();x.api.books[p].money=20000000;x.api.books[k].money=0;x.api.books[k].grain=0;
+ x.api.books[k].arrears={money:500000,grain:0};give(x.officers,x.seats.commanderies[k].actor);
+ x.api.refreshPetitions();
+ x.api.runAnnualAI(false);
+ const memos=x.api.memoranda();
+ const mine=memos.find(m=>m.area===k&&m.suggest&&m.suggest.kind==='aid');
+ assert.ok(mine,'shortage memorandum carries a convertible aid suggestion');
+ assert.equal(mine.status,'new');
+ const before=x.api.requests.length;
+ const conv=x.api.convertMemoranda(mine.id);
+ assert.ok(conv.ok,'memoranda convert to formal petitions');
+ assert.equal(x.api.requests.length,before+1);
+ const req=x.api.requests[x.api.requests.length-1];
+ assert.equal(req.kind,'aid');assert.equal(req.source,'奏议转呈');
+ assert.equal(x.api.memoranda().find(m=>m.id===mine.id).status,'converted');
+ assert.ok(x.api.convertMemoranda(mine.id).ok===false,'converted memoranda cannot convert twice');
+ assert.ok(x.api.dismissMemoranda(mine.id).ok===false,'converted memoranda cannot be dismissed');
+ // Ignored advice expires after eight quarters and is kept as a record.
+ const x2=setup();x2.api.books[k].arrears={money:500000,grain:0};
+ give(x2.officers,x2.seats.commanderies[k].actor);x2.api.refreshPetitions();
+ x2.api.runAnnualAI(false);
+ const m2=x2.api.memoranda().find(m=>m.area===k&&m.status==='new');
+ assert.ok(m2,'advice persists for the player');
+ for(let i=0;i<8;i++)x2.api.advanceQuarter();
+ x2.api.runAnnualAI(false);
+ assert.equal(x2.api.memoranda().find(m=>m.id===m2.id).status,'expired','two-year-old ignored advice expires');
+}

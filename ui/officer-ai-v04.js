@@ -344,13 +344,28 @@ const OFFICER_AI_V04=(()=>{
   remittanceProposal(api.remittancePlan(EMPIRE));
  }
  function memoranda(){
-  const advice=(actor,office,area,detail,reason)=>{
+  // Ignored advice costs loyalty: an unanswered memorial older than two
+  // years expires and lowers the author's loyalty to the responsible head.
+  for(const m of (state.memoranda||[])){
+   if(m.status==='new'&&tick-m.tick>=8){
+    m.status='expired';
+    const head=m.area===EMPIRE?emperor:leader(m.area);
+    if(head&&head!==m.actor&&typeof api.adjustLoyalty==='function')api.adjustLoyalty(m.actor,head,-1);
+   }
+  }
+  const advice=(actor,office,area,detail,reason,suggest)=>{
    if(!canAct('memorandum',area,actor)||!books[area]||count(actor,'memorandum'))return;
    const t=attr(actor),head=area===EMPIRE?emperor:leader(area);
    const r=attempt('memorandum',area,actor,office,'奏议· '+detail,
     reason+'；悟性 '+t.悟性.toFixed(0)+'，外交 '+t.外交.toFixed(0)+'，对上级忠诚 '+loyal(actor,head).toFixed(0),
     ()=>({ok:true,advisory:true,status:'仅奏议·未执行'}));
-   if(r){r.advisory=true;r.executed=false;}
+   if(r){r.advisory=true;r.executed=false;
+    state.memoSeq=(state.memoSeq||0)+1;
+    if(!Array.isArray(state.memoranda))state.memoranda=[];
+    state.memoranda.push({id:'M'+state.memoSeq,tick,year,quarter,actor,name:person(actor).name||actor,
+     office:office||officeOf(actor),area,detail,reason,status:'new',suggest:suggest||null});
+    if(state.memoranda.length>200)state.memoranda.splice(0,state.memoranda.length-200);
+   }
   };
   const loyalCounties=countyKeys.filter(k=>api.realm(k)===EMPIRE),loyalProvinces=provinces.filter(k=>api.realm(k)===EMPIRE);
   const courtAreas=[...loyalProvinces,...loyalCounties];
@@ -400,8 +415,12 @@ const OFFICER_AI_V04=(()=>{
   for(const a of [...provinces,...countyKeys]){
    const b=books[a],f=forecast(a),actor=leader(a);
    if(rows.some(r=>r.actor===actor&&r.ok)||!(f.unpaid||f.hungry||b.risk>=35))continue;
+   const gm=liveGrantGap(a,'money'),gg=liveGrantGap(a,'grain');
+   const suggest=(gm>0||gg>0)?{kind:'aid',area:a,data:{resource:gm>=gg?'money':'grain',
+    amount:Math.max(1,Math.max(gm,gg)),purpose:'奏议转呈·本辖钱粮缺口'}}:null;
    advice(actor,seats.provinces[a]?'州牧':'太守',a,'察本辖钱粮',
-    '库钱 '+b.money+' 贯、库粮 '+b.grain+' 石；预计本级必需 '+f.essentialCash+' 贯、'+f.essentialGrain+' 石，风险 '+b.risk+'；建议先呈请拨款、保必要经费');
+    '库钱 '+b.money+' 贯、库粮 '+b.grain+' 石；预计本级必需 '+f.essentialCash+' 贯、'+f.essentialGrain+' 石，风险 '+b.risk+'；建议先呈请拨款、保必要经费',
+    suggest);
   }
   const defaultOwners={'萧关':'雍州','大散关':'直隶','武关':'直隶','潼关':'直隶','剑门关':'益州','井陉关':'冀州','雁门关':'并州','玉门关':'凉州','夔门':'益州','榆关':'幽州','蒲津渡':'直隶','风陵渡':'直隶','孟津渡':'豫州','白马津':'兖州','沙市渡':'荆州','城陵矶渡':'荆州','采石渡':'扬州','瓜洲渡':'扬州'};
   const ownerFn=ctx.postOwner||api.postOwner,infoFn=ctx.postInfo||api.postInfo||ctx.postMilitaryInfo||api.postMilitaryInfo;
