@@ -90,3 +90,29 @@
  .r15-registry-legend{flex-wrap:wrap;gap:4px}
  .r15-pay-cell b,.r15-power-cell b{font-size:16px}
 }
+/* V0.23: an office row is a disclosure surface, with an accessible real button and a whole-width roster. */
+.r23-expandable{cursor:pointer;transition:background .15s ease}
+.r23-expandable:hover{background:#eee7d1}
+.r23-expandable.r23-open{background:#eee8d6;box-shadow:inset 3px 0 #9a8759}
+#r14RegistryRows .r23-roster-toggle{margin-top:5px;padding:3px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center;text-align:left;width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;color:#30584c;font-size:12px;cursor:pointer}
+#r14RegistryRows .r23-roster-toggle:hover,#r14RegistryRows .r23-roster-toggle:focus-visible{background:#e4dac0;color:#30584c;outline:1px solid #b29b6a;outline-offset:2px}
+.r23-roster-count{font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.r23-toggle-label{font-size:10px;color:#77694a;grid-column:1}
+.r23-chevron{grid-column:2;grid-row:1/3;font-size:18px;line-height:1;color:#8f7448;transition:transform .15s ease}
+.r23-roster-toggle[aria-expanded="true"] .r23-chevron{transform:rotate(180deg)}
+.r23-roster-panel[hidden]{display:none!important}
+.r23-roster-panel{grid-column:1/-1;min-width:0;border-top:1px solid #cbb88b;padding:10px 0 2px;margin-top:10px;cursor:default}
+.r23-roster-section h5{font:700 16px KaiTi,serif;color:#2a5144;margin:0 0 7px;padding:0 4px}
+.r23-roster-section h5 span{font:11px "Microsoft YaHei",sans-serif;color:#87734b;margin-left:5px}
+.r23-roster-section+.r23-roster-section{margin-top:12px;border-top:1px dotted #c9b78e;padding-top:10px}
+.r23-roster-panel .r14-holder-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.r10-shell .r23-roster-panel .r14-holder{grid-template-columns:44px minmax(0,1fr) 9px;min-height:57px;padding:5px 7px;background:#faf6e7;border:1px solid #d6c8a2;border-radius:3px;cursor:pointer}
+.r10-shell .r23-roster-panel .r14-holder:hover,.r10-shell .r23-roster-panel .r14-holder:focus-visible{background:#e8e2cc;color:#24433c;border-color:#a68a53}
+.r23-roster-panel .r14-holder-seal{width:44px;height:44px}
+.r23-roster-panel .r14-holder-seal img{width:100%;height:100%;object-fit:cover}
+.r23-roster-panel .r14-holder b{font-size:15px}
+.r23-roster-panel .r14-holder small{font-size:11px}
+.r23-roster-panel .r14-vacancy-list{gap:8px}
+.r23-roster-panel .r14-vacancy-list label{padding:5px 8px;background:#f8edd5;border:1px solid #d7b984;border-radius:3px}
+@container(max-width:820px){.r23-roster-panel{grid-row:5;margin-top:2px;padding-top:8px}.r23-roster-panel .r14-holder-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.r10-shell .r23-roster-panel .r14-holder{grid-template-columns:37px minmax(0,1fr) 7px;padding:4px 5px;gap:5px}.r23-roster-panel .r14-holder-seal{width:37px;height:37px}}
+@media(max-width:580px){#r14RegistryRows .r23-roster-toggle{min-height:36px}.r23-roster-panel .r14-holder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r23-roster-panel .r14-holder small{font-size:10px}.r23-roster-panel .r14-holder b{font-size:14px}}

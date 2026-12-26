@@ -30,9 +30,11 @@ with sync_playwright() as pw:
  base=p.evaluate("CAREER_POWER_V015.office('州牧','从三品','州')")
  assert row.locator('.r15-power-cell b').inner_text()==f'+{base}'
  aid=p.evaluate("A.provinces['直隶'].州牧.actor")
- p.wait_for_selector(f'[data-r15-holderpay="{aid}"]')
+ row.locator('.r23-roster-toggle').click()
+ p.wait_for_selector(f'#r14RegistryRows [data-person="{aid}"]')
  exact=p.evaluate("id=>ledger.compensation(id).lines.find(l=>l.office==='州牧'&&l.area==='直隶').annual",aid)
- assert f'{exact:,}' in p.locator(f'[data-r15-holderpay="{aid}"]').inner_text()
+ assert exact==rule['min']==rule['max'] and f'{exact:,}' in row.locator('.r15-pay-cell').inner_text()
+ assert row.locator('[data-r15-holderpay]').count()==0, 'fixed salaries should not be repeated on every holder card'
  p.screenshot(path=str(qa/'office.png'))
  p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="rank"]');p.select_option('#r14RegistryGrade','从三品')
  assert p.locator('.r14-office-row').count()==2
@@ -41,10 +43,17 @@ with sync_playwright() as pw:
  rank_bonus=p.evaluate("CAREER_POWER_V015.rank('从三品')")
  assert rank.locator('.r15-power-cell b').inner_text()==f'+{rank_bonus}'
  p.screenshot(path=str(qa/'rank.png'))
- p.click('[data-r14-tab="noble"]');p.fill('#r14RegistrySearch','乡侯')
+ p.click('[data-r14-tab="noble"]')
+ assert p.locator('.r14-office-row h4').first.inner_text()=='王爵'
+ p.select_option('#r14RegistryGrade','爵序 6')
+ assert p.locator('.r14-office-row').count()==1
+ assert '8,000' in p.locator('.r15-pay-cell').inner_text()
+ assert p.locator('.r15-power-cell b').inner_text()=='+200'
+ p.select_option('#r14RegistryGrade','')
+ p.fill('#r14RegistrySearch','乡侯')
  noble=p.locator('.r14-office-row')
  assert '1,800' in noble.locator('.r15-pay-cell').inner_text()
- assert noble.locator('.r15-power-cell b').inner_text()=='+12'
+ assert noble.locator('.r15-power-cell b').inner_text()=='+55'
  assert '主要实职所在地' in (noble.locator('.r15-pay-cell').get_attribute('data-v021-tip') or '')
  p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="commission"]');p.fill('#r14RegistrySearch','都督中外诸军事')
  assert p.locator('.r15-pay-cell b').inner_text()=='未启用'

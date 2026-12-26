@@ -12,7 +12,8 @@ const substantivePower=Object.freeze({'皇帝':300,'中书令':180,'侍中':180,
 const CAREER_POWER_V015={
  office(office,grade,level){return Object.hasOwn(substantivePower,office)?substantivePower[office]:0;},
  rank(grade){const i=gradeIndex(grade);return i<0?0:Math.round((18-i)*.75);},
- noble(level){return clamp(Math.floor(Number(level)||0),0,5)*4;},
+ // V0.23: preserve existing爵等 ids; each higher dignity contributes more prestige.
+ noble(level){const power=[0,15,30,55,85,130,200],n=Number(level);return Number.isInteger(n)&&n>=0&&n<power.length?power[n]:0;},
  // Every distinct occupied substantive seat contributes its full authority.
  combineOffice(bonuses){return (Array.isArray(bonuses)?bonuses:[]).filter(n=>Number.isFinite(n)&&n>0).reduce((sum,n)=>sum+n,0);}
 };

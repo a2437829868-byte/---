@@ -112,9 +112,10 @@ function r14OfficeRegistry(){
   if(!full&&h.actor!==s.actor&&!roleAccess.canRead(payer,'fiscal',s))return '';
   if(!payCache.has(h.actor))payCache.set(h.actor,ledger.compensation(h.actor));
   const line=payCache.get(h.actor)?.lines?.find(l=>l.active!==false&&l.area===area&&l.office===entry.name);
+  const rule=ledger.officialPayRule?.(entry.name);if(line&&rule?.min===rule?.max&&line.annual===rule.min)return '';
   return line&&Number.isFinite(line.annual)?'<small data-r15-holderpay="'+clean(h.actor)+'">预计本职岁俸 '+clean(fmt(line.annual))+' 贯</small>':'';
  };
- const renderHolder=(h,entry,withPay=false)=>'<button class="r14-holder" data-person="'+clean(h.actor)+'"><span>'+(typeof r13PortraitMini==='function'?r13PortraitMini(BY[h.actor],'r14-holder-seal',h.name.slice(0,1)):'<i>'+clean(h.name.slice(0,1))+'</i>')+'</span><span><b>'+clean(h.name)+'</b><small>'+clean([h.title,areaLabel(h.area)].filter(Boolean).join(' · '))+'</small>'+(withPay?holderPay(h,entry):'')+(st.tab==='commission'&&entry.name==='兼领'&&typeof CAREER_POWER_V015!=='undefined'?'<small>实职权势 +'+clean(fmt(CAREER_POWER_V015.office(h.office,OFFICIAL_ORDER_V012.gradeOf(h.office),h.level)))+'</small>':'')+'</span><em>›</em></button>';
+ const renderHolder=(h,entry,withPay=false)=>'<button class="r14-holder" data-person="'+clean(h.actor)+'"><span>'+(typeof r13PortraitMini==='function'?r13PortraitMini(BY[h.actor],'r14-holder-seal',h.name.slice(0,1)):'<i>'+clean(h.name.slice(0,1))+'</i>')+'</span><span><b>'+clean(h.name)+'</b><small>'+clean([h.title,h.title?.includes(areaLabel(h.area))?'':areaLabel(h.area)].filter(Boolean).join(' · '))+'</small>'+(withPay?holderPay(h,entry):'')+(st.tab==='commission'&&entry.name==='兼领'&&typeof CAREER_POWER_V015!=='undefined'?'<small>实职权势 +'+clean(fmt(CAREER_POWER_V015.office(h.office,OFFICIAL_ORDER_V012.gradeOf(h.office),h.level)))+'</small>':'')+'</span><em>›</em></button>';
  const rowCells=x=>{
   const e=effect(x),pay=e.pay;
   const money=n=>Number.isFinite(n)?fmt(n)+' 贯':'—';
@@ -138,19 +139,38 @@ function r14OfficeRegistry(){
   const rows=r[st.tab].filter(matches),order=st.tab==='noble'?gradeOptions:['不入品',...(D.world.grades||[]),'不另定品'],groups=new Map();
   for(const x of rows){if(!groups.has(x.grade))groups.set(x.grade,[]);groups.get(x.grade).push(x);}
   const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
-  const holderCell=x=>{
+  const indexed=rows.map((x,i)=>[x,i]),indices=new Map(indexed);
+  const canExpand=x=>!!(x.occupied.length||x.vacant.length);
+  const counts=x=>[x.occupied.length?(st.tab==='noble'?'受爵 ':'现任 ')+x.occupied.length+' 人／席':'',x.vacant.length?'空缺 '+x.vacant.length+' 席':''].filter(Boolean).join(' · ');
+  const holderCell=(x,i)=>{
    const status='<span class="r14-office-status '+(x.reserved?'reserved':x.vacant.length?'vacant':x.occupied.length?'held':'muted')+'">'+clean(statusOf(x))+'</span>';
-   const held=x.occupied.length===1?'<div class="r14-holder-grid r22-single-holder">'+renderHolder(x.occupied[0],x,!!st.q)+'</div>':x.occupied.length?'<details class="r14-holders" data-r15-holders="'+clean(x.name)+'" '+(st.q?'open':'')+'><summary>现任'+(st.tab==='noble'?'受爵者':'人员')+' '+x.occupied.length+' 人／席　›</summary><div class="r14-holder-grid">'+x.occupied.map(h=>renderHolder(h,x,!!st.q)).join('')+'</div></details>':'';
-   const vacant=x.vacant.length?'<details class="r14-holders"><summary>实席空缺 '+x.vacant.length+' 席</summary><div class="r14-vacancy-list">'+x.vacant.map(t=>'<label>'+clean(areaLabel(t.area)+' · '+t.office)+' · 待授</label>').join('')+'</div></details>':'';
-   const note=!x.occupied.length&&!x.vacant.length&&!x.reserved&&!full?'<p class="r14-note">本职权限内未见任职资料；不代表全国无人。</p>':'';
-   return '<div class="r22-holders-cell" role="cell">'+status+held+vacant+note+'</div>';
+   const toggle=canExpand(x)?'<button type="button" class="r23-roster-toggle" aria-controls="r23-roster-'+i+'" aria-expanded="false"><span class="r23-roster-count">'+clean(counts(x))+'</span><span class="r23-chevron" aria-hidden="true">⌄</span><span class="r23-toggle-label">展开名册</span></button>':'';
+   const note=!canExpand(x)&&!x.reserved&&!full?'<p class="r14-note">本职权限内未见任职资料；不代表全国无人。</p>':'';
+   return '<div class="r22-holders-cell" role="cell">'+status+toggle+note+'</div>';
   };
-  const row=x=>'<article class="r14-office-row" role="row"><div class="r14-office-head" role="cell"><h4>'+clean(x.name)+'</h4><p>'+clean(x.grade+' · '+x.org+' · '+x.level)+'</p></div>'+rowCells(x)+holderCell(x)+'</article>';
+  const row=x=>{const i=indices.get(x),expand=canExpand(x);return '<article class="r14-office-row'+(expand?' r23-expandable':'')+'" data-r23-row="'+i+'" role="row"><div class="r14-office-head" role="cell"><h4>'+clean(x.name)+'</h4><p>'+clean(x.grade+' · '+x.org+' · '+x.level)+'</p></div>'+rowCells(x)+holderCell(x,i)+(expand?'<div id="r23-roster-'+i+'" class="r23-roster-panel" role="cell" hidden></div>':'')+'</article>';};
   const head='<div class="r22-list-head" role="row"><span role="columnheader">官职 / 品秩</span><span role="columnheader">权柄与职责</span><span role="columnheader">法定岁俸</span><span role="columnheader">权势</span><span role="columnheader">任职名册</span></div>';
   const out=keys.length?head+keys.map(g=>'<section class="r14-grade" role="rowgroup"><h3><span>'+clean(g)+'</span><small>'+groups.get(g).length+' 项</small></h3><div class="r14-office-grid">'+groups.get(g).map(row).join('')+'</div></section>').join(''):'';
   const dest=document.getElementById('r14RegistryRows');if(dest){
    dest.innerHTML=out||'<div class="r14-empty">没有符合当前筛选的名号或实席。</div>';
-   if(st.tab==='office')dest.querySelectorAll('[data-r15-holders]').forEach(d=>{d.ontoggle=()=>{if(!d.open||d.dataset.payLoaded)return;const x=rows.find(t=>t.name===d.dataset.r15Holders);if(!x)return;d.querySelector('.r14-holder-grid').innerHTML=x.occupied.map(h=>renderHolder(h,x,true)).join('');d.dataset.payLoaded='true';};});
+   const panelContent=x=>{
+    const held=x.occupied.length?'<div class="r23-roster-section"><h5>'+(st.tab==='noble'?'受爵者':'现任人员')+' <span>'+x.occupied.length+' 人／席</span></h5><div class="r14-holder-grid">'+x.occupied.map(h=>renderHolder(h,x,true)).join('')+'</div></div>':'';
+    const vacant=x.vacant.length?'<div class="r23-roster-section r23-vacant-section"><h5>实席空缺 <span>'+x.vacant.length+' 席</span></h5><div class="r14-vacancy-list">'+x.vacant.map(t=>'<label>'+clean(areaLabel(t.area)+' · '+t.office)+' · 待授</label>').join('')+'</div></div>':'';
+    return held+vacant;
+   };
+   for(const el of dest.querySelectorAll('.r23-expandable')){
+    const x=rows[Number(el.dataset.r23Row)],btn=el.querySelector('.r23-roster-toggle'),panel=el.querySelector('.r23-roster-panel');
+    const toggle=()=>{
+     const open=btn.getAttribute('aria-expanded')!=='true';
+     btn.setAttribute('aria-expanded',String(open));btn.querySelector('.r23-toggle-label').textContent=open?'收起名册':'展开名册';
+     el.classList.toggle('r23-open',open);
+     panel.hidden=!open;panel.innerHTML=open?panelContent(x):'';
+    };
+    btn.addEventListener('click',toggle);
+    el.addEventListener('click',event=>{
+     if(!event.target.closest('button,a,input,select,textarea,summary,details,[data-person],.r23-roster-panel,[data-v021-tip]'))toggle();
+    });
+   }
   }
   const count=document.getElementById('r14RegistryCount');if(count)count.textContent='展示 '+rows.length+' 项 · '+rows.reduce((a,x)=>a+x.occupied.length,0)+' 人／席';
  };

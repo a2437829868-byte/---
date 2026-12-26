@@ -96,7 +96,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  let rotationState={cycle:0,rows:[],recommendations:[],next:0};
  const aiState={lastYear:0,lastReviewTick:-1,history:[],memoranda:[],memoSeq:0},manualLocks=new Set();
  let aiEnabled=hasPeople&&typeof runOfficerAI==='function',inAI=false; let playerActor=null,playerLocked=false,selectedSeat=null,career=null,careerService=null;
- const nobleCatalog=Object.freeze([{level:0,name:"无爵",salary:0},{level:1,name:"关内侯",salary:500},{level:2,name:"亭侯",salary:1000},{level:3,name:"乡侯",salary:1800},{level:4,name:"县侯",salary:3000},{level:5,name:"郡公",salary:5000}].map(Object.freeze));
+ const nobleCatalog=Object.freeze([{level:0,name:"无爵",salary:0},{level:1,name:"关内侯",salary:500},{level:2,name:"亭侯",salary:1000},{level:3,name:"乡侯",salary:1800},{level:4,name:"县侯",salary:3000},{level:5,name:"郡公",salary:5000},{level:6,name:"王爵",salary:8000}].map(Object.freeze));
  const officeSalary={"皇帝":4000,"中书令":2400,"尚书令":2400,"侍中":2000,"州牧":1800,"州别驾":1200,"都督":1200,"刺史":1200,"太守":800,"郡丞":500,"都尉":500,"关将":500,"渡将":400,"渡尉":400};
  const roleSalary=role=>officeSalary[role]??(role.endsWith("尚书")?1800:0);
  function allSeatRefs(){return [...seats.court.map(t=>[EMPIRE,t]),...Object.entries(seats.provinces).flatMap(([a,p])=>["州牧","州别驾","都督","刺史"].map(role=>[a,p[role]])),...Object.entries(seats.commanderies),...Object.entries(seats.staff).flatMap(([a,p])=>["郡丞","都尉"].map(role=>[a,p[role]])),...Object.values(seats.posts||{}).map(t=>[t.area,t])].filter(([a,t])=>t?.actor);}
