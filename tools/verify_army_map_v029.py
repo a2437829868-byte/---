@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto((ROOT/'ui/map.html').as_uri());p.wait_for_selector('.r10-profile')
         # Independent headless test only; fund pre-existing fictional treasury.
-        p.evaluate("""()=>{ledger.setAutonomy(false);const s=ledger.saveState();s.books['帝国'].money+=1000000;s.books['帝国'].grain+=1000000;s.current['帝国'].money.opening=s.books['帝国'].money;s.current['帝国'].grain.opening=s.books['帝国'].grain;if(!ledger.loadState(s))throw Error('test save');const emperor=A.court.find(x=>x.office==='皇帝').actor;if(!ledger.selectPlayerActor(emperor).ok)throw Error('test role');refreshAfterStateChange();openPanel(null)}""")
+        p.evaluate("""()=>{ledger.setAutonomy(false);const s=ledger.saveState();for(const [a,b] of Object.entries(s.books)){if(!s.current[a])continue;b.money+=10000000;b.grain+=10000000;s.current[a].money.opening=b.money;s.current[a].grain.opening=b.grain;}if(!ledger.loadState(s))throw Error('test save');const emperor=A.court.find(x=>x.office==='皇帝').actor;if(!ledger.selectPlayerActor(emperor).ok)throw Error('test role');refreshAfterStateChange();openPanel(null)}""")
         flag=p.locator('#atlas [data-v027-unit="帝国"]').first
         flag.wait_for()
         if touch:flag.tap()
@@ -52,7 +52,22 @@ with sync_playwright() as pw:
         case=p.evaluate("()=>ledger.requests.filter(r=>r.kind==='armyMarch').at(-1)")
         assert case['status']=='待生效',case
         p.evaluate("()=>{ledger.advanceQuarter();refreshAfterStateChange()}")
-        assert p.evaluate("()=>ledger.militaryInfo('帝国').location")==target['dest']
+        # March flags are anchored to the recorded public game map node/edge, not teleported.
+        seen_partial=False
+        for _ in range(12):
+            pos=p.evaluate("""()=>{const u=ledger.mobileArmies().find(x=>x.area==='帝国'),g=document.querySelector('[data-v027-unit="帝国"]');const t=u.order?.travel;return {location:u.location,travel:t,actual:[+g.dataset.anchorX,+g.dataset.anchorY],expected:ARMY_FLAGS_V027.mapPosition(u,area=>{const n=nodeFor(area);return n==null?null:points[n]||{x:sites[n][1],y:sites[n][2]}})}}""")
+            assert abs(pos['actual'][0]-pos['expected']['x'])<.01 and abs(pos['actual'][1]-pos['expected']['y'])<.01,pos
+            if pos['travel'] and 0<pos['travel']['progress']<pos['travel']['total']:
+                seen_partial=True
+                assert p.locator('#atlas [data-v027-unit="帝国"][data-in-transit="true"]').count()==1
+                assert p.evaluate("""()=>{const g=document.querySelector('[data-v027-unit="帝国"]');return g.querySelector('title')===null&&g.getAttribute('aria-label').includes('在途')}""")
+            if pos['location']==target['dest']:break
+            p.evaluate("()=>{ledger.advanceQuarter();refreshAfterStateChange()}")
+        if not touch:assert seen_partial,'long real desktop order must display partial movement'
+        assert pos['location']==target['dest'],(target,pos,p.evaluate("()=>ledger.requests.filter(r=>r.kind==='armyMarch').at(-1)"))
+        assert p.evaluate("d=>v030FocusBattleLocation(d)",target['dest'])
+        assert not p.evaluate("()=>v030FocusBattleLocation('not-a-real-node')")
+        p.evaluate("()=>openPanel(null)")
         # No unauthorized direct orders under provincial/local roles.
         p.evaluate("""()=>{const actor=A.staff['豫州/1'].郡丞.actor;if(!ledger.selectPlayerActor(actor).ok)throw Error('role change');roleHeader();openPanel(null);render()}""")
         assert p.evaluate('()=>v029StartMapOrder("帝国")===false')

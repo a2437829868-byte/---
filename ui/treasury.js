@@ -16,6 +16,12 @@ function approvalTiers(chain,origin='州'){
 function makeTreasury(world,counties,seats,officers,closedFerries) {
  const EMPIRE='帝国', books={},plans={},buildings={},requests=[],orders=[],journal=[],movements={};
  const armyReform=typeof BATTLE_V029!=='undefined'&&typeof ARMY_RULES_V029!=='undefined';let armyReports=[],armyPoliticalEvents=[],lastArmyPoliticalTick=-1,armyInternal=false;
+ const tacticsModel=armyReform&&typeof TACTICS_V030!=='undefined'?TACTICS_V030:null;
+ const tacticsCatalog=tacticsModel?.buildCatalog(Object.values(officers))||null;
+ let commandStudies=[];
+ const progression=tacticsModel?.makeProgression({catalog:tacticsCatalog,people:Object.values(officers),lookupBattle:id=>armyReports.find(r=>String(r.id)===id&&r.settled===true),lookupStudy:id=>commandStudies.find(r=>r.id===id)})||null;
+ const commandProgression=id=>{const p=progression?.profile(id);return p?{...p,aptitude:tacticsCatalog.mainByActor[id]?.aptitude||null}:null;};
+
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), round=Math.round, copy=o=>JSON.parse(JSON.stringify(o));
  const areaKeys=Object.keys(counties), provinceNames=world.provinces.map(p=>p.name), areas=[EMPIRE,...provinceNames,...areaKeys];
  const scope=a=>a===EMPIRE?'帝国':counties[a]?'郡':seats.provinces[a]?'州':null;
@@ -197,6 +203,14 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function mark(kind,area){if(!inAI)manualLocks.add(kind+':'+area);}
  const stat=(p,k,d=50)=>{const n={'行政':'administration','军事':'military','外交':'diplomacy','廉洁':'integrity'}[k];return Math.max(0,(p?.stats?.[k]??d)+(p&&traitModel?traitModel.modifiers(p)[n]||0:0)+(p&&typeof EQUIPMENT_V027!=='undefined'?EQUIPMENT_V027.modifiers(p)[n]||0:0));};
  function schoolBonus(p){const seat=primarySeat(p.id),area=seat?homeOf(seat.area):payArea(p,null);return books[area]?sources(area).reduce((n,k)=>n+extra(k,tiers[scope(k)]+'_academy','study'),0)+regionalBonus(area,'study'):0;}
+ function commandSchoolLevel(p){const seat=primarySeat(p.id),area=seat?homeOf(seat.area):payArea(p,null);return books[area]?Math.min(12,sources(area).reduce((n,k)=>{const id=tiers[scope(k)]+'_academy';return n+level(k,id)*operating(k,id);},0)):0;}
+ function settleCommandStudy(p,result){
+  if(!progression||!result?.ok||result.path!=='军事'||p.development?.lastYear!==year)return;
+  const profile=commandProgression(p.id);if(!profile||profile.slots.length>=profile.unlockedSlots)return;
+  const id='study:'+p.id+':'+year;if(commandStudies.some(x=>x.id===id))return;
+  const record={id,actor:p.id,year,completed:true,path:'军事',schoolLevel:commandSchoolLevel(p),insight:p.stats?.悟性??50};
+  commandStudies.push(record);const r=progression.recordStudy(p.id,id);if(!r.ok){commandStudies.pop();return;}record.learned=r.learned;record.chance=r.chance;
+ }
  function developmentProfile(id){const p=officers[id];if(!p||!traitModel)return null;const school=schoolBonus(p);return {...traitModel.profile(p,school),schoolBonus:school,reason:p.npcStudyReason||(p.development?.path?'本人选择或沿用旧档主修':'待本人选择')};}
  function chooseStudy(path){if(!playerActor||!traitModel)return fail('先选择扮演人物');const p=officers[playerActor],r=traitModel.select(p,path,year);if(r.ok){delete p.npcStudyReason;playerLocked=true;}return r;}
  function chooseNPCStudy(p){
@@ -368,7 +382,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function armyOwnerCommand(a,actor){return armyActorBound(actor)&&actor===armyActor(a)&&(!playerActor||inAI||armyInternal||playerSeat()?.area===a&&playerSeat()?.office===(a===EMPIRE?'兵部尚书':'都督'));}
  function armyFullVisible(a){if(!playerActor||inAI||armyInternal)return !!books[a];const t=playerSeat();return !!t&&(equipmentManaged(a,t)&&['皇帝','中书令','尚书令','侍中','兵部尚书','州牧','都督','太守','都尉','关将','渡将','渡尉'].includes(t.office));}
  function armyVisible(a){return armyFullVisible(a)||fieldKeys().some(k=>military.units[k].commander===playerActor&&armyOwner(k)===a);}
- function armyLocation(k){const u=military.units[k],a=u?.location;if(!a)return null;if(counties[a])return a;const p=plans[a];return p?.keys.find(k=>sameRealm(a,k))||plans[homeOf(a)]?.keys.find(k=>sameRealm(homeOf(a),k))||null;}
+ function armyLocation(k){const u=military.units[k],a=u?.location;if(!a)return null;if(counties[a]||specialOwners[a]||a==='长安')return a;const p=plans[a];return p?.keys.find(k=>sameRealm(a,k))||plans[homeOf(a)]?.keys.find(k=>sameRealm(homeOf(a),k))||null;}
  function armyHome(a){return a===EMPIRE?world.capital_commandery:plans[a]?.keys.find(k=>sameRealm(a,k))||null;}
  function commandUnits(){return Object.entries(military.units).map(([id,u])=>({id,commander:military.commanderOf(id),troops:u.troops,area:u.location,owner:armyOwner(id),mobile:u.mobile,mutiny:u.mutiny,active:armyReform?military.commandActive(id):!u.mutiny,mandateExpiresTick:u.mandate?.expiresTick??null}));}
  function armyQuota(a){
@@ -392,7 +406,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const origin=[p.home,p.origin_location].find(k=>books[k]);if(!belongs&&(offices.length||!origin||!sameRealm(a,origin)||a!==EMPIRE&&origin!==a&&prov(origin)!==a))return false;
   return !fieldKeys().some(k=>k!==except&&military.units[k].commander===id&&military.commandActive(k));
  }
- function armyCommanderCandidates(a,except=null){if(!armyReform||!armyFullVisible(a))return [];return Object.values(officers).filter(p=>armyCommanderAllowed(a,p.id,except)).map(p=>({id:p.id,name:p.name,office:p.office||'候任',military:stat(p,'军事',50)})).sort((x,y)=>y.military-x.military||x.id.localeCompare(y.id));}
+ function armyCommanderCandidates(a,except=null){if(!armyReform||!armyFullVisible(a))return [];return Object.values(officers).filter(p=>armyCommanderAllowed(a,p.id,except)).map(p=>({id:p.id,name:p.name,office:p.office||'候任',military:stat(p,'军事',50),commandLevel:commandProgression(p.id)?.level??null,aptitude:tacticsCatalog?.mainByActor[p.id]?.aptitude??null})).sort((x,y)=>y.military-x.military||x.id.localeCompare(y.id));}
  function armyBudgetAvailable(a,res){if(!books[a])return 0;const f=ownForecast(a),essential=res==='money'?f.essentialCash:f.essentialGrain,reserve=Math.ceil(Math.max(essential*.25,essential+(books[a].arrears[res]||0)+(res==='money'?f.maintenance:0)-f.statement[res].totalIncome,0));return Math.max(0,Math.floor(books[a][res]-reserve));}
  function armyFunding(a,money,grain){
   const local={money:0,grain:0},central={money:0,grain:0},unfunded={money:0,grain:0};for(const [res,cost] of Object.entries({money,grain})){
@@ -447,24 +461,26 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function canDirectArmyMarch(id){return armyRoyal(id,playerActor);}
  function canSetMinistryMobilization(id){return armyRoyal(id,playerActor);}
  function setArmyMobilizationAllowed(id,on){if(typeof on!=='boolean'||!canSetMinistryMobilization(id))return fail('仅天子可定此军调令权限');military.units[id].ministryMobilizationAllowed=on;playerLocked=true;return ok();}
- function armySupplyWarehouse(id){const u=military.units[id],owner=armyOwner(id),source=u?.location;return u?.mobile&&!u.faction&&!u.mutiny&&books[source]&&sameRealm(owner,source)?source:null;}
+ function armyMovement(id){const r=requests.find(r=>['move','armyMarch','armyBattle'].includes(r.kind)&&activeCampaignStatus.includes(r.status)&&(r.data?.unit===id||r.data?.members?.includes(id)));if(!r)return null;const m=r.data.campaign?r.campaignMembers?.[id]:r,t=m?.travel;return {id:r.id,status:r.status,campaign:r.data.campaign===true,destination:r.data.destination||r.quote?.destination||armyLocation(r.data?.defender),travel:t?copy(t):null,memberStatus:m?.status||null,message:r.message||''};}
+ function armySupplyWarehouse(id){const u=military.units[id],owner=armyOwner(id),source=u?.location==='长安'?EMPIRE:homeOf(u?.location);const travel=armyMovement(id)?.travel;return u?.mobile&&!(travel&&travel.progress>0&&travel.progress<travel.total)&&!u.faction&&!u.mutiny&&books[source]&&sameRealm(owner,source)?source:null;}
  function armySupplyPlan(id,amount,actor){actor=armyActorInput(actor);const u=military.units[id],source=armySupplyWarehouse(id),carried=u?.grainCargo||0,capacity=(u?.troops||0)*8,available=source?armyBudgetAvailable(source,'grain'):0;const q={source,warehouse:source,amount,carried,capacity,available};return canArmyAct(id,actor)&&source&&Number.isSafeInteger(amount)&&amount>0&&amount<=capacity-carried&&amount<=available?{ok:true,...q}:{ok:false,message:'无权拨粮、当前驻地不能补给或实存余粮不足',...q};}
  function armyLoadGrain(id,amount,source){if(!amount)return true;const u=military.units[id];if(source!==armySupplyWarehouse(id)||amount>armyBudgetAvailable(source,'grain')||amount>u.troops*8-(u.grainCargo||0))return false;books[source].grain-=amount;u.grainCargo=(u.grainCargo||0)+amount;fiscalRecord(source,'grain','expense','军务 · 随军粮转拨',amount);log('军务',source,id,amount,'grain','随军粮转拨');return true;}
  function supplyArmy(id,amount,actor){const q=armySupplyPlan(id,amount,actor);if(!q.ok||!armyLoadGrain(id,amount,q.source))return fail(q.message||'粮拨失败');if(playerActor)playerLocked=true;return {...q,ok:true,carried:military.units[id].grainCargo};}
  function autoSupplyArmies(){for(const id of fieldKeys()){const u=military.units[id],source=armySupplyWarehouse(id);if(!source||!military.commandActive(id))continue;const n=Math.max(0,Math.min(u.troops*4-(u.grainCargo||0),armyBudgetAvailable(source,'grain')));if(n)armyLoadGrain(id,n,source);}}
- function armyCaseBusy(id,except){return requests.some(r=>r.id!==except&&militaryKinds.includes(r.kind)&&r.data?.unit===id&&['待审核','待资金','待生效'].includes(r.status));}
- function armyMoveBase(id,target,actor,except=null,battle=false){
+ function armyCaseBusy(id,except){return requests.some(r=>r.id!==except&&militaryKinds.includes(r.kind)&&(r.data?.unit===id||r.data?.members?.includes(id))&&['待审核','待资金','待生效'].includes(r.status));}
+ function armyMoveSpeed(id){const u=military.units[id],person=officers[military.commanderOf(id)];return u&&tacticsModel?.speedSummary?tacticsModel.speedSummary({unit:u,composition:u.composition||{militia:u.troops},commander:{military:military.militaryQuality(id),administration:stat(person,'行政',50)},person}):{quarterBudget:1000,quarterMiles:1000,score:100};}
+ function armyMoveBase(id,target,actor,except=null,battle=false,campaign=false){
   const u=military.units[id],owner=armyOwner(id),from=armyLocation(id);actor=armyActorInput(actor);
-  if(!armyReform||!canArmyAct(id,actor)||battle&&!military.commandActive(id)||!from||armyCaseBusy(id,except))return fail('无有效统帅授权或已有在办军令');
-  const physical=counties[target]?target:plans[target]?armyHome(target):null;
-  if(!physical||!battle&&(!sameRealm(owner,target)||u.location===target))return fail('移驻地点无效或越过本政权');
-  const cross=prov(from)!==prov(physical),path=from===physical?[from]:geo.route(from,physical);if(!Array.isArray(path)||path.length<(from===physical?1:2))return fail('当前游戏道路不通');
-  const distance=from===physical?0:geo.routeCost(path);if(!Number.isFinite(distance)||distance<0)return fail('当前游戏路线无效');
-  const money=u.location===target?0:Math.ceil(u.troops*2+distance*10),grain=u.location===target?0:u.troops*2,avail=armyBudgetAvailable(owner,'money');
+  if(!armyReform||!(campaign?campaignUnitAuthority(id,actor):canArmyAct(id,actor))||battle&&!military.commandActive(id)||!from||armyCaseBusy(id,except))return fail('无有效统帅授权或已有在办军令');
+  const physical=counties[target]||specialOwners[target]||target==='长安'?target:plans[target]?armyHome(target):null;
+  if(!physical||!battle&&(!sameRealm(owner,target==='长安'?EMPIRE:homeOf(target))||u.location===target))return fail('移驻地点无效或越过本政权');
+  const mappedProv=k=>k==='长安'?world.capital_province:prov(homeOf(k));const cross=mappedProv(from)!==mappedProv(physical),path=from===physical?[from]:geo.route(from,physical);if(!Array.isArray(path)||path.length<(from===physical?1:2))return fail('当前游戏道路不通');
+  const remainingEdges=path.length-1,stepDestination=remainingEdges<=1?target:geo.nodeArea?.(path[1]);if(!stepDestination||remainingEdges>1&&!counties[stepDestination]&&!specialOwners[stepDestination]&&stepDestination!=='长安')return fail('下一地图节点未接入游戏状态');const stepRealm=realm(stepDestination==='长安'?EMPIRE:homeOf(stepDestination)),targetRealm=realm(target==='长安'?EMPIRE:homeOf(target));if(stepRealm!==realm(owner)&&!(battle&&stepRealm===targetRealm))return fail('下一游戏节点不属于授权政权');const distance=from===physical?0:geo.routeCost(path.slice(0,2));if(!Number.isFinite(distance)||distance<0)return fail('当前游戏路线无效');
+  const speed=armyMoveSpeed(id),routeGameMiles=Math.max(1,Math.ceil(geo.routeCost(path)*10));const money=u.location===target?0:Math.ceil(u.troops*2+distance*10),grain=u.location===target?0:u.troops*2,avail=armyBudgetAvailable(owner,'money');
   const funding={local:{money:owner===EMPIRE?0:Math.min(money,avail),grain:0},central:{money:owner===EMPIRE?Math.min(money,avail):0,grain:0},unfunded:{money:Math.max(0,money-avail),grain:0}};
   const chain=!battle&&armyRoyal(id,actor)?[]:realm(owner)!==EMPIRE?['州牧']:armyMinister(id,actor)?cross?['中书令','侍中','尚书令']:[]:cross?ARMY_RULES_V029.crossApproval.slice():['兵部'];
   const source=armySupplyWarehouse(id),carried=u.grainCargo||0,available=source?armyBudgetAvailable(source,'grain'):0,supply={source,carried,needed:grain,available,unfunded:Math.max(0,grain-carried-available)};
-  return {ok:true,message:chain.length?'军令须批准并在季度结算执行':'已具直接调令权，下一季度执行',unit:id,area:owner,owner,from,destination:target,cross,money,grain,funding,chain,supply};
+  return {ok:true,message:chain.length?'军令须批准并在季度结算执行':'已具直接调令权，下一季度执行',unit:id,area:owner,owner,from,destination:target,stepDestination,remainingEdges,path,gameMiles:Math.max(1,Math.ceil(distance*10)),routeGameMiles,speed,estimatedQuarters:Math.max(1,Math.ceil(routeGameMiles/speed.quarterBudget)),cross,money,grain,funding,chain,supply};
  }
  function armyMarchPlan(id,destination,actor,except=null){return armyMoveBase(id,destination,actor,except,false);}
  function armyMandatePlan(id,commander,actor,except=null){
@@ -481,9 +497,9 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  }
  function armyFaction(k){const u=military.units[k];return u?.faction||realm(armyOwner(k));}
  function opposed(a,b){return !!armyFaction(a)&&!!armyFaction(b)&&armyFaction(a)!==armyFaction(b);}
- function battleSide(id){const u=military.units[id],a=armyOwner(id);const view=military.forecast(id,books[a]?.army??1,books[a]?administration(a).value:100,books[a]?trainingEffect(a):0,books[a]?defenseEffect(a):0);return {unit:view,composition:u.composition||{militia:u.troops},equipment:equipment?.unitBonus(id).equipment||[],commander:military.militaryQuality(id)};}
+ function battleSide(id){const u=military.units[id],a=armyOwner(id);const view=military.forecast(id,books[a]?.army??1,books[a]?administration(a).value:100,books[a]?trainingEffect(a):0,books[a]?defenseEffect(a):0);return {unit:view,composition:u.composition||{militia:u.troops},equipment:equipment?.unitBonus(id).equipment||[],commander:{military:military.militaryQuality(id),administration:stat(officers[military.commanderOf(id)],'行政',50)},person:officers[military.commanderOf(id)],profile:commandProgression(military.commanderOf(id))};}
  function armyBattlePlan(id,defender,actor,except=null){
-  const t=military.units[defender];if(!t||id===defender||!t.troops||!opposed(id,defender))return fail('只能对游戏中实际不同政权或叛军编制呈请战斗');
+  const t=military.units[defender];if(!t||id===defender||!t.troops||!opposed(id,defender)||armyCampaignActive(defender,except))return fail('只能对游戏中实际不同政权或叛军编制呈请战斗');
   const destination=armyLocation(defender);if(!destination)return fail('目标没有有效游戏位置');
   const plan=armyMoveBase(id,destination,actor,except,true);if(!plan.ok)return plan;
   const a=BATTLE_V029.summarize(battleSide(id).unit,battleSide(id)),b=BATTLE_V029.summarize(battleSide(defender).unit,battleSide(defender));if(!a.ok||!b.ok)return fail('双方现有兵种与实配装备不符');
@@ -496,7 +512,28 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  }
  function setArmyComposition(id,composition,actor){const q=armyCompositionPlan(id,composition,actor);if(!q.ok)return q;if(!military.setComposition(id,q.composition))return fail('兵员已变化');if(playerActor)playerLocked=true;return ok({message:'已按真实配发军器调整编制'});}
  function ensureArmyComposition(id){const u=military.units[id];if(!armyReform||!u)return;const gear=equipment?.unitBonus(id).equipment||[];if(!BATTLE_V029.formation(u,u.composition,gear).ok)military.setComposition(id,{militia:u.troops});}
- function armyCommandPlan(kind,a,d,actor,except=null){if(kind==='armyFormation')return armyFormationPlan(a,d,actor,except);if(kind==='armyMarch')return armyMarchPlan(d.unit,d.destination,actor,except);if(kind==='armyMandate')return armyMandatePlan(d.unit,d.commander,actor,except);if(kind==='armyDisband')return armyDisbandPlan(d.unit,actor,except);if(kind==='armyBattle')return armyBattlePlan(d.unit,d.defender,actor,except);return fail('未知军令');}
+ const CAMPAIGN_RULES_V030=Object.freeze({localMaxTroops:5000,baseGameMiles:1000,gameMilesPerGraphUnit:10});
+ const activeCampaignStatus=['待审核','待资金','待生效'];
+ function campaignRegion(target){const u=military.units[target];return u?.faction||realm(armyOwner(target));}
+ function armyCampaignActive(target,except=null){const key=campaignRegion(target);return requests.find(r=>r.id!==except&&r.kind==='armyBattle'&&activeCampaignStatus.includes(r.status)&&campaignRegion(r.data?.defender)===key);}
+ function campaignUnitAuthority(id,actor){const u=military.units[id],owner=armyOwner(id);if(!armyActorBound(actor)||!u?.mobile||!military.commandActive(id)||realm(owner)!==EMPIRE)return false;if(inAI&&military.commanderOf(id)===playerActor)return false;return armyRoyal(id,actor)||armyMinister(id,actor)||armyOwnerCommand(owner,actor);}
+ function campaignClassification(target,except=null){const u=military.units[target],physical=armyLocation(target),owner=armyOwner(target);if(!u||!physical||!u.troops||campaignRegion(target)===EMPIRE)return null;
+  const state=physical==='长安'?world.capital_province:prov(homeOf(physical)),local=fieldKeys().filter(id=>armyOwner(id)===state&&military.commandActive(id)&&realm(state)===EMPIRE&&!armyCaseBusy(id,except));
+  const localTroops=local.reduce((n,id)=>n+military.units[id].troops,0),kind=u.troops<=CAMPAIGN_RULES_V030.localMaxTroops&&localTroops>=u.troops?'local':'central';return {kind,state,local,localTroops,region:campaignRegion(target),physical,owner,troops:u.troops};
+ }
+ function campaignActorFor(c,actor){return c&&armyActorBound(actor)&&(actor===court('皇帝')?.actor||c.kind==='central'&&actor===court('兵部尚书')?.actor||c.kind==='local'&&actor===house(c.state,'都督')?.actor);}
+ function armyCampaignPlan(target,actor,except=null,members=null){actor=armyActorInput(actor);const old=except==null?null:requests.find(x=>x.id===except),current=campaignClassification(target,except),c=old?.data?.campaignKind&&current?{...current,kind:old.data.campaignKind}:current;
+  if(!armyReform||!campaignActorFor(c,actor)||armyCampaignActive(target,except))return fail('目标已有在办游戏军案，或不属当前法定主责');
+  const ids=members||((c.kind==='local'?c.local:fieldKeys()).filter(id=>campaignUnitAuthority(id,actor)&&!armyCaseBusy(id,except)&&id!==target).sort()).slice(0,6);
+  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.length>6||ids.some(id=>!campaignUnitAuthority(id,actor)||armyCaseBusy(id,except)||c.kind==='local'&&armyOwner(id)!==c.state))return fail('无合法且可调动的游戏编组');
+  const area=c.kind==='local'?c.state:EMPIRE,chain=actor===court('皇帝')?.actor?[]:c.kind==='local'?['兵部']:['中书令','侍中','尚书令'];
+  const rows=ids.map(id=>({unit:id,location:military.units[id].location,destination:c.physical,troops:military.units[id].troops,status:armyLocation(id)===c.physical?'已抵达':'在途'}));
+  return {ok:true,kind:c.kind,region:c.region,state:c.state,area,owner:area,unit:ids[0],defender:target,destination:c.physical,members:ids.slice(),rows,chain,localTroops:c.localTroops,targetTroops:c.troops,funding:{local:{money:0,grain:0},central:{money:0,grain:0},unfunded:{money:0,grain:0}},supply:{unfunded:0},message:'统一游戏军案，实有成员分季抵达后方可共同结算'};
+ }
+ function armyCampaignTargets(actor){actor=armyActorInput(actor);if(!armyActorBound(actor))return [];const seen=new Set(),out=[];for(const u of Object.values(military.units)){const c=campaignClassification(u.area);if(!c||seen.has(c.region)||!campaignActorFor(c,actor)||armyCampaignActive(u.area))continue;const q=armyCampaignPlan(u.area,actor);if(!q.ok)continue;seen.add(c.region);out.push({id:u.area,name:u.name,owner:armyOwner(u.area),location:c.physical,troops:u.troops,kind:q.kind,region:q.region});}return out;}
+ function requestArmyCampaign(target,actor){actor=armyActorInput(actor);const q=armyCampaignPlan(target,actor);if(!q.ok)return q;return armySubmit('armyBattle',q.area,{unit:q.unit,defender:target,campaign:true,campaignKind:q.kind,members:q.members},actor);}
+ function armyCampaigns(){return copy(requests.filter(r=>r.kind==='armyBattle'&&r.data?.campaign&&(!playerActor||inAI||armyFullVisible(r.area)||r.actor===playerActor)).map(r=>({id:r.id,kind:r.data.campaignKind,region:r.quote?.region||campaignRegion(r.data.defender),target:r.data.defender,status:r.status,actor:r.actor,members:r.data.members.map(id=>{const saved=r.campaignMembers?.[id]||{},u=military.units[id];return {unit:id,status:saved.status||'待命',location:u?.location||null,destination:r.quote?.destination||null,progress:saved.travel?.progress||0,total:saved.travel?.total||0};})})));}
+ function armyCommandPlan(kind,a,d,actor,except=null){if(kind==='armyFormation')return armyFormationPlan(a,d,actor,except);if(kind==='armyMarch')return armyMarchPlan(d.unit,d.destination,actor,except);if(kind==='armyMandate')return armyMandatePlan(d.unit,d.commander,actor,except);if(kind==='armyDisband')return armyDisbandPlan(d.unit,actor,except);if(kind==='armyBattle')return d.campaign?armyCampaignPlan(d.defender,actor,except,d.members):armyBattlePlan(d.unit,d.defender,actor,except);return fail('未知军令');}
  function armySubmit(kind,a,d,actor){actor=armyActorInput(actor);if(!armyActorBound(actor))return fail('无权代其他官员发军令');const r=request(kind,a,d,actor);if(r.ok&&playerActor)playerLocked=true;return r;}
  function requestArmyFormation(a,spec,actor){return armySubmit('armyFormation',a,spec,actor);}
  function requestArmyMarch(id,destination,actor){return armySubmit('armyMarch',armyOwner(id),{unit:id,destination},actor);}
@@ -506,7 +543,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function armiesForArea(a){if(!armyReform||!armyVisible(a))return [];const keys=a===EMPIRE?[...fieldKeys().filter(k=>armyOwner(k)===EMPIRE)]:[a,...(scope(a)==='州'?subordinates(a):[]),...fieldKeys().filter(k=>armyOwner(k)===a)];return [...new Set(keys)].filter(k=>armyFullVisible(a)||military.commanderOf(k)===playerActor&&military.units[k]?.mobile).map(k=>militaryInfo(k)).filter(Boolean);}
  function armyAIView(a,actor){if(!inAI||!armyOwnerCommand(a,actor))return null;return {units:armiesForArea(a),sources:armyFormationSources(a),recruitAreas:armyRecruitAreas(a),candidates:armyCommanderCandidates(a),stock:equipment?.stockRows(a)||[]};}
  function armyAITargets(id,actor){if(!inAI||!canArmyAct(id,actor))return [];return armyBattleTargets(id,actor);}
- function armyBattleReports(area=null,unit=null){return copy(armyReports.filter(r=>{const visible=!playerActor||armyVisible(r.attacker.owner)||armyVisible(r.defender.owner);return visible&&(!area||r.attacker.owner===area||r.defender.owner===area||r.destination===area)&&(!unit||r.attacker.id===unit||r.defender.id===unit);}));}
+ function armyBattleReports(area=null,unit=null){return copy(armyReports.filter(r=>{const parts=[r.attacker,r.defender,...(r.attacker.members||[])],visible=!playerActor||parts.some(p=>armyFullVisible(p.owner)||p.commander===playerActor),imperialList=area===EMPIRE&&armyFullVisible(EMPIRE);return visible&&(!area||imperialList||parts.some(p=>p.owner===area)||r.destination===area)&&(!unit||parts.some(p=>p.id===unit));}));}
  function getArmyPoliticalEvents(area=null){return copy(armyPoliticalEvents.filter(r=>(!area||r.area===area)&&(!playerActor||armyVisible(r.area))));}
  function internalArmy(fn){const old=armyInternal;armyInternal=true;try{return fn();}finally{armyInternal=old;}}
  function armyCanFund(r){return internalArmy(()=>{const q=armyCommandPlan(r.kind,r.area,r.data,r.actor,r.id);return !!q.ok&&!(q.funding?.unfunded.money||q.funding?.unfunded.grain)&&!(q.supply?.unfunded)&&q.chain.every(x=>r.chain.includes(x));});}
@@ -527,7 +564,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const q=internalArmy(()=>armyCommandPlan(r.kind,r.area,r.data,r.actor,r.id));
   if(!q.ok){r.status='撤销';r.message=q.message;return;}
   if(!q.chain.every(x=>r.chain.includes(x))){r.status='待资金';r.message='现有资金方案需要追加未获批机关，请撤回重呈';return;}
-  if(r.kind==='armyMarch'||r.kind==='armyBattle'){r.quote=q;r.status='待生效';r.message='军令已批准，下一季度结算前须再次校验授权、地理及实存钱粮';return;}
+  if(r.kind==='armyMarch'||r.kind==='armyBattle'){if(r.data?.campaign)r.campaignMembers=Object.fromEntries(q.members.map(id=>[id,{status:'待命'}]));r.quote=q;r.status='待生效';r.message='军令已批准，下一季度结算前须再次校验授权、地理及实存钱粮';return;}
   if(r.kind==='armyFormation'){
    if(!armyCommitCost(r,q,'成军筹备')){r.status='待资金';r.message='已批军案尚未获得完整实拨钱粮；保持原守军、库银及兵械不动';return;}
    for(const src of q.sourceRows){const u=military.units[src.unit];if(equipment&&!equipment.reconcileUnit(src.unit,u.troops-src.troops,u.horses-src.horses))throw Error('原军武库装备清点失败');}
@@ -551,10 +588,10 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  }
  function executeArmyBattle(r,q){
   const id=q.unit,target=q.defender,attacker=military.units[id],defender=military.units[target];if(!attacker||!defender||armyReports.some(x=>x.id===r.id))return false;
-  const a=battleSide(id),b=battleSide(target),res=BATTLE_V029.resolve({attacker:a,defender:b,seed:'dynasty|'+r.id+'|'+clockTick(),terrain:q.terrain||'city'});
+  const a=battleSide(id),b=battleSide(target),input={attacker:a,defender:b,seed:'dynasty|'+r.id+'|'+clockTick(),terrain:q.terrain||'city',catalog:tacticsCatalog},res=tacticsModel?.resolve?tacticsModel.resolve(input):BATTLE_V029.resolve(input);
   if(!res.ok||!validateBattleSide(id,res.attacker)||!validateBattleSide(target,res.defender)){r.status='撤销';r.message=res.message||'战报与现有实兵装备核验失败';return true;}
   if(!armyCommitOperation(r,q,'战斗调运'))return false;
-  if(armyLocation(id)!==q.destination&&!military.moveField(id,q.destination))throw Error('战斗移驻授权复核失败');
+  if(armyLocation(id)!==q.destination)throw Error('游戏双方未在同一地图节点');
   // Both result sides were checked against the same genuine roster before any write.
   if(equipment&&(!equipment.applyBattleEquipment(id,res.attacker.equipment,res.attacker.after,res.attacker.horsesAfter)||!equipment.applyBattleEquipment(target,res.defender.equipment,res.defender.after,res.defender.horsesAfter)))throw Error('战后军器损耗复核失败');
   if(!military.applyBattleSide(id,res.attacker)||!military.applyBattleSide(target,res.defender))throw Error('战报实有兵员复核失败');
@@ -564,18 +601,92 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(res.winner==='defender'&&attacker.faction){attacker.faction=null;attacker.mandate=null;attacker.status='降伏';subdued=id;}
   const report={id:r.id,title:attacker.name+' · '+defender.name+' 军阵战报',tick:clockTick(),year,quarter,destination:q.destination,terrain:q.terrain,winner:res.winner,
    attacker:{...res.attacker,id,name:attacker.name,owner:q.owner,commander:military.commanderOf(id)},defender:{...res.defender,id:target,name:defender.name,owner:armyOwner(target),commander:military.commanderOf(target)},restored,subdued};
-  armyReports.push(report);r.reportId=report.id;for(const [side,s,opposite] of [['attacker',report.attacker,report.defender],['defender',report.defender,report.attacker]])if(s.commander)career?.recordBattlePrestige?.({actor:s.commander,eventId:'battle:'+report.id+':'+side,points:res.winner===side?Math.min(30,5+Math.floor(opposite.losses/100)):Math.min(5,Math.floor(opposite.losses/100))});
+  if(tacticsModel&&res.tactics){report.rounds=copy(res.tactics.rounds);report.events=copy(res.tactics.events||[]);report.tactics=copy(res.tactics);report.settled=true;}armyReports.push(report);r.reportId=report.id;if(report.settled)for(const actor of new Set([report.attacker.commander,report.defender.commander].filter(Boolean)))progression?.recordBattle(actor,String(report.id));for(const [side,s,opposite] of [['attacker',report.attacker,report.defender],['defender',report.defender,report.attacker]])if(s.commander)career?.recordBattlePrestige?.({actor:s.commander,eventId:'battle:'+report.id+':'+side,points:res.winner===side?Math.min(30,5+Math.floor(opposite.losses/100)):Math.min(5,Math.floor(opposite.losses/100))});
   completeArmyCase(r,report.title+'；'+({attacker:'攻方获胜',defender:'守方获胜',draw:'相持'})[res.winner]+(restored?'；仅恢复 '+restored+' 的朝廷辖属':'')+(subdued?'；叛军已降伏':''));
   reconcileJurisdictions();return true;
  }
+ function armyTravelQuote(q,budget,travel){
+  const same=travel?.from===q.from&&travel?.to===q.stepDestination,total=same?travel.total:q.gameMiles,old=same?travel.progress:0,amount=Math.min(budget,total-old);
+  if(!(amount>0))return null;
+  const cost=(n)=>Math.ceil(n*(old+amount)/total)-Math.ceil(n*old/total),moneyCost=same?(travel.moneyCost??q.money):q.money,grainCost=same?(travel.grainCost??q.grain):q.grain,money=cost(moneyCost),grain=cost(grainCost),avail=armyBudgetAvailable(q.owner,'money'),f={local:{money:q.owner===EMPIRE?0:Math.min(money,avail),grain:0},central:{money:q.owner===EMPIRE?Math.min(money,avail):0,grain:0},unfunded:{money:Math.max(0,money-avail),grain:0}};
+  return {...q,money,grain,funding:f,supply:{...q.supply,needed:grain,unfunded:Math.max(0,grain-q.supply.carried-q.supply.available)},travel:{from:q.from,to:q.stepDestination,progress:old+amount,total,moneyCost,grainCost},amount,arrive:old+amount===total};
+ }
+ function advanceGameRoute(r,id,target,actor,battle,travelHolder,planFn){
+  let budget=armyMoveSpeed(id).quarterBudget,steps=0;const u=military.units[id];if(!u?.mobile)return {ok:false,message:'部队不存在'};
+  if(travelHolder.lastTravelTick===clockTick())return {ok:true,arrived:armyLocation(id)===target};
+  travelHolder.lastTravelTick=clockTick();
+  while(budget>0&&steps++<64){
+   if(battle?armyLocation(id)===target:u.location===target)return {ok:true,arrived:true};
+   const q=internalArmy(planFn);if(!q.ok)return {ok:false,message:q.message};
+   if(!q.chain.every(x=>r.chain.includes(x)))return {ok:false,message:'需要新的合法审批'};
+   if(travelHolder.travel&&travelHolder.travel.progress<travelHolder.travel.total&&(travelHolder.travel.from!==q.from||travelHolder.travel.to!==q.stepDestination))return {ok:true,arrived:false,message:'在途地图节点已改变，本季停止'};
+   const next=armyTravelQuote(q,budget,travelHolder.travel);
+   if(!next)return {ok:true,arrived:false,message:'本季游戏行程已耗尽'};
+   // Loading at the last actual node is a transfer, not extra consumption.
+   // A full virtual edge is reserved before any partial advancement; a
+   // unit cannot depart with only the current quarter's fraction and strand
+   // itself where no real game storehouse is reachable.
+   if(!travelHolder.travel?.progress){
+    const full=next.travel.grainCost,capacity=u.troops*8,need=Math.max(0,full-(u.grainCargo||0));
+    if(full>capacity)return {ok:true,arrived:false,message:'完整游戏路段所需军粮超过当前携带上限，未离开节点'};
+    if(next.funding.unfunded.money)return {ok:true,arrived:false,message:'实存游戏经费不足，未离开节点'};
+    if(need&&(!q.supply.source||need>q.supply.available||!armyLoadGrain(id,need,q.supply.source)))return {ok:true,arrived:false,message:'当前实际粮仓不能拨足完整游戏路段，未离开节点'};
+   }
+   // Expense uses each actual unit owner, not the central campaign sponsor.
+   if(!armyCommitOperation({...r,area:q.owner},next,'移驻调运'))return {ok:true,arrived:false,message:'实存游戏钱粮不足，本季停驻'};
+   budget-=next.amount;travelHolder.travel=next.travel;r.quote=q;
+   if(!next.arrive)return {ok:true,arrived:false,message:'在途游戏里程 '+next.travel.progress+'/'+next.travel.total};
+   if(!military.moveField(id,q.stepDestination,internalArmy(()=>armyRoyal(id,actor))))throw Error('军令执行授权复核失败');
+   travelHolder.travel=null;
+   if(q.remainingEdges<=1)return {ok:true,arrived:true};
+  }
+  return {ok:true,arrived:false,message:'已抵达本季地图节点，继续待命'};
+ }
+ function groupGameSnapshot(ids){
+  const parts=ids.map(battleSide),lead=parts[0],troops=parts.reduce((n,p)=>n+p.unit.troops,0),horses=parts.reduce((n,p)=>n+p.unit.horses,0),composition={},gear=new Map();
+  for(const p of parts){for(const [k,n] of Object.entries(p.composition))composition[k]=(composition[k]||0)+n;for(const g of p.equipment){const k=g.templateId+'|'+g.quality,v=gear.get(k)||{templateId:g.templateId,quality:g.quality,quantity:0};v.quantity+=g.quantity;gear.set(k,v);}}
+  const unit={...lead.unit,troops,horses};for(const k of ['training','experience','morale','receivedRate','grainRate'])unit[k]=parts.reduce((n,p)=>n+(p.unit[k]??70)*p.unit.troops,0)/Math.max(1,troops);
+  return {...lead,unit,composition,equipment:[...gear.values()]};
+ }
+ function splitGameLosses(ids,total){
+  const n=ids.reduce((z,id)=>z+military.units[id].troops,0),rows=ids.map(id=>{const exact=total*military.units[id].troops/n;return {id,loss:Math.floor(exact),rest:exact-Math.floor(exact)};});
+  let remaining=total-rows.reduce((z,r)=>z+r.loss,0);for(const row of rows.slice().sort((a,b)=>b.rest-a.rest||a.id.localeCompare(b.id)))if(remaining>0){row.loss++;remaining--;}return rows;
+ }
+ function executeGameCampaign(r,q){
+  if(armyReports.some(x=>x.id===r.id)||q.members.some(id=>armyLocation(id)!==q.destination)||armyLocation(q.defender)!==q.destination)return false;
+  const aggregate=groupGameSnapshot(q.members),def=battleSide(q.defender),input={attacker:aggregate,defender:def,seed:'dynasty|'+r.id+'|'+clockTick(),terrain:'city',catalog:tacticsCatalog},res=tacticsModel?.resolve?tacticsModel.resolve(input):BATTLE_V029.resolve(input);
+  if(!res.ok||!validateBattleSide(q.defender,res.defender))return false;
+  const parts=splitGameLosses(q.members,res.attacker.losses).map(row=>{const side=battleSide(row.id),summary=BATTLE_V029.summarize(side.unit,side);const p=BATTLE_V029.projectSide?.(summary,row.loss/Math.max(1,side.unit.troops),res.attacker.experienceGain,res.attacker.score);return p?{...p,id:row.id,commander:military.commanderOf(row.id),owner:armyOwner(row.id),name:military.units[row.id].name}:null;});
+  if(parts.some(p=>!p||!validateBattleSide(p.id,p))||parts.reduce((n,p)=>n+p.losses,0)!==res.attacker.losses)return false;
+  for(const p of [...parts,{...res.defender,id:q.defender}]){if(equipment&&!equipment.applyBattleEquipment(p.id,p.equipment,p.after,p.horsesAfter))throw Error('统一游戏军报军器守恒异常');if(!military.applyBattleSide(p.id,p))throw Error('统一游戏军报兵员守恒异常');}
+  const actual={...res.attacker,members:parts,horsesAfter:parts.reduce((n,p)=>n+p.horsesAfter,0),composition:{},equipment:[]};const gm=new Map();for(const p of parts){for(const [k,n] of Object.entries(p.composition))actual.composition[k]=(actual.composition[k]||0)+n;for(const g of p.equipment){const k=g.templateId+'|'+g.quality,v=gm.get(k)||{templateId:g.templateId,quality:g.quality,quantity:0};v.quantity+=g.quantity;gm.set(k,v);}}actual.equipment=[...gm.values()];
+  let restored=null,subdued=null;const defender=military.units[q.defender];if(res.winner==='attacker'&&defender.kind==='garrison'&&books[q.defender]?.status==='独立'){books[q.defender].status='安定';books[q.defender].risk=Math.min(books[q.defender].risk||0,35);restored=q.defender;}if(res.winner==='attacker'&&defender.faction){defender.faction=null;defender.mandate=null;defender.status='降伏';subdued=q.defender;}
+  const report={id:r.id,title:'统一游戏军案 · '+defender.name+' 军阵战报',tick:clockTick(),year,quarter,destination:q.destination,terrain:'city',winner:res.winner,campaign:true,attacker:{...actual,id:q.unit,name:'统一编组',owner:q.area,commander:parts[0].commander},defender:{...res.defender,id:q.defender,name:defender.name,owner:armyOwner(q.defender),commander:military.commanderOf(q.defender)},restored,subdued};
+  if(res.tactics){report.rounds=copy(res.tactics.rounds);report.events=copy(res.tactics.events);report.tactics=copy(res.tactics);report.settled=true;}
+  armyReports.push(report);r.reportId=report.id;for(const actor of new Set([...parts.map(p=>p.commander),report.defender.commander].filter(Boolean)))if(report.settled)progression?.recordBattle(actor,String(report.id));
+  for(const p of [...parts,report.defender])if(p.commander)career?.recordBattlePrestige?.({actor:p.commander,eventId:'campaign:'+r.id+':'+p.id,points:res.winner==='draw'?3:res.winner==='attacker'&&p.id!==q.defender||res.winner==='defender'&&p.id===q.defender?10:2});
+  completeArmyCase(r,'统一编组抵达同一地图节点，已一次结算 '+report.title);reconcileJurisdictions();return true;
+ }
+ function processGameCampaign(r){
+  const q=internalArmy(()=>armyCampaignPlan(r.data.defender,r.actor,r.id,r.data.members));if(!q.ok){r.status='撤销';r.message=q.message;return;}
+  r.quote=q;r.campaignMembers=r.campaignMembers||{};
+  for(const id of q.members){const member=r.campaignMembers[id]??={status:'待命'},u=military.units[id];if(armyLocation(id)===q.destination){member.status='已抵达';continue;}
+   const result=advanceGameRoute(r,id,q.destination,r.actor,true,member,()=>{const p=armyMoveBase(id,q.destination,r.actor,r.id,true,true);return p.ok?{...p,chain:q.chain}:p;});
+   member.status=result.arrived?'已抵达':result.ok?'在途':'待命';member.message=result.message||'';if(!result.ok){r.status='撤销';r.message='统一任务资格改变：'+result.message;return;}
+  }
+  r.quote=q;if(q.members.every(id=>armyLocation(id)===q.destination)){if(!executeGameCampaign(r,q)){r.status='撤销';r.message='共同结算未通过真实库存核验';}}else r.message='统一编组 '+q.members.filter(id=>armyLocation(id)===q.destination).length+'/'+q.members.length+' 已抵达，等待全员';
+ }
  function processArmyQuarter(){if(!armyReform)return;military.expire(clockTick());autoSupplyArmies();
   for(const r of requests.filter(x=>['armyMarch','armyBattle'].includes(x.kind)&&x.status==='待生效')){
+   if(r.data?.campaign){processGameCampaign(r);continue;}
    const q=internalArmy(()=>armyCommandPlan(r.kind,r.area,r.data,r.actor,r.id));
    if(!q.ok){r.status='撤销';r.message=q.message;continue;}
    if(!q.chain.every(x=>r.chain.includes(x))){r.status='待资金';r.message='需要新的合法审批才能拨款或跨辖行动';continue;}
-   if(r.kind==='armyBattle'){if(!executeArmyBattle(r,q)){r.status='待资金';r.message='实存钱粮尚未足额，不结算战斗';}}
-   else if(!armyCommitOperation(r,q,'移驻调运')){r.status='待资金';r.message='实存钱粮尚未足额，不移动编制';}
-   else {if(!military.moveField(q.unit,q.destination,internalArmy(()=>armyRoyal(q.unit,r.actor))))throw Error('军令执行授权复核失败');r.quote=q;completeArmyCase(r,'军队已在本季合法移驻 '+nameOfArmyArea(q.destination));}
+   const outcome=advanceGameRoute(r,q.unit,q.destination,r.actor,r.kind==='armyBattle',r,()=>armyCommandPlan(r.kind,r.area,r.data,r.actor,r.id));
+   if(!outcome.ok){r.status='撤销';r.message=outcome.message;continue;}
+   if(!outcome.arrived){r.message=outcome.message;continue;}
+   if(r.kind==='armyBattle'){if(!executeArmyBattle(r,{...q,money:0,grain:0})){r.status='待资金';r.message='实存钱粮尚未足额，不结算战斗';}}
+   else completeArmyCase(r,'军队已在本季合法移驻 '+nameOfArmyArea(q.destination));
   }
  }
  function nameOfArmyArea(a){return counties[a]?.name||a;}
@@ -594,8 +705,8 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function mobileArmies(){
   return fieldKeys().map(k=>{
    const owner=armyReform?armyOwner(k):EMPIRE,b=books[owner]||books[EMPIRE],mode=armyReform&&!military.commandActive(k)?0:b.army;const u=military.forecast(k,mode,administration(owner).value,trainingEffect(owner));
-   const order=requests.find(r=>r.kind==='move'&&(r.data.unit||EMPIRE)===k&&['待审核','待生效'].includes(r.status));
-   return {...u,owner:armyReform?armyOwner(k):EMPIRE,mandate:armyReform?armyMandate(k):null,battleSummary:armyReform?BATTLE_V029.summarize(u,{composition:u.composition,equipment:u.equipment,commander:u.militaryQuality}):null,order:order?{id:order.id,status:order.status,destination:order.data.destination}:null};
+   const order=armyReform?armyMovement(k):requests.find(r=>r.kind==='move'&&(r.data.unit||EMPIRE)===k&&['待审核','待生效'].includes(r.status));
+   return {...u,speed:armyReform?armyMoveSpeed(k):null,owner:armyReform?armyOwner(k):EMPIRE,mandate:armyReform?armyMandate(k):null,battleSummary:armyReform?BATTLE_V029.summarize(u,{composition:u.composition,equipment:u.equipment,commander:u.militaryQuality}):null,order:order?(armyReform?order:{id:order.id,status:order.status,destination:order.data.destination}):null};
   });
  }
  function recruitPlan(a,base,n){
@@ -748,7 +859,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(!books[a])return mobileArmies().find(u=>u.area===a)||null;
   const mode=books[a]?.army??1,bonus=trainingEffect(a);
   const info=military.forecast(a,mode,administration(a).value,bonus,defenseEffect(a));
-  return {...info,owner:armyReform?armyOwner(a):a,mandate:armyReform&&info.mobile?armyMandate(a):null,battleSummary:armyReform?BATTLE_V029.summarize(info,{composition:info.composition,equipment:info.equipment,commander:info.militaryQuality}):null,mode,paid:info.hasSettlement?info.expectedPay-info.unpaid:0};
+  return {...info,order:armyReform?armyMovement(a):null,speed:armyReform?armyMoveSpeed(a):null,owner:armyReform?armyOwner(a):a,mandate:armyReform&&info.mobile?armyMandate(a):null,battleSummary:armyReform?BATTLE_V029.summarize(info,{composition:info.composition,equipment:info.equipment,commander:info.militaryQuality}):null,mode,paid:info.hasSettlement?info.expectedPay-info.unpaid:0};
  }
  function requestRemit(a,rows,actor){return request('remit',a,{rates:rows},actor);}
  function setRemit(a,money,grain,actor){return requestRemit(a,directChildren(a).map(area=>({area,money,grain})),actor);}
@@ -1059,7 +1170,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   for(const r of rotationState.rows.filter(x=>x.status==='待御批'&&clockTick()>=(x.readyTick||0))){const actor=court('皇帝')?.actor;if(actor&&actor!==playerActor)decideRotation(r.id,true,actor);}
  }
  function request(kind,a,data,actor,filingReason=''){
-  if(!scope(a)||!data||!actor||actor!==proposalActor(kind,a,data)&&!(['armyMarch','armyBattle'].includes(kind)&&canArmyAct(data.unit,actor))&&!(kind==='tax'&&scope(a)==='郡'&&!ownIndependentCounty(a)&&actor===house(prov(a),'州别驾')?.actor))return fail('发起人无此职权');
+  if(!scope(a)||!data||!actor||actor!==proposalActor(kind,a,data)&&!(kind==='armyBattle'&&data.campaign&&campaignActorFor(campaignClassification(data.defender),actor))&&!(['armyMarch','armyBattle'].includes(kind)&&canArmyAct(data.unit,actor))&&!(kind==='tax'&&scope(a)==='郡'&&!ownIndependentCounty(a)&&actor===house(prov(a),'州别驾')?.actor))return fail('发起人无此职权');
   const duplicate=requests.find(r=>r.kind===kind&&r.area===a&&['待审核','待资金'].includes(r.status)&&JSON.stringify(r.data)===JSON.stringify(data));if(duplicate)return fail('已有相同申请');
   let chain=[],q=null;
   if(armyReform&&['recruit','move'].includes(kind))return fail('请使用新军令系统，不允许旧招募或调令旁路');
@@ -1607,7 +1718,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   try{
    const rows=runOfficerAI({year,quarter,tick:clockTick(),reviewOnly,playerActor,seats,officers,areas,provinceNames,areaKeys,rotationManaged:!!(officialOrder&&career?.rotationEligible),power:career?.power,canImpeach:career?.canImpeach,state:aiState,locks:(kind,area)=>manualLocks.has(kind+':'+area),
     relation:(a,b)=>2*((relationships?.favor(a,b)??50)-50),loyalty:(a,b)=>relationships?.loyalty(a,b)??50,courtLoyalty:a=>relationships?.courtLoyalty(a)??50,interaction:interactions?{act:(actor,target,kind,opt)=>actor!==playerActor?interactions.act(actor,target,kind,opt):fail('玩家自主'),contacts:actor=>interactionContacts(actor),profile:actor=>interactions.profile(actor),balance:actor=>officers[actor]?.personalCash?.balance||0}:null,
-    api:{books,plans,buildings,requests,orders,grants,countyShare,realm,parent,subordinates,scope,prov,forecast:ownForecast,quote,validateBuildFunding,armyCanFund,armyAIView,armyAITargets,armyFormationSources,armyRecruitAreas,armyCommanderCandidates,armyFormationPlan,requestArmyFormation,armyMandate,armyMandatePlan,requestArmyMandate,armyDisbandPlan,requestArmyDisband,armyMarchPlan,requestArmyMarch,armyBattlePlan,requestArmyBattle,armiesForArea,commandUnits,wonderBeneficiaries,eligible,proposalActor,actorFor,request,review,retry,decideGrant,budget,setArmy,audit,militaryInfo,postInfo:n=>military.forecast(n),postOwner:n=>specialOwners[n],land,getBuilding,value,capacity,caseTiming,remittancePlan,remittancePlans,requestRemit,aidPreview,refreshPetitions:()=>prepareFiscalRequests(true),adjustLoyalty:(x,y,d)=>{relationships?.adjustLoyalty(x,y,d);}}});
+    api:{books,plans,buildings,requests,orders,grants,countyShare,realm,parent,subordinates,scope,prov,forecast:ownForecast,quote,validateBuildFunding,armyCanFund,tacticsCatalog,armyCampaignTargets,armyCampaignPlan,requestArmyCampaign,armyCampaigns,armyAIView,armyAITargets,armyFormationSources,armyRecruitAreas,armyCommanderCandidates,armyFormationPlan,requestArmyFormation,armyMandate,armyMandatePlan,requestArmyMandate,armyDisbandPlan,requestArmyDisband,armyMarchPlan,requestArmyMarch,armyBattlePlan,requestArmyBattle,armiesForArea,commandUnits,wonderBeneficiaries,eligible,proposalActor,actorFor,request,review,retry,decideGrant,budget,setArmy,audit,militaryInfo,postInfo:n=>military.forecast(n),postOwner:n=>specialOwners[n],land,getBuilding,value,capacity,caseTiming,remittancePlan,remittancePlans,requestRemit,aidPreview,refreshPetitions:()=>prepareFiscalRequests(true),adjustLoyalty:(x,y,d)=>{relationships?.adjustLoyalty(x,y,d);}}});
    if(aiState.history.length>8000)aiState.history.splice(0,aiState.history.length-8000);return Array.isArray(rows)?rows:[];
   }finally{inAI=false;}
  }
@@ -1789,7 +1900,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   prepareRotation(year);
   // Learning follows actual successful duties, never combat experience. Limit to one improvement attempt per official/year.
   if(traitModel){
-   for(const p of Object.values(officers)){syncNPCStudy(p,false);traitModel.annual(p,year,schoolBonus(p));}
+   for(const p of Object.values(officers)){syncNPCStudy(p,false);const result=traitModel.annual(p,year,schoolBonus(p));settleCommandStudy(p,result);}
    refreshSeatStats();
   }else if(hasPeople){
    const learned=new Set();
@@ -1821,7 +1932,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const old=year;let result=null;while(year===old)result=advanceQuarter();return result.settlement;
  }
  function saveState(){
-  return copy({version:6,...(armyReform?{armyReports,armyPoliticalEvents,lastArmyPoliticalTick}:{}),equipment:equipment?.save(),interactions:interactions?.save(),career:career?.save?.(),careerService,rotationState,playerActor,playerSeat:playerSeat(),playerLocked,annualBase,taxCap,quarter,tick:clockTick(),engineeringThroughTick,quarterEngineering,autonomy:aiEnabled,aiState,manualLocks:[...manualLocks],relationships:relationships?.save(),year,seq,populations,lastGrowth,books,plans,buildings,requests,orders,journal,movements,people:Object.values(officers),seats,lastSettlement,rates,pendingRates,grants,history,current,archives,groupArchives,military:military.saveState()});
+  return copy({version:6,...(progression?{commandProgression:progression.save(),commandStudies}:{}),...(armyReform?{armyReports,armyPoliticalEvents,lastArmyPoliticalTick}:{}),equipment:equipment?.save(),interactions:interactions?.save(),career:career?.save?.(),careerService,rotationState,playerActor,playerSeat:playerSeat(),playerLocked,annualBase,taxCap,quarter,tick:clockTick(),engineeringThroughTick,quarterEngineering,autonomy:aiEnabled,aiState,manualLocks:[...manualLocks],relationships:relationships?.save(),year,seq,populations,lastGrowth,books,plans,buildings,requests,orders,journal,movements,people:Object.values(officers),seats,lastSettlement,rates,pendingRates,grants,history,current,archives,groupArchives,military:military.saveState()});
  }
  function loadState(s){
   if(s?.playerActor!=null&&!officers[s.playerActor])return false;
@@ -1834,6 +1945,12 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(!validateWallets(s.people,s.year,s.version>=5?s.quarter:1))return false;
   if(s.equipment!=null&&(!equipment||!equipment.validate(s.equipment,s.people,s.military?.units||{})))return false;
   if(s.armyReports!==undefined&&(!armyReform||!Array.isArray(s.armyReports)||new Set(s.armyReports.map(x=>x?.id)).size!==s.armyReports.length||s.armyReports.some(x=>!Number.isSafeInteger(x?.id)||!['attacker','defender','draw'].includes(x.winner)||!s.requests.some(r=>r.id===x.id&&r.kind==='armyBattle'&&r.status==='已完成'))))return false;
+  const travelValid=x=>x==null||x&&typeof x.from==='string'&&typeof x.to==='string'&&Number.isSafeInteger(x.progress)&&Number.isSafeInteger(x.total)&&x.progress>=0&&x.total>0&&x.progress<=x.total&&['moneyCost','grainCost'].every(k=>x[k]===undefined||Number.isSafeInteger(x[k])&&x[k]>=0);
+  if(s.requests.some(r=>!travelValid(r.travel)||r.lastTravelTick!==undefined&&(!Number.isSafeInteger(r.lastTravelTick)||r.lastTravelTick>(s.tick??4*(s.year-1)))||r.data?.campaign&&(!Array.isArray(r.data.members)||r.data.members.length<1||r.data.members.length>6||new Set(r.data.members).size!==r.data.members.length||activeCampaignStatus.includes(r.status)&&r.data.members.some(id=>!s.military?.units?.[id]?.mobile)||!['local','central'].includes(r.data.campaignKind)||r.campaignMembers&&Object.entries(r.campaignMembers).some(([id,m])=>!r.data.members.includes(id)||!travelValid(m.travel)||m.lastTravelTick!==undefined&&(!Number.isSafeInteger(m.lastTravelTick)||m.lastTravelTick>(s.tick??4*(s.year-1)))))))return false;
+  if(s.commandProgression!==undefined||s.commandStudies!==undefined){
+   if(!progression||!s.commandProgression||!Array.isArray(s.commandStudies)||new Set(s.commandStudies.map(x=>x?.id)).size!==s.commandStudies.length||s.commandStudies.some(x=>!x||!officers[x.actor]||!Number.isInteger(x.year)||x.year<1||x.year>=s.year||x.id!=='study:'+x.actor+':'+x.year||x.path!=='军事'||x.completed!==true||!Number.isFinite(x.schoolLevel)||x.schoolLevel<0||x.schoolLevel>12||!Number.isFinite(x.insight)||x.insight<0||!s.people.find(p=>p.id===x.actor&&p.development?.lastYear>=x.year&&(!p.development.events?.length||p.development.events[0].year>x.year||p.development.events.some(e=>e.year===x.year&&e.path==='军事')))))return false;
+   const verify=tacticsModel.makeProgression({catalog:tacticsCatalog,people:s.people,lookupBattle:id=>(s.armyReports||[]).find(r=>String(r.id)===id&&r.settled===true),lookupStudy:id=>s.commandStudies.find(r=>r.id===id)});if(!verify.load(s.commandProgression))return false;
+  }
   if(s.equipment==null&&s.people.some(p=>(p.personalCash?.entries||[]).some(e=>e.category==='装备打造')))return false;
   if(traitModel&&s.people.some(p=>p.development!==undefined&&(!traitModel.validateDevelopment(p.development)||p.development.lastYear>=s.year)))return false;
   if(interactions&&s.interactions!=null&&!interactions.validate(s.interactions))return false;
@@ -1892,7 +2009,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   year=s.year;quarter=s.version>=5?s.quarter:1;engineeringThroughTick=s.version>=5?(s.engineeringThroughTick??clockTick()-1):clockTick()-1;quarterEngineering=s.version>=5?s.quarterEngineering:0;seq=s.seq;lastSettlement=s.lastSettlement;
   for(const a of areas){Object.assign(books[a],s.books[a]);books[a].officeStaffArrears=Number.isSafeInteger(s.books[a].officeStaffArrears)&&s.books[a].officeStaffArrears>=0?Math.min(s.books[a].officeStaffArrears,s.books[a].arrears?.money||0):0;if(legacy){books[a].arrears={money:0,grain:0};books[a].financeHealth=100;books[a].militaryHealth=100;books[a].crisisYears=0;books[a].risk=0;books[a].status='安定';}initAccount(a);buildings[a]=copy(s.buildings[a]);}
   for(const p of provinceNames){Object.assign(plans[p],s.plans[p]);movements[p]={location:plans[p].keys[0],pending:null};}
-  requests.splice(0,requests.length,...s.requests);if(armyReform)for(const r of requests.filter(r=>['recruit','move'].includes(r.kind)&&['待审核','待资金'].includes(r.status))){r.status='撤销';r.message='旧军案迁移：请按本版实际成军与授权制度重呈';}orders.splice(0,orders.length,...s.orders);journal.splice(0,journal.length,...s.journal);
+  requests.splice(0,requests.length,...s.requests);if(armyReform){const seen=new Set();for(const r of requests.filter(r=>r.kind==='armyBattle'&&activeCampaignStatus.includes(r.status)).sort((a,b)=>a.id-b.id)){const region=campaignRegion(r.data?.defender);if(region&&seen.has(region)){r.status='撤销';r.message='旧军案合并迁移：同一叛乱区域仅保留一个在办任务';}else if(region)seen.add(region);}}if(armyReform)for(const r of requests.filter(r=>['recruit','move'].includes(r.kind)&&['待审核','待资金'].includes(r.status))){r.status='撤销';r.message='旧军案迁移：请按本版实际成军与授权制度重呈';}orders.splice(0,orders.length,...s.orders);journal.splice(0,journal.length,...s.journal);
   for(const p of s.people){if(hasPeople)PEOPLE_V04.migratePerson(p,{preserveIdentity:true});
    if(traitModel&&p.development===undefined){const d=traitModel.ensure(p);d.lastYear=year-1;}
    for(const key of Object.keys(officers[p.id]))if(!(key in p))delete officers[p.id][key];Object.assign(officers[p.id],p);
@@ -1918,7 +2035,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    for(const r of [...requests,...grants])if((r.status==='待审核'||isGrant(r)&&openGrantStatus(r))&&(!Number.isInteger(r.submittedTick)||!Number.isInteger(r.readyTick)||!Number.isInteger(r.deadlineTick)||!Array.isArray(r.tierByStep)))initializeTiming(r,true);
   }
   if(equipment&&!equipment.load(s.equipment??null))return false;
-  armyReports=Array.isArray(s.armyReports)?copy(s.armyReports):[];armyPoliticalEvents=Array.isArray(s.armyPoliticalEvents)?copy(s.armyPoliticalEvents):[];lastArmyPoliticalTick=Number.isInteger(s.lastArmyPoliticalTick)&&s.lastArmyPoliticalTick<=clockTick()?s.lastArmyPoliticalTick:-1;
+  armyReports=Array.isArray(s.armyReports)?copy(s.armyReports):[];commandStudies=Array.isArray(s.commandStudies)?copy(s.commandStudies):[];if(progression&&!progression.load(s.commandProgression||{}))return false;armyPoliticalEvents=Array.isArray(s.armyPoliticalEvents)?copy(s.armyPoliticalEvents):[];lastArmyPoliticalTick=Number.isInteger(s.lastArmyPoliticalTick)&&s.lastArmyPoliticalTick<=clockTick()?s.lastArmyPoliticalTick:-1;
   if(armyReform){military.expire(clockTick());for(const id of Object.keys(military.units))ensureArmyComposition(id);}
   if(relationships){relationships.load(s.relationships||{});refreshSeatStats();}
   aiEnabled=hasPeople&&(s.version>=4?s.autonomy!==false:true)&&typeof runOfficerAI==='function';
@@ -1992,7 +2109,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  if(typeof makeCareerV011==="function")career=makeCareerV011({seats,officers,relationships,realm,parent,scope,prov,books,plans,orders,requests,grants,commandUnits:()=>commandUnits()});
  if(traitModel){for(const p of Object.values(officers))traitModel.ensure(p);initializeNPCStudy();}
  if(typeof makeInteractionsV018==='function'&&relationships)interactions=makeInteractionsV018({officers,relationships,year:()=>year,tick:clockTick,canReach:interactionReach,transfer:transferPrivate,minister:()=>court('吏部尚书')?.actor,canImpeachTarget:canCharacterImpeach,evidence:impeachmentEvidence,canAfford:(id,amount)=>Number.isSafeInteger(amount)&&amount>0&&(officers[id]?.personalCash?.balance||0)>=amount,traits:p=>({'行政':stat(p,'行政',p.admin??50),'军事':stat(p,'军事'),'廉洁':stat(p,'廉洁'),'外交':stat(p,'外交')})});
- return {canDirectArmyMarch,canSetMinistryMobilization,setArmyMobilizationAllowed,armySupplyPlan,supplyArmy,armyFormationSources,armyRecruitAreas,armyCommanderCandidates,armyFormationPlan,requestArmyFormation,armyMandate,armyMandatePlan,requestArmyMandate,armyDisbandPlan,requestArmyDisband,armyMarchPlan,requestArmyMarch,armyBattlePlan,armyBattleTargets,requestArmyBattle,armyBattleReports,armyPoliticalEvents:getArmyPoliticalEvents,armyCompositionPlan,setArmyComposition,armiesForArea,commandUnits,armyTotals:()=>military.totaled(),equipmentCatalog:typeof EQUIPMENT_V027!=='undefined'?EQUIPMENT_V027.catalog:null,equipmentProfile:id=>equipment?.profile(id)??null,equipmentArsenal:a=>equipment?.arsenal(a)??null,equipmentQuote:(a,id,options)=>equipment?.quote(a,id,options)??fail('装备系统未启用'),orderEquipment:(a,id,options,actor)=>equipmentChange('order',a,id,options,actor),transferArmyEquipment:(a,unit,id,quality,n,action,actor)=>equipmentChange('transferArmy',a,unit,id,quality,n,action,actor),equipItem:(id,actor)=>equipmentChange('equip',id,actor),unequipItem:(slot,actor)=>equipmentChange('unequip',slot,actor),giftEquipment:(id,target,actor)=>equipmentChange('gift',id,target,actor),canSetArmyFlag,setArmyFlag,developmentProfile,chooseStudy,interactionProfile,interactionContacts:()=>interactionContacts(),interactionReachable:target=>interactionReach(playerActor,target),interact,stopSway,reviewInteraction,officeSeats,get playerSeat(){return playerSeat()},selectPlayerSeat,conclusion,officialStyle,rotationPlan,decideRotation:playerCall(decideRotation,2),nobleCatalog,officialPayRule,personalTreasury,grantNoble:playerCall(grantNoble,2),compensation,setCareer:c=>{career=c},get career(){return career},get playerActor(){return playerActor},get playerLocked(){return playerLocked||clockTick()>0},selectPlayerActor,lockPlayerActor:()=>{if(playerActor)playerLocked=true;},relationships,buffs,autonomyEnabled:()=>aiEnabled,setAutonomy:on=>{if(playerActor&&officers[playerActor]?.office!=='皇帝')return fail('只有开局设置可调节全局自治');aiEnabled=!!on&&hasPeople&&typeof runOfficerAI==='function';return ok()},aiHistory:()=>copy(aiState.history),memoranda,dismissMemoranda:id=>playerMemo(id,false),convertMemoranda:id=>playerMemo(id,true),runAnnualAI,vetoRisk,get taxCap(){return taxCap;},envelope,threshold,ministryBudget,reliefReport,aidChain,mobileArmies,recruitPlan,recruitPayer:armyReform?armyOwner:homeOf,marchPlan,books,plans,buildings,requests,orders,journal,movements,realm,parent,subordinates,refreshPetitions:prepareFiscalRequests,militaryInfo,administration,land,fiscal,statementAt,setRemit:playerCall(setRemit,3),requestRemit:playerCall(requestRemit,2),remittancePlan,remittancePlans,requestAid:playerCall(requestAid,4),aidPreview,decideGrant:playerCall(decideGrant,2),grants,scope,prov,quote,getBuilding,value,buildingEffects,wonderBeneficiaries,wonderSources,validateBuildFunding,eligible,actorFor,proposalActor,request:playerCall(request,3),review:playerCall(review,3),retry:playerCall(retry,1),cancel:playerCall(cancel,1),budget:playerCall(budget,3),setArmy:playerCall(setArmy,2),audit:playerCall(audit,2),forecast,total,provinceForecast,settle:()=>{if(playerActor)playerLocked=true;return settle()},advanceQuarter:()=>{if(playerActor)playerLocked=true;return advanceQuarter()},caseTiming,pendingBuilding,capacity,grainLimit,reserved,slots,maintenance,balanceTotal,roadDiscount,saveState,loadState,marketTargets,
+ return {campaignRules:CAMPAIGN_RULES_V030,armyCampaignTargets,armyCampaignPlan,requestArmyCampaign,armyCampaigns,armyMoveSpeed,armyMovement,tacticsCatalog,commandProgression,commandSchool:id=>officers[id]?commandSchoolLevel(officers[id]):null,canDirectArmyMarch,canSetMinistryMobilization,setArmyMobilizationAllowed,armySupplyPlan,supplyArmy,armyFormationSources,armyRecruitAreas,armyCommanderCandidates,armyFormationPlan,requestArmyFormation,armyMandate,armyMandatePlan,requestArmyMandate,armyDisbandPlan,requestArmyDisband,armyMarchPlan,requestArmyMarch,armyBattlePlan,armyBattleTargets,requestArmyBattle,armyBattleReports,armyPoliticalEvents:getArmyPoliticalEvents,armyCompositionPlan,setArmyComposition,armiesForArea,commandUnits,armyTotals:()=>military.totaled(),equipmentCatalog:typeof EQUIPMENT_V027!=='undefined'?EQUIPMENT_V027.catalog:null,equipmentProfile:id=>equipment?.profile(id)??null,equipmentArsenal:a=>equipment?.arsenal(a)??null,equipmentQuote:(a,id,options)=>equipment?.quote(a,id,options)??fail('装备系统未启用'),orderEquipment:(a,id,options,actor)=>equipmentChange('order',a,id,options,actor),transferArmyEquipment:(a,unit,id,quality,n,action,actor)=>equipmentChange('transferArmy',a,unit,id,quality,n,action,actor),equipItem:(id,actor)=>equipmentChange('equip',id,actor),unequipItem:(slot,actor)=>equipmentChange('unequip',slot,actor),giftEquipment:(id,target,actor)=>equipmentChange('gift',id,target,actor),canSetArmyFlag,setArmyFlag,developmentProfile,chooseStudy,interactionProfile,interactionContacts:()=>interactionContacts(),interactionReachable:target=>interactionReach(playerActor,target),interact,stopSway,reviewInteraction,officeSeats,get playerSeat(){return playerSeat()},selectPlayerSeat,conclusion,officialStyle,rotationPlan,decideRotation:playerCall(decideRotation,2),nobleCatalog,officialPayRule,personalTreasury,grantNoble:playerCall(grantNoble,2),compensation,setCareer:c=>{career=c},get career(){return career},get playerActor(){return playerActor},get playerLocked(){return playerLocked||clockTick()>0},selectPlayerActor,lockPlayerActor:()=>{if(playerActor)playerLocked=true;},relationships,buffs,autonomyEnabled:()=>aiEnabled,setAutonomy:on=>{if(playerActor&&officers[playerActor]?.office!=='皇帝')return fail('只有开局设置可调节全局自治');aiEnabled=!!on&&hasPeople&&typeof runOfficerAI==='function';return ok()},aiHistory:()=>copy(aiState.history),memoranda,dismissMemoranda:id=>playerMemo(id,false),convertMemoranda:id=>playerMemo(id,true),runAnnualAI,vetoRisk,get taxCap(){return taxCap;},envelope,threshold,ministryBudget,reliefReport,aidChain,mobileArmies,recruitPlan,recruitPayer:armyReform?armyOwner:homeOf,marchPlan,books,plans,buildings,requests,orders,journal,movements,realm,parent,subordinates,refreshPetitions:prepareFiscalRequests,militaryInfo,administration,land,fiscal,statementAt,setRemit:playerCall(setRemit,3),requestRemit:playerCall(requestRemit,2),remittancePlan,remittancePlans,requestAid:playerCall(requestAid,4),aidPreview,decideGrant:playerCall(decideGrant,2),grants,scope,prov,quote,getBuilding,value,buildingEffects,wonderBeneficiaries,wonderSources,validateBuildFunding,eligible,actorFor,proposalActor,request:playerCall(request,3),review:playerCall(review,3),retry:playerCall(retry,1),cancel:playerCall(cancel,1),budget:playerCall(budget,3),setArmy:playerCall(setArmy,2),audit:playerCall(audit,2),forecast,total,provinceForecast,settle:()=>{if(playerActor)playerLocked=true;return settle()},advanceQuarter:()=>{if(playerActor)playerLocked=true;return advanceQuarter()},caseTiming,pendingBuilding,capacity,grainLimit,reserved,slots,maintenance,balanceTotal,roadDiscount,saveState,loadState,marketTargets,
   setGeography:g=>{geo={...geo,...g};geographyReady=true;prepareFiscalRequests()},get year(){return year},get quarter(){return quarter},get tick(){return clockTick()},get dateLabel(){return calendarLabel()},get lastSettlement(){return lastSettlement}};
 }
 if(typeof module!=='undefined')module.exports={makeTreasury,approvalTiers};

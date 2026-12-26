@@ -1,0 +1,3 @@
+/* Inline independent 40px Han game insignia; scales to 24px without layout shift. */
+.t30-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 var(--t30-size,36px);width:var(--t30-size,36px);height:var(--t30-size,36px);vertical-align:middle;line-height:0;pointer-events:none;box-sizing:border-box;filter:drop-shadow(0 .5px .4px #342e2350)}
+.t30-badge svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}

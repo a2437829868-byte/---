@@ -597,6 +597,39 @@ const OFFICER_AI_V04=(()=>{
    let successful=0;
    const owners=[EMPIRE,...provinces],rank=new Map(owners.map((a,i)=>[a,(i+owners.length-tick%owners.length)%owners.length]));
    const queue=owners.slice().sort((a,b)=>scalar(books[b]?.money,0)+scalar(books[b]?.grain,0)-scalar(books[a]?.money,0)-scalar(books[a]?.grain,0)||rank.get(a)-rank.get(b));
+
+   // V0.30 campaign authority is decided by the real game ledger: local
+   // small cases may be the province's responsibility; larger cases are
+   // central. A legal task, not independent battle/movement petitions, owns
+   // the response and the quarterly map progression.
+   const campaignReady=typeof api.armyCampaignTargets==='function'&&typeof api.armyCampaignPlan==='function'&&typeof api.requestArmyCampaign==='function';
+   const activeCampaigns=campaignReady&&typeof api.armyCampaigns==='function'?api.armyCampaigns()||[]:[];
+   const activeMember=new Set(activeCampaigns.filter(c=>!['已完成','已取消','已驳回','撤销','失败'].includes(c.status)).flatMap(c=>(c.members||[]).map(m=>typeof m==='string'?m:m.unit||m.id||m.area).filter(Boolean)));
+   if(campaignReady){
+    const candidates=[];
+    // Candidate eligibility and actual task size are core authority, not
+    // assumptions inferred by the planner from potentially hidden data.
+    for(const a of owners){
+     const actor=a===EMPIRE?court('兵部尚书'):seats.provinces[a]?.都督?.actor;
+     if(!canAct('armyBattle',a,actor))continue;
+     for(const target of api.armyCampaignTargets(actor)||[]){
+      if(!target?.id||target.kind!==(a===EMPIRE?'central':'local'))continue;
+      candidates.push({a,actor,target});
+     }
+    }
+    // One new unique campaign per quarter across the simulated realm; its
+    // current members and target are reserved by the core until completion.
+    candidates.sort((x,y)=>(x.target.kind===y.target.kind?0:x.target.kind==='local'?-1:1)||idSort(x.target.region||x.target.id,y.target.region||y.target.id)||idSort(x.actor,y.actor));
+    const seen=new Set();
+    for(const {a,actor,target} of candidates){
+     const key=target.region||target.id;if(seen.has(key))continue;seen.add(key);
+     const q=api.armyCampaignPlan(target.id,actor);
+     if(!q?.ok||q.kind!==target.kind||q.funding?.unfunded?.money||q.funding?.unfunded?.grain||q.supply?.unfunded)continue;
+     const row=attempt('armyBattle',a,actor,officeOf(actor),'呈请统一平叛游戏任务','法定'+(target.kind==='local'?'本州都督主责、兵部授权':'中央主责')+'，只由一个游戏任务管理目标；实际成员、行进和结算由核心维护',()=>api.requestArmyCampaign(target.id,actor));
+     if(row?.ok){successful++;break;}
+    }
+   }
+
    for(const a of queue){
     if(successful>=4)break;
     const actor=a===EMPIRE?court('兵部尚书'):seats.provinces[a]?.都督?.actor;
@@ -613,7 +646,7 @@ const OFFICER_AI_V04=(()=>{
     // unaffordable fictional units are eligible for return, never free upkeep.
     for(const u of sorted){
      const k=unitId(u),m=u.mandate||api.armyMandate(k);
-     if(!m||u.faction||u.mutiny||hasOpen(a,k))continue;
+     if(!m||activeMember.has(k)||u.faction||u.mutiny||hasOpen(a,k))continue;
      const old=m.commander;if(old===ctx.playerActor)continue;const needRenew=!m.active||Number.isFinite(m.remaining)&&m.remaining<=2;
      if(!needRenew)continue;
      const safe=available(a,'money')>Math.max(500,scalar(u.expectedPay,0)*.25)&&available(a,'grain')>Math.max(200,scalar(u.expectedGrain,0)*.25);
@@ -630,7 +663,7 @@ const OFFICER_AI_V04=(()=>{
     if(result){if(result.ok)successful++;continue;}
     // The NPC general is a separate actor from the military office. Only the
     // legal game mandate may file movement or an abstract conflict report.
-    for(const u of units){
+    if(!campaignReady&&!globalThis.TACTICS_V030)for(const u of units){
      const k=unitId(u),m=u.mandate||api.armyMandate(k),general=m?.commander;
      if(!m?.active||!automated(general)||general===ctx.playerActor||(m.ministryMobilizationAllowed===false&&general===court('兵部尚书'))||u.mutiny||u.faction||hasOpen(a,k))continue;
      const s=attr(general),gd=disposition(general);
@@ -672,7 +705,7 @@ const OFFICER_AI_V04=(()=>{
      const gear=globalThis.BATTLE_V029.gameGear||{};
      const have={};for(const x of stock){const k=gear[x.templateId];if(k)have[k]=(have[k]||0)+x.quantity;}
      const types=Object.values(globalThis.BATTLE_V029.types||{}).filter(f=>f.id!=='militia'&&f.id!=='imperial'&&Object.keys(f.requires||{}).length&&Object.entries(f.requires||{}).every(([k,n])=>k!=='horses'&&(have[k]||0)>=n*target));
-     if(types.length&&t.军事>=65){const candidate=types.sort((x,y)=>x.maintenance-y.maintenance||idSort(x.id,y.id))[0];spec.composition={[candidate.id]:target};}
+     if(types.length&&t.军事>=65){const aptitude=api.tacticsCatalog?.mainByActor?.[cand.id]?.aptitude,groups=globalThis.TACTICS_V030?.typeClasses||{};const room=x=>(aptitude?.values?.[groups[x.id]]??60)-3*x.maintenance;const candidate=types.sort((x,y)=>room(y)-room(x)||x.maintenance-y.maintenance||idSort(x.id,y.id))[0];spec.composition={[candidate.id]:target};}
     }
     let q=api.armyFormationPlan(a,spec,actor);
     if(!localEnough(a,q)&&Object.keys(spec.composition).join()!=='militia'){spec.composition={militia:target};q=api.armyFormationPlan(a,spec,actor);}

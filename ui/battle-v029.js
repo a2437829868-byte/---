@@ -129,7 +129,7 @@ function resolve({attacker,defender,seed='0',terrain='plain'}={}){
   attacker:sideResult(a,aRate,winner==='attacker'?4:winner==='draw'?3:2,aScore),
   defender:sideResult(b,bRate,winner==='defender'?4:winner==='draw'?3:2,bScore)};
 }
-const BATTLE_V029=Object.freeze({types,terrains,catalog,gameGear,requirementLabels,formation,summarize,resolve});
+const BATTLE_V029=Object.freeze({types,terrains,catalog,gameGear,requirementLabels,formation,summarize,resolve,projectSide:sideResult});
 root.BATTLE_V029=BATTLE_V029;
 if(typeof module!=='undefined')module.exports={BATTLE_V029};
 })(typeof window!=='undefined'?window:globalThis);

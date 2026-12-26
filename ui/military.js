@@ -95,7 +95,7 @@ function makeMilitary(seats,officers,opts={}){
   if(!conserved())throw Error('战报兵员或军马不守恒');return true;
  }
  function markRebel(actor,ids){const out=[];for(const id of ids||[]){const u=units[id];if(u?.mobile&&!u.standing&&u.commander===actor&&commandActive(id)){u.faction='叛军:'+actor;u.status='叛军';u.mandate=null;u.pending=null;out.push(id);}}return out;}
- function moveField(id,destination,royal=false){const u=units[id];if(!reform||!u?.mobile||!validDestination(destination)||!(commandActive(id)||royal&&!u.faction&&!u.mutiny&&u.troops>0))return false;u.location=destination;u.pending=null;return true;}
+ function moveField(id,destination,royal=false){const u=units[id];if(!reform||!u?.mobile||!validDestination(destination)||!(commandActive(id)||royal&&!u.faction&&!u.mutiny&&u.troops>0))return false;u.location=destination;u.pending=null;if(reform)u.lastMoveTick=opts.tick?.()??0;return true;}
  function setComposition(id,comp){const u=units[id];if(!u||!comp||typeof comp!=='object'||Object.values(comp).some(n=>!integer(n))||Object.values(comp).reduce((n,v)=>n+v,0)!==u.troops)return false;u.composition=copy(comp);return true;}
 
 
@@ -162,7 +162,7 @@ function makeMilitary(seats,officers,opts={}){
   if(!flagSchema.valid(flag))return {ok:false,reason:'军旗配式无效',message:'军旗配式无效'};
   units[key].flag=flagSchema.safe(flag,key);return {ok:true,flag:copy(units[key].flag),message:'军旗已更定'};
  }
- function validDestination(a){return typeof a==='string'&&(has(seats.staff,a)||has(seats.provinces,a)||has(seats.posts,a));}
+ function validDestination(a){return typeof a==='string'&&(a==='长安'||has(seats.staff,a)||has(seats.provinces,a)||has(seats.posts,a));}
  function requestMove(destination,actor,route,unitKey){
   if(reform&&unitKey&&units[unitKey]?.kind==='field')return {ok:false,reason:'改革后编军须走正式军令'};
   const u=units[unitKey||EMPIRE];
@@ -249,9 +249,9 @@ function makeMilitary(seats,officers,opts={}){
     if(s.version===1||extra.length||!baseKeys.has(origin)||origin===EMPIRE||!integer(number)||number<1||String(number)!==serial||numbers.has(number)||u.area!==area||u.kind!=='recruit'||u.mobile!==true||!modern&&(u.troops<500||u.troops>20000||u.horses!==Math.round(u.troops*.15))||!validDestination(u.location)||u.pending!==null&&(!validDestination(u.pending)||u.pending===u.location))return false;
     numbers.add(number);highest=Math.max(highest,number);
    }
-   if(!unitValid(u,base)||has(u,'grainCargo')&&(!u.mobile||!integer(u.grainCargo))||has(u,'ministryMobilizationAllowed')&&(!u.mobile||typeof u.ministryMobilizationAllowed!=='boolean'))return false;
+   if(!unitValid(u,base)||has(u,'lastMoveTick')&&(!integer(u.lastMoveTick)||u.lastMoveTick>tick)||has(u,'grainCargo')&&(!u.mobile||!integer(u.grainCargo))||has(u,'ministryMobilizationAllowed')&&(!u.mobile||typeof u.ministryMobilizationAllowed!=='boolean'))return false;
    if(u.composition!==undefined&&(!u.composition||typeof u.composition!=='object'||Array.isArray(u.composition)||Object.values(u.composition).some(n=>!integer(n))||Object.values(u.composition).reduce((n,v)=>n+v,0)!==u.troops))return false;
-   const fields=['area','kind','name','mobile','troops','horses','training','experience','receivedRate','fundedRate','grainRate','receivedPay','leakage','unpaid','hasSettlement','lowPayYears','recoveryYears','mutiny','location','pending','flag','owner','home','standing','commander','mandate','origin','status','faction','composition','authorizationRealm','ministryMobilizationAllowed','grainCargo'];
+   const fields=['area','kind','name','mobile','troops','horses','training','experience','receivedRate','fundedRate','grainRate','receivedPay','leakage','unpaid','hasSettlement','lowPayYears','recoveryYears','mutiny','location','pending','flag','owner','home','standing','commander','mandate','origin','status','faction','composition','authorizationRealm','ministryMobilizationAllowed','grainCargo','lastMoveTick'];
    const clean={};for(const f of fields)if(has(u,f))clean[f]=copy(u[f]);
    if(clean.kind==='recruit'){
     clean.name='新募第'+area.split('·募')[1]+'军';

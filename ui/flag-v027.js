@@ -65,7 +65,7 @@ function svg(f){return '<svg xmlns="http://www.w3.org/2000/svg" class="r27-flag-
 const esc27=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const equal=(a,b)=>valid(a)&&valid(b)&&a.shape===b.shape&&a.palette===b.palette&&a.motif===b.motif;
 function unitVisible(u){
- return u?.mobile===true&&typeof roleAccess!=='undefined'&&(roleAccess.canRead('帝国','military')||roleAccess.canRead(u.location,'military'));
+ return u?.mobile===true&&typeof roleAccess!=='undefined'&&(roleAccess.canRead(u.owner||'帝国','military')||(typeof ledger!=='undefined'&&u.mandate?.commander===ledger.playerActor));
 }
 function visibleUnit(key){return typeof ledger!=='undefined'?ledger.mobileArmies().find(u=>u.area===key&&unitVisible(u)):null;}
 function mayEdit(key){return typeof ledger!=='undefined'&&typeof ledger.canSetArmyFlag==='function'&&ledger.canSetArmyFlag(key);}
@@ -74,6 +74,14 @@ function panel(u){
  const f=safe(u.flag,u.area);
  return '<div class="r27-field-standard">'+svg(f)+'<div><small>军中旗号</small><strong>'+esc27(label(f))+'</strong></div><button type="button" data-v027-open="'+esc27(u.area)+'">'+(mayEdit(u.area)?'更定军旗 ›':'阅军旗 ›')+'</button></div>';
 }
+// Read-only projection of saved virtual game progress on the existing map edge.
+function mapPosition(unit,lookup){
+ const p=lookup(unit.location);if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return null;
+ const t=unit.order?.travel;
+ if(!t||!Number.isFinite(t.progress)||!Number.isFinite(t.total)||t.total<=0||t.progress<0||t.progress>t.total)return {key:'node:'+unit.location,x:p.x,y:p.y,travel:null};
+ const a=lookup(t.from),b=lookup(t.to);if(!a||!b||![a.x,a.y,b.x,b.y].every(Number.isFinite))return {key:'node:'+unit.location,x:p.x,y:p.y,travel:null};
+ const f=t.progress/t.total;return {key:'edge:'+t.from+'>'+t.to+'@'+t.progress+'/'+t.total,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,travel:{from:t.from,to:t.to,progress:t.progress,total:t.total}};
+}
 function appendMapMarker(parent,where,scale,units,el){
  if(!Array.isArray(units)||!(scale>0))return;
  units.forEach((u,i)=>{
@@ -81,9 +89,10 @@ function appendMapMarker(parent,where,scale,units,el){
   // A short leader ties the offset standard to its actual map tile without
   // painting over the capital star, labels, or the underlying county point.
   if(i===0)el('line',{x1:where.x,y1:where.y,x2:x+8/scale,y2:y+40/scale,stroke:'#67543a','stroke-width':1.1/scale,opacity:.75,'pointer-events':'none'},parent);
-  const g=el('g',{'data-v027-unit':u.area,'class':'r27-map-flag'+(u.mutiny?' r27-mutiny':''),role:'button',tabindex:'0',transform:'translate('+x+' '+y+') scale('+(1/scale)+')','aria-label':u.name+' · '+label(safe(u.flag,u.area))+' · '+u.troops+' 人'},parent);
+  const g=el('g',{'data-v027-unit':u.area,'data-anchor-x':where.x,'data-anchor-y':where.y,'data-in-transit':String(!!where.travel),'class':'r27-map-flag'+(u.mutiny?' r27-mutiny':''),role:'button',tabindex:'0',transform:'translate('+x+' '+y+') scale('+(1/scale)+')','aria-label':u.name+' · '+label(safe(u.flag,u.area))+' · '+u.troops+' 人'},parent);
   g.innerHTML='<rect x="0" y="0" width="44" height="44" rx="5" fill="transparent" pointer-events="all"/>'+svg(safe(u.flag,u.area));
-  g.setAttribute('aria-label',u.name+' · '+nameOf(u.location)+' · '+fmt(u.troops)+' 人 · '+label(safe(u.flag,u.area))+(u.mutiny?' · 哗变':''));
+  g.setAttribute('aria-label',u.name+' · '+nameOf(u.location)+' · '+fmt(u.troops)+' 人 · '+label(safe(u.flag,u.area))+(where.travel?' · 在途 '+where.travel.progress+'/'+where.travel.total:'')+(u.mutiny?' · 哗变':''));
+  if(where.travel)el('circle',{cx:36,cy:4,r:4.5,fill:'#d89f41',stroke:'#fff2ca','stroke-width':1.2},g);
   if(u.mutiny)el('circle',{cx:36,cy:36,r:4.5,fill:'#9d3829',stroke:'#f3d5aa','stroke-width':1.2},g);
   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open(u.area);}};
  });
@@ -131,7 +140,7 @@ function open(key){
  d.addEventListener('close',()=>{d.remove();});
  document.body.append(d);update();d.showModal();return true;
 }
-const api=Object.freeze({shapes,palettes,motifs,valid,safe,defaultFlag,label,svg,panel,bind,appendMapMarker,open,unitVisible});
+const api=Object.freeze({shapes,palettes,motifs,valid,safe,defaultFlag,label,svg,panel,bind,mapPosition,appendMapMarker,open,unitVisible});
 if(typeof module!=='undefined'&&module.exports)module.exports={ARMY_FLAGS_V027:api};
 if(root)root.ARMY_FLAGS_V027=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -67,7 +67,7 @@
 #r282-encyclopedia .r282-peek{flex:none;padding:0 9px;border-left:1px solid #cfb982;color:#87673d}
 #r282-encyclopedia .r282-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#r282-encyclopedia .r282-chips span{display:block;flex:none;padding:3px 9px;border:1px solid #c8b383;background:#e7dfc7;color:#495845;border-radius:3px;font-size:12px}
 #r282-encyclopedia .r282-geosource{margin:14px 0;border:1px solid #c8b383;background:#f0e9d7;border-radius:4px;padding:9px 12px;font-size:12px;color:#746044}#r282-encyclopedia .r282-geosource summary{cursor:pointer;font-weight:bold;color:#38574a}
-#r282-encyclopedia .r282-preview[hidden]{display:none!important}#r282-encyclopedia .r282-preview{position:fixed;max-width:calc(100vw - 16px);width:335px;max-height:calc(100vh - 18px);overflow:auto;z-index:4;background:linear-gradient(140deg,#153a34,#253e37);border:1px solid #bf9e60;box-shadow:0 12px 26px #13251b66;color:#f0dfb6;border-radius:6px;padding:15px;pointer-events:none}
+#r282-encyclopedia .r282-preview[hidden]{display:none!important}#r282-encyclopedia .r282-preview:not(.v027-rich-tooltip){position:fixed;max-width:calc(100vw - 16px);width:335px;max-height:calc(100vh - 18px);overflow:auto;z-index:4;background:linear-gradient(140deg,#153a34,#253e37);border:1px solid #bf9e60;box-shadow:0 12px 26px #13251b66;color:#f0dfb6;border-radius:6px;padding:15px;pointer-events:none}
 #r282-encyclopedia .r282-preview.r282-sticky{pointer-events:auto}#r282-encyclopedia .r282-preview-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #a88a5555;margin-bottom:9px;padding-bottom:8px}#r282-encyclopedia .r282-preview-head small{font-size:10px;color:#bdad83}#r282-encyclopedia .r282-preview h4{font:700 23px KaiTi,serif;color:#ffe4ac;margin:3px 0}
 #r282-encyclopedia .r282-preview button{display:none;font-size:21px;color:#e7ce9e;padding:0 5px}#r282-encyclopedia .r282-preview.r282-sticky button{display:block}
 #r282-encyclopedia .r282-preview .r282-preview-sub{font-size:12px;color:#d7c18d}#r282-encyclopedia .r282-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 11px}#r282-encyclopedia .r282-preview-grid>span{display:block;min-width:0;background:#ffffff0c;border:1px solid #b3986244;padding:6px 8px;border-radius:3px}#r282-encyclopedia .r282-preview-grid small{display:block;color:#d1bc8b;font-size:10px}#r282-encyclopedia .r282-preview-grid b{font:700 18px Georgia,serif;overflow-wrap:anywhere;white-space:normal}#r282-encyclopedia .r282-preview-grid em{font-style:normal;font-size:10px;margin-left:4px;color:#e2c795}#r282-encyclopedia .r282-preview p{font-size:12px;color:#d9c9a5;margin:7px 0 0}#r282-encyclopedia .r282-preview-value{font:700 26px Georgia,serif;color:#f4d89a;overflow-wrap:anywhere}#r282-encyclopedia .r282-preview-value small{font:12px "Microsoft Yahei",sans-serif}#r282-encyclopedia .r282-preview .r282-chips span{background:#ffffff0a;color:#ecd7a6;border-color:#bfa16a55}
@@ -89,3 +89,52 @@
 #r282-encyclopedia .r282-heirloom h4{font:700 29px KaiTi,serif;color:#ffe1ab;margin:4px 0}
 #r282-encyclopedia .r282-preview.r282-managed{pointer-events:auto}
 #r282-encyclopedia .r282-preview.r282-managed:not(.v029-card-locked){pointer-events:none}
+
+
+#r282-encyclopedia .r282-tactic-apt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#r282-encyclopedia .r282-tactic-apt>div{padding:12px 10px;text-align:center;border:1px solid #cbb684;background:#eee4ca;border-radius:4px;display:flex;flex-direction:column;align-items:center}
+#r282-encyclopedia .r282-tactic-apt>div small{font-size:12px;color:#766447}
+#r282-encyclopedia .r282-tactic-apt>div b{font:700 30px Georgia,serif;color:#31584b;margin:4px 0}
+#r282-encyclopedia .r282-tactic-apt>div span{font-size:13px;color:#8e7044}
+
+
+/* Shared formal dashboard / compact row presentation. Only adapt container widths. */
+#r282-encyclopedia .r282-regionseal{width:auto;height:auto;min-width:78px;flex:none;background:none;border:0;color:inherit}
+#r282-encyclopedia .r282-regionseal>.r282-geobadge{width:auto;height:auto;max-width:100%;filter:drop-shadow(0 3px 6px #102a21)}
+#r282-encyclopedia .r282-dashboard-compact{container-type:inline-size;min-width:0}
+#r282-encyclopedia .r282-dashboard-compact .r16-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#r282-encyclopedia .r282-dashboard-compact .r16-kpi[data-r282-metric]{cursor:pointer}
+#r282-encyclopedia .r282-dashboard-compact .r16-kpi[data-r282-metric]:focus-visible{outline:2px solid #b18b58;outline-offset:-2px}
+#r282-encyclopedia .r282-dashboard-compact .r16-county-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+#r282-encyclopedia .r282-regionlink>.r112-county-head{flex:1;min-width:0}
+#r282-encyclopedia .r282-regionlink .r27-region-jump{padding:2px;min-height:45px}
+#r282-encyclopedia .r282-regionlink .r27-region-seal{background:none;border:0;flex:0 0 38px;width:38px;height:38px}
+#r282-encyclopedia .r282-regionlink .r27-region-jump>div>small{white-space:normal}
+#r282-encyclopedia .r282-result.illustrated{display:flex;align-items:center;gap:8px}
+#r282-encyclopedia .r282-result-art{display:grid;place-items:center;width:40px;height:40px;flex:none}
+#r282-encyclopedia .r282-result-art svg{max-width:38px;max-height:38px;width:36px;height:36px}
+#r282-encyclopedia .r282-result-copy{min-width:0;flex:1}
+@media(max-width:700px){#r282-encyclopedia .r282-dashboard-compact .r16-overview{grid-template-columns:repeat(2,minmax(0,1fr))}#r282-encyclopedia .r282-dashboard-compact .r16-county-list{grid-template-columns:1fr}#r282-encyclopedia .r282-regionseal{min-width:55px}#r282-encyclopedia .r282-regionseal>.r282-geobadge{width:58px;height:58px}}
+
+
+#r282-encyclopedia .r282-tactic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:7px;margin:10px 0}
+#r282-encyclopedia .r282-tactic-row{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;border:1px solid #d1b985;border-radius:5px;background:#efe5cf;padding:8px 10px;min-height:58px;color:#315447}
+#r282-encyclopedia .r282-tactic-row-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center}
+#r282-encyclopedia .r282-tactic-row-icon svg{width:36px;height:36px}
+#r282-encyclopedia .r282-tactic-row-main{min-width:0;flex:1}
+#r282-encyclopedia .r282-tactic-row-main b,#r282-encyclopedia .r282-tactic-row-main small,#r282-encyclopedia .r282-tactic-row-tags b,#r282-encyclopedia .r282-tactic-row-tags small{display:block;overflow-wrap:anywhere}
+#r282-encyclopedia .r282-tactic-row-main b{font:700 16px KaiTi,serif;color:#254a40}
+#r282-encyclopedia .r282-tactic-row-main small{font-size:11px;color:#79684b}
+#r282-encyclopedia .r282-tactic-row-tags{flex:none;text-align:right;font-size:12px;color:#896d46}
+#r282-encyclopedia .r282-tactic-row-tags b{font:700 17px Georgia,serif;color:#2e5646}
+#r282-encyclopedia .r282-tactic-row-tags small{font-size:11px}
+#r282-encyclopedia .r282-tactic-row>i{font:19px Georgia,serif;color:#977b49}
+#r282-encyclopedia .r282-inline-term{display:inline-block;border:0;border-bottom:1px dotted currentColor;color:#356651;background:transparent;font:inherit;padding:0 2px;margin:0 1px;vertical-align:baseline}
+#r282-encyclopedia .r282-inline-term:hover{background:#e4d6aa}
+#r282-encyclopedia .r282-preview .r282-inline-term{color:#ffe5a9}
+#r282-encyclopedia .r282-preview .r282-inline-term:hover{background:#bfa16a20}
+#r282-encyclopedia .v027-rich-tactics .v027-rich-icon{border:0;background:none}
+#r282-encyclopedia .v027-rich-tactics .v027-rich-icon svg{width:38px;height:38px}
+@media(max-width:700px){#r282-encyclopedia .r282-tactic-list{grid-template-columns:1fr}#r282-encyclopedia .r282-tactic-row{padding:6px 8px}}
+
+#r282-encyclopedia .r282-preview .r282-inline-term{display:inline-block;font-size:inherit;line-height:inherit;padding:0 2px;}

@@ -11,6 +11,8 @@ const signed=n=>(n>=0?'+':'')+n;
 const P=(...ps)=>ps.map(p=>'<p>'+esc(p)+'</p>').join('');
 
 const formulaGuides={
+ '年度战法学习概率':['基础学习率28%，悟性每增加1点增加0.2个百分点，每级有效官学增加2.8个百分点。最终最低30%、最高80%。','悟性80，官学5级，学习率28%＋16%＋14%＝58%。'],
+ '适性游戏系数':['以60点平均适性为基准，每高或低1点，基础系数增加或减少1/250，最终限制在0.85至1.15。','若平均适性85点，系数为1.10；平均60点，系数为1.00。'],
  '当前已垦面积':['开局已垦规模乘以实际垦田收益；行政效率越高，收益实现越充分。最终不能超过地理可垦上限，也不能超过每人6亩。','假设初始800亩、垦田收益10%、行政效率80%、人口200、可垦上限1000亩，实际已垦864亩。'],
  '有效肥力':['初始肥力乘实际水利效益和区域农业增益；普通上限1.65，部分奇观提高上限。','初始肥力1.10，水利倍率1.05、农业倍率1.10，无额外上限时结果约为1.271。'],
  '理论年粮产 Q':['每亩标准年产1.2石，以有效肥力调整。注意这里只计算土地理论总产，不是官府实收。','假设已垦10万亩、肥力1.25，则理论年粮产15万石。'],
@@ -70,24 +72,84 @@ const S=(title,body)=>'<section><h3>'+esc(title)+'</h3>'+body+'</section>';
   ['counties','初始所属郡','郡','地图初始行政区划之辖郡个数；政权独立或游戏变动不反映在百科。'],
   ['provinces','初始所属州','州','地图设定州级单位数，非本局实时政权所属。']
  ];
- function regionMetric(key,value,scope){const def=regionFields.find(t=>t[0]===key);if(!def||value==null)return '';
+ function regionMetricData(key,value,scope){
+  const def=regionFields.find(t=>t[0]===key);if(!def||value==null)return null;
   let [,label,unit,description]=def;
   if(scope==='要津'&&key==='troops'){label='初始关渡守军';description='游戏要津初始固定驻军兵员，仅用于地理目录参考；非当前驻军。';}
   if(scope==='要津'&&key==='horses'){label='初始关渡军马';description='游戏要津初始固定驻军马匹，仅用于地理目录参考；非当前军马。';}
-  return '<button class="r282-metric" data-r282-metric="'+key+'" data-r282-title="'+esc(label)+'" data-r282-tip="'+esc(description)+'" type="button"><span>'+esc(label)+'<i>ⓘ</i></span><strong>'+esc(key==='fertility'?Number(value).toFixed(2):fmt(value))+'</strong>'+(unit?'<small>'+esc(unit)+'</small>':'')+'</button>';
+  return {key,label,unit,amount:key==='fertility'?Number(value).toFixed(2):fmt(value),detail:description};
  }
- const metricGrid=(obj,keys)=>'<div class="r282-metrics">'+keys.map(k=>regionMetric(k,obj[k],obj.scope)).join('')+'</div>';
- const regionHero=(obj,label)=>'<div class="r282-regionhero"><div class="r282-regionseal">'+esc(label||obj.scope)+'</div><div><small>开局地理典章 · 非实时</small><h3>'+esc(obj.name)+'</h3><p>'+esc(obj.description)+'</p></div></div>';
+ function regionMetric(key,value,scope){
+  const m=regionMetricData(key,value,scope);if(!m)return '';
+  const area='帝国',node=document.createElement('div');
+  if(typeof r16DashboardParts==='function'){
+   // The formal dashboard's kpi renderer is data-only for these passed values.
+   node.innerHTML=r16DashboardParts(area,{}).kpi(m.label,m.amount+(m.unit?' '+m.unit:''),'');
+  }else return '';
+  const el=node.firstElementChild;el.dataset.r282Metric=key;el.dataset.r282Title=m.label;el.dataset.r282Tip=m.detail;el.setAttribute('tabindex','0');el.setAttribute('role','button');return el.outerHTML;
+ }
+ const metricGrid=(obj,keys)=>'<div class="r27-compact-board r282-dashboard-compact"><div class="r16-overview r282-metrics">'+keys.map(k=>regionMetric(k,obj[k],obj.scope)).join('')+'</div></div>';
+ function geoBadge(id,name,size=44){
+  const key=id==='empire'?'帝国':id.startsWith('province-')?id.slice(9):id.startsWith('county-')?id.slice(7):name;
+  if((key==='帝国'||id.startsWith('province-'))&&typeof imperialHeraldryV0281==='function')return imperialHeraldryV0281(key,{size,className:'r282-geobadge'});
+  return typeof regionBadgeV0272==='function'?regionBadgeV0272(key,{name,size,className:'r282-geobadge'}):'';
+ }
+ const regionHero=obj=>'<div class="r282-regionhero"><div class="r282-regionseal">'+geoBadge(obj.id,obj.name,obj.id==='empire'?100:78)+'</div><div><small>开局地理典章 · 非实时</small><h3>'+esc(obj.name)+'</h3><p>'+esc(obj.description)+'</p></div></div>';
  const chips=values=>'<div class="r282-chips">'+values.filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
  function regionLink(id,name,detail=''){
-  return '<div class="r282-regionlink"><button type="button" class="r282-link r282-regionentry" data-r282-link="'+esc(id)+'"><b>'+esc(name)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'<em>›</em></button><button class="r282-peek" type="button" data-r282-peek="'+esc(id)+'" aria-label="概览 '+esc(name)+'">ⓘ</button></div>';
+  const key=id==='empire'?'帝国':id.startsWith('province-')?id.slice(9):id.startsWith('county-')?id.slice(7):name;
+  const temp=document.createElement('div');
+  temp.innerHTML='<article class="r112-county-card r16-county-shortcut"><div class="r112-county-head"><div><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></div><button type="button" data-role-area="'+esc(key)+'" data-role-tab="summary">概览</button></div></article>';
+  const card=temp.firstElementChild;
+  if(typeof r27CompactRegionRow!=='function')return '';
+  // Reuse the formal row builder, then detach governance actions before any
+  // element enters the encyclopedia. Its SVG comes from the official catalog.
+  r27CompactRegionRow(card,'encyclopedia');
+  const b=card.querySelector('button');b.removeAttribute('data-role-area');b.removeAttribute('data-role-tab');b.removeAttribute('data-r27-area');b.dataset.r282Link=id;
+  card.classList.add('r282-regionlink');const peek=document.createElement('button');peek.className='r282-peek';peek.type='button';peek.dataset.r282Peek=id;peek.setAttribute('aria-label','概览 '+name);peek.textContent='ⓘ';card.append(peek);return card.outerHTML;
  }
- const regionLinks=rows=>'<div class="r282-regionlinks">'+rows.join('')+'</div>';
+ const regionLinks=rows=>'<div class="r27-compact-board r282-dashboard-compact"><div class="r16-county-list r282-regionlinks">'+rows.join('')+'</div></div>';
  const sum=(arr,key)=>arr.reduce((n,x)=>n+(Number(x?.[key])||0),0);
  const gridKeys=['population','area','arable','cultivated','troops','horses','counties','provinces'];
 
+
+const staticTactics={},staticStatuses={};
+const tacticStatusId=k=>'tactics-status-'+k;
+function tacticArt(x,size=36){return typeof tacticsIconV030==='function'?tacticsIconV030(x,{size,className:'r282-skill-art'}):typeof traitBadgeV021==='function'?traitBadgeV021(x.icon)||'':'';}
+function statusEffectText(key,status){
+ const behavior={power:'力度改变阵势变化的虚构倍率，与对方守序净差相结合，净差限定在±30个百分点。',guard:'守序与对方力度共同改变阵势变化的虚构倍率，净差限定在±30个百分点。',pace:'节奏在游戏内影响每轮双方行动顺序；净值相同按可重演的固定事件随机判定。',active:'该方的主动战法阶段暂停；基本行动与其他未被限制的阶段仍依规则进行。',followup:'该方的追击阶段暂停；基本行动与主动阶段不因此自动暂停。'};
+ return behavior[status.field]||'按实际游戏状态定义生效。';
+}
+function statusSummary(key){
+ const s=staticStatuses[key];if(!s)return '';
+ return '对'+(s.target==='self'?'本方':'方')+'施加'+s.name+'。'+statusEffectText(key,s)+'同名状态不叠加，强值替换；同值保留较长有效时间。';
+}
+function statusLink(k,label=''){const s=staticStatuses[k];return '<button type="button" class="r282-inline-term" data-r282-link="'+esc(tacticStatusId(k))+'">'+esc(label||s?.name||'状态')+'</button>';}
+function linkedEffects(x){
+ let detail=esc(x.description||'');
+ for(const e of x.effects||[]){if(e.op!=='status'||!staticStatuses[e.key])continue;const name=staticStatuses[e.key].name;detail=detail.split('「'+esc(name)+'」').join('「'+statusLink(e.key,name)+'」');}
+ return '<p class="r282-effect-description">'+detail+'</p>';
+}
+function tacticRows(rows){
+ return '<div class="r282-tactic-list">'+rows.map(x=>'<button type="button" class="r282-tactic-row" data-r282-link="tactic-'+esc(x.id)+'"><span class="r282-tactic-row-icon">'+tacticArt(x,36)+'</span><span class="r282-tactic-row-main"><b>'+esc(x.name)+'</b><small>'+esc(x.person?(window.TACTICS_V030.tacticTiers?.[x.tier]||'专属')+' · '+x.person:(window.TACTICS_V030.tacticTiers?.[x.tier]||'军事研习'))+'</small></span><span class="r282-tactic-row-tags"><b>'+esc(x.chance)+'%</b><small>'+esc(window.TACTICS_V030.styles[x.style]?.name||'')+'</small></span><i>›</i></button>').join('')+'</div>';
+}
+function makeTacticPreview(id){
+ const v=window.TACTICS_V030;if(!v)return null;
+ const x=staticTactics[id],s=Object.values(staticStatuses).find(y=>tacticStatusId(y.key)===id);
+ if(!x&&!s)return null;
+ const node=document.createElement('div');node.className='r282-preview r282-managed v021-detail-tooltip v027-rich-tooltip v027-rich-tactics';
+ if(x){
+  const fields=[['来源',x.person?'专属主战法 · '+x.person:'军事研习候选'],['层级',v.tacticTiers?.[x.tier]||'原局定义'],['发动时点',v.phaseNames[x.phase]],['原始概率',x.chance+'%'],['条件',v.conditions[x.condition]]];
+  node.innerHTML='<div class="v027-rich-head"><div class="v027-rich-icon">'+tacticArt(x,38)+'</div><div><h4>'+esc(x.name)+'</h4><div class="v027-rich-subtitle">'+esc(v.styles[x.style]?.name||'')+' · '+esc(v.phaseNames[x.phase])+'</div></div></div><div class="v027-rich-grid v027-rich-grid-tight">'+fields.map(([k,n])=>'<div class="v027-rich-cell"><small>'+esc(k)+'</small><b>'+esc(n)+'</b></div>').join('')+'</div><div class="v027-rich-section-title">实际效果 · 原始数值</div><div class="v027-rich-section-text">'+linkedEffects(x)+'</div><div class="v027-rich-note">系公开静态定义。可继续悬浮状态术语，查看完整生效规则。</div>';
+ }else{
+  node.innerHTML='<div class="v027-rich-head"><div><h4>'+esc(s.name)+'</h4><div class="v027-rich-subtitle">现行战法状态 · '+esc(s.sign<0?'负面':'增益')+'</div></div></div><div class="v027-rich-section-title">作用及限制</div><div class="v027-rich-section-text">'+P(statusSummary(s.key),'具体点数、持续回合和附加成长取来源战法实际定义；到期自动解除。')+'</div><div class="v027-rich-section-title">状态冲突与结束</div><div class="v027-rich-section-text">'+P('同名状态不叠加；较强值覆盖，否则保持原值；同强度保留较长时间。不同状态分别记录。负面状态可由实际定义的解除效果移除。')+'</div>';
+ }
+ return node;
+}
+
 let cache=null;
-function entries(){
+function ensureTacticsCategory(){if(typeof ledger!=='undefined'&&window.TACTICS_V030&&ledger.tacticsCatalog?.tactics&&typeof ledger.commandProgression==='function'&&!cats.some(x=>x[0]==='tactics'))cats.push(['tactics','将略战法','卷十一']);}
+function entries(){ensureTacticsCategory();
  if(cache)return cache;const e=[];
  const add=(id,cat,title,tags,summary,body,links=[])=>e.push({id,cat,title,tags,summary,body,links});
  add('intro','guide','奄有天下 · 典章总览','百科 help wiki tutorial','由人物入仕、因职掌权，以季度推动政务。',S('如何阅读',P('此处为公开制度、固定目录及游戏规则，不展示人物私金、未公开案牍、他地实时财政、库存和在任名单。州郡地理条目为静态地理，初始地理禀赋不等于本局现状。公式算例均是假设。','职权以实任岗位和同属政权为准，爵位、散阶、权势并非行政权限。')+L('permission','职权与查阅')+L('clock','历法与审批'))+S('各卷索引',cats.slice(1).map(c=>'<button class="r282-link" data-r282-cat="'+c[0]+'">'+c[1]+' ›</button>').join('')));
@@ -152,12 +214,14 @@ function entries(){
   const r={id:'province-'+p.name,name:p.name,scope:'州',description:p.region,products:p.resources,children,counties:children.length,population:sum(children,'population'),area:sum(children,'area'),arable:sum(children,'arable'),cultivated:sum(children,'cultivated'),troops:sum(children,'troops')+(m.troops||0),horses:sum(children,'horses')+(m.horses||0)};
   staticGeography[r.id]=r;return r;
  });
- const gateRows=[['萧关','北通安定、陇右'],['大散关','西接蜀道，南下汉中'],['武关','东南出商洛，通南阳'],['潼关','东出河渭，通中原']].map(([name,description])=>({id:'gate-'+name,name,description,scope:'要津',...(initAreas[name]||{})}));
- const ferryRows=(window.ROUTES.posts||[]).map(x=>({id:'post-'+x[0],name:x[0],description:x[3]+'沿线 · '+x[4],scope:'要津',...(initAreas[x[0]]||{})}));
+ const passes={'萧关':'北通安定、陇右','大散关':'西接蜀道，南下汉中','武关':'东南出商洛，通南阳','潼关':'东出河渭，通中原'};
+ const postCatalog=typeof POST_BADGES_V0274!=='undefined'?POST_BADGES_V0274:{};
+ const gateRows=Object.entries(postCatalog).filter(([,p])=>p.kind==='gate').map(([name,p])=>({id:'gate-'+name,name,description:passes[name]||p.motif,scope:'要津',capitalPass:!!passes[name],...(initAreas[name]||{})}));
+ const ferryRows=Object.entries(postCatalog).filter(([,p])=>p.kind==='ferry').map(([name,p])=>({id:'post-'+name,name,description:p.motif,scope:'要津',...(initAreas[name]||{})}));
  for(const r of [...gateRows,...ferryRows])staticGeography[r.id]=r;
  const empire={id:'empire',name:'中华帝国',scope:'帝国',description:'长安京畿 · 十三州郡',provinces:provinces.length,counties:counties.length,...Object.fromEntries(gridKeys.slice(0,6).map(k=>[k,sum(provinces,k)]))};
  staticGeography.empire=empire;
- add('empire','region','中华帝国','长安 帝国 十三州 empire','国政与地方层级的总览（静态设定）。',regionHero(empire,'國')+S('天下疆域 · 开局禀赋',metricGrid(empire,['provinces','counties','population','area','arable','cultivated','troops','horses'])+P('都城：'+D.world.capital+'。兵员军马为初始州郡固定守军合计，不含中央机动军与关渡守军。'))+S('十三州',regionLinks(provinces.map(x=>regionLink(x.id,x.name,x.description))))+S('关中四塞与渡津',regionLinks([...gateRows,...ferryRows].map(x=>regionLink(x.id,x.name,x.description))))+L('permission','政权边界'));
+ add('empire','region','中华帝国','长安 帝国 十三州 empire','国政与地方层级的总览（静态设定）。',regionHero(empire,'國')+S('天下疆域 · 开局禀赋',metricGrid(empire,['provinces','counties','population','area','arable','cultivated','troops','horses'])+P('都城：'+D.world.capital+'。兵员军马为初始州郡固定守军合计，不含中央机动军与关渡守军。'))+S('十三州',regionLinks(provinces.map(x=>regionLink(x.id,x.name,x.description))))+S('全国关隘与渡津',regionLinks([...gateRows,...ferryRows].map(x=>regionLink(x.id,x.name,x.description))))+L('permission','政权边界'));
  for(const p of provinces){
   add(p.id,'region',p.name,['州',p.description,'州府',...p.products].join(' '),'州 · '+p.description,regionHero(p,'州')+S('疆域与军民',metricGrid(p,['counties','population','area','arable','cultivated','troops','horses'])+P('州守军及各郡守军为初始设定合计。土地、人口同样按初始郡数据加总。'))+S('物产与职事',chips(p.products)+P('法定州级职事分为州牧、州别驾、都督、刺史。'))+S('所属郡（地图初始区划）',regionLinks(p.children.map(c=>regionLink(c.id,c.name,c.description))))+L('empire','全国地理目录')+L('permission','实际隶属与权限'));
  }
@@ -165,7 +229,7 @@ function entries(){
   add(c.id,'region',c.name,['郡',c.province,c.description,...c.products].join(' '),c.province+' · '+c.description,regionHero(c,'郡')+S('开局历史地理禀赋（非实时）',metricGrid(c,['population','area','arable','cultivated','fertility','troops','horses']))+S('物产设定',chips(c.products))+(c.source?'<details class="r282-geosource"><summary>历史地理数据依据与口径</summary>'+P(c.source)+'</details>':'')+regionLinks([regionLink('province-'+c.province,c.province,'所属州')])+L('land','土地与肥力'));
  }
  for(const r of [...gateRows,...ferryRows]){
-  add(r.id,'region',r.name,'要津 关隘 渡口 '+r.description,(r.id.startsWith('gate-')?'关中四塞 · ':'')+r.description,regionHero(r,r.id.startsWith('gate-')?'關':'渡')+S('开局关渡守备',metricGrid(r,['troops','horses'])+P('地图静态要津，实际通行、所在政权和驻军依本局法定权属；百科不展示实际状态。'))+L('empire','全国地理目录')+L('flags','要津军务'));
+  add(r.id,'region',r.name,'要津 关隘 渡口 '+r.description,(r.capitalPass?'关中四塞 · ':r.id.startsWith('gate-')?'关隘 · ':'渡口 · ')+r.description,regionHero(r,r.id.startsWith('gate-')?'關':'渡')+S('开局关渡守备',metricGrid(r,['troops','horses'])+P('地图静态要津，实际通行、所在政权和驻军依本局法定权属；百科不展示实际状态。'))+L('empire','全国地理目录')+L('flags','要津军务'));
  }
 
  // V0.29 is visible only when related public ledger capabilities actually exist.
@@ -218,6 +282,65 @@ function entries(){
   linkEntry('craft','army-ai','官员自主工坊');linkEntry('army-command','army-ai','官员军务自治');linkEntry('interact','army-ai','军务自主决策');
  }
 
+
+ // Public V0.30 catalog: never query someone's live progression, learned slots,
+ // army position, current experience, private assets, or reports here.
+ const TC=typeof ledger.tacticsCatalog==='object'?ledger.tacticsCatalog:null;
+ const V30=window.TACTICS_V030;
+ if(TC?.tactics&&V30&&typeof ledger.commandProgression==='function'){
+  const classes=V30.classes,types=window.BATTLE_V029.types;
+  const styles=V30.styles,phase=V30.phaseNames;
+  const phaseRows=V30.PHASES.map(k=>[phase[k],k==='preparation'?'开局第0轮发动':k==='passive'?'开局第0轮发动':k==='command'?'开局第0轮发动':k==='active'?'每轮基本行动前检查条件、原始概率；受暂歇状态限制':k==='basic'?'每轮基本行动；按虚拟游戏评分和阵势结算':'每轮基本行动后检查；受止续状态限制']);
+  add('tactics-rules','tactics','八回合战法体系','八轮 八回合 游戏战法 指挥 被动 主动 追击 tactics battle rounds','以虚拟阵势而非现实战术解释游戏内战法和结算次序。',S('完整的回合顺序',P('双方起始虚拟阵势均为100点。最多8回合；若任一方阵势归零则提前终止。第0轮按整备、被动、指挥三阶段依次发动；第1到第8回合检查技能、行动及状态成长，战报记录发生的事项。')+T(['阶段','何时结算'],phaseRows))+S('阵势与效果',P('阵势是虚构战法结算资源，恢复阵势不等于增加兵员。主动和追击按各自独立原始触发条件、发动概率及限制状态进行。状态在规定回合内有效；同名状态不叠加，取强值；同值优先保留更长时间，可成长状态每轮增加指定点数至单独上限。')+T(['状态','虚拟含义'],Object.values(V30.STATUS).map(x=>[x.name,(x.target==='self'?'本方':'对方')+' · '+({power:'力度',guard:'守序',pace:'节奏',active:'主动发动限制',followup:'追击发动限制'}[x.field]||'状态')]))+P('等级提升：一般战法效果每升一级增加2.5%基础强度，特殊限制及解除效果保持原定义。力度与守序的差值影响虚拟阵势变化，差值限定在±30个百分点，避免无界叠加。'))+S('战法结算举例',P('假设一项战法写明主动60%、第4轮及以后、令对方阵势减少5点：第1至3轮不符合条件，后续每个满足条件且未受限制的回合各自判定60%的发动机会。某次成功发动是5点基础效果，实际还受双方虚拟状态修正；不产生真实兵员或装备。')+P('本系统只服务虚构游戏的点数和事件日志，不是现实战争或历史武器性能模型。最多8轮结束后，以双方剩余虚拟阵势的差决定战果：差不超过3点为和，其余点数较高的一方胜。权威军案最终按这项结果扣除实际游戏兵员并入账；损耗点数比例为3.5%基础，加每失去1点阵势的0.14个百分点，再加结果修正（胜0、和1.2个百分点、负2.5个百分点），全部限制在3.5%至22%。例如阵势剩70点且判和：3.5%＋4.2%＋1.2%＝8.9%的虚构游戏损耗。'))+L('tactics-classes','三大兵种与适性')+L('tactics-learning','将领进阶与战法研习')+L('army-battle','军务战报与结算'));
+  add('tactics-learning','tactics','武将十级与军事研习','武将经验 XP 等级 主战法 解锁 州学 官学 修业 tactics leveling training','武将个人战斗经验独立于部队操练、部队战争经验和人物六维。',S('真实参战经验',P('只有权威已结算战报中实际记载参战且具有专属主战法的武将可获经验；同人同战报仅记一次。未参战、伪造训练或装备行为不能产生战法等级经验。')+T(['结果','新增武将经验（独立于部队经验）'],[['胜','32点'],['和','25点'],['负','18点']])+T(['等级','累计最低经验','可用战法栏'],V30.LEVEL_XP.map((n,i)=>[(i+1)+'级',fmt(n),V30.slotCount(i+1)+'个'])))+S('解锁与学习',P('开局1级，无战斗经验，固定主战法占第一槽。5级解锁第二槽、10级解锁第三槽；解锁不保证自动学会新战法。武将有效完成个人主修军事的研习事件，才有机会学习新战法；未解锁或已满不能抽取。同一合格研习事件不得重复抽取。')+F('年度战法学习概率','最低30%，最高80%；基础28% + 悟性×0.2个百分点 + 官学有效等级×2.8个百分点','悟性按0—100计，官学等级按0—12计。同风格的候选战法抽取权重为其它风格的3倍，随机结果依游戏事件和人物固定种子；已习得战法不会重复。')+P('算例：悟性80、官学5级，学习概率28% + 16% + 14% = 58%。他当前若未达5级或无空槽，仍不能学新战法。军事研习不直接增加战斗经验。'))+L('learn','人物三项主修')+L('tactics-rules','回合与触发'));
+  add('tactics-classes','tactics','三大兵种、进阶编成与武将适性','步兵 弓兵 骑兵 适性 兵种 进阶 工坊 克制 class aptitude unit','游戏内三类循环与十种实际进阶编制共用库存和权限。',S('循环关系',T(['虚构类别','游戏循环偏向','本类进阶编制'],Object.values(classes).map(c=>[c.name,classes[c.favoredAgainst].name,Object.values(types).filter(t=>V30.typeClasses[t.id]===c.id).map(t=>t.name).join('、')]))+P('循环加成为双方三类人数占比的加权游戏差值，完全单一类别且处于有利循环端时为12%，反向为−12%，同类为0；混编按人数比例计算。此处仅是人为设置的游戏循环符号，不描述现实兵种的优劣或用法。')+P('算例：假设双方全是不同类别且恰好属于本局循环有利的一方，其游戏评分乘1.12；如果其中50%换成与另一方同类的编制，循环值相应折为6%。'))+S('武将适性',P('每名武将有步兵、弓兵、骑兵三项独立初始适性，历史人物按史传/文学主题或初始六维配置，不等于真实历史军事能力鉴定。取本军各类人数占比加权适性；无专属人物时按60。系数以60点为基准，每高或低1点变动1/250，最终限制0.85到1.15。')+F('适性游戏系数','1 +（平均适性 − 60）÷250；限制0.85至1.15','算例：人数平均适性85点，游戏评分乘1.10；平均适性60点则乘1.00。'))+S('进阶兵种与实际库存',T(['兵种','所属类别','阶级','维护系数','工坊库存要求'],Object.values(types).map(t=>[t.name,classes[V30.typeClasses[t.id]].name,V30.classTypes[t.id].tier||'—',t.maintenance,Object.entries(t.requires||{}).map(([k,n])=>(window.BATTLE_V029.requirementLabels?.[k]||k)+' ×'+n).join('、')||'基础编制'])))+P('进阶必须依真实公共武库已交付的装备及实际人员，工坊等级决定能否制造相应游戏物品。从兵种转为其它类别不凭空增减库存。')+L('army-formation','独立军编制')+L('craft','各工坊实际品级')+L('armory','实配军械'));
+  for(const [key,v] of Object.entries(V30.STATUS))staticStatuses[key]={...v,key};
+  for(const x of Object.values(TC.tactics)){staticTactics["tactic-"+x.id]=x;
+   const main=!!x.actor,apt=x.aptitude,ico=typeof tacticsIconV030==='function'?tacticsIconV030(x,{size:72,className:'r282-skill-art'}):typeof traitBadgeV021==='function'?traitBadgeV021(x.icon)||'':'';
+   const tier=V30.tacticTiers?.[x.tier]||'原局定义';const subject=main?'专属主战法 · '+x.person:'军事研习战法';
+   const hero='<div class="r282-heirloom"><div class="r282-heirloom-icon">'+ico+'</div><div><div class="r282-kicker">'+esc(subject+' · '+styles[x.style]?.name)+'</div><h4>'+esc(x.name)+'</h4><p>'+esc(phase[x.phase]+' · '+x.chance+'%发动')+'</p></div></div>';
+   const detail=T(['属性','游戏初始定义'],[['归类',main?'固定主战法':'军事研习候选'],['层级',tier],['游戏风格',styles[x.style]?.name],['发动阶段',phase[x.phase]],['原始发动率',x.chance+'%'],['触发条件',V30.conditions[x.condition]]]);
+   const ap=apt?S('武将初始三类适性','<div class="r282-tactic-apt">'+Object.keys(classes).map(k=>'<div><small>'+esc(classes[k].name)+'</small><b>'+esc(apt.grades[k])+'</b><span>'+esc(apt.values[k])+' 点</span></div>').join('')+'</div>'+P(apt.basis)):S('习得方式',P('只有解锁空余战法槽并完成合格军事研习事件后，才可能随机习得。相同风格候选有额外权重。'));
+   add('tactic-'+x.id,'tactics',x.name,[x.id,subject,tier,x.person,styles[x.style]?.name,phase[x.phase],x.basis,x.titleBasis,x.description,apt?Object.keys(classes).map(k=>classes[k].name+apt.grades[k]).join(' '):''].join(' '),subject+' · '+phase[x.phase]+' · '+x.chance+'%',hero+S('发动与效果',detail+linkedEffects(x))+ap+S('原创来源依据',P(x.basis,x.titleBasis,x.anchor||'',x.reference?'来源：'+x.reference:'')+P('这里只列战法公开初始定义，不读取本局武将已习战法、等级、战报或当前持有状态。'))+L('tactics-rules','八回合演算')+L('tactics-learning','等级与学习')+L('tactics-classes','兵种适性规则'));
+   if(ico)e.at(-1).iconHtml=ico;
+  }
+
+  const phaseGroups=Object.fromEntries(V30.PHASES.filter(k=>Object.values(TC.tactics).some(t=>t.phase===k)).map(k=>[k,Object.values(TC.tactics).filter(t=>t.phase===k)]));
+  for(const [k,rows] of Object.entries(phaseGroups)){
+   add('tactics-phase-'+k,'tactics',phase[k]+'战法','战法分类 '+phase[k]+' phase '+k,'实际'+rows.length+'项 · '+phase[k],S('专属主战法',tacticRows(rows.filter(x=>x.actor))||P('本类暂无专属主战法。'))+S('军事研习战法',tacticRows(rows.filter(x=>!x.actor))||P('本类暂无研习战法。'))+L('tactics-rules','回合与触发')+L('tactics-statuses','完整状态词条'));
+  }
+  const pairs=Object.entries(V30.STATUS);
+  add('tactics-statuses','tactics','战法状态总表','战法状态 状态分类 状态 触发 结束 叠加 status','实际实现的'+pairs.length+'种虚拟战法状态及限制。',S('已实现状态',P('这里只列代码已启用的状态，不另造“犹豫”“昏迷”等未实现称呼；主动限制的实际名称为暂歇，追击限制为止续。')+'<div class="r282-tactic-list">'+pairs.map(([k,v])=>'<button class="r282-tactic-row" data-r282-link="'+esc(tacticStatusId(k))+'"><span class="r282-tactic-row-main"><b>'+esc(v.name)+'</b><small>'+esc(v.sign<0?'负面限制':'本方增益')+'</small></span><span class="r282-tactic-row-tags">'+esc(({power:'力度',guard:'守序',pace:'节奏',active:'主动',followup:'追击'})[v.field])+'</span><i>›</i></button>').join('')+'</div>')+L('tactics-rules','八回合机制'));
+  for(const [k,v] of pairs){
+   const related=Object.values(TC.tactics).filter(t=>t.effects.some(e=>e.op==='status'&&e.key===k));
+   add(tacticStatusId(k),'tactics',v.name,['战法状态','状态',v.sign<0?'负面':'增益',v.field,related.map(t=>t.name).join(' ')].join(' '),'状态 · '+(v.sign<0?'负面':'增益'),S('实际含义',P(statusEffectText(k,v),v.target==='enemy'?'目标为对方虚拟状态。':'目标为本方虚拟状态。','具体数值与回合持续期均由对应来源战法定义，不存在额外统一的固定发动概率。'))+S('触发、结束、冲突',P('在相应战法阶段通过该战法的原始触发条件及概率后施加；第0轮施加的持续N轮意味着第1至N轮有效，正式第r轮施加则到第r+N−1轮。下一轮检查到期条件后解除。','同名效果不叠加；强值优先替换，同值选择持续更长者；不同状态各自记录，力度、守序、节奏对应的正负值按真实游戏计算相减。解除效果仅清除本方一项实际可解除负面状态。','有每轮成长定义的来源才可成长，并在自己的成长上限停止；没有成长字段时不增长。'))+S('实际来源战法 · '+related.length+'项',tacticRows(related))+L('tactics-statuses','状态总表')+L('tactics-rules','回合与触发'));
+  }
+  const rules=e.find(t=>t.id==='tactics-rules');
+  if(rules)rules.body=S('按战法类型浏览','<div class="r282-tactic-list">'+Object.entries(phaseGroups).map(([k,v])=>'<button class="r282-tactic-row" data-r282-link="tactics-phase-'+esc(k)+'"><span class="r282-tactic-row-main"><b>'+esc(phase[k])+'战法</b><small>'+v.length+'项 · 名将专属与军事研习</small></span><i>›</i></button>').join('')+ '</div>'+L('tactics-statuses','独立状态总表'))+rules.body;
+
+  for(const from of ['army-battle','army-formation','army','learn','craft','armory','person','army-ai'])linkEntry(from,'tactics-classes','三类兵种与武将适性');
+  const oldBattle=e.find(x=>x.id==='army-battle');if(oldBattle){oldBattle.summary='现行真实游戏战斗以八回合阵势结果为准，基础游戏兵种评分仍参与演算。';oldBattle.body+=S('V0.30 战法实战',P('原有基础游戏评分仍由兵种、军纪、装备和人物军事决定；再乘武将兵种适性系数和三类循环倍率进入八回合。最终胜负、兵员损耗与实际权威战报以新回合结果为准，不沿用旧版即时胜负算法。部队战争经验仍按胜4、和3、败2点；武将个人经验另计。'))+L('tactics-rules','完整回合及损耗规则');}
+  linkEntry('army-battle','tactics-rules','八回合战法');linkEntry('learn','tactics-learning','武将战法研习');
+ }
+
+
+ if(formationReady&&typeof ledger.armyCampaignTargets==='function'&&typeof ledger.armyCampaignPlan==='function'&&typeof ledger.armyCampaigns==='function'){
+  const cr=ledger.campaignRules||window.ARMY_CAMPAIGN_RULES_V030||window.ARMY_RULES_V029;
+  const localCap=cr.localMaxTroops??cr.localCampaignMaxTroops??5000,miles=cr.baseGameMiles??cr.movementPerQuarter??cr.moveMilesPerQuarter??1000;
+  add('army-campaign','military','平叛分级、统一军案与季度行程','平叛 统一任务 小规模 兵部 都督 集合 移驻 军案 地图节点 里程 campaign task','同一真实游戏叛乱目标只受一宗军案管理；按实际授权与地图节点逐季推进。',S('分级处理与唯一主责',T(['制度情形','受理主责'],[['单郡小规模游戏叛乱','敌对编制至多'+fmt(localCap)+'人，且本州有效合法机动军合计足以承担时，本州都督呈请兵部授权'],['超过地方能力','其余规模或不可由本州有效机动军承担，交中央统一军案']])+P('系统通过实际政权、授权、军籍兵员及天子禁调开关判定可参加游戏部队。每一真实地区目标只能有一宗激活任务，不能由多个州重复呈案；地方主责和中央主责由同一法定核心条件核验。NPC只能从核心授权候选中选择，不得自行创建敌军目标。'))+S('实际地图节点与季度行程',T(['事项','游戏规则'],[['每季度基础游戏里程',fmt(miles)+'游戏里（实际受游戏速度倍率影响）'],['一段道路的游戏里程','根据地图路段权重×10，向上取整，最少1游戏里'],['短路线','若本季里程仍有余量，可以继续经过多个真实相邻节点'],['长路线','若未走完当前段，则记载在途进度，下季继续；坐标/归属不直接跳到终点']])+P('这只是游戏地图和时间单位，不代表现实地理距离或战术。每一游戏路段的货币、粮食费用按实际已推进的比例计入；向上取整的累计差值避免同一段重复扣费。在途遇道路断开、授权失效、禁调变更或实际欠粮时，按核心结算停驻或重新合法审批。')+P('算例（纯游戏）：虚拟连续三段400、350、600游戏里，若本季实际里程预算1000；本季经过前两段并行至第三段250游戏里，第三段剩350游戏里继续下季，不得显示为已抵终点。'))+S('集合与一次真实结算',P('参加任务的真实军队各自有行程、位置和军籍；只有要求的部队按实际游戏路线集合到合法目标节点后，才执行一次八回合游戏战斗并写一份权威战报。不存在地方军各自凭空瞬移并重复击败同一个假想目标。战斗和单位损耗按真实战报和军籍回写；进度出现在军案与军务面板，百科不透露本局具体任务、参与者或位置。'))+L('army-command','角色军令权限')+L('army-supply','随军粮仓')+L('army-battle','战斗报告')+L('tactics-rules','八回合战法'));
+  for(const from of ['army-command','army','army-battle','army-supply','army-ai','flags','permission'])linkEntry(from,'army-campaign','统一平叛任务与季度游戏行程');
+  const ai=e.find(x=>x.id==='army-ai');if(ai)ai.body+=S('统一游戏任务自治',P('小型且本州有足够合法机动编制者由都督呈案兵部核准；超出本州能力由中央兵部提出统一任务。每季最多额外呈请一宗候选统一军案，其他独立军成军、续请、归建仍走原审批；参与统一任务的部队不另发旧式单军移驻、作战请求，不改写玩家授权。'));
+ }
+
+
+ if(TC?.tactics&&V30&&typeof V30.speedSummary==='function'&&typeof ledger.armyMoveSpeed==='function'){
+  const sr=V30.speedRules||{militaryWeight:.7,administrationWeight:.3,baseAbility:50,baseMobility:10,abilityScale:.004,mobilityScale:.035,minFactor:.70,maxFactor:1.40,baseMiles:1000};
+  const ex=V30.speedSummary({commander:{military:80,administration:60},composition:{militia:100}});
+  const pc=n=>fmt(Math.round(n*10000)/100)+'%';
+  add('tactics-speed','tactics','速度与行动先后','速度 行动顺序 游戏季度里程 武将军事 行政 兵种机动 speed initiative movement','同一游戏速度模型用于季度虚拟里程和回合行动先后。',S('共同速度模型',T(['因素','实际规则'],[['武将军事',pc(sr.militaryWeight)],['武将行政',pc(sr.administrationWeight)],['能力基准',sr.baseAbility+'点'],['兵种机动基准',sr.baseMobility+'点'],['官员能力倍率','1＋(综合能力−'+sr.baseAbility+')×'+sr.abilityScale],['编制机动倍率','1＋(按人数加权机动−'+sr.baseMobility+')×'+sr.mobilityScale],['最终倍率',sr.minFactor+' 至 '+sr.maxFactor],['单季基础游戏里程',fmt(sr.baseMiles)+'游戏里']])+P('官员军事与行政各按0—100的有效值计算此速度指标，六维成长本身不受此限制；所有兵种机动数据按军队实际人数加权。两个倍率分别保留两位小数，相乘后限制在上下限并保留两位小数；乘100得到基础速度评分，乘基础虚拟里程后四舍五入得到单季里程预算。'))+S('同一代码的假设算例',T(['因子','数值'],[['虚构将领军事',ex.military],['虚构将领行政',ex.administration],['综合能力',ex.ability],['100名基础编制的加权机动',ex.weightedMobility],['能力倍率',ex.abilityFactor],['机动倍率',ex.mobilityFactor],['最终倍率',ex.budgetFactor],['基础速度评分',ex.score],['季度虚拟里程',fmt(ex.quarterMiles)+'游戏里']])+P('此例直接使用与实战同一个纯计算函数，绝不读取本局任何军队数值。'))+S('八回合行动次序',P('每轮比较双方同一基础速度评分，再加有效振奋状态、减有效迟缓状态；较高者先行动。相同则以本局固定种子、回合及虚拟事件键作可重演的随机排序。速度状态不改写实际地图基础季度预算。每一回合战报记录实际行动排序。'))+L('tactics-classes','兵种机动与武将适性')+L('tactics-rules','战法触发'));
+  linkEntry('tactics-classes','tactics-speed','速度统一计算');linkEntry('tactics-rules','tactics-speed','行动先后');linkEntry('army-campaign','tactics-speed','共享速度与季度游戏里程');
+ }
+
  for(const x of e)x.search=(x.title+' '+x.tags+' '+x.summary+' '+x.body.replace(/<[^>]+>/g,' ')).toLowerCase();
  return cache=e;
 }
@@ -234,13 +357,28 @@ function buildPreviewContent(el){let title='',content='';
  }else if(el.hasAttribute('data-r282-metric')){
   title=el.dataset.r282Title;content='<div class="r282-preview-value">'+esc(el.querySelector('strong').textContent)+' <small>'+esc(el.querySelector(':scope > small')?.textContent||'')+'</small></div>'+P(el.dataset.r282Tip);
  }else return;
- return '<div class="r282-preview-head"><div><small>典章释义</small><h4>'+esc(title)+'</h4></div></div>'+content;
+ return '<div class="r282-preview-head">'+(geo?'<span class="r282-preview-badge">'+geoBadge(geo.id,geo.name,60)+'</span>':'')+'<div><small>典章释义</small><h4>'+esc(title)+'</h4></div></div>'+content;
 }
-function buildManagedPreview(el){
- const html=buildPreviewContent(el);if(!html)return null;
- const node=document.createElement('div');node.className='r282-preview r282-managed';node.innerHTML=html;
- return node;
-}
+ function buildManagedPreview(el){
+  const id=el.dataset.r282Link||el.dataset.r282Peek,g=staticGeography[id];const tactic=makeTacticPreview(id);if(tactic)return tactic;
+  if(g&&typeof r27FillRichTooltip==='function'){
+   const key=id==='empire'?'帝国':id.startsWith('province-')?id.slice(9):id.startsWith('county-')?id.slice(7):g.name;
+   const m=k=>{const v=regionMetricData(k,g[k],g.scope);return v?{label:v.label,value:v.amount+(v.unit?' '+v.unit:''),detail:v.detail}:null;};
+   const mk=keys=>keys.map(m).filter(Boolean);
+   const sections=g.scope==='要津'?[{title:'军政守备 · 开局',items:mk(['troops','horses']),compact:true}]:[
+    {title:g.scope==='郡'?'田籍与生民':'辖境与生民',items:mk(g.scope==='郡'?['population','cultivated','fertility','area']:['population','counties','cultivated','area']),compact:true},
+    {title:'军政守备 · 开局',items:mk(['troops','horses']),compact:true}
+   ];
+   if(g.products?.length)sections.push({title:'物产设定',text:g.products.join('、')});
+   const meta={kind:'region',area:key,subtitle:g.scope+' · 初始地理资料',flavor:g.description,badge:'初始公开',metrics:[],sections,note:'仅公开初始地理禀赋；非实时政务、私人信息或所属变动。'};
+   const proxy=document.createElement('div');proxy.dataset.v027Card=JSON.stringify(meta);
+   const node=document.createElement('div');node.className='r282-preview r282-managed v021-detail-tooltip';
+   if(r27FillRichTooltip(proxy,node,g.name))return node;
+  }
+  const html=buildPreviewContent(el);if(!html)return null;
+  const node=document.createElement('div');node.className='r282-preview r282-managed';node.innerHTML=html;
+  return node;
+ }
 function preview(el,sticky=false){
  const card=overlay.querySelector('.r282-preview');const html=buildPreviewContent(el);if(!html)return;
  previewAnchor=el;previewSticky=sticky;card.innerHTML=html;
@@ -261,7 +399,7 @@ function renderList(){
  const q=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const found=q.length?entries().filter(x=>q.every(k=>x.search.includes(k))).sort((a,b)=>Number(q.every(k=>(b.title+' '+b.tags).toLowerCase().includes(k)))-Number(q.every(k=>(a.title+' '+a.tags).toLowerCase().includes(k)))):entries().filter(x=>x.cat===category);
  overlay.querySelector('.r282-count').textContent=q.length?'全库检索 · '+found.length+' 条':cats.find(x=>x[0]===category)[1]+' · '+found.length+' 条';
- overlay.querySelector('.r282-list').innerHTML=found.length?found.map(x=>'<button class="r282-result'+(selected===x.id?' current':'')+'" data-r282-entry="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small></button>').join(''):'<div class="r282-no-match">没有匹配条目。试试更短的关键词。</div>';
+ overlay.querySelector('.r282-list').innerHTML=found.length?found.map(x=>{const g=staticGeography[x.id],art=g?geoBadge(g.id,g.name,36):x.iconHtml||'';return '<button class="r282-result'+(selected===x.id?' current':'')+(art?' illustrated':'')+'" data-r282-entry="'+esc(x.id)+'">'+(art?'<span class="r282-result-art">'+art+'</span>':'')+'<span class="r282-result-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.summary)+'</small></span></button>';}).join(''):'<div class="r282-no-match">没有匹配条目。试试更短的关键词。</div>';
  overlay.querySelectorAll('.r282-cats [data-r282-cat]').forEach(b=>b.setAttribute('aria-pressed',String(!q.length&&category===b.dataset.r282Cat)));
 }
 function show(id,fromLink=false){hidePreview();
@@ -274,11 +412,11 @@ function show(id,fromLink=false){hidePreview();
 function close(){
  if(!overlay)return;hidePreview();overlay.hidden=true;document.body.style.overflow=oldBodyOverflow;prior?.focus({preventScroll:true});
 }
-function open(){
+function open(){ensureTacticsCategory();
  if(overlay&&!overlay.hidden)return;
  if(!overlay){
   overlay=document.createElement('div');overlay.id='r282-encyclopedia';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','典章百科');
-  overlay.innerHTML='<div class="r282-book"><div class="r282-head"><div class="r282-brand"><span>典<br>章</span><div><small>奄有天下 · 十卷</small><h1>游戏百科</h1></div></div><div class="r282-search"><label for="r282-search">检索典章</label><input id="r282-search" type="search" placeholder="搜索规则、官职、地名、建筑…" autocomplete="off"></div><button class="r282-close" data-r282-close aria-label="关闭百科">×</button></div><nav class="r282-cats" aria-label="百科分类">'+cats.map(c=>'<button data-r282-cat="'+c[0]+'"><span>'+c[2]+'</span>'+c[1]+'</button>').join('')+'</nav><div class="r282-main"><div class="r282-index"><div class="r282-count"></div><div class="r282-list"></div></div><div class="r282-article" role="document" tabindex="0"></div></div><footer class="r282-foot"><button data-r282-index>‹ 返回目录</button><span>公开制度 · 数值例为规则示意，非本局实时数据</span><kbd>Esc 关闭</kbd></footer></div><div class="r282-preview" role="tooltip" hidden></div>';
+  overlay.innerHTML='<div class="r282-book"><div class="r282-head"><div class="r282-brand"><span>典<br>章</span><div><small>奄有天下 · 典藏</small><h1>游戏百科</h1></div></div><div class="r282-search"><label for="r282-search">检索典章</label><input id="r282-search" type="search" placeholder="搜索规则、官职、地名、建筑…" autocomplete="off"></div><button class="r282-close" data-r282-close aria-label="关闭百科">×</button></div><nav class="r282-cats" aria-label="百科分类">'+cats.map(c=>'<button data-r282-cat="'+c[0]+'"><span>'+c[2]+'</span>'+c[1]+'</button>').join('')+'</nav><div class="r282-main"><div class="r282-index"><div class="r282-count"></div><div class="r282-list"></div></div><div class="r282-article" role="document" tabindex="0"></div></div><footer class="r282-foot"><button data-r282-index>‹ 返回目录</button><span>公开制度 · 数值例为规则示意，非本局实时数据</span><kbd>Esc 关闭</kbd></footer></div><div class="r282-preview" role="tooltip" hidden></div>';
   document.body.append(overlay);bindPreview();
   overlay.addEventListener('click',ev=>{
    const b=ev.target.closest('button');if(ev.target===overlay||b?.hasAttribute('data-r282-close'))return close();

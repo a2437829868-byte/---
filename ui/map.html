@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>奄有天下 · 兵符节钺 V0.29</title>
+<title>奄有天下 · 将星列阵 V0.30</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -73,6 +73,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="encyclopedia-v0282.css">
 <link rel="stylesheet" href="army-ui-v029.css">
 <link rel="stylesheet" href="army-map-v029.css">
+<link rel="stylesheet" href="tactics-icons-v030.css">
+<link rel="stylesheet" href="tactics-ui-v030.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>奄有天下</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="r282-encyclopedia-open" type="button" title="游戏百科">百科</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -134,6 +136,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="military.js"></script>
 <script src="population-v031.js"></script>
 <script src="battle-v029.js"></script>
+<script src="tactics-v030.js"></script>
+<script src="tactics-icons-v030.js"></script>
 <script src="command-prestige-v029.js"></script>
 <script src="career-v011.js"></script>
 <script src="official-order-v012.js"></script>
@@ -167,6 +171,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="post-preview-v0274.js"></script>
 <script src="army-ui-v029.js"></script>
 <script src="army-map-v029.js"></script>
+<script src="tactics-ui-v030.js"></script>
 <script src="encyclopedia-v0282.js"></script>
 <script>
 PEOPLE_V04.apply(window.LITE_DATA);
@@ -718,15 +723,14 @@ function render(){
  drawForts(label);
  const forces=new Map();
  for(const unit of ledger.mobileArmies()){
-  if(!roleAccess.canRead('帝国','military')&&!roleAccess.canRead(unit.location,'military'))continue;
-  const at=nodeFor(unit.location);
-  if(at==null)continue;
-  if(!forces.has(at))forces.set(at,[]);
-  forces.get(at).push(unit);
+  if(!ARMY_FLAGS_V027.unitVisible(unit))continue;
+  const where=ARMY_FLAGS_V027.mapPosition(unit,area=>{const n=nodeFor(area);return n==null?null:points[n]||{x:sites[n][1],y:sites[n][2]};});
+  if(!where)continue;
+  if(!forces.has(where.key))forces.set(where.key,{where,units:[]});
+  forces.get(where.key).units.push(unit);
  }
  // Reserve the screen-space occupied by individually drawn unit standards.
- for(const [at,units] of forces){
-  const where=points[at]||{x:sites[at][1],y:sites[at][2]};
+ for(const {where,units} of forces.values()){
   units.forEach((unit,i)=>{const x=where.x*s+14+(i%4)*42,y=where.y*s-70-Math.floor(i/4)*43;boxes.push([x,y,x+44,y+44]);});
  }
  const small=w<630;
@@ -760,8 +764,7 @@ function render(){
   label(u,v+10/s,name,13,'#755535');
  }
  // Standards are above map annotations, kept legible at every zoom.
- for(const [at,units] of forces){
-  const where=points[at]||{x:sites[at][1],y:sites[at][2]};
+ for(const {where,units} of forces.values()){
   ARMY_FLAGS_V027.appendMapMarker(labels,where,s,units,el);
  }
 }
@@ -887,6 +890,8 @@ const waterSamples=[];
 for(const path of terrain.querySelectorAll('.watercourse')){const len=path.getTotalLength();for(let t=0;t<=len;t+=8){const p=path.getPointAtLength(t);waterSamples.push([p.x,p.y]);}}
 const suitableWater=Object.fromEntries(points.map(p=>[p.key,waterSamples.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<=65)||/河|江|湖|渭|水|渠|陂|川/.test(CM[p.key].geography)]));
 ledger.setGeography({
+ nodeArea:i=>points[i]?.key||sites[i]?.[0]||null,
+ nodeFor,
  connected:connectedAreas,
  hasTrade:a=>{connectedComponents();const i=nodeFor(a);return Number.isInteger(i)&&components[i]>=0&&links[i].some(([v])=>!blocked.has(v));},
  arable:a=>['稻','麦','粟','黍','豆'].some(x=>[1,2,3].some(i=>CM[a]?.['product'+i]===x)),

@@ -73,6 +73,23 @@ function v029HandleArmyMapClick(target){
  if(typeof v029OpenArmy==='function'&&v029OpenArmy(flag.dataset.v027Unit))return true;
  status('当前身份无权查阅该军档案。');return true;
 }
+// Public map focus for a genuine saved fictional report location. Only the
+// existing role-gated dossier may disclose jurisdiction-specific information.
+function v030FocusBattleLocation(area){
+ if(typeof area!=='string'||typeof nodeFor!=='function'||typeof sites==='undefined')return false;
+ const n=nodeFor(area);if(!Number.isInteger(n)||n<0||n>=sites.length)return false;
+ const p=points[n]||{x:sites[n][1],y:sites[n][2]};if(!p||![p.x,p.y].every(Number.isFinite))return false;
+ if(selection)v029CancelMapOrder();
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ openPanel(null);k=Math.max(k,2.6);cx=p.x;cy=p.y;
+ if(typeof r27ClearRegionTips==='function')r27ClearRegionTips();
+ if(typeof V021DetailTooltip!=='undefined')V021DetailTooltip.hide();
+ if(typeof roleAccess!=='undefined'&&roleAccess.canRead(area,'military')){
+  if(typeof CM!=='undefined'&&Object.hasOwn(CM,area)){showCommandery(area);}
+  else if(n>143&&typeof showPost==='function'){if(!showRoads)toggleRoads(true);showPost(n);}
+ }
+ render();return true;
+}
 function mount(){
  bar();const atlas=byId('atlas');
  // Capture keyboard activation before the legacy flag's own handler.
@@ -88,7 +105,7 @@ function mount(){
  const observer=new MutationObserver(check);
  const header=byId('masthead');if(header)observer.observe(header,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-label']});
 }
-root.v029CanStartMapOrder=allowed;root.v029StartMapOrder=v029StartMapOrder;
+root.v030FocusBattleLocation=v030FocusBattleLocation;root.v029CanStartMapOrder=allowed;root.v029StartMapOrder=v029StartMapOrder;
 root.v029CancelMapOrder=v029CancelMapOrder;root.v029HandleArmyMapClick=v029HandleArmyMapClick;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })(typeof window==='undefined'?null:window);
