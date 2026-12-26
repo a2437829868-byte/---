@@ -135,6 +135,9 @@ const OFFICER_AI_V04=(()=>{
   function releaseApprovedAid(){
    if(!api.retry||!api.aidPreview)return;
    for(const r of api.requests){
+    if(['armyFormation','armyMandate','armyDisband','armyMarch','armyBattle'].includes(r.kind)&&r.status==='待资金'&&!isLocked('review',r.id)&&!isLocked(r.kind,r.area)&&r.realm===api.realm(r.area)&&r.step===r.chain.length&&automated(r.actor)){
+     if(api.armyCanFund?.(r))attempt(r.kind,r.area,r.actor,officeOf(r.actor),'重提已批军案 #'+r.id,'现有法定授权、库存和钱粮已通过到账复核',()=>api.retry(r.id,r.actor),r.id);continue;
+    }
     if(r.kind==='build'&&r.quote?.funding&&r.status==='待资金'&&!isLocked('review',r.id)&&!isLocked('build',r.area)&&r.realm===api.realm(r.area)&&r.step===r.chain.length&&automated(r.actor)){
      if(api.validateBuildFunding?.(r))attempt('build',r.area,r.actor,officeOf(r.actor),'重提名胜款项 #'+r.id,'原专项款项来源均重新达到必需储备要求',()=>api.retry(r.id,r.actor),r.id);continue;
     }
@@ -385,6 +388,7 @@ const OFFICER_AI_V04=(()=>{
   // Review valid submissions within the existing chain. Do not act as the
   // emperor, issue moves, or bypass explicit player review locks.
   function reviewBudget(r,agency){
+   if(['armyFormation','armyMandate','armyDisband','armyMarch','armyBattle'].includes(r.kind))return typeof api.armyCanFund==='function'&&api.armyCanFund(r);
    if(r.kind==='build'){
     const q=r.quote||api.quote(r.area,r.data.building);
     if(!q||!Number.isFinite(q.cost))return false;
@@ -564,6 +568,121 @@ const OFFICER_AI_V04=(()=>{
    }
   }
 
+
+  // V0.29 deterministic virtual-army policy. Query actual ledger quotes before
+  // every filing; never mutate an army, its stores, or an approval directly.
+  function annualArmyDecisions(){
+   if(!api.armyFormationPlan||!api.armyMandate||typeof api.armyFormationPlan!=='function')return;
+   const R=globalThis.ARMY_RULES_V029;if(!R||!globalThis.BATTLE_V029)return;
+   if(state.lastArmyAITick===tick)return;state.lastArmyAITick=tick;
+   const openKinds=new Set(['armyFormation','armyMandate','armyDisband','armyMarch','armyBattle']);
+   const hasOpen=(a,unit=null)=>api.requests.some(r=>openKinds.has(r.kind)&&pending(r)&&(unit?r.data?.unit===unit:r.area===a));
+   const view=(a,id)=>{
+    // Treasury supplies an internal, actor-scoped read only during inAI; legacy
+    // standalone tests without a player can use the public views.
+    if(typeof api.armyAIView==='function')return api.armyAIView(a,id);
+    if(ctx.playerActor)return null;
+    return {units:api.armiesForArea?.(a)||[],sources:api.armyFormationSources?.(a)||[],recruitAreas:api.armyRecruitAreas?.(a)||[],candidates:api.armyCommanderCandidates?.(a)||[]};
+   };
+   const funded=(a,q)=>q?.ok===true&&!(q.funding?.unfunded?.money||q.funding?.unfunded?.grain||q.supply?.unfunded)&&(a===EMPIRE||!q.funding?.central?.money&&!q.funding?.central?.grain);
+   const localEnough=(a,q)=>funded(a,q)&&scalar(q.money,0)<=available(a,'money')&&(q.supply||scalar(q.grain,0)<=available(a,'grain'));
+   const unitId=u=>u.unit||u.id||u.area;
+   const existing=(v,a)=>v?.units?.filter(u=>u.mobile&&(u.owner||u.area)===a)||[];
+   const list=x=>typeof x==='function'?x()||[]:x||[];
+   const pick=(actor,rows,except=null)=>[...list(rows)].filter(c=>c.id&&c.id!==ctx.playerActor&&c.id!==actor&&c.id!==except&&automated(c.id)).map(c=>{
+    const t=attr(c.id),d=disposition(actor),favor=relationship(actor,c.id);
+    // Deliberate personality influence, not permission.
+    return {...c,score:t.军事*.60+t.行政*.15+t.外交*.10+courtLoyal(c.id)*.12+favor*(d.patronage>0?.25:.08)+d.loyalty*courtLoyal(c.id)*.04};
+   }).sort((a,b)=>b.score-a.score||idSort(a.id,b.id))[0];
+   let successful=0;
+   const owners=[EMPIRE,...provinces],rank=new Map(owners.map((a,i)=>[a,(i+owners.length-tick%owners.length)%owners.length]));
+   const queue=owners.slice().sort((a,b)=>scalar(books[b]?.money,0)+scalar(books[b]?.grain,0)-scalar(books[a]?.money,0)-scalar(books[a]?.grain,0)||rank.get(a)-rank.get(b));
+   for(const a of queue){
+    if(successful>=4)break;
+    const actor=a===EMPIRE?court('兵部尚书'):seats.provinces[a]?.都督?.actor;
+    if(!automated(actor)||!books[a]||hasOpen(a))continue;
+    const v=view(a,actor);if(!v)continue;
+    const t=attr(actor),d=disposition(actor),loy=courtLoyal(actor),units=existing(v,a);
+    // One discretionary filing per jurisdiction per quarter. Existing requests
+    // and the legal approval chain take precedence over all new proposals.
+    if(hasOpen(a))continue;
+    const fields=units.filter(u=>!u.standing&&unitId(u)!==EMPIRE);
+    const sorted=fields.slice().sort((x,y)=>idSort(unitId(x),unitId(y)));
+    let result=null;
+    // Retain a currently useful lawful commission; expired, low-readiness or
+    // unaffordable fictional units are eligible for return, never free upkeep.
+    for(const u of sorted){
+     const k=unitId(u),m=u.mandate||api.armyMandate(k);
+     if(!m||u.faction||u.mutiny||hasOpen(a,k))continue;
+     const old=m.commander;if(old===ctx.playerActor)continue;const needRenew=!m.active||Number.isFinite(m.remaining)&&m.remaining<=2;
+     if(!needRenew)continue;
+     const safe=available(a,'money')>Math.max(500,scalar(u.expectedPay,0)*.25)&&available(a,'grain')>Math.max(200,scalar(u.expectedGrain,0)*.25);
+     const useful=scalar(u.troops,0)>=R.minUnitSize&&scalar(u.readiness,scalar(u.training,50))>=30;
+     if((!safe||!useful)&&canAct('armyDisband',a,actor)&&typeof api.armyDisbandPlan==='function'){
+      const q=api.armyDisbandPlan(k,actor);if(q?.ok){result=attempt('armyDisband',a,actor,officeOf(actor),'呈请归建 '+u.name,'真实经费紧缺或编制不足，先保现有公共支出',()=>api.requestArmyDisband(k,actor));break;}
+     }
+     if(canAct('armyMandate',a,actor)&&typeof api.armyMandatePlan==='function'&&safe&&useful){
+      const c=old!==ctx.playerActor&&old&&automated(old)?{id:old}:pick(actor,v.candidates);
+      if(!c)continue;
+      const q=api.armyMandatePlan(k,c.id,actor);if(q?.ok){result=attempt('armyMandate',a,actor,officeOf(actor),'呈请续授 '+u.name,'正式任期即将届满；具备真实资金及兵员，依法呈请续任',()=>api.requestArmyMandate(k,c.id,actor));break;}
+     }
+    }
+    if(result){if(result.ok)successful++;continue;}
+    // The NPC general is a separate actor from the military office. Only the
+    // legal game mandate may file movement or an abstract conflict report.
+    for(const u of units){
+     const k=unitId(u),m=u.mandate||api.armyMandate(k),general=m?.commander;
+     if(!m?.active||!automated(general)||general===ctx.playerActor||(m.ministryMobilizationAllowed===false&&general===court('兵部尚书'))||u.mutiny||u.faction||hasOpen(a,k))continue;
+     const s=attr(general),gd=disposition(general);
+     // Never ask for discretionary action every quarter: a valid recent
+     // military filing on this same unit suppresses further requests.
+     if(api.requests.some(r=>r.data?.unit===k&&openKinds.has(r.kind)&&r.actor===general&&tick-scalar(r.submittedTick??r.createdTick??r.tick,4*((r.year||year)-1))<4))continue;
+     const targets=typeof api.armyAITargets==='function'?api.armyAITargets(k,general)||[]:ctx.playerActor?[]:api.armyBattleTargets?.(k)||[];
+     if(targets.length&&canAct('armyBattle',a,general)&&typeof api.armyBattlePlan==='function'&&scalar(u.readiness,50)>=45&&s.军事+gd.courage*8>=55){
+      const chosen=[...targets].sort((x,y)=>idSort(x.id,y.id))[0];
+      const q=api.armyBattlePlan(k,chosen.id,general);
+      if(localEnough(a,q)){result=attempt('armyBattle',a,general,officeOf(general),'呈请处理敌对游戏军案','存在已标记敌对政权，军籍具有效授权且经费可支付；实际结果由游戏结算',()=>api.requestArmyBattle(k,chosen.id,general));break;}
+     }
+     if(canAct('armyMarch',a,general)&&typeof api.armyMarchPlan==='function'&&m.home&&u.location!==m.home&&(!targets.length||scalar(u.receivedRate,100)<70)&&s.行政+gd.diligence*7>=40){
+      const q=api.armyMarchPlan(k,m.home,general);if(localEnough(a,q)){result=attempt('armyMarch',a,general,officeOf(general),'呈请回本军籍驻地','无当前可处理敌对案或饷供趋紧，依法呈请归驻',()=>api.requestArmyMarch(k,m.home,general));break;}
+     }
+    }
+    if(result){if(result.ok)successful++;continue;}
+    // A small new independent command is a discretionary investment, not
+    // annual universal conscription. Only one non-standing field army per
+    // jurisdiction and one new proposal per year; prioritize actual fisc.
+    if(fields.length||!canAct('armyFormation',a,actor)||api.requests.some(r=>r.area===a&&r.kind==='armyFormation'&&r.year===year))continue;
+    const willingness=t.军事*.55+t.行政*.25+t.外交*.10+t.野心*.10+8*d.courage+5*d.diligence+3*d.loyalty-(100-loy)*.08;
+    if(willingness<63||books[a].status==='叛乱'||scalar(books[a].financeHealth,100)<65||available(a,'money')<15000||available(a,'grain')<8000)continue;
+    const cand=pick(actor,v.candidates);if(!cand)continue;
+    let spec=null;
+    const target=R.minUnitSize;
+    if(a!==EMPIRE){
+     const src=[...list(v.sources)].filter(s=>s.available>=target&&s.troops>=target).sort((x,y)=>y.available-x.available||idSort(x.unit,y.unit))[0];
+     if(src)spec={name:a+'·新编军',commander:cand.id,sources:[{unit:src.unit||src.id,troops:target}],recruits:0,composition:{militia:target}};
+    }
+    if(!spec){
+     const r=[...list(v.recruitAreas)].filter(x=>x.available>=target).sort((x,y)=>y.available-x.available||idSort(x.id,y.id))[0];
+     if(r)spec={name:a+'·新编军',commander:cand.id,sources:[],recruitArea:r.area||r.id,recruits:target,composition:{militia:target}};
+    }
+    if(!spec)continue;
+    // Prefer a game formation already supported by actual weapon stock; if
+    // unavailable, retain ordinary baseline militia rather than fabricate.
+    const stock=list(v.stock);if(stock.length&&typeof globalThis.BATTLE_V029!=='undefined'){
+     const gear=globalThis.BATTLE_V029.gameGear||{};
+     const have={};for(const x of stock){const k=gear[x.templateId];if(k)have[k]=(have[k]||0)+x.quantity;}
+     const types=Object.values(globalThis.BATTLE_V029.types||{}).filter(f=>f.id!=='militia'&&f.id!=='imperial'&&Object.keys(f.requires||{}).length&&Object.entries(f.requires||{}).every(([k,n])=>k!=='horses'&&(have[k]||0)>=n*target));
+     if(types.length&&t.军事>=65){const candidate=types.sort((x,y)=>x.maintenance-y.maintenance||idSort(x.id,y.id))[0];spec.composition={[candidate.id]:target};}
+    }
+    let q=api.armyFormationPlan(a,spec,actor);
+    if(!localEnough(a,q)&&Object.keys(spec.composition).join()!=='militia'){spec.composition={militia:target};q=api.armyFormationPlan(a,spec,actor);}
+    if(localEnough(a,q)){
+     const r=attempt('armyFormation',a,actor,officeOf(actor),'呈请编建 '+spec.name,'依据现职、军事行政、外交、性情与实库储备，采用法定小编制；兵种由实际库存报价核验',()=>api.requestArmyFormation(a,spec,actor));
+     if(r?.ok)successful++;
+    }
+   }
+  }
+
   // Critical appropriations take precedence over discretionary construction.
   // Existing applications are reviewed before new suggestions.
   if(!reviewedAlready){
@@ -587,7 +706,7 @@ const OFFICER_AI_V04=(()=>{
    for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
    annualProvinceRemit();if(!reviewedAlready)reviewAll();memoranda();annualContacts();
   }
-  annualCourtRemit();state.history.push(...rows);
+  annualArmyDecisions();annualCourtRemit();state.history.push(...rows);
   // Bounded serialized trace, not a new financial entry. Full proposal
   // and payment history still lives in the established treasury books.
   if(state.history.length>12000){const remove=state.history.length-12000;state.history.splice(0,remove);state.historyDropped=(state.historyDropped||0)+remove;}

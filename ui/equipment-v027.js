@@ -26,6 +26,10 @@ const catalog=Object.freeze(Object.fromEntries([
  ['army_elite','精列兵械','army','weapon','spear',6,18,12,null,'高阶工坊军械库存，与普通长兵和弓弩共用配发名额。'],
  ['army_fine_armor','精良军甲','army','armor','armor',7,25,10,null,'高阶工坊护具库存；只按实发数量计收益。'],
  ['army_fine_harness','仪骑精装','army','mount','harness',8,22,9,null,'高阶骑装库存；不产生额外军马。'],
+ ['army_shields','盾卫军具','army','armor','armor',2,12,7,null,'盾卫编制的虚构游戏库存名额，与甲胄同占护具槽。'],
+ ['army_crossbows','弩士军具','army','weapon','bow',4,15,10,null,'弩士编制的虚构游戏库存名额，与长兵共用武具槽。'],
+ ['army_chariots','车士军具','army','mount','harness',5,18,9,null,'车士编制的虚构游戏库存名额，与骑装共用既有军马名额。'],
+ ['army_imperial','羽卫精装','army','weapon','spear',8,28,13,null,'虎贲、羽林精锐编制的高阶虚构游戏库存名额。'],
  ['p_sword','佩剑','personal','weapon','sword',1,300,0,{military:3,diplomacy:1},'佩剑，个人随身宝具；不自动增加兵员。'],
  ['p_spear','长枪','personal','weapon','spear',2,420,0,{military:4},'武职随身兵器的架空抽象。'],
  ['p_bow','雕弓','personal','weapon','bow',3,460,0,{military:4},'名匠雕弓，按游戏属性增益佩戴者。'],
@@ -90,7 +94,7 @@ function makeEquipmentV027(ctx){
  const actorOf=actor=>actor||player();
  const validActor=(actor,internal=false)=>!!ctx.officers[actor]&&(internal?actor!==player():!player()||actor===player());
  const areas=new Set(ctx.areas);
- function empty(){return {version:1,seq:0,stock:{},army:{},items:{},equipped:{},orders:[]};}
+ function empty(){return {version:1,seq:0,stock:{},army:{},items:{},equipped:{},orders:[],losses:{}};}
  function bag(a,create=false){return state.stock[a]||(create?(state.stock[a]={}):{});}
  function arms(u,create=false){return state.army[u]||(create?(state.army[u]={}):{});}
  function equipOf(id,create=false){return state.equipped[id]||(create?(state.equipped[id]={}):{});}
@@ -194,6 +198,38 @@ function makeEquipmentV027(ctx){
   if(!Object.keys(inventory).length)delete state.stock[a];if(!Object.keys(load).length)delete state.army[unit];
   return ok({message:action==='issue'?'已从本级武库配发':'已原数归还本级武库'});
  }
+ // Institutional roster changes never delete issued game inventory. Gear above the
+ // remaining personnel ceiling returns to its genuine paying region's armory.
+ function reconcileUnit(id,troops,horses){
+  const u=ctx.units()[id],a=ctx.unitOwner(id,u);if(!u||!areas.has(a)||!int(troops)||!int(horses))return false;
+  const load=arms(id);if(!Object.keys(load).length)return true;const inventory=bag(a,true);
+  for(const group of ['weapon','armor','mount']){
+   const r=rows(load).filter(x=>x.group===group),cap=group==='mount'?horses:troops;let excess=Math.max(0,r.reduce((n,x)=>n+x.quantity,0)-cap);
+   for(const x of r){if(!excess)break;const k=key(x.templateId,x.quality),n=Math.min(excess,load[k]);load[k]-=n;inventory[k]=(inventory[k]||0)+n;excess-=n;if(!load[k])delete load[k];}
+  }
+  if(!Object.keys(load).length)delete state.army[id];if(!Object.keys(inventory).length)delete state.stock[a];return true;
+ }
+ function releaseUnit(id){return reconcileUnit(id,0,0);}
+ function stockRows(a){return rows(bag(a));}
+ function allocateFormation(a,id,allocation){
+  const u=ctx.units()[id];if(!u||ctx.unitOwner(id,u)!==a||!areas.has(a)||!Array.isArray(allocation))return false;
+  const stock=bag(a),load=arms(id),next={...load},usage={weapon:0,armor:0,mount:0};
+  for(const r of allocation){const t=catalog[r.templateId],k=key(r.templateId,r.quality);if(!t||t.purpose!=='army'||!Q[r.quality]||!int(r.quantity)||!r.quantity||r.quantity>(stock[k]||0)||next[k])return false;next[k]=r.quantity;}
+  for(const r of rows(next))usage[r.group]+=r.quantity;
+  if(Object.entries(usage).some(([g,n])=>n>unitCap(u,g)))return false;
+  const inventory=bag(a,true);for(const r of allocation){const k=key(r.templateId,r.quality);inventory[k]-=r.quantity;if(!inventory[k])delete inventory[k];}
+  if(Object.keys(next).length)state.army[id]=next;if(!Object.keys(inventory).length)delete state.stock[a];return true;
+ }
+ function applyBattleEquipment(id,remaining,troops,horses){
+  const u=ctx.units()[id],a=ctx.unitOwner(id,u);if(!u||!areas.has(a)||!Array.isArray(remaining)||!int(troops)||!int(horses))return false;
+  const original=arms(id),next={},groups={weapon:0,armor:0,mount:0};
+  for(const r of remaining){const t=catalog[r.templateId],k=key(r.templateId,r.quality);if(!t||t.purpose!=='army'||!Q[r.quality]||!int(r.quantity)||r.quantity>(original[k]||0)||Object.hasOwn(next,k))return false;next[k]=r.quantity;groups[t.group]+=r.quantity;}
+  if(groups.weapon>troops||groups.armor>troops||groups.mount>horses)return false;
+  const lost=state.losses[a]??={};for(const [k,n] of Object.entries(original)){const diff=n-(next[k]||0);if(diff)lost[k]=(lost[k]||0)+diff;}
+  for(const [k,n] of Object.entries(next))if(!n)delete next[k];
+  if(Object.keys(next).length)state.army[id]=next;else delete state.army[id];
+  if(!Object.keys(lost).length)delete state.losses[a];return true;
+ }
  function equip(id,actor){actor=actorOf(actor);const item=state.items[id];if(!validActor(actor)||!item||item.owner!==actor)return fail('仅可佩戴本人所有装备');equipOf(actor,true)[catalog[item.templateId].slot]=id;sync(actor);return ok({message:'已佩戴 '+displayItem(item).name});}
  function unequip(slot,actor){actor=actorOf(actor);if(!validActor(actor)||!slots.some(s=>s.key===slot)||!equipOf(actor)[slot])return fail('本人该栏位没有可卸装备');delete equipOf(actor)[slot];if(!Object.keys(equipOf(actor)).length)delete state.equipped[actor];sync(actor);return ok({message:'已卸下并保留在个人库存'});}
  function gift(id,target,actor){actor=actorOf(actor);const item=state.items[id];if(!validActor(actor)||!item||item.owner!==actor||!ctx.officers[target]||target===actor||!ctx.canGift(actor,target))return fail('只可在合法交往范围内移交本人装备');if(equipOf(actor)[catalog[item.templateId].slot]===id)return fail('请先卸下装备，再移交');item.owner=target;sync(actor);sync(target);return ok({message:'已移交 '+displayItem(item).name});}
@@ -204,6 +240,7 @@ function makeEquipmentV027(ctx){
   function add(out,a,k,n){const compound=a+'::'+k;out[compound]=(out[compound]||0)+n;}
   function checkBag(b,area,u){if(!b||typeof b!=='object'||Array.isArray(b))return false;const groups={weapon:0,armor:0,mount:0};for(const [k,n] of Object.entries(b)){const [tid,q,...extra]=split(k),t=catalog[tid];if(extra.length||!t||t.purpose!=='army'||!Q[q]||!int(n)||n<1)return false;groups[t.group]+=n;add(counts,area,k,n);}return !u||Object.entries(groups).every(([k,n])=>n<=unitCap(u,k));}
   for(const [a,b] of Object.entries(s.stock))if(!areas.has(a)||!checkBag(b,a,null))return false;
+  for(const [a,b] of Object.entries(s.losses||{}))if(!areas.has(a)||!checkBag(b,a,null))return false;
   for(const [id,b] of Object.entries(s.army)){const u=units[id];if(!u)return false;const area=ctx.unitOwner(id,u);if(!areas.has(area)||!checkBag(b,area,u))return false;}
   for(const j of s.orders){
    const t=catalog[j?.templateId];if(!j||!/^EQ[1-9]\d*$/.test(j.id)||ids.has(j.id)||Number(j.id.slice(2))>s.seq||!t||!areas.has(j.area)||!pmap[j.actor]||j.purpose!==t.purpose||!I[j.investment]||!int(j.quantity)||j.quantity<1||j.quantity>1000||j.purpose==='personal'&&j.quantity!==1||j.cost!==moneyFor(t,j.quantity,j.investment)||!int(j.startedTick)||!int(j.dueTick)||j.dueTick<=j.startedTick||!int(j.remainingQuarters)||!['打造中','已交付'].includes(j.status)||!Array.isArray(j.odds)||j.odds.length!==qualities.length||!j.odds.every((x,i)=>x?.quality===qualities[i].id&&int(x.chance)&&x.chance<=100)||j.odds.reduce((n,x)=>n+x.chance,0)!==100||!Array.isArray(j.result))return false;
@@ -232,22 +269,57 @@ function makeEquipmentV027(ctx){
   const seen=new Set();for(const [actor,e] of Object.entries(s.equipped)){if(!pmap[actor]||!e||typeof e!=='object'||Array.isArray(e))return false;for(const [slot,id] of Object.entries(e)){const i=s.items[id];if(!i||i.owner!==actor||catalog[i.templateId].slot!==slot||seen.has(id))return false;seen.add(id);}}
   return true;
  }
- function load(s){if(s==null){reset();return true;}if(!validate(s))return false;state=copy(s);syncAll();return true;}
+ function load(s){if(s==null){reset();return true;}if(!validate(s))return false;state=copy(s);state.losses??={};syncAll();return true;}
+
  function autonomous(){
   if(!ctx.autonomy())return;
-  for(const a of ctx.areas){const actor=ctx.publicActor(a);if(!actor||actor===player()||!ctx.canPublic(a,actor,true))continue;
+  const tnow=ctx.tick(),trait=globalThis.TRAITS_V018;
+  for(const a of ctx.areas){
+   const actor=ctx.publicActor(a);if(!actor||actor===player()||!ctx.canPublic(a,actor,true))continue;
    const workshopInfo=workshop(a);if(!workshopInfo.operating||!workshopInfo.level)continue;
-   const unit=ctx.armoryUnits(a).find(id=>id===a)||ctx.armoryUnits(a)[0];if(!unit)continue;const u=ctx.units()[unit];if(!u||u.mutiny)continue;
-   for(const r of rows(bag(a))){const cap=unitCap(u,r.group),used=rows(arms(unit)).filter(x=>x.group===r.group).reduce((n,x)=>n+x.quantity,0),amount=Math.max(0,Math.min(r.quantity,cap-used));if(amount)transferArmy(a,unit,r.templateId,r.quality,amount,'issue',actor,true);}
-   if(state.orders.some(j=>j.area===a&&j.status==='打造中'&&j.purpose==='army'))continue;
-   const current=unitBonus(unit,u).coverage,template=current.weapon<70?(workshopInfo.level>=6?'army_elite':'army_blades'):current.armor<65?(workshopInfo.level>=7?'army_fine_armor':'army_armor'):u.horses&&current.mount<65?(workshopInfo.level>=8?'army_fine_harness':'army_harness'):null;
+   const p=ctx.officers[actor]||{},s=globalThis.PEOPLE_V04?.effectiveStats?.(p)||p.stats||{};
+   const has=n=>{try{return !!trait?.has?.(p,n);}catch(_){return false;}};
+   const quality=clamp((Number(s.军事)||50)*.60+(Number(s.行政)||50)*.30+(Number(s.廉洁)||50)*.10+(has('勤勉')?7:0)-(has('懈怠')?7:0),0,120);
+   // Only the actual legal officer for the public armory may allocate. Never
+   // alter stores for the player-controlled commander, an illegal unit or a mutiny.
+   const localUnits=ctx.armoryUnits(a).map(id=>({id,u:ctx.units()[id]})).filter(x=>x.u&&!x.u.mutiny&&ctx.unitOwner(x.id,x.u)===a&&(!player()||ctx.unitCommander?.(x.id)!==player()&&(!x.u.commander||x.u.commander!==player())));
+   if(!localUnits.length)continue;
+   const unit=localUnits.find(x=>x.u.mobile&&x.id!=='帝国')||localUnits.find(x=>x.id===a)||localUnits[0],u=unit.u,id=unit.id;
+   const hasField=localUnits.some(x=>x.u.kind==='field');
+   const reserve={};for(const r of ctx.pendingGear?.(a)||[]){const k=key(r.templateId,r.quality);reserve[k]=(reserve[k]||0)+(Number(r.quantity)||0);}
+   const canReserve=(ctx.scope(a)==='州'||ctx.scope(a)==='帝国')&&!hasField&&typeof globalThis.ARMY_RULES_V029!=='undefined';
+   // Existing filed formation stock has absolute priority. A small planned
+   // stockpile only helps later virtual formations; all county stock is issued.
+   const generalReserve=canReserve?Math.min(500,workshopInfo.capacity):0;let genericLeft=generalReserve;
+   for(const r of rows(bag(a))){
+    const k=key(r.templateId,r.quality),held=Math.min(r.quantity,reserve[k]||0);
+    const specialReserve=canReserve&&catalog[r.templateId].group==='weapon'?Math.min(Math.max(0,r.quantity-held),genericLeft):0;
+    genericLeft-=specialReserve;
+    const cap=unitCap(u,r.group),used=rows(arms(id)).filter(x=>x.group===r.group).reduce((n,x)=>n+x.quantity,0),amount=Math.max(0,Math.min(r.quantity-held-specialReserve,cap-used));
+    if(amount)transferArmy(a,id,r.templateId,r.quality,amount,'issue',actor,true);
+   }
+   // The ledger state is authoritative: at most one live order per area and
+   // one new order per rolling four quarters. Capacity and budget quote still
+   // decide whether an actual withdrawal can occur.
+   if(state.orders.some(j=>j.area===a&&j.purpose==='army'&&(j.status==='打造中'||tnow-j.startedTick<4)))continue;
+   const current=unitBonus(id,u).coverage,stock=rows(bag(a));
+   const prepared=stock.filter(r=>r.group==='weapon').reduce((n,r)=>n+r.quantity,0);
+   const needStock=canReserve&&prepared<generalReserve;
+   const goal=clamp(45+quality*.35,50,83);
+   const choose=quality>=75;
+   const template=needStock||current.weapon<goal?(choose&&workshopInfo.level>=6?'army_elite':'army_blades'):current.armor<goal-5?(choose&&workshopInfo.level>=7?'army_fine_armor':'army_armor'):u.horses&&current.mount<goal-5?(choose&&workshopInfo.level>=8?'army_fine_harness':'army_harness'):null;
    if(!template||catalog[template].level>workshopInfo.level)continue;
-   const t=catalog[template],capacity=unitCap(u,t.group),already=rows(arms(unit)).filter(x=>x.group===t.group).reduce((n,x)=>n+x.quantity,0),amount=Math.floor(Math.min(100,workshopInfo.capacity,capacity-already,ctx.publicAvailable(a)*.08/t.base));
-   if(amount>=10)order(a,template,{quantity:amount,investment:'frugal',purpose:'army'},actor,true);
+   const t=catalog[template],capacity=unitCap(u,t.group),already=rows(arms(id)).filter(x=>x.group===t.group).reduce((n,x)=>n+x.quantity,0);
+   const want=needStock?generalReserve-prepared:Math.max(0,Math.ceil(capacity*goal/100)-already);
+   const invest=quality>=82&&workshopInfo.level>=4&&!has('俭朴')?'standard':'frugal';
+   const cash=ctx.publicAvailable(a),weight=quality>=82?.10:quality>=50?.07:.04;
+   const amount=Math.floor(Math.min(choose?130:70,workshopInfo.capacity,want,cash*weight/(t.base*I[invest].multiplier)));
+   if(amount>=10)order(a,template,{quantity:amount,investment:invest,purpose:'army'},actor,true);
   }
  }
+
  reset();
- return {profile,arsenal,quote,order,transferArmy,equip,unequip,gift,advance,unitBonus,save:()=>copy(state),validate,load,autonomous};
+ return {profile,arsenal,quote,order,transferArmy,equip,unequip,gift,advance,unitBonus,reconcileUnit,releaseUnit,stockRows,allocateFormation,applyBattleEquipment,save:()=>copy(state),validate,load,autonomous};
 }
 const EQUIPMENT_V027=Object.freeze({catalog,qualities,investments,slots,workshopIds,history:HIST,modifiers,odds,make:makeEquipmentV027});
 root.EQUIPMENT_V027=EQUIPMENT_V027;root.makeEquipmentV027=makeEquipmentV027;

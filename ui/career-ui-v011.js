@@ -21,6 +21,13 @@ function r12OfficeTitle(t){const title=r12SeatStyle(t)?.title;if(title)return ti
 const r12Money=v=>typeof v==='number'&&Number.isFinite(v)?r11N(v)+' 贯':'—';
 
 const r22Signed=v=>(v>=0?'+':'')+r11N(v);
+function r29CommandDetailsVisible(profile){
+ if(!profile)return false;
+ const units=Array.isArray(profile.commandUnitDetails)?profile.commandUnitDetails:[],count=profile.commandUnits?.length||0;
+ if(!count)return true;
+ if(typeof roleCurrent==='function'&&roleCurrent()?.actor===profile.actor||typeof roleEmperor==='function'&&roleEmperor())return true;
+ return units.length===count&&typeof roleAccess!=='undefined'&&units.every(u=>u.owner&&roleAccess.canRead(u.owner,'military'));
+}
 function r22PowerDetail(profile,seats=[]){
  if(!Number.isFinite(profile?.power))return '';
  const f=r11N,parts=[
@@ -28,10 +35,16 @@ function r22PowerDetail(profile,seats=[]){
   '关系网络：'+f(profile.network)+' × 0.5 = '+f(profile.network*.5),
   '散阶权势：'+r22Signed(profile.rankBonus),
   '爵位权势：'+r22Signed(profile.titleBonus),
-  '历次考课累积：'+r22Signed(profile.assessmentBalance)
+  '历次考课累积：'+r22Signed(profile.assessmentBalance),
+  '永久战功威望：'+r22Signed(profile.battlePrestige||0)
  ];
  for(const t of seats){const n=typeof CAREER_POWER_V015!=='undefined'?CAREER_POWER_V015.office(t.office,r12SeatStyle(t)?.grade||r11Grade(t.office),t.level):null;if(Number.isFinite(n))parts.push(r11SeatLabel(t)+'：'+r22Signed(n));}
- parts.push('实职权势小计：'+f(profile.officeBonus),'个人权势（不含实职）：'+f(profile.personalPower),'合计：'+f(profile.power)+'（总和四舍五入，最低为0）');
+  parts.push('个人权势（旧绩不随卸任消失）：'+f(profile.personalPower),'实职权势小计：'+f(profile.officeBonus),'当前统兵权势：'+r22Signed(profile.commandBonus||0));
+ if(r29CommandDetailsVisible(profile)){
+  parts.push('实际有效兵员：'+f(profile.commandTroops||0)+' 人 ÷ 100 = '+f(profile.commandBonus||0)+' 点（向下取整）');
+  if(profile.commandUnits?.length)parts.push('实际掌兵部队：'+f(profile.commandUnits.length)+' 支');
+ }else parts.push('兵权明细限阅：须有相应军务查阅权，确切兵员及部队不公开。');
+ parts.push('统兵权势随调离、授权失效即时减少；已经确认的战功威望永久累积，未发生战斗不增加。','合计：'+f(profile.power)+'（总和四舍五入，最低为0）');
  return parts.join('\n');
 }
 function r22PayDetail(comp,field){
@@ -80,7 +93,7 @@ function r11CareerCard(p,self=false){
  const vault=self&&ledger.personalTreasury?.(p.id),vaultBox=vault?'<section id="r16-personal-treasury"><h4>个人金库 · 仅本人可见</h4><div class="r11-pay"><span'+r21Tip('当前实际余额',r22WalletBreakdown(vault,'balance'))+'>实际余额 <b>'+r12Money(vault.balance)+'</b></span><span'+r21Tip('本年实收',r22WalletBreakdown(vault,'income'))+'>本年第'+r11N(vault.year)+'年实收 <b>'+r12Money(vault.income)+'</b></span><span'+r21Tip('本年实支',r22WalletBreakdown(vault,'expense'))+'>本年实支 <b>'+r12Money(vault.expense)+'</b></span></div>'+ (vault.entries?.length?'<details><summary>最近收支记录（最多12笔）</summary>'+vault.entries.slice(-12).reverse().map(e=>'<div class="r11-payline"><span>'+r11E('第'+e.year+'年 · '+(e.category==='人情往来'?(BY[e.counterparty]?.name||'往来人物'):e.payer==='帝国'?'国库':e.payer?nameOf(e.payer):'来源未详')+' · '+e.category+' · '+e.kind)+'</span><b class="'+(e.amount<0?'r18-expense':'r18-income')+'">'+(e.amount<0?'支出 −':'收入 +')+r12Money(Math.abs(e.amount))+'</b></div>').join('')+'</details>':'')+'</section>':'';
  const records=Array.isArray(profile?.records)?profile.records:[],rec=(rec)=>{const reviewers=(rec.reviewers||[]).filter(x=>self||roleEmperor()||r11CanSee(x.actor)),reviewerText=reviewers.map(x=>r11Name(x.actor)+(x.source?'（'+x.source+'）':'')+(x.score!=null?' '+r11N(x.score)+'分':' · 待核定')).join('、');return '<article class="r11-record"><div><b>'+r11E((rec.periodStart!=null?'第'+rec.periodStart+'–'+rec.periodEnd+'年':rec.year!=null?'第'+rec.year+'年（旧制）':'')+' '+(rec.office||rec.role||'考成'))+'</b><small>'+r11E(rec.area||'')+' '+r11E(rec.status||'')+'</small></div><strong>'+r11N(rec.score??rec.recommended)+'</strong><p>'+r11E(rec.detail||rec.reason||rec.summary||'')+'</p>'+(reviewerText?'<small>考官：'+r11E(reviewerText)+'</small>':'')+(rec.evidenceScore!=null?'<div class="r18-exam-summary"><span>客观证据 <b>'+r11N(rec.evidenceScore)+'</b></span><span>建议均分 <b>'+r11N(rec.recommended)+'</b></span><span>扣分前核定 <b>'+r11N(rec.rawScore)+'</b></span><span>弹劾扣分 <b>'+r11N(rec.impeachmentPenalty)+'</b></span></div>':'')+(reviewers.some(x=>x.suggested!=null)?'<details class="r11-full"><summary>考官排序与评定依据</summary>'+reviewers.map(x=>'<article class="r18-exam-review"><b>'+r11E(r11Name(x.actor))+'</b><small>'+r11E(x.method||x.source||'')+' · 建议 '+r11N(x.suggested)+' 分</small><p>客观分 '+r11N(x.objectiveScore)+' · 客观名次 '+r11N(x.objectiveRank)+' · 考官名次 '+r11N(x.reviewerRank)+' / '+r11N(x.cohortSize)+' · 品阶 '+r11E(x.grade||'—')+'</p></article>').join('')+'</details>':'')+(rec.metrics?.length?'<details class="r11-full"><summary>考成依据</summary>'+rec.metrics.map(m=>'<div class="r11-metric-line"'+(m.detail?r21Tip(m.name||'考课依据',m.detail+(Number.isFinite(m.weight)?'\n权重：'+m.weight:'')+'\n实际值：'+r11N(m.value)):'')+'><b>'+r11E(m.name)+'</b><span>'+r11N(m.value)+'</span></div>').join('')+'</details>':'')+'</article>';};
  const visibleRecords=records.filter(r=>self||roleEmperor()||r.area&&roleAccess.managed(r.area)&&(r.reviewers?.some(x=>x.actor===ledger.playerActor)||roleAccess.canRead(r.area,'people')||roleAccess.canRead(r.area,'audit')));
- return '<section class="r11-card" id="r11-career"><header><div><small>仕籍 · 实授与封爵</small><h3>'+r11E(conclusion||'未授官职')+'</h3></div><span class="r11-power"'+(allVisible&&profile?r21Tip('累积权势',r22PowerDetail(profile,seats)):'')+'><small>累积权势</small><strong>'+r11N(rank)+'</strong></span></header><div class="r11-inner"><div class="r11-metrics">'+metric('从官年资',allVisible?profile?.tenureYears:null,'年')+metric('关系网络',allVisible?profile?.network:null)+metric('考成',allVisible?profile?.performance:null,'分')+'</div><div class="r17-career-columns"><div class="r17-career-posts"><h4>职爵与本官</h4>'+classification+'<h4>实际差遣 <small>'+seats.length+' 席 · 权势全额累加</small></h4>' +posts+'</div><div class="r17-career-finance">'+vaultBox+pay+'</div></div><h4>三年考课</h4>'+(allVisible&&profile?.impeachmentPenalty!=null?'<span class="r18-exam-note r21-summary-chip"'+((self||roleEmperor())&&profile.impeachments?.length?r21Tip('弹劾考课扣分',[...profile.impeachments.map(x=>'第'+r11N(x.year)+'年：扣 '+r11N(x.points)+' 分'),'合计：'+r11N(profile.impeachmentPenalty)+' 分（计入考课，不重复扣权势）'].join('\n')):'')+'>弹劾扣分 '+r11N(profile.impeachmentPenalty)+'</span>':'')+(visibleRecords.length?'<div class="r11-records">'+visibleRecords.slice(-12).reverse().map(rec).join('')+'</div>':'<p class="r11-empty">暂无权限内考课记录；每三年考课、每六年由吏部铨调。</p>')+'</div></section>';
+ return '<section class="r11-card" id="r11-career"><header><div><small>仕籍 · 实授与封爵</small><h3>'+r11E(conclusion||'未授官职')+'</h3></div><span class="r11-power"'+(allVisible&&profile?r21Tip('累积权势',r22PowerDetail(profile,seats)):'')+'><small>累积权势</small><strong>'+r11N(rank)+'</strong></span></header><div class="r11-inner"><div class="r11-metrics">'+metric('从官年资',allVisible?profile?.tenureYears:null,'年')+metric('关系网络',allVisible?profile?.network:null)+metric('考成',allVisible?profile?.performance:null,'分')+'</div>'+(typeof v029PersonalCommand==='function'?v029PersonalCommand(p,self):'')+'<div class="r17-career-columns"><div class="r17-career-posts"><h4>职爵与本官</h4>'+classification+'<h4>实际差遣 <small>'+seats.length+' 席 · 权势全额累加</small></h4>' +posts+'</div><div class="r17-career-finance">'+vaultBox+pay+'</div></div><h4>三年考课</h4>'+(allVisible&&profile?.impeachmentPenalty!=null?'<span class="r18-exam-note r21-summary-chip"'+((self||roleEmperor())&&profile.impeachments?.length?r21Tip('弹劾考课扣分',[...profile.impeachments.map(x=>'第'+r11N(x.year)+'年：扣 '+r11N(x.points)+' 分'),'合计：'+r11N(profile.impeachmentPenalty)+' 分（计入考课，不重复扣权势）'].join('\n')):'')+'>弹劾扣分 '+r11N(profile.impeachmentPenalty)+'</span>':'')+(visibleRecords.length?'<div class="r11-records">'+visibleRecords.slice(-12).reverse().map(rec).join('')+'</div>':'<p class="r11-empty">暂无权限内考课记录；每三年考课、每六年由吏部铨调。</p>')+'</div></section>';
 }
 function r11CandidateOptions(ids,exclude=''){
  return [...new Set(ids)].filter(id=>id!==exclude&&r11CanCandidate(id)).map(id=>{const power=ledger.career?.power?.(id),s=r11VisibleSeats(id);return {id,power,label:r11Name(id)+(s.length?' · '+s.map(t=>t.office).join('、'):' · 在野')+(power!=null?' · 权势 '+r11N(power):'')};}).sort((a,b)=>(b.power??0)-(a.power??0)).map(x=>[x.id,x.label]);
@@ -236,34 +249,17 @@ function r19TraitSlots(d,compact=false){
  const list=Array.isArray(d.traits)?d.traits:[],max=r19SlotMax(d),used=r19SlotUsed(d),empty=compact?'':Array.from({length:Math.max(0,max-used)},()=>'<span class="r19-empty-slot" aria-label="空余特质槽位">·</span>').join('');
  return '<div class="r19-trait-slots'+(compact?' r19-compact-slots':'')+'">'+list.slice(0,max).map(t=>r19TraitButton(t,compact,d.historicalBasis)).join('')+empty+'</div>';
 }
-let r19TooltipAbort=null;
-function r19ClearTooltip(){const old=document.getElementById('r19-trait-tooltip');if(old){document.querySelector('[aria-describedby="r19-trait-tooltip"]')?.removeAttribute('aria-describedby');old.remove();}}
-function r19BindTraits(root){
- r19TooltipAbort?.abort();r19ClearTooltip();const abort=new AbortController();r19TooltipAbort=abort;const opts={signal:abort.signal};let active=null,pinned=false;
- const hide=()=>{r19ClearTooltip();active=null;pinned=false;};window.r19TooltipDismiss=hide;
- const show=(button,pin=false)=>{
-  if(!button?.isConnected)return;
-  if(active===button&&document.getElementById('r19-trait-tooltip')){pinned=pin;return;}
-  r19ClearTooltip();window.V021DetailTooltip?.hide();window.V023PersonPreview?.hide();active=button;pinned=pin;
-  const dat=button.dataset,tip=document.createElement('div');tip.id='r19-trait-tooltip';tip.setAttribute('role','tooltip');tip.className='r19-trait-tooltip';
-  const meta=[dat.r19Category,dat.r19Rarity,dat.r19Path,'等级 '+dat.r19Level+'/'+dat.r19Max].filter(Boolean).join(' · ');
-  const history=dat.r19Origin==='history'&&(dat.r19Basis||dat.r19Note||dat.r19Source)?'<div class="r20-trait-basis"><small>历史开局依据 · 游戏抽象</small><b>'+r11E(dat.r19Basis)+'</b><p>'+r11E(dat.r19Note)+'</p>'+(dat.r19Source?'<small class="r20-trait-source">出处：'+r11E(dat.r19Source)+'</small>':'')+'</div>':'';
-  tip.innerHTML='<header><span class="r19-tooltip-glyph">'+(typeof traitBadgeV021==='function'?(traitBadgeV021(dat.r19Trait)||r11E(button.querySelector('.r19-trait-glyph')?.textContent||'')):r11E(button.querySelector('.r19-trait-glyph')?.textContent||''))+'</span><div><b>'+r11E(dat.r19Name)+'</b><small>'+r11E(meta)+'</small></div></header><p>'+r11E(dat.r19Description)+'</p>'+history;
-  document.body.append(tip);button.setAttribute('aria-describedby',tip.id);
-  const r=button.getBoundingClientRect(),box=tip.getBoundingClientRect(),gap=9;
-  const left=Math.max(gap,Math.min(innerWidth-box.width-gap,r.left+(r.width-box.width)/2));
-  let top=r.bottom+gap;if(top+box.height>innerHeight-gap)top=Math.max(gap,r.top-box.height-gap);
-  tip.style.left=left+'px';tip.style.top=top+'px';
- };
- root.querySelectorAll('[data-r19-trait]').forEach(button=>{
-  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!pinned)show(button);},opts);
-  button.addEventListener('pointerleave',()=>{if(active===button&&!pinned&&document.activeElement!==button)hide();},opts);
-  button.addEventListener('focus',()=>{if(active!==button)show(button);},opts);
-  button.addEventListener('blur',()=>{if(active===button)hide();},opts);
-  button.addEventListener('click',e=>{e.preventDefault();if(active===button&&pinned)hide();else show(button,true);},opts);
- });
- document.addEventListener('pointerdown',e=>{if(active&&!active.contains(e.target))hide();},opts);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){hide();e.preventDefault();e.stopPropagation();}},{...opts,capture:true});
- root.addEventListener('scroll',()=>{if(active)hide();},{...opts,capture:true});
- window.addEventListener('resize',()=>{if(active)hide();},opts);
+function r19BuildTraitTooltip(button){
+ if(!button?.isConnected)return null;
+ const dat=button.dataset,tip=document.createElement('div');tip.className='r19-trait-tooltip';
+ const meta=[dat.r19Category,dat.r19Rarity,dat.r19Path,'等级 '+dat.r19Level+'/'+dat.r19Max].filter(Boolean).join(' · ');
+ const history=dat.r19Origin==='history'&&(dat.r19Basis||dat.r19Note||dat.r19Source)?'<div class="r20-trait-basis"><small>历史开局依据 · 游戏抽象</small><b>'+r11E(dat.r19Basis)+'</b><p>'+r11E(dat.r19Note)+'</p>'+(dat.r19Source?'<small class="r20-trait-source">出处：'+r11E(dat.r19Source)+'</small>':'')+'</div>':'';
+ tip.innerHTML='<header><span class="r19-tooltip-glyph">'+(typeof traitBadgeV021==='function'?(traitBadgeV021(dat.r19Trait)||r11E(button.querySelector('.r19-trait-glyph')?.textContent||'')):r11E(button.querySelector('.r19-trait-glyph')?.textContent||''))+'</span><div><b>'+r11E(dat.r19Name)+'</b><small>'+r11E(meta)+'</small></div></header><p>'+r11E(dat.r19Description)+'</p>'+history;
+ return tip;
+}
+function r19ClearTooltip(){if(typeof window!=='undefined'&&document.getElementById('r19-trait-tooltip'))window.V021DetailTooltip?.hide();}
+function r19BindTraits(root){if(typeof window!=='undefined')window.V021DetailTooltip?.prepare(root);}
+if(typeof window!=='undefined'){
+ window.r19TooltipDismiss=r19ClearTooltip;
+ window.V021DetailTooltip?.registerProvider({selector:'[data-r19-trait]',id:'r19-trait-tooltip',build:r19BuildTraitTooltip,action:()=>false});
 }

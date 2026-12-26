@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const profile={actor:'G',power:780,personalPower:80,tenureYears:5,network:50,rankBonus:12,titleBonus:11,assessmentBalance:2,battlePrestige:10,officeBonus:100,commandBonus:600,commandTroops:60012,commandUnits:['field','guard'],commandUnitDetails:[{id:'field',area:'藏地',owner:'帝国',troops:45012,mobile:true},{id:'guard',area:'州',owner:'州',troops:15000,mobile:false}]};
+let selected='stranger',emperor=false;const readable=new Set(['州']);
+const ctx=vm.createContext({esc:String,fmt:n=>String(n),roleCurrent:()=>({actor:selected}),roleEmperor:()=>emperor,roleAccess:{canRead:(a,d)=>d==='military'&&readable.has(a)},ledger:{playerActor:selected}});
+vm.runInContext(fs.readFileSync(require('node:path').resolve(__dirname,'../ui/career-ui-v011.js'),'utf8'),ctx);
+const detail=()=>vm.runInContext('r22PowerDetail(p,[])',Object.assign(ctx,{p:profile}));
+let hidden=detail();assert.match(hidden,/永久战功威望：\+10/);assert.match(hidden,/当前统兵权势：\+600/);assert.match(hidden,/兵权明细限阅/);assert.doesNotMatch(hidden,/60012|45012|藏地/);
+selected='G';let own=detail();assert.match(own,/60012/);assert.match(own,/100/);assert.match(own,/卸任/);assert.match(own,/合计：780/);
+selected='stranger';readable.add('帝国');assert.match(detail(),/60012/);
+readable.delete('帝国');emperor=true;assert.match(detail(),/60012/);
+console.log('V0.29 power tooltip: permanent and live split, scoped exact troops, no private field location leakage PASS');

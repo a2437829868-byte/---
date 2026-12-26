@@ -105,7 +105,7 @@ function r27FillRichTooltip(el,tip,title){
   const grid=document.createElement('div');grid.className=cls+(items.length===1?' v027-rich-grid-single':'');
   for(const x of items){
    const row=document.createElement('div');row.className='v027-rich-cell'+(x.tone==='bad'?' v027-negative':x.tone==='good'?' v027-positive':'');
-   const k=document.createElement('small'),v=document.createElement('b');k.textContent=x.label;v.textContent=x.value;row.append(k,v);grid.append(row);
+   const k=document.createElement('small'),v=document.createElement('b');k.textContent=x.label;v.textContent=x.value;if(typeof x.detail==='string'&&x.detail.trim()){row.dataset.v021TipTitle=x.label;row.dataset.v021Tip=x.detail;}row.append(k,v);grid.append(row);
   }
   tip.append(grid);
  };
@@ -212,7 +212,18 @@ function r27WonderOverviewCard(b,host,c,readable,connected,localTargets){
  if(localTargets?.length)sections.push({title:'本辖适用',text:localTargets.map(r26AreaLabel).join('、')});
  return {kind:'wonder',icon:b.id,subtitle:(b.funding==='central'?'中央专办 · 国库专款':'落址 '+(b.region||r26AreaLabel(host))),badge:c?'当前 '+c.level+' / '+r25LevelMax(b)+'期':'状态限阅',flavor:(b.description||'').split(/[。；]/)[0],sections,beneficiaries,note:!connected?'异政权不受益':readable?'点击营造查阅完整预算与阶段':'仅地理规划；工程等级、账目、奏案限阅。'};
 }
+function r27PostCard(a){
+ const s=roleCurrent(),post=A.posts?.[a],i=sites.findIndex(x=>x[0]===a),place=sites[i],allowed=roleAccess.canRead(a,'military',s);
+ const meta={kind:'region',area:a,icon:place?.[4]==='渡'?'渡':'關',subtitle:place?.[3]||'要津图籍',badge:allowed?'权限内驻防':'地理公开',metrics:[],note:'点击查阅详细政务 · 仅显示本职可阅情报。'};
+ if(!allowed||!post){meta.note='无当前驻防查阅权限；兵员及驻将不公开。';return meta;}
+ const owner=ledger.recruitPayer(a);
+ if(roleAccess.canSeeSeat(post,s)&&roleAccess.canSeePerson(post.actor,s))meta.flavor=(post.office||'驻将')+' · '+(BY[post.actor]?.name||post.name||'未详');
+ meta.metrics.push({label:'固定驻军',value:fmt(post.troops||0)+' 人',detail:'实有兵员：'+fmt(post.troops||0)+' 人\n此为本要津固定守军，不包含其他机动军。'},{label:'军马',value:fmt(post.horses||0)+' 匹',detail:'实有军马：'+fmt(post.horses||0)+' 匹\n兵籍按当前要津实际登记。'},{label:'所属辖区',value:nameOf(owner),detail:'本级付款辖区：'+nameOf(owner)+'\n固定驻军由其法定所属财政承担。'});
+ if(i>=0)meta.metrics.push({label:'通行状态',value:blocked.has(i)?'封锁':'通行',detail:'当前通行状态：'+(blocked.has(i)?'封锁':'通行')+'\n实际相邻道路：'+(links[i]||[]).map(([n])=>sites[n][0]).join('、')});
+ return meta;
+}
 function r27RegionCard(a){
+ if(A.posts?.[a])return r27PostCard(a);
  const s=roleCurrent(),scope=ledger.scope(a),can=d=>roleAccess.canRead(a,d,s),sections=[],metrics=[];
  const province=scope==='州',county=!!CM[a],parent=ledger.parent(a),b=ledger.books[a];
  const subtitle=province?'州府 · '+(A.provinces[a]?.region||'辖境政务'):county?(parent?nameOf(parent):'自治政权')+' · 郡府':'国政 · 长安';
@@ -220,16 +231,23 @@ function r27RegionCard(a){
  const book=ledger.books[a],kids=province?ledger.subordinates(a).filter(k=>!!CM[k]&&ledger.parent(k)===a&&ledger.realm(k)===ledger.realm(a)):[];
  const scoped=d=>kids.filter(k=>roleAccess.canRead(k,d,s));
  const sum=(keys,fn)=>keys.reduce((n,k)=>n+(Number(fn(k))||0),0);
- const metric=(label,value,tone)=>({label,value,tone});
+ const metric=(label,value,tone,detail='')=>({label,value,tone,detail});
  if(can('land')){
-  if(county){const land=ledger.land(a);if(land)sections.push({title:'田籍与生民',items:[metric('人口',fmt(land.population)+' 人'),metric('已垦田地',fmt(land.cultivated)+' 亩'),metric('有效肥力',Number(land.fertility).toFixed(2))],compact:true});}
-  else if(province){const keys=scoped('land');sections.push({title:'辖境与生民',items:[metric('辖郡人口',fmt(sum(keys,k=>ledger.land(k)?.population))+' 人'),metric('可阅直属郡',keys.length+' 郡'),metric('已耕田地',fmt(sum(keys,k=>ledger.land(k)?.cultivated))+' 亩')],compact:true});}
+  if(county){const land=ledger.land(a);if(land)sections.push({title:'田籍与生民',items:[metric('人口',fmt(land.population)+' 人',null,v22GrowthDetail(land)),metric('已垦田地',fmt(land.cultivated)+' 亩',null,v22YieldDetail(land)),metric('有效肥力',Number(land.fertility).toFixed(2),null,v22YieldDetail(land))],compact:true});}
+    else if(province){const keys=scoped('land'),lands=keys.map(k=>({key:k,land:ledger.land(k)})),pop=sum(keys,k=>ledger.land(k)?.population),arable=sum(keys,k=>ledger.land(k)?.cultivated);
+   const populationDetail=['辖郡人口：'+fmt(pop)+' 人','可阅直属郡：'+keys.length+' 郡',...lands.map(({key,land})=>nameOf(key)+'：'+fmt(land?.population||0)+' 人'),'本辖人口是权限内直属郡实际在籍人口合计，不含未获准查看或已独立辖郡。'].join('\n');
+   const landDetail=['已耕田地：'+fmt(arable)+' 亩',...lands.map(({key,land})=>nameOf(key)+'：'+fmt(land?.cultivated||0)+' 亩'),'仅汇总已垦而非全部可垦土地。'].join('\n');
+   sections.push({title:'辖境与生民',items:[metric('辖郡人口',fmt(pop)+' 人',null,populationDetail),metric('可阅直属郡',keys.length+' 郡',null,['可阅直属郡：'+keys.length+' 郡',...keys.map(k=>nameOf(k))].join('\n')),metric('已耕田地',fmt(arable)+' 亩',null,landDetail)],compact:true});}
  }
  if(can('fiscal')&&book){const f=ledger.fiscal(a)?.forecast;
-  sections.push({title:province?'州府钱粮 · 本级':'官库钱粮 · 本级',items:[metric('钱库实存',money(book.money)),metric('粮仓实存',grain(book.grain)),...(Number.isFinite(f?.money?.balance)?[metric('预计岁余',signed(f.money.balance)+' 贯',f.money.balance<0?'bad':'good')]:[])],compact:true});
+  sections.push({title:province?'州府钱粮 · 本级':'官库钱粮 · 本级',items:[metric('钱库实存',money(book.money),null,'钱库实存：'+fmt(book.money)+' 贯\n当前已入本级官库的钱款，不含未实际到账的预计收入。'),metric('粮仓实存',grain(book.grain),null,'粮仓实存：'+fmt(book.grain)+' 石\n当前本级官库粮食，不包含尚未收取的田赋。'),...(Number.isFinite(f?.money?.balance)?[metric('预计岁余',signed(f.money.balance)+' 贯',f.money.balance<0?'bad':'good',v22BudgetDetail(f.money,'贯'))]:[])],compact:true});
  }
- if(can('military')){const m=ledger.militaryInfo(a);if(m){const items=[metric(province?'州府守军':'固定守军',fmt(m.troops)+' 人'),metric('本级战备',Math.round(m.readiness)+'%')];if(province)items.push(metric('直属郡守军',fmt(sum(scoped('military'),k=>ledger.militaryInfo(k)?.troops))+' 人'));sections.push({title:'军政守备',items,compact:true});}}
- if(can('audit')&&book){metrics.push(metric('行政效率',Math.round(ledger.administration(a).value)+'%'),metric('民心',Math.round(book.support)+'%'),metric(province?'州况':county?'郡况':'国况',book.status||'安定',book.status&&book.status!=='安定'?'bad':'good'));}
+ if(can('military')){const m=ledger.militaryInfo(a);if(m){const items=[metric(province?'州府守军':'固定守军',fmt(m.troops)+' 人',null,'兵员：'+fmt(m.troops)+' 人\n实有军马：'+fmt(m.horses)+' 匹\n固定辖地守军不包含另设的机动军。'),metric('本级战备',Math.round(m.readiness)+'%',null,v22ReadinessDetail(m))];if(province){const keys=scoped('military'),troops=sum(keys,k=>ledger.militaryInfo(k)?.troops);items.push(metric('直属郡守军',fmt(troops)+' 人',null,['兵员合计：'+fmt(troops)+' 人',...keys.map(k=>nameOf(k)+'：'+fmt(ledger.militaryInfo(k)?.troops||0)+' 人'),'仅统计权限内直属郡。'].join('\n')));}sections.push({title:'军政守备',items,compact:true});}}
+  if(can('audit')&&book){
+  const mood=['当前民心：'+Math.round(book.support)+'%','民心受财用缺口、军心和赋税政策等游戏内因素影响；状态取自本级实际记录。'].join('\n');
+  const status=['当前秩序：'+(book.status||'安定'),'财政危机年数：'+(book.crisisYears||0)+' 年','综合预警风险：'+Math.round(book.risk||0)+'%','财政危机和政治叛乱分别判定；该状态仅反映当前实际政权及地方秩序。'].join('\n');
+  metrics.push(metric('行政效率',Math.round(ledger.administration(a).value)+'%',null,v22AdminDetail(ledger.administration(a))),metric('民心',Math.round(book.support)+'%',null,mood),metric(province?'州况':county?'郡况':'国况',book.status||'安定',book.status&&book.status!=='安定'?'bad':'good',status));
+ }
  const chief=province?A.provinces[a]?.州牧:county?A.commanderies[a]:null;
  const identity=chief&&roleAccess.canSeeSeat(chief,s)&&roleAccess.canSeePerson(chief.actor,s)?chief.office+' · '+(BY[chief.actor]?.name||chief.name):'';
  return {kind:'region',area:a,icon:county?'郡':province?'州':'國',subtitle:identity||subtitle,flavor:identity?subtitle:'',badge:ledger.realm(a)==='帝国'?'朝廷统辖':'自治政权',metrics,sections,note:'点击查阅详细政务 · 仅显示本职可阅情报。'};
@@ -240,10 +258,10 @@ function r27ClearRegionTips(){
 }
 function r27RegionTarget(el){
  if(!el?.closest)return null;
- const hit=el.closest('button[data-r27-area],a[data-r27-area],button[data-role-area],a[data-role-area]');
+ const hit=el.closest('button[data-r27-area],a[data-r27-area],button[data-role-area],a[data-role-area],button[data-role-post]');
  if(!hit||hit.closest('form,#atlas')||hit.dataset.roleTab&&hit.dataset.roleTab!=='summary')return null;
- const a=hit.dataset.r27Area||hit.dataset.roleArea;
- if(!a||(!CM[a]&&!A.provinces[a]))return null;
+ const a=hit.dataset.r27Area||hit.dataset.roleArea||hit.dataset.rolePost;
+ if(!a||(!CM[a]&&!A.provinces[a]&&!A.posts?.[a]))return null;
  return {hit,a};
 }
 function r27PrepareRegionTip(e){
@@ -259,5 +277,6 @@ function r27PrepareRegionTip(e){
 if(typeof document!=='undefined'){
  document.addEventListener('pointerover',r27PrepareRegionTip,true);
  document.addEventListener('focusin',r27PrepareRegionTip,true);
+ document.addEventListener('pointerdown',r27PrepareRegionTip,true);
  document.addEventListener('pointerover',e=>{if(e.target?.closest?.('#atlas')){window.V021DetailTooltip?.hide();window.V023PersonPreview?.hide();}},true);
 }

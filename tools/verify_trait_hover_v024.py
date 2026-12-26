@@ -16,7 +16,7 @@ def tooltip(page,btn):
     assert btn.get_attribute('data-r19-name') in t.inner_text()
     assert btn.get_attribute('data-r19-description') in t.inner_text()
     assert t.count()==1
-    assert t.evaluate("""e=>{let r=e.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1&&getComputedStyle(e).pointerEvents==='none'}""")
+    assert t.evaluate("""e=>{let r=e.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1&&getComputedStyle(e).pointerEvents===(e.classList.contains('v029-card-locked')?'auto':'none')}""")
     return t
 
 with sync_playwright() as pw:
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
                     tipid=page.evaluate("""()=>{let t=document.getElementById('r19-trait-tooltip');t.dataset.qa='stable';return t.dataset.qa}""")
                     page.wait_for_timeout(200);stable(page,base,(w,selector,i,'held hover'))
                     assert page.locator('#r19-trait-tooltip').get_attribute('data-qa')==tipid
-                    page.mouse.move(0,0);page.wait_for_timeout(50)
+                    page.mouse.move(0,0);page.wait_for_timeout(510)
                     assert not page.locator('#r19-trait-tooltip').count()
                     stable(page,base,(w,selector,i,'leave'))
                 # focus and Enter pin; Escape dismisses without movement

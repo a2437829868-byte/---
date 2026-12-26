@@ -73,7 +73,7 @@ function makeRoleAccess(ledger,seats,people){
  function caseDomain(r){
   if(!r)return null;
   if(r.kind==='build')return buildDomain(r.data?.building);
-  return ({tax:'fiscal',taxCap:'fiscal',remit:'fiscal',grain:'fiscal',aid:'fiscal',grant:'fiscal',appointment:'people',impeachment:'audit',army:'military',move:'military',recruit:'military',audit:'audit',rite:'rite',justice:'justice'})[r.kind]||null;
+  return ({tax:'fiscal',taxCap:'fiscal',remit:'fiscal',grain:'fiscal',aid:'fiscal',grant:'fiscal',appointment:'people',impeachment:'audit',army:'military',move:'military',recruit:'military',armyFormation:'military',armyMarch:'military',armyMandate:'military',armyDisband:'military',armyBattle:'military',audit:'audit',rite:'rite',justice:'justice'})[r.kind]||null;
  }
  function agencyMatches(a,agency,s){
   return !!s.actor&&agencyOffice(agency)===s.office&&managed(a,s)&&ledger.actorFor(a,agency)===s.actor;
@@ -100,6 +100,7 @@ function makeRoleAccess(ledger,seats,people){
   return proposingOffice(kind,a,data)===s.office&&ledger.proposalActor(kind,a,data)===s.actor;
  }
  function canSeeCase(r,s=get()){
+  if(r&&['armyFormation','armyMarch','armyMandate','armyDisband','armyBattle'].includes(r.kind)&&(r.actor===s.actor||canReview(r,s)))return true;
   if(!r)return false;if(isEmpire(s))return true;if(!managed(r.area,s))return false;
   if(canReview(r,s))return true;
   if(r.reviews?.some(x=>x.actor===s.actor&&agencyOffice(x.agency||x.office)===s.office))return true;

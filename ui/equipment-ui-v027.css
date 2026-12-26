@@ -48,3 +48,5 @@
 @media(max-width:650px){.r27-pane>header{padding:7px 9px}.r27-content{padding:8px 9px}.r27-pane>header h3{font-size:16px}.r27-icon{width:27px;height:27px;flex-basis:27px}.r27-grid{grid-template-columns:minmax(0,1fr)}.r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}.r27-slot{padding:6px;gap:6px}.r27-item-text b{font-size:12px}.r27-actions{align-items:stretch}.r27-actions label{flex:1 1 110px}.r27-actions select{width:100%}.r27-actions button{min-height:32px}.r27-meter strong{font-size:17px}}
 
 #r27-person-equipment .r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.r27-forge-icon-row{display:flex;align-items:center;gap:7px;min-width:0}.r27-forge-icon-row>.r27-note{flex:1;min-width:0}

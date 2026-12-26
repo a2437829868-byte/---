@@ -273,3 +273,5 @@ python -m ui.cli overview
 ```
 
 地图海岸参考 [Natural Earth 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/)；历史户口参考[《汉书·地理志》](https://zh.wikisource.org/zh-hant/漢書/卷028)。本期不模拟私人经济、商品价格、战争、部队拆分、攻城、家庭消费及完整人口迁徙。
+### V0.29 兵符节钺
+军务：真实守军拆编、募兵、授兵有效期、兵部与三省审批、皇帝直令、逐军许可、游戏内粮仓与随军粮、军工与兵种、战斗与战报、统兵权势及自主AI。百科和多层浮窗统一深化；旧存档兼容。

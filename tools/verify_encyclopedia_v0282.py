@@ -17,6 +17,9 @@ with sync_playwright() as pw:
   q=modal.locator('input[type=search]')
   article=modal.locator('.r282-article')
   q.fill('税收效率');modal.locator('.r282-result').filter(has_text='税收效率').first.click()
+  assert '50%' in article.inner_text() and '0.3个百分点' in article.inner_text() and '80.91%' in article.inner_text()
+  assert 'clamp(' not in article.inner_text()
+  article.locator('.r282-math summary').first.click()
   assert '0.50' in article.inner_text() and '0.30' in article.inner_text()
   p.screenshot(path=str(qa/f'formula-{w}.png'))
   q.fill('army_bows');modal.locator('.r282-result').filter(has_text='弓弩').first.click()
@@ -25,6 +28,13 @@ with sync_playwright() as pw:
   assert '+6' in article.inner_text()
   q.fill('皇帝');modal.locator('.r282-result').filter(has_text='皇帝').first.click()
   assert '1000' in article.inner_text() or '1,000' in article.inner_text()
+  q.fill('的卢');modal.locator('.r282-result').filter(has_text='的卢').first.click()
+  assert '刘备' in article.inner_text() and '初始历史档案' in article.inner_text()
+  assert article.locator('.r282-heirloom-icon svg').count()==1
+  q.fill('方天画戟');modal.locator('.r282-result').filter(has_text='方天画戟').first.click()
+  assert '吕布' in article.inner_text() and article.locator('.r282-heirloom-icon svg').count()==1
+  q.fill('');modal.locator('[data-r282-cat=heirloom]').click()
+  assert modal.locator('.r282-result').count()==p.evaluate('EQUIPMENT_V027.history.length')
   q.fill('不存在的条目 xyz');assert modal.locator('.r282-list').inner_text().find('没有匹配')>=0
   q.fill('');modal.locator('[data-r282-cat=build]').click()
   assert modal.locator('.r282-result').count()==p.evaluate('BUILDINGS.length')

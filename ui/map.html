@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>奄有天下 · 文武图鉴 V0.28.3</title>
+<title>奄有天下 · 兵符节钺 V0.29</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -71,6 +71,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="region-badges-v0272.css">
 <link rel="stylesheet" href="post-preview-v0274.css">
 <link rel="stylesheet" href="encyclopedia-v0282.css">
+<link rel="stylesheet" href="army-ui-v029.css">
+<link rel="stylesheet" href="army-map-v029.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>奄有天下</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="r282-encyclopedia-open" type="button" title="游戏百科">百科</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -131,6 +133,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="flag-v027.js"></script>
 <script src="military.js"></script>
 <script src="population-v031.js"></script>
+<script src="battle-v029.js"></script>
+<script src="command-prestige-v029.js"></script>
 <script src="career-v011.js"></script>
 <script src="official-order-v012.js"></script>
 <script src="treasury.js"></script>
@@ -161,6 +165,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="military-ui-v0273.js"></script>
 <script src="compact-ui-v027.js"></script>
 <script src="post-preview-v0274.js"></script>
+<script src="army-ui-v029.js"></script>
+<script src="army-map-v029.js"></script>
 <script src="encyclopedia-v0282.js"></script>
 <script>
 PEOPLE_V04.apply(window.LITE_DATA);
@@ -850,7 +856,7 @@ svg.onpointercancel=()=>drag=null;
 svg.onpointerup=e=>{
  if(!drag||!e.isPrimary)return;
  const {target,moved}=drag;drag=null;if(moved)return;
- const banner=target.closest('[data-v027-unit]');if(banner){ARMY_FLAGS_V027.open(banner.dataset.v027Unit);return;}
+ if(typeof v029HandleArmyMapClick==='function'&&v029HandleArmyMapClick(target))return;
  const fort=target.closest('[data-gate]');if(fort){if(!showRoads)toggleRoads(true);showPost(+fort.dataset.gate);return;}
  if(target.dataset.cmd)showCommandery(target.dataset.cmd);
  else if(target.dataset.prov)showProvince(target.dataset.prov);

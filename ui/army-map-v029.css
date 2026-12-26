@@ -1,0 +1,16 @@
+/* Map selection has a single, small status surface; no hover popups. */
+.v029-map-order,.v029-map-status{position:fixed;z-index:1002;left:50%;bottom:20px;transform:translateX(-50%);box-sizing:border-box;width:min(540px,calc(100vw - 26px));padding:10px 14px;color:#f5e8c8;background:#203d36;border:1px solid #b99b63;border-radius:5px;box-shadow:0 5px 20px #10282166;font:13px/1.4 "Microsoft YaHei",sans-serif}
+.v029-map-order{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.v029-map-order-content{display:grid;gap:2px;min-width:0}
+.v029-map-order-content small{color:#d8bc81;font-size:10px;letter-spacing:.8px}
+.v029-map-order-name{font:700 17px/1.25 KaiTi,serif;color:#f6e4ae;overflow-wrap:anywhere}
+.v029-map-order-hint{font-size:12px;color:#e5dcc3}
+.v029-map-order-message:empty{display:none}
+.v029-map-order-message{color:#ffc794;font-size:12px}
+.v029-map-order-cancel{flex:none;padding:7px 10px;color:#f7ecd1;background:#36564c;border:1px solid #b9a171;border-radius:3px;font:700 13px KaiTi,serif;cursor:pointer}
+.v029-map-order-cancel:hover,.v029-map-order-cancel:focus-visible{background:#f1e1b8;color:#2c433a;outline:1px solid #f2dfa5}
+.v029-map-status{width:max-content;max-width:min(540px,calc(100vw - 26px));text-align:center;color:#ffd6a5;padding:8px 13px}
+.v029-map-status.v029-map-good{color:#e8f3ca}
+body[data-v029-map-order] #atlas [data-cmd],body[data-v029-map-order] #atlas [data-prov]{cursor:crosshair}
+body[data-v029-map-order] #atlas [data-cmd]:hover{stroke:#ffdf9d;stroke-width:3}
+@media(max-width:700px){.v029-map-order,.v029-map-status{bottom:70px;padding:9px 11px}.v029-map-order{gap:8px}.v029-map-order-name{font-size:16px}.v029-map-order-hint{font-size:11px}.v029-map-order-cancel{padding:6px 7px}}

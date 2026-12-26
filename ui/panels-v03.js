@@ -179,6 +179,7 @@ function landPanel(a){
 }
 function v03Commander(x){return typeof x==='string'?BY[x]?.name||x:x?.name||BY[x?.actor]?.name||'—';}
 function militaryPanel(a){
+ if(typeof v029MilitaryPanel==="function" && typeof ledger.armyFormationPlan==="function")return v029MilitaryPanel(a);
  if(!roleAccess.canRead(a,'military'))return '<div class="v03-empty">非本职军务查阅范围。</div>';
  const field=typeof v07FieldDesk==='function'&&ledger.mobileArmies,tools=field?v07FieldDesk(a):'';
  if(field&&a==='帝国'&&v07View.mode==='recruit')return tools;
@@ -192,6 +193,7 @@ function militaryPanel(a){
  return '<div class="v273-military">'+tools+(!isMobile?'<div class="v273-local-header"><h3>本级守军</h3><span>固定驻防 · 兵部机动军另籍</span></div>'+v273Row(u,a):'')+'<div class="v273-selected-detail"><div class="v273-detail-head"><strong>'+esc(name)+'</strong><small>军况与配发</small></div>'+policy+(alert?'<div class="v273-alert">军队哗变 · 军纪告急 · '+v03Text(typeof u.mutiny==='string'?u.mutiny:'实际满饷不足，须优先补给并整肃军纪。')+'</div>':'')+v273Fold('pay|'+key,'军纪、战备与俸饷',details,'经验 '+v03Fmt(u.experience)+' · 军马 '+v273Amount(u.horses,'匹'))+(typeof r27ArmoryPanel==='function'?r27ArmoryPanel(a,key,u):'')+'</div></div>';
 }
 function bindV03Panel(root,a,act){
+ if(typeof v029BindArmy==="function" && typeof ledger.armyFormationPlan==="function")v029BindArmy(root,a,act);
  if(typeof r27BindEquipment==='function')r27BindEquipment(root,act);
  const each=(q,fn)=>root.querySelectorAll(q).forEach(button=>button.onclick=()=>fn(button));
  const val=q=>root.querySelector(q)?.value;

@@ -4,6 +4,7 @@ const clamp=(x,l=0,h=100)=>Math.max(l,Math.min(h,x)), num=(x)=>Number.isFinite(x
 const copy=x=>JSON.parse(JSON.stringify(x)), percent=x=>num(x)===null?null:clamp(x);
 // A seat is substantive authority; a personal rank is prestige only. Keep the published component values and actual power calculation on the same pure formula.
 const order=()=>root.OFFICIAL_ORDER_V012||(typeof module!=='undefined'&&typeof require==='function'?require('./official-order-v012.js').OFFICIAL_ORDER_V012:null);
+const commandModel=()=>root.COMMAND_PRESTIGE_V029||(typeof module!=='undefined'&&typeof require==='function'?require('./command-prestige-v029.js').COMMAND_PRESTIGE_V029:null);
 const gradeOrder=['正一品','从一品','正二品','从二品','正三品','从三品','正四品','从四品','正五品','从五品','正六品','从六品','正七品','从七品','正八品','从八品','正九品','从九品'];
 const gradeIndex=grade=>gradeOrder.indexOf(grade);
 // V0.17 substantive authority is deliberately not a disguised grade scale.
@@ -19,7 +20,14 @@ const CAREER_POWER_V015={
 };
 function makeCareerV011(o){
  const {seats,officers,relationships,realm,parent,scope,prov,books,plans,orders=[],requests=[],grants=[]}=o;
- let tenure={},records=[],samples=[],legacyCredit={},penalties={},lastYear=0;
+ let tenure={},records=[],samples=[],legacyCredit={},penalties={},lastYear=0,battlePrestigeRecords=[];
+ const battleByActor=new Map(),battleKeys=new Set();
+ const battleKey=(actor,eventId)=>JSON.stringify([actor,eventId]);
+ function indexBattle(r){battleKeys.add(battleKey(r.actor,r.eventId));battleByActor.set(r.actor,(battleByActor.get(r.actor)||0)+r.points);}
+ function rebuildBattleIndex(){battleKeys.clear();battleByActor.clear();for(const r of battlePrestigeRecords)indexBattle(r);}
+ function validBattle(r){return !!r&&Object.hasOwn(officers,r.actor)&&typeof r.eventId==='string'&&r.eventId.length>0&&r.eventId.length<=256&&Number.isSafeInteger(r.points)&&r.points>0;}
+ // Internal event hook only: a future combat adjudicator may call it once per actor and real battle.
+ function recordBattlePrestige(r){if(!validBattle(r)||battleKeys.has(battleKey(r.actor,r.eventId)))return {ok:false,message:'战功事件无效或已记入'};const record={actor:r.actor,eventId:r.eventId,points:r.points};battlePrestigeRecords.push(record);indexBattle(record);return {ok:true,battlePrestige:battleByActor.get(r.actor)};}
  const court=()=>Array.isArray(seats.court)?seats.court:[];
  const imperial=()=>'帝国';
  // Traverse authoritative seat objects on every public query; filter before
@@ -104,11 +112,15 @@ function makeCareerV011(o){
   let poorStreak=0;
   for(let y=recent;y>0;y-=3){const a=cycles.get(y);if(!a||a.sum/a.count>=45)break;poorStreak++;}
   let balance=0;for(const x of cycles.values())balance+=(x.sum/x.count-60)*.5;
-  const assessmentBalance=(legacyCredit[id]||0)+balance,residual=years*4+network*.5+rankBonus+titleBonus+assessmentBalance;
-  const personalPower=Math.max(0,Math.round(residual)),value=Math.max(0,Math.round(residual+officeBonus));
-  if(!includeHistory)return {power:value,personalPower,tenureYears:years,network,performance,officeBonus,rankBonus,titleBonus,assessmentBalance,poorStreak};
+  const assessmentBalance=(legacyCredit[id]||0)+balance,battlePrestige=battleByActor.get(id)||0,residual=years*4+network*.5+rankBonus+titleBonus+assessmentBalance+battlePrestige;
+  const supplied=typeof o.commandUnits==='function'?o.commandUnits():[],rows=Array.isArray(supplied)?supplied:[],command=commandModel()?.commanding(rows,id)||{troops:0,bonus:0,units:[]};
+  const commandBonus=command.bonus,commandTroops=command.troops,commandUnits=command.units;
+  const personalPower=Math.max(0,Math.round(residual)),value=Math.max(0,Math.round(residual+officeBonus+commandBonus));
+  if(!includeHistory)return {power:value,personalPower,tenureYears:years,network,performance,officeBonus,rankBonus,titleBonus,assessmentBalance,battlePrestige,commandBonus,commandTroops,commandUnits,poorStreak};
   const impeachments=Object.values(penalties[id]||{}).sort((a,b)=>a.year-b.year);
-  return {power:value,personalPower,tenureYears:years,network,performance,officeBonus,rankBonus,titleBonus,assessmentBalance,poorStreak,impeachmentPenalty:impeachments.reduce((n,x)=>n+x.points,0),impeachments:copy(impeachments),records:copy(all)};
+  const detailById=new Map(),commandIds=new Set(commandUnits);for(const u of rows)if(u&&commandIds.has(u.id)&&!detailById.has(u.id))detailById.set(u.id,{id:u.id,area:u.area,owner:u.owner||u.area,troops:u.troops,mobile:!!u.mobile});
+  const commandUnitDetails=commandUnits.map(id=>detailById.get(id)).filter(Boolean);
+  return {actor:id,power:value,personalPower,tenureYears:years,network,performance,officeBonus,rankBonus,titleBonus,assessmentBalance,battlePrestige,commandBonus,commandTroops,commandUnits,commandUnitDetails,poorStreak,impeachmentPenalty:impeachments.reduce((n,x)=>n+x.points,0),impeachments:copy(impeachments),records:copy(all)};
  }
  const profile=id=>profileData(id,true),power=id=>profileData(id,false).power;
  const archived=(a,y,ctx)=>{const v=ctx.archives?.[a];return Array.isArray(v)?v.find(r=>r.year===y):v?.year===y?v:null;};
@@ -285,17 +297,19 @@ function makeCareerV011(o){
  }
  function rotationEligible(area,office,year=lastYear){return Number.isInteger(year)&&year>0&&year%6===0&&office!=='皇帝'&&!!seatAt(area,office)?.actor;}
  function rotationScore(actor){return profileData(actor,false).personalPower;}
- function save(){return copy({version:3,lastYear,tenure,records,samples,legacyCredit,penalties});}
- function load(data){if(data==null){tenure={};records=[];samples=[];legacyCredit={};penalties={};lastYear=0;rebuildRecordIndex();return true;}if(![1,2,3].includes(data.version)||!Number.isInteger(data.lastYear)||data.lastYear<0||!Array.isArray(data.records)||!data.tenure||typeof data.tenure!=='object')return false;
+ function save(){return copy({version:4,lastYear,tenure,records,samples,legacyCredit,penalties,battlePrestigeRecords});}
+ function load(data){if(data==null){tenure={};records=[];samples=[];legacyCredit={};penalties={};battlePrestigeRecords=[];lastYear=0;rebuildRecordIndex();rebuildBattleIndex();return true;}if(![1,2,3,4].includes(data.version)||!Number.isInteger(data.lastYear)||data.lastYear<0||!Array.isArray(data.records)||!data.tenure||typeof data.tenure!=='object')return false;
   if(Object.values(data.tenure).some(x=>!Number.isInteger(x)||x<0)||data.records.some(r=>!r||!Number.isInteger(r.year)||typeof r.id!=='string'||!Array.isArray(r.metrics)||!Array.isArray(r.reviewers)||!(r.score===null||(Number.isInteger(r.score)&&r.score>=0&&r.score<=100))))return false;
   if(data.version>=2&&(!Array.isArray(data.samples)||!data.legacyCredit||Object.values(data.legacyCredit).some(v=>!Number.isFinite(v))||data.samples.some(s=>!s||!Number.isInteger(s.year)||!Array.isArray(s.metrics))))return false;
-  if(data.version===3&&(!data.penalties||Object.values(data.penalties).some(row=>!row||Object.values(row).some(x=>!x||!Number.isInteger(x.year)||x.year<1||x.year>data.lastYear||!Number.isInteger(x.points)||x.points<1||x.points>20||typeof x.detail!=='string'))))return false;
+  if(data.version>=3&&(!data.penalties||Object.values(data.penalties).some(row=>!row||Object.values(row).some(x=>!x||!Number.isInteger(x.year)||x.year<1||x.year>data.lastYear||!Number.isInteger(x.points)||x.points<1||x.points>20||typeof x.detail!=='string'))))return false;
+  if(data.version===4&&(!Array.isArray(data.battlePrestigeRecords)||data.battlePrestigeRecords.some(r=>!validBattle(r))||new Set(data.battlePrestigeRecords.map(r=>battleKey(r.actor,r.eventId))).size!==data.battlePrestigeRecords.length))return false;
+  battlePrestigeRecords=data.version===4?copy(data.battlePrestigeRecords):[];rebuildBattleIndex();
   ({tenure,records,lastYear}=copy(data));samples=copy(data.samples||[]);legacyCredit=copy(data.legacyCredit||{});penalties=copy(data.penalties||{});rebuildRecordIndex();
   if(data.version===1){for(const r of records){r.legacy=true;if(r.status==='待考定'){for(const v of r.reviewers)if(v.score===null){v.score=r.recommended;v.source='旧制按案核定';}finalize(r);}}
    for(const id of uniq(records.map(r=>r.actor))){const rows=records.filter(r=>r.actor===id&&r.score!==null);const y=rows.length?Math.max(...rows.map(r=>r.year)):0;const prior=avg(rows.filter(r=>r.year===y).map(r=>r.score));if(prior!==null)legacyCredit[id]=(prior-60)*.5;}
   }
   return true;}
- return {power,profile,appraiser,assessAnnual,reviewAssessment,canImpeach,rotationEligible,rotationScore,save,load};
+ return {power,profile,appraiser,assessAnnual,reviewAssessment,canImpeach,rotationEligible,rotationScore,recordBattlePrestige,save,load};
 }
 root.makeCareerV011=makeCareerV011;root.CAREER_POWER_V015=CAREER_POWER_V015;if(typeof module!=='undefined')module.exports={makeCareerV011,CAREER_POWER_V015};
 })(typeof globalThis==='undefined'?this:globalThis);

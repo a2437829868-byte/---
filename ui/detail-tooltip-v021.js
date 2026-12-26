@@ -2,9 +2,9 @@
 (function(root){
  'use strict';
  if(typeof document==='undefined'||!root||root.V021DetailTooltip)return;
- let active=null,tip=null,pinned=false,timer=null,observer=null;
+
  const selector='[data-v021-tip]';
- const trigger=e=>e?.target instanceof Element&&!e.target.closest('#atlas')?e.target.closest(selector):null;
+
  const native=e=>e.matches('button,input,select,textarea,a[href],summary,[contenteditable="true"]');
  const action=e=>{if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
  // V0.28: Existing detail text is the source of truth. Only unambiguous fields
@@ -43,7 +43,12 @@
    return match?{line,label:match[1],left:match[1]+match[2],value:match[3]}:{line};
   });
   function pair(e,cls,tag='span'){
-   const row=node('div','v021-detail-line '+cls);row.append(node(tag,'v028-detail-label',e.left),node('b','v028-detail-value',e.value));return row;
+      const row=node('div','v021-detail-line '+cls);row.append(node(tag,'v028-detail-label',e.left),node('b','v028-detail-value',e.value));
+   const explanations={'主官素质':'行政效率采用当前实际主官的有效行政能力，权重为50%。','财政状况':'按本级财政真实健康指标参与行政效率核算，权重为25%。','军队状况':'按本级实际军事状况指标参与行政效率核算，权重为25%。'};
+   if(explanations[e.label]&&entries.some(x=>x.label==='有效行政效率')){
+    row.dataset.v021TipTitle=e.label;row.dataset.v021Tip='本项实际贡献：'+e.value+'\n'+explanations[e.label];
+   }
+   return row;
   }
   const hero=e=>body.append(pair(e,'v028-hero v021-detail-total v028-total'));
   const grid=(rows,cls='')=>{if(!rows.length)return;const g=node('div','v028-detail-grid '+cls);for(const e of rows)g.append(pair(e,'v027-rich-cell v028-detail-cell','small'));body.append(g);};
@@ -67,6 +72,19 @@
    for(const e of [...entries.slice(0,entries.indexOf(income)),...entries.slice(entries.indexOf(net)+1)].filter(e=>e.line))body.append(e.value?pair(e,'v028-detail-wide'):node('div','v021-detail-line v028-prose',e.line));
    return;
   }
+    // V0.29: separate personal accumulated prestige from live office/command.
+  const powerTotal=entries.find(e=>labelOf(e)==='合计'),powerPersonal=entries.find(e=>labelOf(e).startsWith('个人权势（')),powerOffice=entries.find(e=>labelOf(e)==='实职权势小计'),powerCommand=entries.find(e=>labelOf(e)==='当前统兵权势');
+  if(title==='累积权势'&&powerTotal&&powerPersonal&&powerOffice&&powerCommand){
+   hero(powerTotal);
+   const prior=entries.filter(e=>['从官年资','关系网络','散阶权势','爵位权势','历次考课累积','永久战功威望'].includes(labelOf(e)));
+   body.append(node('div','v027-rich-section-title','个人积累 · 资序与已得威望'));grid(prior,'v028-formula-grid');body.append(pair(powerPersonal,'v028-detail-wide v021-detail-total v028-total'));
+   body.append(node('div','v027-rich-section-title','在任职权 · 实职与实际掌兵'));
+   const officeRows=entries.slice(entries.findIndex(e=>labelOf(e)==='永久战功威望')+1,entries.indexOf(powerPersonal)).filter(e=>e.value);
+   grid(officeRows);body.append(pair(powerOffice,'v028-detail-wide'));body.append(pair(powerCommand,'v028-detail-wide v021-detail-total v028-total'));
+   const used=new Set([powerTotal,powerPersonal,powerOffice,powerCommand,...prior,...officeRows]);
+   for(const e of entries.filter(e=>e.line&&!used.has(e)))body.append(e.value?pair(e,'v028-detail-wide'):node('div','v021-detail-line v028-prose',e.line));
+   return;
+  }
   let pending=[],mode='';
   function flush(){if(pending.length)grid(pending,mode==='formula'?'v028-formula-grid':'');pending=[];mode='';}
   for(const e of entries){if(!e.line){flush();continue;}
@@ -80,96 +98,183 @@
   }
   flush();
  }
- function prepare(rootNode){
-  const titled=[];if(rootNode instanceof Element&&rootNode.hasAttribute('title'))titled.push(rootNode);if(rootNode?.querySelectorAll)titled.push(...rootNode.querySelectorAll('[title]'));for(const el of titled)nativeTitle(el);
-  const nodes=[];if(rootNode instanceof Element&&rootNode.matches(selector))nodes.push(rootNode);
-  if(rootNode?.querySelectorAll)nodes.push(...rootNode.querySelectorAll(selector));
-  for(const el of nodes){
-   if(el.closest('#atlas'))continue;
-   if(!native(el)&&!el.hasAttribute('tabindex'))el.tabIndex=0;
-   if(!native(el)&&!el.hasAttribute('role'))el.setAttribute('role','button');
-   if(!el.getAttribute('aria-label')&&!el.textContent.trim())el.setAttribute('aria-label',el.dataset.v021TipTitle||'查看说明');
-  }
- }
- function cancel(){if(timer!==null){clearTimeout(timer);timer=null;}}
- function hide(){
-  cancel();if(active)active.removeAttribute('aria-describedby');tip?.remove();
-  active=null;tip=null;pinned=false;
- }
- function position(){
-  if(!active?.isConnected||!tip)return;
-  let r=active.getBoundingClientRect();const gap=tip.classList.contains('v027-rich-tooltip')?16:9;
-  if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){hide();return;}
-  // Fit the whole popup above/below if possible, then alongside. Long tooltips
-  // must never cover their own trigger: on a narrow viewport use a scrollable
-  // panel confined to the larger vertical space, rather than clamping over it.
-  tip.style.maxHeight='';
-  let b=tip.getBoundingClientRect(),left=Math.max(gap,Math.min(innerWidth-b.width-gap,r.left+(r.width-b.width)/2)),top;
-  const below=innerHeight-r.bottom-2*gap,above=r.top-2*gap;
-  if(below>=b.height)top=r.bottom+gap;
-  else if(above>=b.height)top=r.top-b.height-gap;
-  else if(innerWidth-r.right-2*gap>=b.width||r.left-2*gap>=b.width){
-   left=innerWidth-r.right-2*gap>=b.width?r.right+gap:r.left-b.width-gap;
-   top=Math.max(gap,Math.min(innerHeight-b.height-gap,r.top));
-  }else{
-   const goBelow=below>=above,room=Math.max(1,goBelow?below:above);
-   tip.style.maxHeight=room+'px';b=tip.getBoundingClientRect();
-   top=goBelow?r.bottom+gap:r.top-b.height-gap;
-   top=Math.max(gap,Math.min(innerHeight-b.height-gap,top));
-  }
-  tip.style.left=left+'px';tip.style.top=top+'px';
- }
- function show(el,pin=false){
-  if(!el?.isConnected||el.closest('#atlas')||!el.dataset.v021Tip?.trim())return;
-  hide();root.V023PersonPreview?.hide();if(typeof root.r19TooltipDismiss==="function")root.r19TooltipDismiss();else root.r19ClearTooltip?.();active=el;pinned=pin;
-  tip=document.createElement('div');tip.className='v021-detail-tooltip';tip.id='v021-detail-tooltip';tip.setAttribute('role','tooltip');
+ // V0.29 one interactive hover stack for detail, person, trait and registered cards.
+ const MAX_DEPTH=3,LOCK_MS=580,HOVER_MS=115,GRACE_MS=420,providers=[];
+ let stack=[],pending=null,pendingTimer=null,leaveTimer=null,observer=null,modality='keyboard',hoverTarget=null,pointerAnchor=null,pointerStamp=-Infinity;
+ const inside=(el,target)=>!!el&&target instanceof Node&&el.contains(target);
+ const readable=el=>!!el?.isConnected&&!el.closest('#atlas,[hidden],[aria-hidden="true"]')&&!el.disabled&&el.getClientRects().length>0;
+ const cardIndex=target=>stack.findIndex(x=>inside(x.card,target));
+ const member=target=>stack.some(x=>inside(x.anchor,target)||inside(x.card,target));
+ const localDetail={selector,id:'v021-detail-tooltip',build(el){
+  if(!el.dataset.v021Tip?.trim())return null;
+  const card=document.createElement('div');card.className='v021-detail-tooltip';
   const title=el.dataset.v021TipTitle||'说明';
-  const rich=typeof root.r27FillRichTooltip==='function'&&root.r27FillRichTooltip(el,tip,title);
-  if(!rich)buildDetail(el,tip,title);
-  tip.addEventListener('pointerenter',cancel);
-  tip.addEventListener('pointerleave',()=>{if(!pinned&&active!==document.activeElement)delayHide();});
-  document.body.append(tip);el.setAttribute('aria-describedby',tip.id);position();
+  const rich=typeof root.r27FillRichTooltip==='function'&&root.r27FillRichTooltip(el,card,title);
+  if(!rich)buildDetail(el,card,title);
+  return card;
+ },action};
+ function providerFor(el){
+  if(!(el instanceof Element)||el.closest('#atlas'))return null;
+  let best=null;
+  // Most specific DOM anchor wins; explicit ordinary detail wins on an equal anchor.
+  for(const p of [localDetail,...providers]){
+   const anchor=el.closest(p.selector);if(!anchor||anchor.closest('#atlas'))continue;
+   if(!best||best.anchor!==anchor&&best.anchor.contains(anchor))best={anchor,provider:p};
+  }
+  return best;
  }
- function delayHide(){cancel();timer=setTimeout(()=>{if(!pinned&&active!==document.activeElement)hide();},160);}
- function isInside(el,target){return !!el&&target instanceof Node&&el.contains(target);}
+ function registerProvider(p){
+  if(!p||typeof p.selector!=='string'||typeof p.build!=='function')return false;
+  providers.push(p);if(document.body)prepare(document.body);return true;
+ }
+ function prepare(base){
+  const titled=[];if(base instanceof Element&&base.hasAttribute('title'))titled.push(base);if(base?.querySelectorAll)titled.push(...base.querySelectorAll('[title]'));for(const el of titled)nativeTitle(el);
+  for(const p of [localDetail,...providers]){
+   const nodes=[];if(base instanceof Element&&base.matches(p.selector))nodes.push(base);if(base?.querySelectorAll)nodes.push(...base.querySelectorAll(p.selector));
+   for(const el of nodes){if(el.closest('#atlas'))continue;if(!native(el)&&!el.hasAttribute('tabindex'))el.tabIndex=0;
+    if(!native(el)&&!el.hasAttribute('role')&&el.tagName!=='TR')el.setAttribute('role','button');
+    if(!el.getAttribute('aria-label')&&!el.textContent.trim())el.setAttribute('aria-label',el.dataset.v021TipTitle||'查看说明');
+   }
+  }
+ }
+ function cancelPending(){if(pendingTimer!==null)clearTimeout(pendingTimer);pendingTimer=null;pending=null;}
+ function cancelLeave(){if(leaveTimer!==null)clearTimeout(leaveTimer);leaveTimer=null;}
+ function removeFrom(depth=0){
+  cancelLeave();if(pending&&pending.depth>=depth)cancelPending();
+  for(let i=stack.length-1;i>=depth;i--){
+   const item=stack[i];clearTimeout(item.lockTimer);const ids=(item.anchor.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==item.card.id);
+   if(ids.length)item.anchor.setAttribute('aria-describedby',ids.join(' '));else item.anchor.removeAttribute('aria-describedby');
+   item.card.remove();
+  }
+  stack.splice(depth);
+ }
+ function hide(){cancelPending();removeFrom(0);}
+ function hasOpen(){return !!stack.length;}
+ function lock(item){
+  if(!stack.includes(item))return;
+  item.locked=true;item.card.classList.add('v029-card-locked');
+  if(item.hint)item.hint.textContent='已固定 · 移入查阅 · Esc 关闭';
+ }
+ function position(item,depth){
+  if(!readable(item.anchor)||!item.card.isConnected)return false;
+  const r=item.anchor.getBoundingClientRect(),card=item.card,g=14,W=innerWidth,H=innerHeight;
+  if(r.bottom<0||r.top>H||r.right<0||r.left>W)return false;
+  card.style.maxHeight='';card.style.maxWidth=Math.max(90,W-2*g)+'px';
+  let b=card.getBoundingClientRect(),left,top;
+  const room=(axis,side)=>axis==='x'?(side==='before'?r.left-2*g:W-r.right-2*g):(side==='before'?r.top-2*g:H-r.bottom-2*g);
+  const fit=(axis,side,size)=>room(axis,side)>=size;
+  const clampPos=(n,dim,size)=>Math.max(g,Math.min(dim-size-g,n));
+  if(depth>0){
+   const parent=stack[depth-1].card.getBoundingClientRect();
+   // Keep the ancestor in view whenever the viewport has a free column.
+   if(W-parent.right-2*g>=b.width){left=parent.right+g;top=clampPos(r.top,H,b.height);}
+   else if(parent.left-2*g>=b.width){left=parent.left-b.width-g;top=clampPos(r.top,H,b.height);}
+  }
+  if(left===undefined){
+   const sideFirst=item.provider.id==='v023-person-preview';
+   if(sideFirst&&(fit('x','after',b.width)||fit('x','before',b.width))){
+    left=fit('x','after',b.width)?r.right+g:r.left-b.width-g;top=clampPos(r.top+(r.height-b.height)/2,H,b.height);
+   }else if(fit('y','after',b.height)||fit('y','before',b.height)){
+    left=clampPos(r.left+(r.width-b.width)/2,W,b.width);top=fit('y','after',b.height)?r.bottom+g:r.top-b.height-g;
+   }else if(fit('x','after',b.width)||fit('x','before',b.width)){
+    left=fit('x','after',b.width)?r.right+g:r.left-b.width-g;top=clampPos(r.top,H,b.height);
+   }else{
+    const down=room('y','after')>=room('y','before'),space=Math.max(70,room('y',down?'after':'before'));
+    card.style.maxHeight=Math.min(H-2*g,space)+'px';b=card.getBoundingClientRect();
+    left=clampPos(r.left+(r.width-b.width)/2,W,b.width);top=clampPos(down?r.bottom+g:r.top-b.height-g,H,b.height);
+   }
+  }
+  card.style.left=clampPos(left,W,b.width)+'px';card.style.top=clampPos(top,H,b.height)+'px';
+  return true;
+ }
+ function open(found,depth=0,pin=false,started=performance.now()){
+  cancelPending();cancelLeave();
+  if(!found||depth>=MAX_DEPTH||!readable(found.anchor))return false;
+  const {anchor,provider}=found;
+  if(stack[depth]?.anchor===anchor){if(pin)lock(stack[depth]);return true;}
+  if(depth>0&&(!stack[depth-1]?.locked||!inside(stack[depth-1].card,anchor)))return false;
+  let card;try{card=provider.build(anchor);}catch(error){console.error('hover card:',error);return false;}
+  if(!(card instanceof HTMLElement))return false;
+  removeFrom(depth);const baseId=provider.id||'v021-detail-tooltip';
+  card.id=depth?baseId+'-level'+(depth+1):baseId;card.classList.add('v029-hover-card');
+  card.dataset.v029Level=String(depth+1);card.setAttribute('role','tooltip');
+  const hint=node('div','v029-card-hint','稍停即可固定 · 可继续查阅');card.append(hint);
+  const parent=depth?stack[depth-1].container:null,container=parent||provider.container?.(anchor)||anchor.closest('dialog[open]')||document.body;
+  const item={anchor,card,provider,container,locked:false,hint,lockTimer:null};stack.push(item);
+  container.append(card);card.style.zIndex=String(container===document.body?200100+depth:100+depth);
+  const ids=(anchor.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);if(!ids.includes(card.id))ids.push(card.id);anchor.setAttribute('aria-describedby',ids.join(' '));
+  prepare(card);
+  if(!position(item,depth)){removeFrom(depth);return false;}
+  if(pin)lock(item);else item.lockTimer=setTimeout(()=>lock(item),Math.max(0,LOCK_MS-(performance.now()-started)));
+  return true;
+ }
+ function foundAt(target){
+  const f=providerFor(target);if(!f)return null;const parent=cardIndex(f.anchor);
+  return {found:f,depth:parent<0?0:parent+1};
+ }
+ function show(el,pin=false){const f=foundAt(el);return f?open(f.found,f.depth,pin):false;}
+ function schedule(found,depth,wait=HOVER_MS){
+  if(pending?.anchor===found.anchor&&pending.depth===depth)return;
+  cancelPending();const started=performance.now();pending={anchor:found.anchor,depth};
+  pendingTimer=setTimeout(()=>{if(pending?.anchor===found.anchor)open(found,depth,false,started);},wait);
+ }
+ function delayClose(depth=0,delay=GRACE_MS){
+  cancelLeave();leaveTimer=setTimeout(()=>{if(depth===0&&!member(hoverTarget))hide();else if(depth>0&&cardIndex(hoverTarget)<depth&&!inside(stack[depth]?.anchor,hoverTarget))removeFrom(depth);},delay);
+ }
+ function pointerOver(e){
+  if(e.pointerType==='touch')return;
+  hoverTarget=e.target;
+  if(e.target?.closest?.('#atlas')){hide();return;}
+  if(member(e.target)){cancelLeave();if(pending?.depth===0&&pending.anchor!==stack[0]?.anchor)cancelPending();}
+  const f=foundAt(e.target);if(!f||inside(f.found.anchor,e.relatedTarget))return;
+  const {found,depth}=f;if(stack[depth]?.anchor===found.anchor){cancelPending();return;}
+  if(depth>0){if(stack[depth-1]?.locked)schedule(found,depth);return;}
+  cancelLeave();schedule(found,0,stack[0]?.locked?GRACE_MS:HOVER_MS);
+ }
+ function pointerOut(e){
+  if(e.pointerType==='touch')return;
+  hoverTarget=e.relatedTarget;
+  if(pending&&!inside(pending.anchor,e.relatedTarget))cancelPending();
+  if(!stack.length)return;
+  if(member(e.relatedTarget)){cancelLeave();const i=cardIndex(e.relatedTarget);if(i>=0&&i<stack.length-1&&!inside(stack[i+1].anchor,e.relatedTarget))delayClose(i+1,GRACE_MS);return;}
+  delayClose(0,stack[0].locked?GRACE_MS:20);
+ }
+ function activation(found){return typeof found.provider.action==='function'?!!found.provider.action(found.anchor):false;}
  function mount(){
   prepare(document.body);
   observer=new MutationObserver(records=>{
-   if(active&&(!active.isConnected||!active.getClientRects().length)){hide();}
-   for(const record of records){if(record.type==='attributes'&&record.attributeName==='title'){if(record.target===active&&record.target.hasAttribute('title'))hide();prepare(record.target);}else for(const node of record.addedNodes)if(node instanceof Element&&node!==tip)prepare(node);}
+   for(let i=0;i<stack.length;i++)if(!readable(stack[i].anchor)){removeFrom(i);break;}
+   if(pending&&!readable(pending.anchor))cancelPending();
+   for(const record of records){if(record.type==='attributes'&&record.attributeName==='title')prepare(record.target);else for(const n of record.addedNodes)if(n instanceof Element&&!n.classList.contains('v029-hover-card'))prepare(n);}
   });
-  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['title']});
-  document.addEventListener('pointerover',e=>{
-   if(e.pointerType==='touch')return;const el=trigger(e);
-   if(!el||isInside(el,e.relatedTarget))return;
-   if(pinned&&active!==el)return;cancel();
-   if(active!==el)show(el);
-  });
-  document.addEventListener('pointerout',e=>{
-   const el=trigger(e);if(!el||el!==active||isInside(el,e.relatedTarget)||isInside(tip,e.relatedTarget)||pinned)return;
-   delayHide();
-  });
-  document.addEventListener('focusin',e=>{const el=trigger(e);if(el&&active!==el)show(el);});
-  document.addEventListener('focusout',e=>{const el=trigger(e);if(el===active&&!isInside(el,e.relatedTarget)&&!isInside(tip,e.relatedTarget))hide();});
-  document.addEventListener('pointerdown',e=>{if(active&&!isInside(active,e.target)&&!isInside(tip,e.target))hide();});
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['title','hidden','aria-hidden']});
+  document.addEventListener('pointerover',pointerOver);
+  document.addEventListener('pointerout',pointerOut);
+  document.addEventListener('focusin',e=>{const f=foundAt(e.target),pointerFocus=modality!=='keyboard'&&f&&f.found.anchor===pointerAnchor&&performance.now()-pointerStamp<250;if(f&&!pointerFocus)open(f.found,f.depth,false);else if(!f&&!member(e.target))hide();});
+  document.addEventListener('focusout',e=>{if(modality==='keyboard'&&stack.length&&!member(e.relatedTarget))delayClose(0);});
+  document.addEventListener('pointerdown',e=>{modality=e.pointerType==='touch'?'touch':'mouse';hoverTarget=e.target;pointerAnchor=providerFor(e.target)?.anchor||null;pointerStamp=performance.now();if(!member(e.target)&&!pointerAnchor)hide();},true);
   document.addEventListener('click',e=>{
-   const el=trigger(e);if(!el)return;
-   if(action(el))return; // Never intercept a genuine existing game action.
-   e.preventDefault();
-   if(active===el&&pinned)hide();else show(el,true);
-  });
-  document.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&active){hide();e.preventDefault();e.stopPropagation();return;}
-   const el=trigger(e);
-   if(el===active&&tip&&!action(el)&&tip.scrollHeight>tip.clientHeight&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)){
-    const delta=e.key==='ArrowDown'?40:e.key==='ArrowUp'?-40:e.key==='PageDown'?tip.clientHeight*.8:e.key==='PageUp'?-tip.clientHeight*.8:e.key==='Home'?-tip.scrollHeight:tip.scrollHeight;
-    tip.scrollTop+=delta;e.preventDefault();return;
-   }
-   if(el&&!native(el)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(active===el&&pinned)hide();else show(el,true);}
+   const f=foundAt(e.target);if(!f)return;
+   const {found,depth}=f,realAction=activation(found),current=stack[depth]?.anchor===found.anchor;
+   if(realAction&&modality!=='touch'){if(depth===0)hide();return;}
+   if(realAction&&modality==='touch'&&current&&stack[depth]?.locked){hide();return;}
+   e.preventDefault();e.stopImmediatePropagation();
+   if(current&&stack[depth]?.locked&&!realAction){if(modality!=='keyboard')removeFrom(depth);return;}
+   open(found,depth,true);
   },true);
-  document.addEventListener('scroll',e=>{if(active&&!isInside(tip,e.target)){if(pinned||isInside(active,document.activeElement))position();else hide();}},true);
-  window.addEventListener('resize',hide);
+  document.addEventListener('keydown',e=>{
+   modality='keyboard';
+   if(e.key==='Escape'&&hasOpen()){hide();e.preventDefault();e.stopImmediatePropagation();return;}
+   const f=foundAt(e.target);if(!f)return;const {found,depth}=f,item=stack[depth];
+   if(item?.anchor===found.anchor&&!activation(found)&&item.card.scrollHeight>item.card.clientHeight&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)){
+    const d=e.key==='ArrowDown'?40:e.key==='ArrowUp'?-40:e.key==='PageDown'?item.card.clientHeight*.8:e.key==='PageUp'?-item.card.clientHeight*.8:e.key==='Home'?-item.card.scrollHeight:item.card.scrollHeight;
+    item.card.scrollTop+=d;e.preventDefault();return;
+   }
+   if(!native(found.anchor)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(activation(found)){hide();found.anchor.click();}else open(found,depth,true);}
+  },true);
+  document.addEventListener('scroll',e=>{if(!stack.length)return;const scrolledCard=cardIndex(e.target);if(scrolledCard<0){hide();return;}for(let i=scrolledCard+1;i<stack.length;i++)if(!position(stack[i],i)){removeFrom(i);break;}},true);
+  root.addEventListener('resize',hide);root.addEventListener('blur',hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});
  }
- root.V021DetailTooltip=Object.freeze({prepare,show,hide});
+ root.V021DetailTooltip=Object.freeze({prepare,show,hide,hasOpen,registerProvider});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })(typeof window==="undefined"?null:window);

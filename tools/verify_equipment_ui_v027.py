@@ -39,6 +39,12 @@ with sync_playwright() as pw:
         p=b.new_page(viewport={'width':w,'height':h},has_touch=w<400)
         errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto((root/'ui/map.html').as_uri());p.wait_for_selector('.r10-profile')
+        # Check the actual expanded catalogue before the longer end-to-end workflow.
+        icon_check=p.evaluate("""()=>{const catalogue=Object.values(EQUIPMENT_V027.catalog), expected=['army_shields','army_crossbows','army_chariots','army_imperial'];
+          const shapes=catalogue.map(x=>[x.id,r27EquipmentIcon(x)]); const n=new Set(shapes.map(x=>x[1])).size;
+          const duplicates=shapes.filter((x,i)=>shapes.findIndex(y=>y[1]===x[1])!==i).map(x=>x[0]);
+          return {count:catalogue.length,unique:n,duplicates,missing:expected.filter(id=>!EQUIPMENT_V027.catalog[id]),qualities:expected.every(id=>EQUIPMENT_V027.qualities.every(q=>r27EquipmentIcon({...EQUIPMENT_V027.catalog[id],quality:q.id}).includes('data-r27-icon-quality="'+q.id+'"')))};}""")
+        assert icon_check=={'count':24,'unique':24,'duplicates':[],'missing':[],'qualities':True},icon_check
         # Historical named item, visible slot, private inventory hidden from other observers.
         actor=p.evaluate("()=>{roleShowPerson('P0532');return 'P0532'}")
         gear=p.locator('#r27-person-equipment');gear.wait_for()
@@ -59,6 +65,15 @@ with sync_playwright() as pw:
         p.evaluate("(k)=>roleArea(k,'build')",K)
         workshop=p.locator('#r27-workshop');workshop.wait_for()
         form=open_detail(p,workshop,'公库军备打造').locator('form[data-r27-forge="army"]')
+        workshop_icons=[]
+        for template in ['army_shields','army_crossbows','army_chariots','army_imperial']:
+            form.locator('[name=template]').select_option(template)
+            icon=form.locator('.r27-forge-icon-row .r27-icon')
+            assert icon.count()==1,template
+            assert icon.inner_html()==p.evaluate("id=>{const e=document.createElement('div');e.innerHTML=r27EquipmentIcon(EQUIPMENT_V027.catalog[id]);return e.firstElementChild.innerHTML;}",template),template
+            workshop_icons.append(icon.inner_html())
+        assert len(set(workshop_icons))==4
+        p.screenshot(path=str(qa/f'workshop-new-icon-{w}.png'))
         form.locator('[name=template]').select_option('army_blades');form.locator('[name=quantity]').fill('100')
         form.locator('[name=investment]').select_option('standard')
         quote=p.evaluate("k=>ledger.equipmentQuote(k,'army_blades',{quantity:100,investment:'standard',purpose:'army'})",K)
@@ -120,7 +135,7 @@ with sync_playwright() as pw:
           const items=named.map(h=>({...h,templateId:h.templateId}));const q=EQUIPMENT_V027.qualities.map(x=>({...EQUIPMENT_V027.catalog.p_sword,quality:x.id}));
           const icons=a=>a.map(r27EquipmentIcon);const unique=a=>new Set(icons(a)).size===a.length;
           if(!unique(items)||!unique(q))return false;
-          const catalogue=Object.values(EQUIPMENT_V027.catalog);if(catalogue.length!==20||!unique(catalogue))return false;
+          const catalogue=Object.values(EQUIPMENT_V027.catalog);if(catalogue.length!==24||!unique(catalogue))return false;
           const sheet=document.createElement('div');sheet.id='qa-equipment-icon-sheet';sheet.style.cssText='position:fixed;inset:12px;z-index:100000;overflow:auto;background:#f3ead2;padding:16px;display:grid;align-content:start;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;';
           for(const item of [...items,...q,...catalogue]){const e=document.createElement('div');e.style.cssText='padding:8px;border:1px solid #b39c72;display:flex;align-items:center;gap:6px;color:#31564d;font-size:13px;';e.innerHTML=r27EquipmentIcon(item)+'<span>'+esc(item.name)+(item.quality?' · '+r27QualityText(item.quality):'')+'</span>';sheet.append(e);}
           document.body.append(sheet);return true;}""")
