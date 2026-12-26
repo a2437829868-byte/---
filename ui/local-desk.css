@@ -1,0 +1,57 @@
+/* Local government · ink, cinnabar and parchment */
+.gov .gov-tabs.local-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gov .local-tabs button{font-weight:600;padding:11px 2px}
+.gov .local-sub{display:flex;gap:5px;padding:6px 14px;border-bottom:1px solid #cfbb91}
+.gov .local-sub button{background:transparent;border-color:transparent;padding:6px 12px}
+.gov .local-sub .on,.gov .ld-head [aria-pressed=true]{color:#fff7dd;background:#244b46}
+.gov-州 .gov-hero,.gov-郡 .gov-hero{padding:11px 16px}
+.gov-州 .hero-seal,.gov-郡 .hero-seal{width:44px;height:44px;font-size:26px}
+.gov-郡 .gov-hero{background:linear-gradient(110deg,#53412d,#312d24)}
+.ld{font:14px/1.5 'Microsoft YaHei',sans-serif;color:#302a20;font-variant-numeric:tabular-nums}
+.ld small{color:#695938;font-size:12px}
+.gov .ld button{background:transparent;border:0;color:#175751;padding:6px 5px;font:inherit}
+.gov .ld button:focus-visible,.gov .local-tabs button:focus-visible{outline:2px solid #9a481f;outline-offset:-2px}
+.ld-clear,.ld-warn{border-left:3px solid #38665b;color:#24594d;background:#e4ead8;padding:7px 11px;margin-bottom:10px;font-size:13px}
+.ld-warn{border-color:#a74325;background:#f6e2cb;color:#842f1a}
+.gov .ld-warn button{color:#842f1a;padding:4px 8px}
+.ld-stats,.ld-pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ddcfb0;border:1px solid #ddcfb0}
+.gov .ld-stats button,.gov .ld-pair button{text-align:left;padding:11px 9px;background:#fff9eb;border-radius:0;overflow-wrap:anywhere}
+.ld-stats b,.ld-pair strong{display:block;font:600 clamp(15px,1.4vw,20px)/1.65 Georgia,'Noto Serif CJK SC',serif}
+.gov .ld .ld-loss{color:#9c331c}
+.ld-chief,.ld-head{display:flex;align-items:center;gap:5px}
+.ld-chief{border-bottom:1px solid #c9b589;padding:5px 0;margin-bottom:10px}
+.ld-chief .ld-jump,.ld-head button{margin-left:auto}
+.gov .ld button[data-person]{color:#7d351f;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#bf9e73}
+.ld h3{font: bold 19px KaiTi,serif;margin:8px 0}
+.gov .ld-head button{border:1px solid #b99e72;font-size:12px;padding:5px 10px}
+.ld-scroll{overflow-x:auto;border:1px solid #d5c4a1;margin:4px 0;background:#fff9eb}
+.ld-scroll table{width:100%;min-width:565px;border-collapse:collapse;font-size:13px}
+.ld-scroll :is(th,td){text-align:right;padding:3px 5px;white-space:nowrap;border-bottom:1px solid #e5d8be}
+.ld-scroll :is(th,td):first-child{text-align:left;position:sticky;left:0;background:#fbf3df}
+.ld-scroll th,.ld-scroll th:first-child{background:#eae0c6;position:static}
+.ld-scroll tr:hover td{background:#f5e8ca}
+.gov .ld-scroll th button{width:100%;text-align:inherit;font-weight:bold;color:#53401e}
+.gov .ld-scroll th[aria-sort] button{color:#923522}
+.ld-scroll td:first-child button{font-weight:bold}
+.ld-pair{grid-template-columns:1fr 1fr}
+.ld-pair strong{font-size:16px}
+.ld-account summary,.ld-warn summary{cursor:pointer;padding:8px}
+.ld-account{margin-top:12px;border-top:1px solid #c9b589}
+#layers{max-width:calc(100% - 28px);flex-wrap:wrap}
+#localLens{background:#214640;color:#fff0d1;border:0;padding:5px;border-radius:3px;font-size:13px}
+#lensKey{flex-basis:100%;padding:6px;color:#382e22;background:#fffaec}
+#lensKey:before{content:'';display:inline-block;width:45px;height:10px;margin-right:6px;background:linear-gradient(90deg,#a13622 33%,#b68837 33% 66%,#006662 66%)}
+@media(max-width:650px){
+ .gov-州 .gov-content,.gov-郡 .gov-content{padding:9px}
+ .gov-郡 .gov-hero,.gov-州 .gov-hero{padding:8px;gap:6px}
+ .gov-郡 .hero-tools,.gov-州 .hero-tools{display:flex;flex-direction:column}
+ .gov-郡 .hero-tools button,.gov-州 .hero-tools button{padding:4px 7px;font-size:12px}
+ .gov-郡 .hero-tools [data-nav=directory]{display:none}
+ .gov .local-tabs button{font-size:12px;padding:9px 1px}
+ .ld-stats{grid-template-columns:1fr 1fr}
+ .gov .ld-stats button{padding:6px 9px}
+ .ld-chief{font-size:12px;flex-wrap:wrap}
+ .ld-scroll td:first-child{box-shadow:3px 0 4px #48351611}
+ .ld-scroll th:first-child{position:sticky}
+ #layers button{font-size:12px;padding:6px 4px}
+}

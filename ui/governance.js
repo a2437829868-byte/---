@@ -90,9 +90,10 @@ function overviewKpis(a,r){
 function heading(title,sub=''){return '<div class="section-heading"><h3>'+title+'</h3>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
 function hero(a,title,subtitle){
  const icon=ledger.scope(a)==='帝国'?'大':ledger.scope(a)==='州'?'州':'郡';
- return '<div class="gov-hero"><div class="hero-seal">'+icon+'</div><div><span class="eyebrow">'+yearText()+'</span><h2>'+title+'</h2><small>'+esc(subtitle)+'</small></div><div class="hero-tools"><button data-nav="directory">十三州</button><button data-nav="empire">帝国</button></div></div>';
+ return '<div class="gov-hero"><div class="hero-seal">'+icon+'</div><div><span class="eyebrow">'+yearText()+'</span><h2>'+title+'</h2><small>'+esc(subtitle)+'</small></div><div class="hero-tools">'+(CM[a]?localJump(ledger.prov(a),'summary','‹ '+(ledger.parent(a)?'':'原属')+esc(ledger.prov(a))):'')+'<button data-nav="directory">十三州</button><button data-nav="empire">帝国</button></div></div>';
 }
 function tabs(a,tab){
+ if(a!=='帝国')return localTabs(a,tab);
  const c=caseDeskCounts(a),count=a==='帝国'?c.emperor:c.local;
  return '<nav class="gov-tabs">'+[['summary','总览'],['land','田籍'],['fiscal','钱粮'],['military','军务'],['build','营造'],['orders','政令'],['papers','案牍 '+(count||'')],['ai','官员政务']].map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav>';
 }
@@ -113,19 +114,7 @@ function summary(a){
   (s?'<div class="note good">上年度实际收钱 '+money(s.income)+'，实际运营支付 '+money(s.paid)+'，施工实付 '+money(s.constructed)+'；钱粮守恒差额 '+s.moneyResidual+' / '+s.grainResidual+'。</div>':'<div class="note">本轮正式统一结算，郡仅向州上解、州仅向朝廷上解；户部据收支按州拟案报皇帝，州牧据收支按郡拟案报户部。</div>')+
   '<div class="tool-row"><button data-central>三省六部官制</button><button data-export>导出存档</button><label class="file-button">导入存档<input id="importSave" type="file" accept=".json"></label></div>';
  }
- if(sc==='州'){
-  const g=A.provinces[a],r=ledger.total(a),p=ledger.plans[a],m=ledger.movements[a],danger=r.rows.filter(x=>x.unpaid||x.hungry);
-  return overviewKpis(a,r)+heading('州府四官','行政效率 '+ledger.administration(a).value+'% · '+b.status)+officerCards([[g.州牧,'预算／任免提名／申请调兵'],[g.州别驾,'民政／营造／税案'],[g.都督,'州军／训练／军用营造','军事'],[g.刺史,ledger.realm(a)==='帝国'?'独立监察／向中央呈报':'独立监察／呈本政权','廉洁']])+
-  heading('钱粮与辖郡','含州军与州属关渡；独立郡另列')+accountTable(r)+(danger.length?'<div class="note warning">需留意：'+danger.map(x=>CM[x.key].name).join('、')+'预计钱粮不足。</div>':'')+
-  '<div class="state-pills"><div><span>实际辖区人口</span><b>'+fmt(r.pop)+'</b></div><div><span>州军</span><b>'+fmt(r.own.troops)+'</b></div><div><span>州军战备</span><b>'+b.readiness+'</b></div><div><span>当前驻地</span><b>'+nameOf(m.location)+'</b></div></div>'+
-  heading('辖郡名册','点击郡名查看官员、营造和政令')+'<div class="county-scroll"><table class="countyList"><thead><tr><th>郡府 / 太守</th><th>年度钱余</th><th>粮余</th><th>民心</th></tr></thead><tbody>'+r.rows.slice().sort((x,y)=>x.cash-y.cash).map(x=>'<tr class="click" data-area="'+x.key+'"><td><button>'+CM[x.key].name+'</button><small>'+A.commanderies[x.key].name+'</small></td><td>'+balance(x.cash)+'</td><td>'+balance(x.grain)+'</td><td>'+ledger.books[x.key].support+'</td></tr>').join('')+'</tbody></table></div>'+((ledger.plans[a].keys.filter(k=>ledger.parent(k)!==a).length)?heading('已脱离辖区','独立郡不向本州上解')+'<div class="tool-row">'+ledger.plans[a].keys.filter(k=>ledger.parent(k)!==a).map(k=>'<button data-v03-land="'+k+'">'+nameOf(k)+'</button>').join('')+'</div>':'');
- }
- const r=ledger.forecast(a),g=A.staff[a];
- return overviewKpis(a,r)+heading('郡府三官','行政效率 '+ledger.administration(a).value+'% · '+b.status)+officerCards([[A.commanderies[a],'治民／郡政'],[g.郡丞,'营造／税赋'],[g.都尉,'训练／守备','军事']])+
- heading('本年钱粮','田赋、人头税与预算实时预估')+accountTable(r)+'<div class="tool-row"><button data-tab="fiscal">详细钱粮账</button><button data-tab="land">田籍</button><button data-tab="military">军务</button></div>'+
- '<div class="state-pills"><div><span>人口</span><b>'+fmt(r.pop)+'</b></div><div><span>驻军</span><b>'+fmt(r.troops)+'</b></div><div><span>民心</span><b>'+b.support+' → '+r.support+'</b></div><div><span>战备</span><b>'+b.readiness+' → '+r.readiness+'</b></div></div>'+
- (r.unpaid||r.hungry?'<div class="note warning">本年度预计'+(r.unpaid?'缺饷 ':'')+(r.hungry?'断粮':'')+'。可请州牧下拨经费或申请救济。</div>':'<div class="note good">本年预计钱粮足额。已批准建设的效果于次年结算生效。</div>')+
- '<button class="link-button" data-state="'+ledger.prov(a)+'">‹ '+(ledger.realm(a)===a?'查看原属 ':'返回 ')+ledger.prov(a)+' 州府</button>';
+ return localSummary(a);
 }
 function roadEdgeChoices(a){
  const index=points.findIndex(p=>p.key===a);
@@ -197,9 +186,9 @@ function renderGov(a,tab='summary'){
  openPanel('info');
  $('detailTitle').textContent=sc==='帝国'?'帝国 · 国政':nameOf(a)+(sc==='州'?' · 州府':' · 郡府');
  const subtitle=sc==='帝国'?'三省六部 · 实领 '+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+' 州':(sc==='州'?A.provinces[a].region+' · '+ledger.subordinates(a).length+' 郡':CM[a].geography)+(ledger.realm(a)!=='帝国'?' · 自治政权 '+nameOf(ledger.realm(a)):'');
- const data=(tab==='summary'?v05QuickNav(a):'')+{summary,build:buildCards,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
+ const data=(tab==='summary'&&sc==='帝国'?v05QuickNav(a):'')+{summary,build:buildCards,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
  $('detail').innerHTML='<div class="gov gov-'+sc+'">'+hero(a,sc==='帝国'?'中华帝国':nameOf(a),subtitle)+tabs(a,tab)+'<div class="gov-content">'+(govNotice?'<div role="status" class="note notice">'+esc(govNotice)+'</div>':'')+(ledger.realm(a)!=='帝国'?'<div class="note warning">自治政权 '+esc(nameOf(ledger.realm(a)))+' · 此处操作以当地官职身份办理；不受朝廷节制。</div>':'')+data+'</div><div class="finish"><div><b>'+yearText()+'</b><small>'+savedNote+' · 冬季结束核算年度收支</small></div><button id="settle" class="primary">推进一季度 ›</button></div></div>';
- bindGov(a);$('info').scrollTop=0;
+ bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);$('info').scrollTop=0;
 }
 function showProvince(a,tab='summary'){renderGov(a,tab)}
 function showCommandery(a,tab='summary'){renderGov(a,tab)}
