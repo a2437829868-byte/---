@@ -200,3 +200,32 @@ main #info .r17-person-shell{--r17-gold:#b59a60;--r17-ink:#203b37;--r17-muted:#8
 @media(max-width:450px){.r18-trait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r18-trait-card{padding:6px 8px}.r18-trait-card b{font-size:15px}.r18-trait-card p{font-size:11px}.r18-study-form{grid-template-columns:1fr}.r18-study-status b{font-size:17px}.r18-interaction-head>div{padding:10px 11px}.r18-interaction-head>div h3{font-size:24px}.r18-vault b,.r18-sway b{font-size:20px}.r18-interaction-head>div.r18-vault,.r18-interaction-head>div.r18-sway{gap:3px}.r18-interact-form{grid-template-columns:1fr;padding:8px}.r18-target-card{flex-wrap:wrap;padding:8px}.r18-exam-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .r18-target-label input{box-sizing:border-box;width:100%;max-width:none;margin:3px 0 9px;padding:8px;border:1px solid #c8b693;border-radius:4px;color:#31594c;background:#fffdf5}.r18-interaction-head .r18-sway button{align-self:flex-start;padding:5px 8px;font-size:12px}.r18-favor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.r18-favor>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:8px 10px;background:#efe5cc;border:1px solid #d7c7a6;border-radius:4px}.r18-favor small{font-size:11px;color:#776647}.r18-favor b{color:#31594b;font:700 22px Georgia,serif}.r18-favor small{overflow-wrap:anywhere}
+/* V0.19 – CK-style trait seals, one glyph and small tier pips, with responsive slots. */
+.r19-trait-slots{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}
+.r10-shell .r19-trait-tile{display:grid;grid-template-rows:minmax(0,1fr) 5px;place-items:center;gap:1px;width:40px;height:42px;min-width:40px;padding:3px 2px 4px;flex:none;border:1px solid #bba26c;border-radius:5px;background:linear-gradient(150deg,#efe5c8,#d9c79d);color:#334d41;box-shadow:inset 0 0 0 1px #fff5d77b;position:relative}
+.r10-shell .r19-trait-tile[data-r19-category="研习"]{background:linear-gradient(150deg,#dbe9cd,#b5c8a1);border-color:#789568;color:#2f5947}
+.r10-shell .r19-trait-tile[data-r19-rarity="稀有"],.r10-shell .r19-trait-tile[data-r19-level="2"]{border:2px solid #7e9e9d;box-shadow:0 0 0 1px #e1e8d8,inset 0 0 0 1px #a2c3bd66}
+.r10-shell .r19-trait-tile[data-r19-rarity="传奇"],.r10-shell .r19-trait-tile[data-r19-rarity="罕见"],.r10-shell .r19-trait-tile[data-r19-level="3"]{border:2px solid #b89048;box-shadow:0 0 0 1px #e8d7ac,inset 0 0 0 1px #eac77866}
+.r10-shell .r19-trait-tile:hover,.r10-shell .r19-trait-tile:focus-visible,.r10-shell .r19-trait-tile[aria-describedby]{outline:2px solid #bf954c;outline-offset:2px;background:#f5e2b3;color:#284b41}
+.r19-trait-glyph{font:700 21px/1 KaiTi,STKaiti,"Microsoft YaHei",serif;max-width:100%;overflow:hidden;white-space:nowrap;text-shadow:0 1px #fff4d6}
+.r19-trait-pips{display:flex;gap:3px;justify-content:center;height:5px}
+.r19-trait-pips i{display:block;width:4px;height:4px;border:1px solid #8c936e;background:#f2e7cb;border-radius:1px;transform:rotate(45deg)}
+.r19-trait-pips .filled{background:#396953;border-color:#396953}
+.r19-empty-slot{display:grid;place-items:center;width:40px;height:42px;border:1px dashed #cfbc94;border-radius:5px;color:#b6a27c;background:#f3ead6;font:700 17px Georgia;flex:none}
+.r19-trait-board{padding:9px 10px;background:#f2e8d0;border:1px solid #d5c3a0;border-radius:4px}
+.r18-trait-chips{gap:6px;margin:8px 0 0}
+.r19-hero-slotcount{font-size:11px;color:#f0d7a5;white-space:nowrap}
+.r19-compact-slots{gap:5px}
+.r10-shell .r19-trait-tile.r19-compact{width:32px;height:34px;min-width:32px;padding:2px 2px 3px}
+.r19-compact .r19-trait-glyph{font-size:17px}
+.r18-trait-chips .r18-study-chip{white-space:normal}
+.r19-trait-tooltip{position:fixed;left:9px;top:9px;z-index:10000;width:min(285px,calc(100vw - 18px));max-height:calc(100vh - 18px);box-sizing:border-box;padding:12px 14px;border:1px solid #bca168;border-radius:5px;background:#1c3833;color:#f9edca;box-shadow:0 8px 24px #0b191a66;pointer-events:none;font:13px/1.6 "Microsoft YaHei",sans-serif;overflow:hidden}
+.r19-trait-tooltip>header{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:0 0 8px;background:none;height:auto;border:0;border-bottom:1px solid #b0956370}
+.r19-tooltip-glyph{display:grid;place-items:center;flex:none;width:36px;height:36px;background:#d9c397;color:#345044;border:1px solid #f1d7a0;border-radius:4px;font:700 22px KaiTi,serif}
+.r19-trait-tooltip header b{display:block;color:#fff0c6;font:700 20px KaiTi,STKaiti,serif}
+.r19-trait-tooltip header small{display:block;font:11px "Microsoft YaHei",sans-serif;color:#d9c192;overflow-wrap:anywhere}
+.r19-trait-tooltip p{margin:8px 0 0;line-height:1.6;font-size:13px;overflow-wrap:anywhere;color:#f3e7c7}
+.r19-study-note{font-size:12px;color:#7d6b4b;margin:4px 0 7px!important}
+@media(max-width:450px){.r19-trait-slots{gap:6px}.r19-trait-board{padding:8px}.r10-shell .r19-trait-tile,.r19-empty-slot{width:36px;height:38px;min-width:36px}.r19-trait-glyph{font-size:19px}.r19-compact-slots{gap:4px}.r10-shell .r19-trait-tile.r19-compact{width:30px;height:32px;min-width:30px}.r19-compact .r19-trait-glyph{font-size:16px}.r19-trait-tooltip{width:min(270px,calc(100vw - 18px))}}
+
+.r10-shell .r19-trait-tile[data-r19-rarity="卓越"]{border:2px solid #b89048;box-shadow:0 0 0 1px #e8d7ac,inset 0 0 0 1px #eac77866}

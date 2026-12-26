@@ -5,16 +5,29 @@ function makeRoleAccess(ledger,seats,people){
  '州别驾':['fiscal','land','build'],'都督':['military','milBuild'],'刺史':['audit'],'郡丞':['fiscal','land','build'],'都尉':['military','milBuild'],'关将':['military'],'渡尉':['military'],'渡将':['military']};
  const ministries=['户部','工部','兵部','吏部','礼部','刑部'];
  const agencyOffice=a=>ministries.includes(a)?a+'尚书':a;
- const list=()=>[...seats.court,...Object.values(seats.provinces).flatMap(p=>Object.values(p).filter(v=>v?.actor)),...Object.values(seats.commanderies),...Object.values(seats.staff).flatMap(p=>Object.values(p)),...Object.values(seats.posts)];
+ const collect=()=>[...seats.court,...Object.values(seats.provinces).flatMap(p=>Object.values(p).filter(v=>v?.actor)),...Object.values(seats.commanderies),...Object.values(seats.staff).flatMap(p=>Object.values(p)),...Object.values(seats.posts)];
+ // Snapshot only within a synchronous, read-only rendering callback. No
+ // authorization result survives a role switch, appointment, quarter or load.
+ let snapshot=null;
+ const internalList=()=>snapshot?.all||collect();
+ const list=()=>internalList().slice(); // callers may sort their own copy
+ function withSnapshot(fn){
+  if(snapshot)return fn();
+  const all=collect(),byActor=new Map();
+  for(const s of all){if(s.actor){if(!byActor.has(s.actor))byActor.set(s.actor,[]);byActor.get(s.actor).push(s);}}
+  snapshot={all,byActor,actor:ledger.playerActor,selected:ledger.playerSeat,current:null};
+  try{return fn();}finally{snapshot=null;}
+ }
+ const actorSeats=id=>!id?[]:snapshot?snapshot.byActor.get(id)||[]:collect().filter(s=>s.actor===id);
  function get(id){
   const explicit=arguments.length>0;id=explicit?id:ledger.playerActor;
-  const matches=id?list().filter(s=>s.actor===id):[];
-  if(!explicit&&ledger.playerSeat){
-   const p=ledger.playerSeat;
+  if(!explicit&&snapshot&&snapshot.actor===id&&snapshot.current)return snapshot.current;
+  const matches=actorSeats(id),p=!explicit?(snapshot&&snapshot.actor===id?snapshot.selected:ledger.playerSeat):null;
+  if(p){
    const selected=matches.find(s=>typeof p==='object'?p.office===s.office&&(p.area===s.area||p.area==='帝国'&&isCentral(s)):p===s.id||p===s.key||p===s.office+'|'+s.area||p===s.area+'|'+s.office||p===s.office);
-   if(selected)return selected;
+   if(selected){if(snapshot&&snapshot.actor===id)snapshot.current=selected;return selected;}
   }
-  const person=people[id];return matches.find(s=>s.office===person?.office&&s.area===person?.area)||matches[0]||{office:'未任',area:null,actor:id};
+  const person=people[id],seat=matches.find(s=>s.office===person?.office&&s.area===person?.area)||matches[0]||{office:'未任',area:null,actor:id};if(!explicit&&snapshot&&snapshot.actor===id)snapshot.current=seat;return seat;
  }
  const isCentral=s=>s.level==='中央'||s.area==='全国';
  const isEmpire=s=>s.office==='皇帝';
@@ -38,7 +51,7 @@ function makeRoleAccess(ledger,seats,people){
   const t=get(id);
   if(isEmpire(s))return t;
   if(!t.area)return ['州牧','太守','吏部尚书','中书令','尚书令'].includes(s.office)?t:null;
-  return canSeeSeat(t,s)?t:list().find(v=>v.actor===id&&canSeeSeat(v,s))||null;
+  return canSeeSeat(t,s)?t:actorSeats(id).find(v=>canSeeSeat(v,s))||null;
  }
  function canSeePerson(id,s=get()){return !!visibleSeat(id,s);}
  function canSeeSeat(t,s=get()){
@@ -145,6 +158,6 @@ function makeRoleAccess(ledger,seats,people){
  function directSubordinates(s=get()){
   return list().filter(t=>{const up=superiorForSeat(t);return t.actor!==s.actor&&up?.actor===s.actor&&up.office===s.office&&areaOf(up)===areaOf(s)&&canSeeSeat(t,s);});
  }
- return {list,get,areaOf,isEmpire,isCentral,managed,domains,canRead,canSeePerson,visibleSeat,canReview,canGrant,canSeeCase,canSeeGrant,canPropose,canSeeDecision,quarterSummary,superiorForSeat,directSubordinates,canSeeSeat};
+ return {list,get,withSnapshot,areaOf,isEmpire,isCentral,managed,domains,canRead,canSeePerson,visibleSeat,canReview,canGrant,canSeeCase,canSeeGrant,canPropose,canSeeDecision,quarterSummary,superiorForSeat,directSubordinates,canSeeSeat};
 }
 if(typeof module!=='undefined')module.exports={makeRoleAccess};

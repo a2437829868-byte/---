@@ -294,11 +294,19 @@ function makeRelationships(data){
  function refresh(){
   const source=data.people||[],size=Array.isArray(source)?source.length:Object.keys(source).length;
   if(source!==indexSource||size!==indexSize){
-   index=Object.fromEntries(array(data).map(p=>[p.id,p]));indexSource=source;indexSize=size;
+   index=Object.fromEntries(Object.entries(source).filter(([,p])=>p?.id).map(([k,p])=>[p.id,k]));indexSource=source;indexSize=size;
   }
   return index;
  }
- const person=id=>refresh()[id];
+ function person(id){
+  const source=data.people||[];
+  if(!Array.isArray(source)&&source[id]?.id===id)return source[id];
+  const key=refresh()[id],p=source[key];if(p?.id===id)return p;
+  // Same-length roster replacement or reorder: validate the live slot before
+  // returning a person; rebuild only when the requested identity moved.
+  if(key!==undefined||Object.values(source).some(x=>x?.id===id)){indexSource=null;return source[refresh()[id]];}
+  return undefined;
+ }
  const trait=p=>p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{};
  const effective=p=>{const s=stats(p),m=trait(p);return {...s,行政:clamp(s.行政+(m.administration||0)),军事:clamp(s.军事+(m.military||0)),外交:clamp(s.外交+(m.diplomacy||0)),廉洁:clamp(s.廉洁+(m.integrity||0))};};
  const known=id=>typeof id==='string'&&!!person(id);
@@ -339,16 +347,17 @@ function makeRelationships(data){
  const hashPair=(a,b,typ)=>hash(a+'>'+b+'|'+typ);
  function valid(a,b){return known(a)&&known(b)&&a!==b;}
  function defaultFavor(a,b){
-  if(a===b)return 100;if(!valid(a,b))return 50;
-  const p=person(a),q=person(b),ps=effective(p),qs=effective(q);
-  return integer(48+(p.home===q.home?9:0)+(p.era===q.era?5:0)
+  if(a===b)return 100;const p=typeof a==='string'?person(a):null,q=typeof b==='string'?person(b):null;if(!p||!q)return 50;
+  return pairFavor(a,b,p,q,effective(p),effective(q));
+ }
+ function pairFavor(a,b,p,q,ps,qs){return integer(48+(p.home===q.home?9:0)+(p.era===q.era?5:0)
           +(qs.外交-50)*.22+(ps.外交-50)*.10-Math.abs(ps.野心-qs.野心)*.10+hashPair(a,b,'favor')%29-14);
  }
  function defaultLoyalty(a,b){
-  if(a===b)return 100;if(!valid(a,b))return 50;
-  const p=person(a),s=effective(p);
+  if(a===b)return 100;const p=typeof a==='string'?person(a):null,q=typeof b==='string'?person(b):null;if(!p||!q)return 50;
+  const s=effective(p);
   // Ambition reduces baseline allegiance. Superior and court are distinct edges.
-  return integer(81-.38*s.野心+.13*s.廉洁+(defaultFavor(a,b)-50)*.15+hashPair(a,b,'loyalty')%21-10+(trait(p).loyalty||0));
+  return integer(81-.38*s.野心+.13*s.廉洁+(pairFavor(a,b,p,q,s,effective(q))-50)*.15+hashPair(a,b,'loyalty')%21-10+(trait(p).loyalty||0));
  }
  const favor=(a,b)=>favors[key(a,b)]??defaultFavor(a,b);
  const loyalty=(a,b)=>loyalties[key(a,b)]??defaultLoyalty(a,b);
@@ -377,7 +386,7 @@ function makeRelationships(data){
   if(assessor&&model?.has(assessor,'徇私'))return Math.round(.30*ability+.55*favor(nominee,candidate)+.15*loyalty(candidate,nominee));
   return Math.round(.55*ability+.25*favor(nominee,candidate)+.20*loyalty(candidate,nominee));
  }
- const rankCandidates=(ids,nominee,role)=>[...ids].sort((a,b)=>appointmentScore(b,nominee,role)-appointmentScore(a,nominee,role)||a.localeCompare(b));
+ const rankCandidates=(ids,nominee,role)=>[...ids].map(id=>({id,score:appointmentScore(id,nominee,role)})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).map(x=>x.id);
  function onAppointment(candidate,nominee){
   if(!valid(candidate,nominee))return false;adjust('favor',candidate,nominee,8);adjust('favor',nominee,candidate,4);adjust('loyalty',candidate,nominee,8);
   return true;

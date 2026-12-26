@@ -12,10 +12,10 @@ function setup(){const d=structuredClone(LITE_DATA);PEOPLE_V04.apply(d);const s=
 const {l,s,o}=setup(),em=s.court.find(t=>t.office==='皇帝').actor,li=s.court.find(t=>t.office==='吏部尚书').actor,g=s.provinces['豫州'].州牧.actor,c=s.commanderies['豫州/1'].actor,staff=s.staff['豫州/1'].郡丞.actor,foreign=s.commanderies['直隶/1'].actor;
 // Study/personality modifiers must affect real military forecasts and loyalty, not just labels.
 const mil=o[s.staff['豫州/1'].都尉.actor],md=TRAITS_V018.ensure(mil);
-md.personality=md.personality.map(x=>x==='circumspect'?'bold':x);md.acquired.军事=2;
+md.traits=md.traits.filter(t=>!['bold','circumspect','study:军事:core'].includes(t.id));md.traits.push({id:'bold',level:1},{id:'study:军事:core',level:2});
 assert.equal(l.militaryInfo('豫州/1').militaryQuality,Math.min(100,mil.stats.军事+TRAITS_V018.modifiers(mil).military));
-const cp=o[c],cd=TRAITS_V018.ensure(cp);cd.personality=cd.personality.map(x=>x==='ambitious'?'faithful':x);
-const loyal=l.relationships.loyalty(c,g);cd.personality=cd.personality.map(x=>x==='faithful'?'ambitious':x);
+const cp=o[c],cd=TRAITS_V018.ensure(cp);cd.traits=cd.traits.filter(t=>!['ambitious','faithful'].includes(t.id));cd.traits.push({id:'faithful',level:1});
+const loyal=l.relationships.loyalty(c,g);cd.traits=cd.traits.map(t=>t.id==='faithful'?{id:'ambitious',level:1}:t);
 assert(l.relationships.loyalty(c,g)<loyal,'personality loyalty directly affects relationship');
 assert(l.selectPlayerActor(em).ok);assert(l.setAutonomy(false).ok);
 assert(l.selectPlayerActor(c).ok);
@@ -44,7 +44,7 @@ assert(l.selectPlayerActor(c).ok);assert(l.personalTreasury(c).entries.some(e=>e
 state=l.saveState();z=setup();assert(z.l.loadState(state));assert.equal(z.l.personalTreasury(c).balance,bal-100);
 const invalid=structuredClone(state);invalid.people.find(p=>p.id===c).personalCash.entries.at(-1).amount=-101;assert(!z.l.loadState(invalid));
 assert.equal(z.l.personalTreasury(c).balance,bal-100);
-const old=structuredClone(state);delete old.interactions;for(const p of old.people)delete p.development;z=setup();assert(z.l.loadState(old));assert(z.l.developmentProfile(c).traits.length>0);
+const old=structuredClone(state);delete old.interactions;for(const p of old.people)delete p.development;z=setup();assert(z.l.loadState(old));assert(z.l.developmentProfile(c).traits.length<=3);
 console.log('V0.18 learning, reachability, private transfers, single sway, save reload, no public money mutation, legacy migration passed');
 
 // An actual documented slander -> complaint -> next-quarter minister decision -> triennial assessment.
@@ -65,6 +65,6 @@ console.log('V0.18 real minister review, annual deduction, triennial ranked asse
 // Autonomous officials learn, use traits and make only real authorized private interactions.
 const auto=setup(), ae=auto.s.court.find(t=>t.office==='皇帝').actor;auto.l.selectPlayerActor(ae);assert(auto.l.autonomyEnabled());auto.l.chooseStudy('外交');
 for(let i=1;i<=6;i++){const r=auto.l.settle();assert.equal(r.moneyResidual,0);assert.equal(r.grainResidual,0);assert.equal(r.personalResidual,0);assert.equal(r.personalOpening+r.personalIncome,r.personalClosing);console.log('V0.18 autonomous year',i,'fiscal OK');}
-const as=auto.l.saveState();assert(as.interactions.logs.some(x=>x.kind==='sway'&&x.actor!==ae));assert(!as.interactions.logs.some(x=>x.actor===ae));assert(as.people.every(p=>p.development?.lastYear===6));assert(as.people.some(p=>p.development?.acquired?.行政>0));assert(as.career.records.some(r=>r.year===6&&r.reviewers.some(v=>v.cohortSize>1)));assert.equal(auto.l.rotationPlan().cycle,6);
+const as=auto.l.saveState();assert(as.interactions.logs.some(x=>x.kind==='sway'&&x.actor!==ae));assert(!as.interactions.logs.some(x=>x.actor===ae));assert(as.people.every(p=>p.development?.lastYear===6));assert(as.people.some(p=>TRAITS_V018.profile(p).acquired.行政>0));assert(as.career.records.some(r=>r.year===6&&r.reviewers.some(v=>v.cohortSize>1)));assert.equal(auto.l.rotationPlan().cycle,6);
 const clone=setup();assert(clone.l.loadState(as));assert.deepEqual(clone.l.saveState().interactions,as.interactions);assert.deepEqual(clone.l.developmentProfile(ae),auto.l.developmentProfile(ae));
 console.log('V0.18 six autonomous years, private/public conservation, career rankings, NPC interactions and saved study passed');

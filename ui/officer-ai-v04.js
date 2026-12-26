@@ -50,7 +50,10 @@ const OFFICER_AI_V04=(()=>{
   const count=(actor,category)=>counters[per(actor,category)]||0;
   const increment=(actor,category)=>{const key=per(actor,category);counters[key]=(counters[key]||0)+1;};
   const person=actor=>officers[actor]||{};
-  const attr=actor=>{const base=traits(person(actor));if(!actor||!officers[actor])return base;try{const m=traitModule?.modifiers?.(person(actor))||{};return {...base,军事:clamp(base.军事+scalar(m.military,0)),行政:clamp(base.行政+scalar(m.administration,0)),廉洁:clamp(base.廉洁+scalar(m.integrity,0)),外交:clamp(base.外交+scalar(m.diplomacy,0))};}catch(_){return base;}};
+  // Six dimensions and personality are immutable during one AI decision pass;
+  // annual learning happens after the pass. Rebuild the cache on each invocation.
+  const attrs=new Map();
+  function attr(actor){if(attrs.has(actor))return attrs.get(actor);const base=traits(person(actor));let effective=base;if(actor&&officers[actor])try{const m=traitModule?.modifiers?.(person(actor))||{};effective={...base,军事:clamp(base.军事+scalar(m.military,0)),行政:clamp(base.行政+scalar(m.administration,0)),廉洁:clamp(base.廉洁+scalar(m.integrity,0)),外交:clamp(base.外交+scalar(m.diplomacy,0))};}catch(_){}attrs.set(actor,effective);return effective;}
   // V0.18 personalities steer legal decisions; never grant authority.
   const traitModule=ctx.traitModule||globalThis.TRAITS_V018;
   const traitNames=['忠信','徇私','廉正','贪婪','勤勉','懈怠','果敢','谨慎','善交','孤介'];
@@ -310,7 +313,11 @@ const OFFICER_AI_V04=(()=>{
    if(!gov||gov===emperor||isLocked('appointment',govArea)||t.行政+6*d.diligence<50)return;
    const seatsOpen=(seats.unassigned||[]).filter(id=>officers[id]&&!officers[id].office&&!api.requests.some(r=>r.kind==='appointment'&&pending(r)&&r.data.candidate===id)).sort(idSort);
    if(!seatsOpen.length)return;
-   const options=[];
+   const options=[],candidatePowers=new Map();
+   // Only this nomination's read-only candidate ranking uses a power cache.
+   // Next nomination recomputes after review/relationship changes, so the
+   // cache cannot change political outcomes.
+   const candidatePower=id=>{if(!candidatePowers.has(id))candidatePowers.set(id,typeof ctx.power==='function'?scalar(ctx.power(id),0):0);return candidatePowers.get(id);};
    for(const a of controlled){
     if(isLocked('appointment',a)||hasRequest(a,'appointment'))continue;
     const roles=seats.provinces[a]?['州别驾','都督','刺史']:['太守','郡丞','都尉'];
@@ -331,7 +338,7 @@ const OFFICER_AI_V04=(()=>{
       // local subordinates. Neither preference bypasses qualifications.
       const allegiance=alignment>=60?(courtLoyal(cand)-50)*.13*alignment/100:
        (loyal(cand,gov)-courtLoyal(cand))*.08*(1-alignment/100)*t.野心/100;
-      const careerPower=typeof ctx.power==='function'?scalar(ctx.power(cand),0):0,incumbentPower=typeof ctx.power==='function'?scalar(ctx.power(old),0):0;
+      const careerPower=candidatePower(cand),incumbentPower=candidatePower(old);
       const careerBias=typeof ctx.power==='function'?(careerPower-incumbentPower)*.18:0;
       const score=gain*(seats.provinces[a]?1.18:1)*(1+.15*d.integrity)+bias+allegiance+(courtLoyal(cand)-50)*.20*d.loyalty+careerBias;
       options.push({a,role,old,cand,previous,base,gain,score,careerPower});
@@ -385,7 +392,7 @@ const OFFICER_AI_V04=(()=>{
   function reviewAll(){
    for(let pass=0;pass<6;pass++){
     let acted=false;
-    const open=api.requests.filter(r=>r.status==='待审核'&&!isLocked('review',r.id)).sort((a,b)=>reviewPriority(b)-reviewPriority(a)||a.id-b.id);
+    const open=api.requests.filter(r=>r.status==='待审核'&&!isLocked('review',r.id)).map(r=>({r,priority:reviewPriority(r)})).sort((a,b)=>b.priority-a.priority||a.r.id-b.r.id).map(x=>x.r);
     for(const r of open){
      const agency=r.chain[r.step];if(!agency||agency==='皇帝'&&!ctx.playerActor||(r.realm??EMPIRE)!==api.realm(r.area)||api.caseTiming&&!api.caseTiming(r).ready)continue;
      const actor=api.actorFor(r.area,agency);

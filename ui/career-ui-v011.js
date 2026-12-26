@@ -43,7 +43,7 @@ function r11CareerCard(p,self=false){
  return '<section class="r11-card" id="r11-career"><header><div><small>仕籍 · 实授与封爵</small><h3>'+r11E(conclusion||'未授官职')+'</h3></div><span class="r11-power"><small>累积权势</small><strong>'+r11N(rank)+'</strong></span></header><div class="r11-inner"><div class="r11-metrics">'+metric('从官年资',allVisible?profile?.tenureYears:null,'年')+metric('关系网络',allVisible?profile?.network:null,'人脉')+metric('考成',allVisible?profile?.performance:null,'最近考课')+metric('考课累积',allVisible?profile?.assessmentBalance:null,'历次加减')+metric('实职权势',allVisible?profile?.officeBonus:null,'各职全额累加')+metric('个人权势',allVisible?profile?.personalPower:null,'不含实职')+metric('散阶权势',allVisible?profile?.rankBonus:null,'本官')+metric('爵位权势',profile?.titleBonus,'封爵')+'</div><div class="r17-career-columns"><div class="r17-career-posts"><h4>职爵与本官</h4>'+classification+'<h4>实际差遣 <small>'+seats.length+' 席 · 权势全额累加</small></h4>' +posts+'</div><div class="r17-career-finance">'+vaultBox+pay+'</div></div><h4>三年考课</h4>'+(allVisible&&profile?.impeachmentPenalty!=null?'<p class="r18-exam-note">已核准弹劾扣分合计 '+r11N(profile.impeachmentPenalty)+'；通过考课最终分影响权势，不重复直接扣减。</p>':'')+(visibleRecords.length?'<div class="r11-records">'+visibleRecords.slice(-12).reverse().map(rec).join('')+'</div>':'<p class="r11-empty">暂无权限内考课记录；每三年考课、每六年由吏部铨调。</p>')+'</div></section>';
 }
 function r11CandidateOptions(ids,exclude=''){
- return ids.filter(id=>id!==exclude&&r11CanCandidate(id)).map(id=>{const p=r11Profile(id),s=r11VisibleSeats(id);return [id,r11Name(id)+(s.length?' · '+s.map(t=>t.office).join('、'):' · 在野')+(p?.power!=null?' · 权势 '+r11N(p.power):'')];}).sort((a,b)=>(r11Profile(b[0])?.power??0)-(r11Profile(a[0])?.power??0));
+ return [...new Set(ids)].filter(id=>id!==exclude&&r11CanCandidate(id)).map(id=>{const power=ledger.career?.power?.(id),s=r11VisibleSeats(id);return {id,power,label:r11Name(id)+(s.length?' · '+s.map(t=>t.office).join('、'):' · 在野')+(power!=null?' · 权势 '+r11N(power):'')};}).sort((a,b)=>(b.power??0)-(a.power??0)).map(x=>[x.id,x.label]);
 }
 function r11ExaminerSeat(s,r){const isState=ledger.scope(r.area)==='州',isCounty=ledger.scope(r.area)==='郡';if(isState)return r.office==='州牧'?s.office==='吏部尚书':s.office==='州牧'&&s.area===r.area;if(isCounty)return r.office==='太守'?s.office==='州牧'&&ledger.parent(r.area)===s.area:s.office==='太守'&&s.area===r.area;if(['全国','帝国'].includes(r.area))return ['中书令','侍中','门下侍中','尚书令','尚书左仆射','尚书右仆射'].includes(r.office)?s.office==='皇帝':['中书令','侍中','门下侍中','尚书令'].includes(s.office);return s.office==='兵部尚书';}
 function r11ReviewTargets(s){
@@ -122,17 +122,17 @@ const r18LogName=id=>BY[id]?.name||'未详';
 function r18TraitChips(p,self){
  const d=r18Dev(p.id);if(!d)return '';
  const traits=Array.isArray(d.traits)?d.traits:[];
- return '<div class="r18-trait-chips">'+traits.map(t=>'<span class="r18-trait-chip" data-r18-trait="'+r11E(t.id)+'" title="'+r11E(t.description)+'">'+r11E(t.name)+'</span>').join('')+(d.path?'<span class="r18-study-chip" title="当前潜心研习">研习 · '+r11E(d.path)+'</span>':'')+'</div>'+(self?'<button type="button" class="r18-hero-link" data-role-scroll="r18-development">修业与特质 ›</button>':ledger.interactionReachable?.(p.id)?'<button class="r18-hero-link" type="button" data-r18-open-interaction="'+r11E(p.id)+'">与此人交互 ›</button>':'');
+ return '<div class="r18-trait-chips"><span class="r19-hero-slotcount">特质 '+r19SlotUsed(d)+'/'+r19SlotMax(d)+'</span>'+r19TraitSlots(d,true)+'<span class="r18-study-chip" title="当前潜心研习">研习 · '+r11E(d.path||'未专修')+'</span></div>'+(self?'<button type="button" class="r18-hero-link" data-role-scroll="r18-development">修业与特质 ›</button>':ledger.interactionReachable?.(p.id)?'<button class="r18-hero-link" type="button" data-r18-open-interaction="'+r11E(p.id)+'">与此人交互 ›</button>':'');
 }
 function r18DevelopmentCard(p,self){
  const d=r18Dev(p.id);if(!d)return '';
  const traits=d.traits||[],next=d.next||{},active=d.path||'未专修',canChoose=self&&p.id===ledger.playerActor&&typeof ledger.chooseStudy==='function';
- const traitCards=traits.length?traits.map(t=>'<article class="r18-trait-card"><small>'+r11E(t.category||'特质')+(t.level!=null?' · '+r11N(t.level)+'级':'')+'</small><b>'+r11E(t.name)+'</b><p>'+r11E(t.description)+'</p></article>').join(''):'<p class="r11-empty">暂无已知特质记录。</p>';
+ const traitCards=r19TraitSlots(d);
  const paths=['行政','军事','外交'];
  const choice=canChoose?'<form data-r18-study class="r18-study-form"><label>研习方向<select name="path">'+paths.map(path=>'<option value="'+r11E(path)+'"'+(d.path===path?' selected':'')+'>'+r11E(path)+'</option>').join('')+'</select></label><button type="submit">确定研习方向</button></form>':'';
  const learning=paths.map(k=>'<div class="r18-learning-level"><span>'+k+'</span><b>'+r11N(d.acquired?.[k])+'</b><small>已获研习等级</small></div>').join('');
  const events=Array.isArray(d.events)?d.events:[],eventRows=events.slice(-12).reverse().map(e=>'<article class="r18-event"><small>'+r11E(e.year!=null?'第'+e.year+'年':'时间未详')+' · '+r11E(e.path||'研习')+'</small><b>'+r11E(e.message||e.trait||'研习记录')+'</b>'+(Number.isFinite(e.gain)?'<span>'+ (e.gain>=0?'+':'')+r11N(e.gain)+' 能力</span>':'')+'</article>').join('');
- return '<section class="r11-card r18-development" id="r18-development"><header><div><small>修身 · 人物成长</small><h3>特质与研习</h3></div><span class="r11-pill">'+r11E(active)+'</span></header><div class="r11-inner"><h4>人物特质 <small>'+traits.length+' 项</small></h4><div class="r18-trait-grid">'+traitCards+'</div><h4>研习生涯</h4><div class="r18-study-status"><div><small>当前方向</small><b>'+r11E(active)+'</b></div><div><small>本方向累计</small><b>'+r11N(d.years)+' 年</b></div><div><small>年度能力增益概率</small><b>'+r18Pct(next.annualChance)+'</b></div><div><small>三年研习特质概率</small><b>'+r18Pct(next.traitChance)+'</b></div><div><small>距下次研习考核</small><b>'+(next.nextTraitInYears!=null?r11N(next.nextTraitInYears)+' 年':'—')+'</b></div></div><div class="r18-learning-levels">'+learning+'</div>'+choice+'<h4>历次研习记录</h4>'+(events.length?'<div class="r18-events">'+eventRows+'</div>':'<p class="r11-empty">暂无研习事件，随游戏年度结算记录实际结果。</p>')+'</div></section>';
+ return '<section class="r11-card r18-development" id="r18-development"><header><div><small>修身 · 人物成长</small><h3>特质与研习</h3></div><span class="r11-pill">'+r11E(active)+'</span></header><div class="r11-inner"><h4>人物特质 <small>'+r19SlotUsed(d)+' / '+r19SlotMax(d)+' 槽位，悬停或点击查看效果</small></h4><div class="r19-trait-board">'+traitCards+'</div><h4>研习生涯</h4>'+(!d.path?'<p class="r19-study-note">尚未选择研习方向；下方概率为选择方向后的基础预估。</p>':next.canGainTrait===false?'<p class="r19-study-note">当前方向无可获取或升级的特质。</p>':next.eligibleNew!=null||next.eligibleUpgrade!=null?'<p class="r19-study-note">当前方向可获取 '+r11N(next.eligibleNew)+' 项、可升阶 '+r11N(next.eligibleUpgrade)+' 项。</p>':'')+'<div class="r18-study-status"><div><small>当前方向</small><b>'+r11E(active)+'</b>'+(d.reason?'<small>'+r11E(d.reason)+'</small>':'')+'</div><div><small>本方向累计</small><b>'+r11N(d.years)+' 年</b></div><div><small>年度能力增益概率</small><b>'+r18Pct(next.annualChance)+'</b></div><div><small>三年获取或升阶概率</small><b>'+r18Pct(next.traitChance)+'</b></div><div><small>距下次研习考核</small><b>'+(next.nextTraitInYears!=null?r11N(next.nextTraitInYears)+' 年':'—')+'</b></div></div><div class="r18-learning-levels">'+learning+'</div>'+choice+'<h4>历次研习记录</h4>'+(events.length?'<div class="r18-events">'+eventRows+'</div>':'<p class="r11-empty">暂无研习事件，随游戏年度结算记录实际结果。</p>')+'</div></section>';
 }
 function r18InteractionAffordance(p,self){
  if(!p||!r18Dev(p.id))return '';
@@ -153,7 +153,8 @@ function r18CaseRows(profile){
  }).join('');
 }
 let r18SelectedContact='';
-function roleInteractionDesk(id=r18SelectedContact){
+function roleInteractionDesk(id=r18SelectedContact){return typeof r19ReadSnapshot==='function'?r19ReadSnapshot(()=>roleInteractionDeskSnapshot(id)):roleInteractionDeskSnapshot(id);}
+function roleInteractionDeskSnapshot(id=r18SelectedContact){
  const own=ledger.playerActor,profile=ledger.interactionProfile?.(),contacts=r18ContactList(),target=contacts.find(c=>c.id===id)||null;
  r18SelectedContact=target?.id||'';
  if(!profile){roleNotice='人际交互暂不可用。';roleHome();return;}
@@ -166,7 +167,7 @@ function roleInteractionDesk(id=r18SelectedContact){
  roleFrame('人际交互 · '+title,'<div class="r10-topnav"><button data-role-home>‹ 我的人物</button><button class="on" data-r18-open-interaction="'+r11E(target?.id||'')+'">人际交互</button><button data-role-scroll="r18-cases">弹劾案卷</button><button data-role-scroll="r18-logs">往来记录</button></div><section id="r18-interaction" class="r18-interaction-desk"><div class="r18-interaction-head"><div><small>人物经营 · 本人私务</small><h3>往来与谋略</h3><p>只可选择依法能接触的人物；私人金库与交互结果以实际记录为准。</p></div><div class="r18-vault"><small>本人实际私库余额</small><b>'+r12Money(vault?.balance)+'</b></div>'+active+'</div><div class="r18-interaction-grid"><section class="r11-card"><header><div><small>选择联络对象</small><h3>交往与行动</h3></div></header><div class="r11-inner"><label class="r18-target-label">搜索联系人<input id="r18-contact-search" type="search" placeholder="姓名、官职或辖区"></label><label class="r18-target-label">可接触人物 · '+contacts.length+' 人<select id="r18-target"><option value="">请选择人物</option>'+options+'</select></label>'+targetCard+dual+r18ActionForm(target?.id,profile)+'</div></section><div class="r18-interaction-rail"><section class="r11-card" id="r18-cases"><header><div><small>正式案卷</small><h3>弹劾与核议</h3></div></header><div class="r11-inner">'+r18CaseRows(profile)+'</div></section><section class="r11-card" id="r18-logs"><header><div><small>本人往来记录</small><h3>交互履历</h3></div></header><div class="r11-inner">'+(log||'<p class="r11-empty">暂无交互记录。</p>')+'</div></section></div></div></section>','interactions');
 }
 function r18Bind(root,act){
- const actor=ledger.playerActor;
+ r19BindTraits(root);const actor=ledger.playerActor;
  root.querySelectorAll('[data-r18-open-interaction]').forEach(b=>b.onclick=()=>roleInteractionDesk(b.dataset.r18OpenInteraction||''));
  const picker=root.querySelector('#r18-target'),search=root.querySelector('#r18-contact-search');if(picker)picker.onchange=()=>roleInteractionDesk(picker.value);if(picker&&search)search.oninput=()=>{const q=search.value.trim();for(const opt of picker.options)opt.hidden=!!(q&&opt.value&&opt.value!==picker.value&&!opt.textContent.includes(q));};
  root.querySelectorAll('form[data-r18-study]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const path=f.elements.path.value;act(()=>actor===ledger.playerActor&&['行政','军事','外交'].includes(path)&&ledger.chooseStudy?ledger.chooseStudy(path):r11Fail('只能修改本人研习方向。'));});
@@ -177,4 +178,49 @@ function r18Bind(root,act){
  });
  root.querySelectorAll('[data-r18-stop-sway]').forEach(b=>b.onclick=()=>act(()=>actor===ledger.playerActor&&ledger.stopSway?ledger.stopSway():r11Fail('仅本人可停止拉拢。')));
  root.querySelectorAll('[data-r18-review]').forEach(b=>b.onclick=()=>act(()=>{if(actor!==ledger.playerActor||roleCurrent().office!=='吏部尚书'||!ledger.reviewInteraction)return r11Fail('只有吏部可以核议弹章。');const profile=ledger.interactionProfile?.(),r=(profile?.cases||[]).concat(profile?.ministerInbox||[]).find(x=>String(x?.id)===b.dataset.r18Review);if(!r||!profile?.ministerInbox?.some(x=>x.id===r.id)||r.status!=='待审'||!(ledger.tick>=r.readyTick))return r11Fail('尚未到案或该案件已经处理。');return ledger.reviewInteraction(r.id,b.dataset.r18Approve==='yes');}));
+}
+
+
+/* V0.19 compact traits with accessible hover, focus and touch details. */
+const r19TraitLevel=t=>Math.max(1,Math.min(3,Number(t.level)||1));
+const r19TraitMax=t=>Math.max(r19TraitLevel(t),Math.min(3,Number(t.maxLevel)||(t.category==='研习'?3:1)));
+const r19SlotMax=d=>Math.max(1,Math.min(12,Number(d.slotsMax)||12));
+const r19SlotUsed=d=>Math.min(r19SlotMax(d),Math.max(0,Number.isFinite(d.slotsUsed)?d.slotsUsed:(d.traits||[]).length));
+function r19TraitButton(t,compact=false){
+ const level=r19TraitLevel(t),max=r19TraitMax(t),name=t.name||'未名特质',description=t.description||'暂无效果说明',category=t.category||'特质',path=t.path||'',rarity=t.rarity||'',icon=t.icon||name.slice(0,1),label=[name,category,path,rarity,'等级 '+level+'/'+max,description].filter(Boolean).join(' · ');
+ const pips=Array.from({length:max},(_,i)=>'<i'+(i<level?' class="filled"':'')+'></i>').join('');
+ return '<button type="button" class="r19-trait-tile'+(compact?' r19-compact':'')+'" data-r19-trait="'+r11E(t.id||name)+'" data-r18-trait="'+r11E(t.id||name)+'" data-r19-name="'+r11E(name)+'" data-r19-description="'+r11E(description)+'" data-r19-category="'+r11E(category)+'" data-r19-path="'+r11E(path)+'" data-r19-rarity="'+r11E(rarity)+'" data-r19-level="'+level+'" data-r19-max="'+max+'" aria-label="'+r11E(label)+'" aria-haspopup="true"><span class="r19-trait-glyph" aria-hidden="true">'+r11E(icon)+'</span><span class="r19-trait-pips" aria-hidden="true">'+pips+'</span></button>';
+}
+function r19TraitSlots(d,compact=false){
+ const list=Array.isArray(d.traits)?d.traits:[],max=r19SlotMax(d),used=r19SlotUsed(d),empty=compact?'':Array.from({length:Math.max(0,max-used)},()=>'<span class="r19-empty-slot" aria-label="空余特质槽位">·</span>').join('');
+ return '<div class="r19-trait-slots'+(compact?' r19-compact-slots':'')+'">'+list.slice(0,max).map(t=>r19TraitButton(t,compact)).join('')+empty+'</div>';
+}
+let r19TooltipAbort=null;
+function r19ClearTooltip(){const old=document.getElementById('r19-trait-tooltip');if(old){document.querySelector('[aria-describedby="r19-trait-tooltip"]')?.removeAttribute('aria-describedby');old.remove();}}
+function r19BindTraits(root){
+ r19TooltipAbort?.abort();r19ClearTooltip();const abort=new AbortController();r19TooltipAbort=abort;const opts={signal:abort.signal};let active=null,pinned=false;
+ const hide=()=>{r19ClearTooltip();active=null;pinned=false;};
+ const show=(button,pin=false)=>{
+  if(!button?.isConnected)return;
+  r19ClearTooltip();active=button;pinned=pin;
+  const dat=button.dataset,tip=document.createElement('div');tip.id='r19-trait-tooltip';tip.setAttribute('role','tooltip');tip.className='r19-trait-tooltip';
+  const meta=[dat.r19Category,dat.r19Rarity,dat.r19Path,'等级 '+dat.r19Level+'/'+dat.r19Max].filter(Boolean).join(' · ');
+  tip.innerHTML='<header><span class="r19-tooltip-glyph">'+r11E(button.querySelector('.r19-trait-glyph')?.textContent||'')+'</span><div><b>'+r11E(dat.r19Name)+'</b><small>'+r11E(meta)+'</small></div></header><p>'+r11E(dat.r19Description)+'</p>';
+  document.body.append(tip);button.setAttribute('aria-describedby',tip.id);
+  const r=button.getBoundingClientRect(),box=tip.getBoundingClientRect(),gap=9;
+  const left=Math.max(gap,Math.min(innerWidth-box.width-gap,r.left+(r.width-box.width)/2));
+  let top=r.bottom+gap;if(top+box.height>innerHeight-gap)top=Math.max(gap,r.top-box.height-gap);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+ };
+ root.querySelectorAll('[data-r19-trait]').forEach(button=>{
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!pinned)show(button);},opts);
+  button.addEventListener('pointerleave',()=>{if(active===button&&!pinned&&document.activeElement!==button)hide();},opts);
+  button.addEventListener('focus',()=>{if(active!==button)show(button);},opts);
+  button.addEventListener('blur',()=>{if(active===button)hide();},opts);
+  button.addEventListener('click',e=>{e.preventDefault();if(active===button&&pinned)hide();else show(button,true);},opts);
+ });
+ document.addEventListener('pointerdown',e=>{if(active&&!active.contains(e.target))hide();},opts);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){hide();e.preventDefault();e.stopPropagation();}},{...opts,capture:true});
+ root.addEventListener('scroll',()=>{if(active)hide();},{...opts,capture:true});
+ window.addEventListener('resize',()=>{if(active)hide();},opts);
 }
