@@ -1,0 +1,48 @@
+
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import tempfile
+root=Path(__file__).resolve().parents[1];qa=Path(tempfile.gettempdir())/'dynasty-registry-effects-v015';qa.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='msedge');p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.goto((root/'ui/map.html').as_uri());p.wait_for_selector('.r10-profile')
+ p.click('#officeRegistryButton');p.wait_for_selector('.r14-registry')
+ assert p.evaluate("document.querySelector('#info').getBoundingClientRect().width>1300")
+ p.fill('#r14RegistrySearch','州牧')
+ row=p.locator('.r14-office-row').filter(has=p.locator('h4',has_text='州牧')).first
+ assert row.locator('.r15-rights-list').inner_text().find('核拨预算')>=0
+ assert '9,600' in row.locator('.r15-pay-cell').inner_text() and '18,000' in row.locator('.r15-pay-cell').inner_text()
+ base=p.evaluate("CAREER_POWER_V015.office('州牧','从三品','州')")
+ assert row.locator('.r15-power-cell b').inner_text()==f'+{base}'
+ aid=p.evaluate("A.provinces['直隶'].州牧.actor")
+ p.wait_for_selector(f'[data-r15-holderpay="{aid}"]')
+ exact=p.evaluate("id=>ledger.compensation(id).lines.find(l=>l.office==='州牧'&&l.area==='直隶').annual",aid)
+ assert f'{exact:,}' in p.locator(f'[data-r15-holderpay="{aid}"]').inner_text()
+ p.screenshot(path=str(qa/'office.png'))
+ p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="rank"]');p.select_option('#r14RegistryGrade','从三品')
+ assert p.locator('.r14-office-row').count()==2
+ rank=p.locator('.r14-office-row').filter(has_text='银青光禄大夫')
+ assert '1,500' in rank.locator('.r15-pay-cell').inner_text()
+ rank_bonus=p.evaluate("CAREER_POWER_V015.rank('从三品')")
+ assert rank.locator('.r15-power-cell b').inner_text()==f'+{rank_bonus}'
+ p.screenshot(path=str(qa/'rank.png'))
+ p.click('[data-r14-tab="noble"]');p.fill('#r14RegistrySearch','乡侯')
+ noble=p.locator('.r14-office-row')
+ assert '1,800' in noble.locator('.r15-pay-cell').inner_text()
+ assert noble.locator('.r15-power-cell b').inner_text()=='+12'
+ assert '主要实职所在地' in noble.inner_text()
+ p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="commission"]');p.fill('#r14RegistrySearch','都督中外诸军事')
+ assert p.locator('.r15-pay-cell b').inner_text()=='未启用'
+ assert p.locator('.r15-power-cell b').inner_text()=='不产生'
+ p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="office"]');p.screenshot(path=str(qa/'full.png'))
+ county=p.evaluate("A.commanderies['豫州/1'].actor")
+ p.click('#playerButton');p.click(f'[data-role-choose="{county}"]')
+ p.click('#officeRegistryButton');p.fill('#r14RegistrySearch','州牧')
+ assert p.locator('.r14-holder').count()==0
+ assert p.locator('.r15-pay-cell b').count()==1
+ p.set_viewport_size({'width':390,'height':844});p.screenshot(path=str(qa/'mobile.png'))
+ assert p.evaluate("()=>{const e=document.querySelector('#detail');return e.scrollWidth<=e.clientWidth+2}")
+ assert not errors,errors
+ print('V0.15 browser: wide registry, real office rights + projected local pay + actual power, rank and noble, reserved no pay/power, local scope, mobile PASS')
+ print(qa)
+ b.close()

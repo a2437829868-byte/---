@@ -6,11 +6,13 @@
 const grades={'皇帝':'不入品','中书令':'正二品','侍中':'正二品','尚书令':'正二品','吏部尚书':'正三品','户部尚书':'正三品','礼部尚书':'正三品','兵部尚书':'正三品','刑部尚书':'正三品','工部尚书':'正三品','州牧':'从三品','刺史':'正四品','州别驾':'从四品','都督':'从四品','太守':'正五品','都尉':'正六品','郡丞':'从六品','关将':'正七品','渡将':'正七品','渡尉':'正七品'};
 const gradeOf=office=>grades[office]||'未定品';
 const gradeOrder=['正一品','从一品','正二品','从二品','正三品','从三品','正四品','从四品','正五品','从五品','正六品','从六品','正七品','从七品','正八品','从八品','正九品','从九品'];
+const rankSalaries=[3600,3000,2500,2200,1800,1500,1200,1000,850,700,600,500,400,330,260,200,150,100];
+const rankSalary=grade=>rankSalaries[gradeOrder.indexOf(grade)]||0;
 const civil=['开府仪同三司','开府仪同三司','特进','光禄大夫','金紫光禄大夫','银青光禄大夫','正议大夫','通议大夫','朝议大夫','朝散大夫','朝奉郎','承直郎','宣德郎','宣义郎','承事郎','承奉郎','儒林郎','将仕郎'];
 const military=['骠骑大将军','骠骑大将军','辅国大将军','镇军大将军','冠军大将军','云麾将军','忠武将军','壮武将军','宣威将军','明威将军','定远将军','宁远将军','昭武校尉','振威校尉','翊麾校尉','宣节校尉','仁勇校尉','陪戎校尉'];
 const trackFor=office=>['都督','都尉','关将','渡将','渡尉','兵部尚书'].includes(office)?'武':'文';
 const idx=office=>gradeOrder.indexOf(gradeOf(office));
-function rank(office){const grade=gradeOf(office),track=trackFor(office),i=idx(office);return {grade,track,name:i<0?'无散阶':(track==='武'?military:civil)[i],order:i<0?99:i};}
+function rank(office){const grade=gradeOf(office),track=trackFor(office),i=idx(office);return {grade,track,name:i<0?'无散阶':(track==='武'?military:civil)[i],order:i<0?99:i,salary:rankSalary(grade)};}
 function seatTitle(t,namer=a=>a){
  if(!t)return '未任';
  if(t.level==='州'){if(t.office==='州牧')return t.area.endsWith('州')?t.area+'牧':t.area+'州牧';return t.area+(t.office==='州别驾'?'别驾':t.office);}
@@ -53,6 +55,6 @@ function plan(cycle,candidates){
  }
  return rows;
 }
-const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,institutionDistribute,plan,rankCatalog:()=>gradeOrder.flatMap((grade,i)=>[{grade,track:'文',name:civil[i]},{grade,track:'武',name:military[i]}])};
+const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,institutionDistribute,plan,rankSalary,rankCatalog:()=>gradeOrder.flatMap((grade,i)=>[{grade,track:'文',name:civil[i],salary:rankSalary(grade)},{grade,track:'武',name:military[i],salary:rankSalary(grade)}])};
 root.OFFICIAL_ORDER_V012=OFFICIAL_ORDER_V012;if(typeof module!=='undefined')module.exports={OFFICIAL_ORDER_V012};
 })(typeof globalThis==='undefined'?this:globalThis);

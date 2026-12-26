@@ -1,7 +1,6 @@
-
 'use strict';
 const assert=require('node:assert/strict');
-const {makeCareerV011}=require('../ui/career-v011.js');
+const {makeCareerV011,CAREER_POWER_V015}=require('../ui/career-v011.js');
 const seats={court:[{office:'皇帝',actor:'em'},{office:'中书令',actor:'c1'},{office:'侍中',actor:'c2'},{office:'尚书令',actor:'c3'},{office:'吏部尚书',actor:'hr'},{office:'兵部尚书',actor:'war'}],
  provinces:{州:{州牧:{actor:'g'},州别驾:{actor:'v'},都督:{actor:'m'},刺史:{actor:'i'}}},
  commanderies:{'州/大郡':{actor:'l'},'州/小郡':{actor:'s'}},staff:{'州/大郡':{郡丞:{actor:'civil'},都尉:{actor:'mil'}}}};
@@ -78,4 +77,24 @@ assert.equal(engine.profile('l').records.length,1);
 assert.equal(engine.profile('l').records[0].sampleYears.length,3);
 assert.equal(engine.profile('mil').records[0].status,'资料不足');
 assert.equal(engine.profile('mil').records[0].score,null);
-console.log('V0.12 career tests passed');
+// Published catalog values are precisely the components actually applied to a person.
+const model=CAREER_POWER_V015;
+assert.equal(model.office('州牧','从三品','州'),25);
+assert.equal(model.office('皇帝','不入品','帝国'),40);
+assert.ok(model.rank('正一品')>model.rank('从九品'));
+assert.equal(model.rank('未定品'),0);
+assert.equal(model.noble(0),0);
+assert.equal(model.noble(5),20);
+assert.equal(model.combineOffice([]),0);
+assert.equal(model.combineOffice([18,25,8]),33);
+assert.equal(engine.profile('g').officeBonus,model.office('州牧','从三品','州'));
+const priorPower=engine.power('g');officers.g.officialRank={grade:'正二品',track:'文',name:'特进'};
+assert.equal(engine.profile('g').rankBonus,model.rank('正二品'));
+assert.equal(engine.power('g')-priorPower,model.rank('正二品'));
+const rankOnly=engine.power('g');officers.g.nobleLevel=3;
+assert.equal(engine.power('g')-rankOnly,model.noble(3));
+assert.equal(engine.profile('g').titleBonus,model.noble(3));
+const p0=engine.profile('g');seats.commanderies['州/小郡'].actor='g';
+assert.equal(engine.profile('g').officeBonus,model.combineOffice([model.office('州牧','从三品','州'),model.office('太守','正五品','郡')]));
+assert.equal(engine.profile('g').rankBonus,p0.rankBonus);
+console.log('V0.15 career tests passed');

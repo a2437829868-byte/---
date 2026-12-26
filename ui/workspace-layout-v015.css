@@ -1,0 +1,85 @@
+/* Universal management workspace. Position and extent do not depend on page content. */
+main{--workspace-gap:16px;--workspace-side:min(760px,48vw)}
+main>#info[data-workspace-panel],main>#directory[data-workspace-panel],main>#roster[data-workspace-panel],main>#central[data-workspace-panel]{
+ position:absolute;inset:var(--workspace-gap) var(--workspace-gap) var(--workspace-gap) var(--workspace-gap);
+ width:auto;max-width:none;height:auto;min-height:0;max-height:none;z-index:4;overflow:hidden;
+ display:flex;flex-direction:column;background:#f8f0dc;box-shadow:0 12px 48px #10232077;container-type:inline-size;
+}
+main>[data-workspace-panel][data-workspace-dock="left"]{left:var(--workspace-gap)!important;right:auto!important;width:var(--workspace-side)!important}
+main>[data-workspace-panel][data-workspace-dock="right"]{right:var(--workspace-gap)!important;left:auto!important;width:var(--workspace-side)!important}
+main>[data-workspace-panel][hidden]{display:none!important}
+main>[data-workspace-panel]>.row{flex:0 0 auto;position:relative;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 15px;background:linear-gradient(100deg,#172f31,#24453e);border-bottom:1px solid #b99b66;z-index:2}
+main>[data-workspace-panel]>.row>h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f9dfaa;font:700 19px/1.3 KaiTi,serif;letter-spacing:1px}
+.workspace-title-tools{display:flex;align-items:center;gap:12px;flex:none}
+.workspace-dock-controls{display:flex;align-items:center;gap:2px;padding:2px;background:#112e2c;border:1px solid #708072;border-radius:5px}
+main .workspace-dock-controls button{font:12px/1.4 "Microsoft YaHei",sans-serif;color:#e3d3aa;border:1px solid transparent;border-radius:3px;padding:5px 10px;white-space:nowrap;background:transparent}
+main .workspace-dock-controls button:hover,main .workspace-dock-controls button.on{color:#fff1cc;border-color:#c2a776;background:#42665a}
+main .workspace-dock-controls button:disabled{cursor:default;color:#8b9c91;opacity:.55;background:transparent;border-color:transparent}
+main .workspace-title-tools [data-close]{min-width:30px;color:#ffe5b1;background:transparent;border:1px solid transparent;padding:1px 6px;font:22px/1.2 Arial}
+main .workspace-title-tools [data-close]:hover{border-color:#c4916a;background:#93412c}
+main>#info[data-workspace-panel]>#detail{flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+main>#info[data-workspace-panel]:has(.gov)>#detail,main>#info[data-workspace-panel].r103-area-mode>#detail{overflow:hidden;padding:0}
+main>#roster[data-workspace-panel]>.tools{flex:0 0 auto}
+main>#roster[data-workspace-panel]>.scroll,main>#central[data-workspace-panel]>.scroll,main>#directory[data-workspace-panel]>#regions{flex:1;min-height:0;overflow:auto;max-height:none;overscroll-behavior:contain}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="full"]>.float,main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="full"]>#rose{visibility:hidden}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="right"]>#zoom{right:auto!important;left:20px;bottom:170px}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#zoom{right:20px!important;left:auto}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#layers{left:auto;right:20px}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#legend{left:auto;right:20px;bottom:170px}
+main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#planner{left:auto;right:20px;bottom:14px}
+main[data-workspace-active]:not([data-workspace-active=""])>#rose{display:none}
+/* Wide workspace: real multi-column content, without scaling the document or stretching text lines. */
+@container (min-width: 980px){
+ .r10-shell:not(.r103-area-shell){padding:20px 24px}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile)>*{min-width:0;margin:0}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile)>:is(.r10-notice,.r10-topnav){grid-column:1/-1}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile)>.r10-profile{grid-column:1;min-height:190px}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile)>.r10-six{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));align-self:stretch}
+ .r10-shell:not(.r103-area-shell):has(>.r10-profile)>#r11-career{grid-column:1/-1}
+ .r10-shell:has(>.r10-profile)>#r11-career .r11-metrics{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .r102-hierarchy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .r10-picker-list,.r10-directory{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .r103-area-shell>.r10-area-content,.gov .gov-content{padding:18px 22px 26px}
+ .r102-county-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ .r102-county-dashboard>.r102-quickstrip,.r102-county-dashboard>.r102-overview-status,.r102-county-dashboard>.r112-territory-note{grid-column:1/-1}
+ .r102-county-dashboard>.r102-sheet:has(.r102-budget-grid),.r102-county-dashboard>.r102-sheet:has(.r112-county-list),.r102-county-dashboard>.r102-sheet:has(.r102-office-list){grid-column:1/-1}
+ /* Finance occupies a working column, while demographic and military cards stay beside it.
+    This avoids simply stretching the old narrow dashboard across an entire monitor. */
+ .r102-county-dashboard[data-county-dashboard]>.r102-sheet:nth-of-type(1){grid-column:1;grid-row:3/span 2}
+ .r102-county-dashboard[data-county-dashboard]>.r102-sheet:nth-of-type(2){grid-column:2;grid-row:3}
+ .r102-county-dashboard[data-county-dashboard]>.r102-sheet:nth-of-type(3){grid-column:2;grid-row:4}
+ .r112-province-dashboard:has(>.r102-sheet:nth-of-type(6))>.r102-sheet:nth-of-type(1){grid-column:1;grid-row:3/span 3}
+ .r112-province-dashboard:has(>.r102-sheet:nth-of-type(6))>.r102-sheet:nth-of-type(2){grid-column:2;grid-row:3}
+ .r112-province-dashboard:has(>.r102-sheet:nth-of-type(6))>.r102-sheet:nth-of-type(3){grid-column:2;grid-row:4}
+ .r112-province-dashboard:has(>.r102-sheet:nth-of-type(6))>.r102-sheet:nth-of-type(4){grid-column:2;grid-row:5}
+ .r112-county-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .r102-office-list,.r112-state-offices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .r102-office-role{flex:0 1 auto;margin-left:auto}
+ .r102-quickstrip{gap:10px}.r102-quickstrip>div{padding:11px 13px}.r102-quickstrip b{font-size:21px}
+ .r102-budget-grid{gap:15px}.r102-budget{padding:14px 17px}
+ .v03{display:flow-root}.v03-metrics{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+ .v03 .v03-book-grid{gap:14px}
+ .r10-area-content>.r10-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .r14-office-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .building-grid,.action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (min-width: 1500px){
+ .r112-county-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .r10-picker-list,.r10-directory{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .r14-office-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .building-grid,.action-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ main{--workspace-gap:8px}
+ main>#info[data-workspace-panel],main>#directory[data-workspace-panel],main>#roster[data-workspace-panel],main>#central[data-workspace-panel]{inset:8px;width:auto!important}
+ main>[data-workspace-panel]>.row{padding:7px 9px;gap:4px;min-height:44px}
+ main>[data-workspace-panel]>.row>h2{font-size:17px;letter-spacing:0}
+ .workspace-title-tools{gap:4px}main .workspace-dock-controls button{padding:4px 6px;font-size:11px}
+ main .workspace-title-tools [data-close]{padding:1px 3px;min-width:24px;font-size:20px}
+}
+@media(max-width:440px){
+ main .workspace-dock-controls button[disabled]{display:none}
+ main .workspace-dock-controls button{padding:5px 9px}
+ main>#roster[data-workspace-panel]>.tools input{width:100%;max-width:100%}
+}

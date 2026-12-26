@@ -2,6 +2,22 @@
 'use strict';
 const clamp=(x,l=0,h=100)=>Math.max(l,Math.min(h,x)), num=(x)=>Number.isFinite(x)?x:null, avg=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
 const copy=x=>JSON.parse(JSON.stringify(x)), percent=x=>num(x)===null?null:clamp(x);
+// A seat is substantive authority; a personal rank is prestige only. Keep the published component values and actual power calculation on the same pure formula.
+const order=()=>root.OFFICIAL_ORDER_V012||(typeof module!=='undefined'&&typeof require==='function'?require('./official-order-v012.js').OFFICIAL_ORDER_V012:null);
+const gradeOrder=['正一品','从一品','正二品','从二品','正三品','从三品','正四品','从四品','正五品','从五品','正六品','从六品','正七品','从七品','正八品','从八品','正九品','从九品'];
+const gradeIndex=grade=>gradeOrder.indexOf(grade);
+const CAREER_POWER_V015={
+ office(office,grade,level){
+  if(!office)return 0;
+  if(office==='皇帝')return 40;
+  const canonical=order()?.gradeOf(office),i=gradeIndex(grade)>=0?gradeIndex(grade):gradeIndex(canonical);
+  // An unclassified title cannot create actionable authority or invented prestige.
+  return i>=0?Math.round(32-i*1.5):0;
+ },
+ rank(grade){const i=gradeIndex(grade);return i<0?0:Math.round((18-i)*.75);},
+ noble(level){return clamp(Math.floor(Number(level)||0),0,5)*4;},
+ combineOffice(bonuses){const actual=(Array.isArray(bonuses)?bonuses:[]).filter(n=>Number.isFinite(n)&&n>0);return actual.length?Math.max(...actual)+Math.min(10,(actual.length-1)*4):0;}
+};
 function makeCareerV011(o){
  const {seats,officers,relationships,realm,parent,scope,prov,books,plans,orders=[],requests=[],grants=[]}=o;
  let tenure={},records=[],samples=[],legacyCredit={},lastYear=0;
@@ -52,23 +68,18 @@ function makeCareerV011(o){
   let w=scope(s.area)==='郡'?.75:.6;
   return x===null?(y??50):y===null?x:x*w+y*(1-w);
  }
- function rankBonus(s){
-  if(s.office==='皇帝')return 40;
-  const x=String(s.rank??'').match(/[1-9一二三四五六七八九]/),v=x?('一二三四五六七八九'.indexOf(x[0])+1||Number(x[0])):null;
-  if(v)return 5+(10-v)*3;
-  return central(s)?s.office.endsWith('尚书')?27:23:scope(s.area)==='州'?(s.office==='州牧'?28:21):s.office==='太守'?18:11;
- }
+ function seatBonus(s){return CAREER_POWER_V015.office(s.office,order()?.gradeOf(s.office)??s.rank,scope(s.area));}
  function profile(id){
   const slots=list().filter(s=>s.actor===id),all=records.filter(r=>r.actor===id),finals=all.filter(r=>r.score!==null&&!r.legacy);
   const recent=finals.length?Math.max(...finals.map(r=>r.year)):0;
   const previous=all.filter(r=>r.legacy&&r.score!==null);const legacyYear=previous.length?Math.max(...previous.map(r=>r.year)):0;
   const performance=avg(finals.filter(r=>r.year===recent).map(r=>r.score))??avg(previous.filter(r=>r.year===legacyYear).map(r=>r.score))??50;
-  const years=tenure[id]||0,network=Math.round(avg(slots.map(networkSeat))??50),officeBonus=slots.length?Math.max(...slots.map(rankBonus))+Math.min(10,(slots.length-1)*4):0,titleBonus=clamp(Number(officers[id]?.nobleLevel)||0,0,5)*4;
+  const years=tenure[id]||0,network=Math.round(avg(slots.map(networkSeat))??50),officeBonus=CAREER_POWER_V015.combineOffice(slots.map(seatBonus)),rankBonus=CAREER_POWER_V015.rank(officers[id]?.officialRank?.grade),titleBonus=CAREER_POWER_V015.noble(officers[id]?.nobleLevel);
   let poorStreak=0;
   for(let y=recent;y>0;y-=3){const a=finals.filter(r=>r.year===y);if(!a.length||avg(a.map(r=>r.score))>=45)break;poorStreak++;}
   const cycles=[...new Set(finals.map(r=>r.year))];const assessmentBalance=(legacyCredit[id]||0)+cycles.reduce((sum,y)=>sum+(avg(finals.filter(r=>r.year===y).map(r=>r.score))-60)*.5,0);
-  const value=Math.max(0,Math.round(years*4+network*.5+officeBonus+titleBonus+assessmentBalance));
-  return {power:value,tenureYears:years,network,performance,officeBonus,titleBonus,assessmentBalance,poorStreak,records:copy(all)};
+  const value=Math.max(0,Math.round(years*4+network*.5+officeBonus+rankBonus+titleBonus+assessmentBalance));
+  return {power:value,tenureYears:years,network,performance,officeBonus,rankBonus,titleBonus,assessmentBalance,poorStreak,records:copy(all)};
  }
  const power=id=>profile(id).power;
  const archived=(a,y,ctx)=>{const v=ctx.archives?.[a];return Array.isArray(v)?v.find(r=>r.year===y):v?.year===y?v:null;};
@@ -188,5 +199,5 @@ function makeCareerV011(o){
   return true;}
  return {power,profile,appraiser,assessAnnual,reviewAssessment,canImpeach,rotationEligible,rotationScore,save,load};
 }
-root.makeCareerV011=makeCareerV011;if(typeof module!=='undefined')module.exports={makeCareerV011};
+root.makeCareerV011=makeCareerV011;root.CAREER_POWER_V015=CAREER_POWER_V015;if(typeof module!=='undefined')module.exports={makeCareerV011,CAREER_POWER_V015};
 })(typeof globalThis==='undefined'?this:globalThis);
