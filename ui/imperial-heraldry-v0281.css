@@ -12,22 +12,22 @@
  .r103-area-heading[data-fixed-area-title="帝国"] .r103-area-seal.r272-heading-seal .r272-region-badge[data-r281-heraldry="empire"]{width:50px;height:50px}
 }
 
-/* 正式题字：纯活字书法排版。方正舒体有行草笔势，华文行楷为本机回退。
- * 镏金颜色、四字略有错落，保留真实文本“奄有天下”，无外置字体文件。 */
+/* 正式题字：纯活字书法排版。华文行楷重笔榜题，方正舒体为本机回退。
+ * 厚重鎏金颜色、有锋芒的点撇与统一榜题字势，保留真实文本“奄有天下”，无外置字体文件。 */
 #masthead .v05-brand h1.r281-wordmark{
- display:flex;align-items:center;flex:none;gap:.025em;
- font-family:FZShuTi,方正舒体,STXingkai,华文行楷,KaiTi,serif;
- font-size:33px;font-weight:400;line-height:1.06;letter-spacing:0;
- color:#f7dca0;-webkit-text-stroke:.33px #e9c180;
- text-shadow:0 1px 0 #886035,1px 2px 1px #10272599;
+ display:flex;align-items:center;flex:none;gap:.055em;
+ font-family:STXingkai,华文行楷,FZShuTi,方正舒体,KaiTi,serif;
+ font-size:34px;font-weight:400;line-height:1.07;letter-spacing:0;
+ color:#f8dba1;-webkit-text-stroke:.65px #ecc583;
+ text-shadow:0 1px 0 #9b6b38,0 2px 0 #674422,1px 2px 2px #102725a0;
  white-space:nowrap;overflow:visible;padding:1px 0 3px;margin:0;
 }
 .r281-wordmark-glyph{display:inline-block;flex:none;transform-origin:50% 55%}
-.r281-wordmark-glyph:nth-child(1){transform:translateY(-.025em) scaleY(1.04) rotate(-1.6deg)}
-.r281-wordmark-glyph:nth-child(2){transform:translateY(.025em) rotate(.9deg)}
-.r281-wordmark-glyph:nth-child(3){transform:translateY(-.025em) scaleX(1.015)}
-.r281-wordmark-glyph:nth-child(4){transform:translateY(.012em) rotate(-.8deg) scaleY(1.035)}
-@media(max-width:1150px){#masthead .v05-brand h1.r281-wordmark{font-size:29px}}
+.r281-wordmark-glyph:nth-child(1){transform:translateY(-.015em) scaleY(1.045) rotate(-.7deg)}
+.r281-wordmark-glyph:nth-child(2){transform:translateY(.01em) rotate(.35deg)}
+.r281-wordmark-glyph:nth-child(3){transform:translateY(-.015em) scaleX(1.025)}
+.r281-wordmark-glyph:nth-child(4){transform:translateY(.008em) rotate(-.4deg) scaleY(1.045)}
+@media(max-width:1150px){#masthead .v05-brand h1.r281-wordmark{font-size:30px}}
 @media(max-width:850px){#masthead .v05-brand h1.r281-wordmark{font-size:23px}}
-@media(max-width:650px){#masthead .v05-brand h1.r281-wordmark{font-size:20px;-webkit-text-stroke:.18px #e9c180;text-shadow:0 1px 0 #886035}}
+@media(max-width:650px){#masthead .v05-brand h1.r281-wordmark{font-size:20px;-webkit-text-stroke:.28px #ecc583;text-shadow:0 1px 0 #9b6b38}}
 @media(max-width:380px){#masthead .v05-brand h1.r281-wordmark{font-size:18px}}

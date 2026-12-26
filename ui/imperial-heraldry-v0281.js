@@ -135,16 +135,48 @@ const imperialRim=
  glyph('M11 45Q8 50 13 52Q16 52 17 49L19 53 22 51 19 46 16 46 14 49Z',bright,deep,.7)+
  glyph('M53 45Q56 50 51 52Q48 52 47 49L45 53 42 51 45 46 48 46 50 49Z',bright,deep,.7)+
  O(7,32,2.2,bright,deep,.8)+O(57,32,2.2,bright,deep,.8)+O(32,6.4,2.2,bright,deep,.8)+O(32,57.5,2.2,bright,deep,.8);
+// Refined Han jade-dragon relief. One flowing, tapered serpentine body
+// coils round the existing sun; curved horns, whiskers, clawed legs and
+// restrained engraved scales are separate relief details, not polygon blocks.
 const dragon=
  O(33,31,7.8,'#f8d47e','#67321d',1.2)+O(33,31,4.5,'#d99743','#ffecb1',.9)+
- glyph('M15 22L18 17 22 19 25 14 29 15 31 19 27 22 23 23Q33 17 43 24Q54 32 45 42Q37 51 25 46L18 42 14 36 19 30 26 33 22 37 24 41Q33 47 41 39Q47 34 40 28Q34 25 28 29L22 30 18 26 13 27 10 23Z',gold,deep,1.7)+
- glyph('M20 17L17 11 23 13 25 9 29 12 27 17Z',bright,deep,1)+
- glyph('M27 21L34 16 36 20 30 24Z',aged,deep,.9)+
- glyph('M30 43L26 49 20 48 16 53 14 49 18 44Z',bright,deep,.9)+
- glyph('M43 43L49 46 48 50 43 49 39 46Z',aged,deep,.85)+
- glyph('M45 25L51 22 53 26 50 30 46 28Z',bright,deep,.9)+
- O(22,21,1.5,deep,bright,.55)+ink('M16 24L20 25M27 28L31 25M39 43L44 39M26 44L31 46M46 33L47 36')+
- hi('M31 21Q40 20 46 28M44 36Q41 43 34 44M16 35L20 32')+
+ '<g data-r281-dragon="refined">'+
+ // Legs lie behind the continuous body, with articulated curved claws.
+ '<g data-r281-dragon-part="claws">'+
+ P('M42 23C44 20 47 19 49 20Q50 17 52 17Q52 19 50 21Q53 19 54 21Q53 22 51 23Q53 25 52 27Q49 25 47 26L44 28Z',gold,deep,.8)+
+ P('M24 40C20 40 18 43 17 45Q13 43 12 46Q14 47 16 47Q13 49 14 51Q17 50 19 47Q20 50 22 50Q21 46 26 44Z',gold,deep,.85)+
+ P('M40 44Q45 44 47 47Q50 46 51 48Q49 49 47 49Q49 51 47 52Q44 50 43 48L39 48Z',aged,deep,.8)+
+ L('M46 22Q49 21 50 22M19 45Q20 43 23 43M44 47L47 48',bright,.8)+'</g>'+
+ // Single uninterrupted, tapering ribbon: broad neck, long supple arc,
+ // narrowing lower coil and reverse-curled tail.
+ '<g data-r281-dragon-part="body">'+
+ P('M21 23C26 17 34 16 41 19C48 22 52 28 50 36C48 45 41 49 33 50C25 51 17 47 16 40C15 35 18 30 23 29Q25 29 26 30C21 32 19 36 22 40C26 45 33 46 39 42C44 39 46 34 44 29C42 24 36 22 31 23C28 24 26 26 23 27Z',gold,deep,1.03)+
+ P('M24 22C29 18 36 18 42 21C48 24 50 30 48 36C46 43 40 47 33 48C27 49 21 46 19 42C23 46 29 47 35 45C42 43 46 38 46 32C46 25 39 20 31 21Z',bright,'none',0)+
+ P('M26 27C31 23 37 23 41 27C47 33 43 39 38 42Q31 46 25 43Q32 45 37 40C42 36 43 31 39 28C35 25 30 25 26 28Z',aged,'none',0)+
+ '</g>'+
+ // Rhythmic scale engravings follow the gold band, kept broad enough
+ // for the smallest badge rather than filling the dragon with dots.
+ '<g data-r281-dragon-part="scales">'+
+ L('M29 19Q28 20.7 30 22M34 18Q33 20 35 21.5M40 20Q38.5 21.2 40 23.5M45 24Q42.5 25.2 44 27M48.3 29Q46.3 29.2 45 31.8M48.5 35Q46.3 34.1 45.5 37M45 41Q43.6 39.1 41.8 41M39.4 46Q37.8 44 35.6 45M32.7 48.5Q31.5 46.2 29 46.7M25 47Q25.2 44.9 22.9 43.6',darkGold,.76)+
+ L('M26 20Q37 16.9 45 24M49 31Q50 40 42 45M31 49Q21 49 17.5 41',bright,.69)+'</g>'+
+ '<g data-r281-dragon-part="tail">'+
+ P('M20 42C16 39 15 34 18 31C20 28 24 28 26 30Q22 29 20 33Q21 31 24 32Q21 35 22 37Q22 40 25 43Z',aged,deep,.79)+
+ L('M18.5 38Q17 34 20.7 31',bright,.81)+'</g>'+
+ // Flowing mane and a proper dragon head with long upper muzzle, curled
+ // jaw, two brows/horns, defined eye, nostril and curved whiskers.
+ '<g data-r281-dragon-part="mane">'+
+ P('M21 19C23 15 26 15 29 14Q27 18 29 19Q32 18 33 16Q33 22 28 24Q31 24 31 26Q27 28 23 27Z',aged,deep,.85)+
+ L('M23 19Q25 17 27 16M25 24Q28 23 30 20',bright,.83)+
+ P('M17 20Q14 17 14.5 13Q16 16 18 16Q18 12 21 10Q20 15 23 18L21 21Z',bright,deep,.83)+
+ P('M22 18Q23 15 25 12Q25 16 28 17L25 21Z',gold,deep,.74)+'</g>'+
+ '<g data-r281-dragon-part="head">'+
+ P('M24 20Q22 17.8 19 19.2L16 21Q13 20.6 11.4 22Q10.2 23.2 12.4 24.5L16.5 25.3Q16 27 13.4 27.5Q14.3 29.6 18 29Q20.7 28.5 22.6 26.5L26 25.8Q28 23.1 24 20Z',gold,deep,1.03)+
+ P('M12 22.3Q15.5 21.2 18.1 21.7Q20 19.2 23.7 21L24.8 22.4Q21.4 21.8 19.5 23.9L15.5 23.6Z',bright,'none',0)+
+ L('M13.1 25Q16.8 25.7 19.5 24.8M18 21.5Q19.5 20.7 21.2 21.7',deep,.82)+
+ O(19.7,22.5,.91,deep,bright,.48)+O(13.5,22.8,.55,deep,'none',0)+
+ P('M16.5 27.3L18.4 26.8 17.5 28.8Z',bright,deep,.4)+
+ L('M13 24.4Q8.9 22.5 9.3 19.1Q10 17.7 11.2 18.8M13.8 28Q9.4 29.3 9.3 32.6Q9.6 34.3 11 33.7',bright,.94)+'</g>'+
+ '</g>'+
  glyph('M41 12Q47 8 51 13Q47 11 46 16Q42 17 41 12Z',bright,deep,.8);
 const crown=
  P('M18 7H46V11L43 13H21L18 11Z','#f2c77a',deep,1.2)+
@@ -176,7 +208,7 @@ if(typeof document!=='undefined'){
    mark.innerHTML=imperialHeraldryV0281('帝国',{size:40});seal.replaceWith(mark);
   }
   // Keep exact selectable/accessibility text, use the locally installed
-  // Fangzheng ShuTi running-calligraphy face without redistributing it.
+  // STXingkai calligraphic face without redistributing it.
   const title=brand.querySelector('h1');if(!title)return;
   title.classList.add('r281-wordmark');title.setAttribute('aria-label',GAME_TITLE_V0281);
   title.replaceChildren(...Array.from(GAME_TITLE_V0281).map(char=>{

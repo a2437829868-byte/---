@@ -22,6 +22,9 @@ for(const key of keys){
 }
 assert.equal(unique.size,keys.length,'all province and imperial symbols unique without labels');
 assert(imperialHeraldryV0281('帝国').includes('data-r281-heraldry="empire"'));
+const royal=imperialHeraldryV0281('帝国',{size:144});
+assert(royal.includes('data-r281-dragon="refined"'));
+for(const part of ['head','mane','body','claws','scales','tail'])assert(royal.includes('data-r281-dragon-part="'+part+'"'),'Missing carved dragon '+part);
 assert(imperialHeraldryV0281('直隶').includes('data-r281-heraldry="province"'));
 assert.equal(imperialHeraldryV0281('蜀郡'),'');
 assert.equal(imperialHeraldryV0281('益州/1'),'');

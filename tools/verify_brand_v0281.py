@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import gettempdir
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-QA=Path(gettempdir())/'dynasty-brand-v0281';QA.mkdir(exist_ok=True)
+QA=Path(gettempdir())/'dynasty-brand-refined-v0281';QA.mkdir(exist_ok=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='msedge',headless=True)
  for w,h,touch in [(1440,900,False),(1280,720,False),(390,844,True),(320,780,True)]:
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     assert len(nodes)==4
     for node in nodes:
         fonts=cdp.send('CSS.getPlatformFontsForNode',{'nodeId':node})['fonts']
-        assert any(f['familyName']=='FZShuTi' and f['glyphCount']>0 and not f['isCustomFont'] for f in fonts),fonts
+        assert any(f['familyName']=='STXingkai' and f['glyphCount']>0 and not f['isCustomFont'] for f in fonts),fonts
     assert title.evaluate("""el=>{
       const r=el.getBoundingClientRect(),player=document.querySelector('#playerButton').getBoundingClientRect(),header=document.querySelector('#masthead');
       return r.left>=0&&r.right<=innerWidth&&r.right<=player.left+1&&header.scrollWidth<=innerWidth+1&&[...el.children].every(n=>n.getBoundingClientRect().width>0)
@@ -38,5 +38,5 @@ with sync_playwright() as pw:
     assert not errors,errors
     page.close()
  b.close()
-print('Actual Edge branding PASS: 奄有天下 glyphs all use installed FZShuTi, 1440/1280/390/320 no header overlap, original empire name & save key preserved')
+print('Actual Edge branding PASS: 奄有天下 glyphs all use installed STXingkai, 1440/1280/390/320 no header overlap, original empire name & save key preserved')
 print(QA)

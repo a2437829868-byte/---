@@ -12,3 +12,26 @@
 .v021-detail-line{padding:3px 0;line-height:1.5}
 .v021-detail-line+.v021-detail-line{border-top:1px solid #d6ba8030}
 .v021-detail-total{margin-top:4px;padding-top:7px;font-weight:700;color:#ffe0a1;border-top:1px solid #c5a772!important}
+
+/* V0.28 ordinary detail cards: same artistic system as the regional and building cards. */
+.v028-detail-tooltip .v028-detail-head{grid-template-columns:auto minmax(0,1fr)}
+.v028-detail-glyph svg{width:34px;height:34px;display:block}
+.v028-detail-glyph{font:700 22px KaiTi,serif}
+.v028-detail-body{white-space:normal;margin-top:3px;display:grid;gap:5px;min-width:0;color:#efe2c0}
+.v028-detail-body .v021-detail-line{border:0;margin:0;padding:0;line-height:1.4;overflow-wrap:anywhere}
+.v028-prose{font:12px/1.45 "Microsoft YaHei",sans-serif;color:#d8cfb2;padding:3px 0!important;white-space:pre-wrap}
+.v028-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+.v028-detail-grid:has(> :only-child){grid-template-columns:1fr}
+.v028-detail-body .v028-detail-cell{padding:6px 8px;min-width:0;background:#5d785135;border:1px solid #b89b6033;border-radius:4px}
+.v028-detail-cell small{font-size:10.5px;color:#dbcdac}.v028-detail-cell b{font:700 14px/1.18 Georgia,"Microsoft YaHei",sans-serif;color:#ffe8b6}
+.v028-detail-body .v028-detail-wide{padding:6px 8px;background:#e8d2a10d;border-left:2px solid #a7935c;border-radius:3px;font-size:12px;white-space:pre-wrap}
+.v028-detail-wide .v028-detail-label{color:#d7c8a5;font-size:11px;font-weight:500}.v028-detail-wide .v028-detail-value{color:#f6e2b4;font-weight:600;font-size:12px}
+.v028-detail-body .v028-total{background:#a88c3a29;border:1px solid #d2ab5b62;border-left:3px solid #d3b370}
+.v028-total .v028-detail-value{color:#ffdf93;font-weight:700;font-size:14px}
+@media(max-width:720px){.v028-detail-tooltip .v028-detail-glyph svg{width:28px;height:28px}.v028-detail-body .v028-detail-cell{padding:5px 6px}.v028-detail-cell b{font-size:12px}.v028-detail-wide .v028-detail-label,.v028-detail-wide .v028-detail-value{font-size:11px}}
+
+/* Explicit calculation schemas: final outcome first; ledger contributions side by side. */
+.v028-detail-body .v028-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px!important;background:linear-gradient(110deg,#9a824038,#75643a26);border:1px solid #d6b36c88;border-left:3px solid #e6be73;border-radius:4px}
+.v028-hero .v028-detail-label{color:#e6d5a9;font-size:12px}.v028-hero .v028-detail-value{font:700 21px/1.05 Georgia,"Microsoft YaHei",sans-serif;color:#ffe3a0;text-align:right}
+.v028-detail-grid.v028-three{grid-template-columns:repeat(3,minmax(0,1fr))}.v028-formula-grid .v028-detail-cell b{font-size:12px;line-height:1.3;overflow-wrap:anywhere}.v028-three .v028-detail-cell{padding:6px}.v028-detail-body>.v027-rich-section-title{margin:4px 0 0}.v028-detail-body .v028-budget-heading{display:flex;justify-content:space-between;gap:9px;background:#a8935f1f;border-left-color:#c7ac69}.v028-budget-heading .v028-detail-value{color:#f6dd9c;font-size:14px}
+@media(max-width:720px){.v028-hero .v028-detail-value{font-size:18px}.v028-three .v028-detail-cell{padding:5px 4px}.v028-formula-grid .v028-detail-cell b{font-size:11px}}
