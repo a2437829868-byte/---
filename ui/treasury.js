@@ -273,6 +273,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(kind==='aid')return scope(a)==='州'?house(a,'州牧')?.actor:scope(a)==='郡'?house(a,'太守')?.actor:null;
   if(kind==='taxCap')return court('户部尚书')?.actor;
   if(kind==='rite')return court('礼部尚书')?.actor;
+  if(kind==='recruit')return court('兵部尚书')?.actor;
   if(kind==='appointment')return localActor(a);
   if(kind==='move')return a===EMPIRE?court('兵部尚书')?.actor:null;
   if(kind==='grain')return scope(a)==='帝国'?court('户部尚书')?.actor:house(prov(a),'州牧')?.actor;
@@ -325,9 +326,19 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    if(requests.some(r=>r.kind==='appointment'&&['待审核','待资金'].includes(r.status)&&(r.data.candidate===data.candidate||r.area===a&&r.data.role===data.role)))return fail('人选或职位正在审核');
    const high=scope(a)==='州';chain=disconnected(a)?[localAgency(a)]:['吏部','中书令',...(high?['皇帝']:[])];
   }else if(kind==='move'){
-   if(a!==EMPIRE||!counties[data.destination]||data.destination===military.units[EMPIRE].location||military.units[EMPIRE].pending||disconnected(data.destination)||requests.some(r=>r.kind==='move'&&r.area===a&&['待审核','待生效'].includes(r.status)))return fail('州郡守军不得调动；羽林卫目的地无效或已有调令');
-   if(geo.route(military.units[EMPIRE].location,data.destination).length<2)return fail('道路不通');
-   chain=['尚书令','皇帝'];
+   const u=military.units[data.unit||EMPIRE];
+   if(!u||!u.mobile)return fail('守军本体不得调动，须先招募拆建为独立军');
+   if(!counties[data.destination]||data.destination===u.location||u.pending||disconnected(data.destination)||requests.some(r=>r.kind==='move'&&(r.data.unit||EMPIRE)===(data.unit||EMPIRE)&&['待审核','待生效'].includes(r.status)))return fail('目的地无效或已有调令');
+   if(geo.route(u.location,data.destination).length<2)return fail('道路不通');
+   const sameProvince=prov(u.location)===prov(data.destination),bigArmy=u.troops>=5000;
+   chain=(data.unit||EMPIRE)===EMPIRE?['尚书令','皇帝']:sameProvince&&!bigArmy?[]:bigArmy?['尚书令','皇帝']:['尚书令'];
+  }else if(kind==='recruit'){
+   const base=military.units[data.area];
+   if(!base||base.kind!=='garrison')return fail('仅州郡关渡守军驻地可招募');
+   if(!Number.isSafeInteger(data.troops)||data.troops<500||data.troops>20000)return fail('单次招募须在 500 至 20000 之间');
+   const cost=data.troops*20,food=data.troops*8;
+   if(books[a].money<cost||books[a].grain<food)return fail('本辖钱粮不足以招募');
+   chain=[];
   }else if(kind==='grain'){
    if(!books[data.to]||data.to===a||scope(a)==='州'&&!plans[a].keys.includes(data.to)||a===EMPIRE&&!plans[data.to]||scope(a)==='郡'||!sameRealm(a,data.to)||parent(data.to)!==a||!Number.isSafeInteger(data.amount)||data.amount<=0)return fail('调粮参数无效');
    chain=disconnected(a)?[localAgency(a)]:['户部'];
@@ -341,7 +352,9 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    chain=['中书令'];
   }else return fail('未知政令');
   const req={id:++seq,kind,area:a,realm:realm(a),actor,data:copy(data),chain,step:0,reviews:[],status:'待审核',year,quote:q,message:''};
-  req.source=inAI?'官员自主':'玩家';initializeTiming(req);requests.push(req);mark(kind,a);return ok({id:req.id});
+  req.source=inAI?'官员自主':'玩家';initializeTiming(req);requests.push(req);mark(kind,a);
+  if(!chain.length)finish(req);
+  return ok({id:req.id});
  }
  function finish(r){
   const a=r.area,d=r.data;
@@ -385,8 +398,18 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    Object.assign(t,{actor:p.id,name:p.name,admin:p.admin});
    if(relationships)relationships.onAppointment(p.id,r.actor);r.status='已完成';r.message='任命已生效；前任列候任';
   }else if(r.kind==='move'){
-   const x=military.requestMove(d.destination,court('兵部尚书').actor,geo.route);if(!x.ok){r.status='撤销';r.message=x.reason;return;}
-   r.status='待生效';r.message='羽林卫已获兵部同意，年末执行';
+   const x=military.requestMove(d.destination,court('兵部尚书').actor,geo.route,d.unit||EMPIRE);if(!x.ok){r.status='撤销';r.message=x.reason;return;}
+   r.status='待生效';r.message=(d.unit&&d.unit!==EMPIRE?'部队':'羽林卫')+'已获批，年末执行';
+  }else if(r.kind==='recruit'){
+   const cost=d.troops*20,food=d.troops*8;
+   if(books[a].money<cost||books[a].grain<food){r.status='待资金';r.message='本辖钱粮不足以招募';return;}
+   const x=military.recruit(d.area,d.troops,court('兵部尚书').actor);
+   if(!x.ok){r.status='撤销';r.message=x.reason;return;}
+   books[a].money-=cost;books[a].grain-=food;
+   fiscalRecord(a,'money','expense','招募军费',cost);fiscalRecord(a,'grain','expense','招募军粮',food);
+   log('招募',a,d.area,cost,'money','招募 '+d.troops+' 人');
+   r.status='已完成';r.completedTick=clockTick();r.unitKey=x.key;
+   r.message='已募 '+d.troops+' 人，独立建军 '+x.key+'（可调动，守军本体不动）';
   }else if(r.kind==='grain'){
    const allowed=grainLimit(a);
    if(d.amount>allowed||books[a].grain<d.amount||!geo.connected(a===EMPIRE?world.capital_commandery:plans[a]?.keys[0]||a,d.to===EMPIRE?world.capital_commandery:plans[d.to]?.keys[0]||d.to)||books[d.to].grain+d.amount>capacity(d.to)){
@@ -795,15 +818,16 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    plans[p].report=b.status==='安定'?'州府钱粮已核算':'州府 '+b.status+'；请处理待拨钱粮';
   }
   settleArea(EMPIRE);
-  const moveReq=requests.find(r=>r.kind==='move'&&r.area===EMPIRE&&r.status==='待生效');
-  if(moveReq&&disconnected(moveReq.data.destination)){moveReq.status='撤销';moveReq.message='目的地脱离朝廷，调令撤销';military.cancelMove(court('兵部尚书').actor);}
-  else if(moveReq){
-   const before=military.units[EMPIRE].location;
-   const result=military.advanceMove({route:geo.route,routeCost:geo.routeCost,
+  for(const moveReq of requests.filter(r=>r.kind==='move'&&r.area===EMPIRE&&r.status==='待生效')){
+   const unitKey=moveReq.data.unit||EMPIRE,u=military.units[unitKey];
+   if(!u||!u.pending)continue;
+   if(disconnected(moveReq.data.destination)){moveReq.status='撤销';moveReq.message='目的地脱离朝廷，调令撤销';military.cancelMove(court('兵部尚书').actor,unitKey);continue;}
+   const before=u.location;
+   const result=military.advanceMove({unit:unitKey,route:geo.route,routeCost:geo.routeCost,
     canPay:(m,g)=>books[EMPIRE].money>=m&&books[EMPIRE].grain>=g,
-    pay:(m,g)=>{if(books[EMPIRE].money<m||books[EMPIRE].grain<g)return false;pay(EMPIRE,m,'money','羽林卫行军运输');pay(EMPIRE,g,'grain','羽林卫行军军粮');return true;}});
-   if(result.moved&&military.units[EMPIRE].location!==before){moveReq.status='已完成';moveReq.message='羽林卫已抵达指定郡';}
-   else moveReq.message=result.reason||'道路或钱粮不足，羽林卫待命';
+    pay:(m,g)=>{if(books[EMPIRE].money<m||books[EMPIRE].grain<g)return false;pay(EMPIRE,m,'money','行军运输');pay(EMPIRE,g,'grain','行军军粮');return true;}});
+   if(result.moved&&u.location!==before){moveReq.status='已完成';moveReq.message=(unitKey===EMPIRE?'羽林卫':'部队')+'已抵达指定郡';}
+   else moveReq.message=result.reason||'道路或钱粮不足，部队待命';
   }
   for(const a of areas){
    const b=books[a];const loss=Math.min(b.grain,scope(a)==='郡'?round(b.grain*Math.max(0,.03-[0,.01,.02,.03][level(a,'county_granary')]*getBuilding(a,'county_granary').operating)):0);

@@ -28,7 +28,7 @@ function makeMilitary(seats,officers,opts={}){
  function makeUnit(area,kind,name,troops,horses,training,location){
   const n=integer(troops)?troops:0,h=integer(horses)?horses:0;
   units[area]={
-   area,kind,name,mobile:kind==='mobile',troops:n,horses:h,training,experience:0,
+   area,kind,name,mobile:kind!=='garrison',troops:n,horses:h,training,experience:0,
    receivedRate:fullPay(area),fundedRate:100,grainRate:100,receivedPay:0,leakage:0,unpaid:0,
    hasSettlement:false,lowPayYears:0,recoveryYears:0,mutiny:false,location,pending:null
   };
@@ -99,11 +99,13 @@ function makeMilitary(seats,officers,opts={}){
  function authorized(actor){
   return typeof actor==='string'&&seats.court?.some(s=>['皇帝','兵部尚书'].includes(s.office)&&s.actor===actor);
  }
- function validDestination(a){return typeof a==='string'&&has(seats.staff,a)&&has(seats.commanderies,a);}
- function requestMove(destination,actor,route){
-  const u=units[EMPIRE];
+ function validDestination(a){return typeof a==='string'&&(has(seats.staff,a)||has(seats.provinces,a)||has(seats.posts,a));}
+ function requestMove(destination,actor,route,unitKey){
+  const u=units[unitKey||EMPIRE];
+  if(!u)return {ok:false,reason:'部队不存在'};
   if(!authorized(actor))return {ok:false,reason:'仅天子或兵部尚书可调动羽林卫'};
   if(u.mutiny)return {ok:false,reason:'羽林卫哗变，不能执行调令'};
+  if(!u.mobile)return {ok:false,reason:'守军本体不得调动，须先招募拆建为独立军'};
   if(!validDestination(destination)||destination===u.location||u.pending)return {ok:false,reason:'目的地无效或已有调令'};
   if(typeof route==='function'){
    const path=route(u.location,destination);
@@ -112,13 +114,15 @@ function makeMilitary(seats,officers,opts={}){
   u.pending=destination;
   return {ok:true,from:u.location,to:destination};
  }
- function cancelMove(actor){
-  const u=units[EMPIRE];
+ function cancelMove(actor,unitKey){
+  const u=units[unitKey||EMPIRE];
+  if(!u)return {ok:false,reason:'部队不存在'};
   if(!authorized(actor)||!u.pending)return {ok:false,reason:'未获授权或无待行调令'};
   u.pending=null;return {ok:true};
  }
- function advanceMove({route,routeCost,canPay,pay}={}){
-  const u=units[EMPIRE],from=u.location,to=u.pending;
+ function advanceMove({unit,route,routeCost,canPay,pay}={}){
+  const u=units[unit||EMPIRE],from=u?.location,to=u?.pending;
+  if(!u)return {ok:false,moved:false,reason:'部队不存在'};
   if(!to)return {ok:true,moved:false,reason:'无待行调令',from,to};
   const fail=reason=>({ok:false,moved:false,reason,from,to});
   if(u.mutiny)return fail('羽林卫哗变');
@@ -135,23 +139,55 @@ function makeMilitary(seats,officers,opts={}){
   u.location=to;u.pending=null;
   return {ok:true,moved:true,from,to,money,grain,path:copy(path)};
  }
- function saveState(){return {version:1,units:copy(units)};}
- function loadState(s){
-  if(!s||s.version!==1||!s.units||Object.keys(s.units).length!==Object.keys(units).length)return false;
-  for(const [area,old] of Object.entries(units)){
-   const u=s.units[area];
-   if(!u||u.area!==area||u.kind!==old.kind||u.mobile!==old.mobile||u.name!==old.name
-      ||!integer(u.troops)||!integer(u.horses)||u.troops!==old.troops||u.horses!==old.horses
+ let recruitSeq=0;
+ function recruit(area,troops,actor){
+  // 守军本体固定；招募产生独立可移动新军（军事系统后续完善）
+  if(!authorized(actor))return {ok:false,reason:'仅天子或兵部尚书可招募'};
+  const base=units[area];
+  if(!base||base.kind!=='garrison')return {ok:false,reason:'仅州郡关渡守军驻地可招募'};
+  const n=integer(troops)?troops:0;
+  if(n<500||n>20000)return {ok:false,reason:'单次招募须在 500 至 20000 之间'};
+  const key=area+'·募'+(++recruitSeq);
+  makeUnit(key,'recruit',area+'新募军',n,Math.round(n*.15),40,area);
+  return {ok:true,key,troops:n,location:area};
+ }
+ function saveState(){return {version:2,recruitSeq,units:copy(units)};}
+ function unitValid(u,base){
+  if(!u||!integer(u.troops)||!integer(u.horses)
       ||['training','experience','receivedRate','fundedRate','grainRate'].some(k=>!Number.isFinite(u[k])||u[k]<0||u[k]>100)
       ||['receivedPay','leakage','unpaid','lowPayYears','recoveryYears'].some(k=>!integer(u[k]))
       ||typeof u.mutiny!=='boolean'||typeof u.hasSettlement!=='boolean')return false;
-   if(area===EMPIRE){
-    if(!validDestination(u.location)||u.pending!==null&&(!validDestination(u.pending)||u.pending===u.location))return false;
-   } else if(u.location!==old.location||u.pending!==null)return false;
-  }
-  for(const [area,u] of Object.entries(s.units))for(const k of Object.keys(units[area]))units[area][k]=copy(u[k]);
+  if(base&&u.kind!==base.kind)return false;
   return true;
  }
- return {units,militaryQuality,forecast,settle,requestMove,cancelMove,advanceMove,saveState,loadState};
+ function loadState(s){
+  if(!s||![1,2].includes(s.version)||!s.units)return false;
+  const baseKeys=new Set(Object.keys(units).filter(k=>units[k].kind!=='recruit'));
+  const saved=new Set(Object.keys(s.units));
+  for(const k of baseKeys)if(!saved.has(k))return false;
+  for(const [area,u] of Object.entries(s.units)){
+   const base=baseKeys.has(area)?units[area]:null;
+   if(base){
+    if(u.area!==area||u.kind!==base.kind||u.mobile!==base.mobile||u.name!==base.name
+       ||u.troops!==base.troops||u.horses!==base.horses)return false;
+    if(area===EMPIRE){
+     if(!validDestination(u.location)||u.pending!==null&&(!validDestination(u.pending)||u.pending===u.location))return false;
+    } else if(u.location!==base.location||u.pending!==null)return false;
+   }else{
+    if(!unitValid(u,null)||u.kind!=='recruit'||!u.mobile||!validDestination(u.location)
+       ||u.pending!==null&&!validDestination(u.pending))return false;
+   }
+   if(!unitValid(u,base))return false;
+  }
+  const fields=['area','kind','name','mobile','troops','horses','training','experience','receivedRate','fundedRate','grainRate','receivedPay','leakage','unpaid','hasSettlement','lowPayYears','recoveryYears','mutiny','location','pending'];
+  for(const k of Object.keys(units))if(!saved.has(k))delete units[k];
+  for(const [area,u] of Object.entries(s.units)){
+   const clean={};for(const f of fields)if(Object.prototype.hasOwnProperty.call(u,f))clean[f]=copy(u[f]);
+   units[area]=clean;
+  }
+  recruitSeq=Number.isSafeInteger(s.recruitSeq)?s.recruitSeq:recruitSeq;
+  return true;
+ }
+ return {units,militaryQuality,forecast,settle,requestMove,cancelMove,advanceMove,recruit,saveState,loadState};
 }
 if(typeof module!=='undefined')module.exports={makeMilitary};

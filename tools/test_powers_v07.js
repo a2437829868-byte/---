@@ -81,4 +81,31 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert.equal(r.ok,true);assert.deepEqual(l.requests.at(-1).chain,['尚书令','皇帝']);
 
 }
-console.log('V0.7 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵权限 OK');
+{
+ // 守军本体不得调动；招募拆建出独立新军；调兵三级权限：州内直接/跨州尚书省/大军团皇帝。
+ const x=setup(),l=x.l;
+ const bad=l.request('move',E,{destination:'冀州/1',unit:'直隶/1'},l.proposalActor('move',E,{}));
+ assert.equal(bad.ok,false);assert.ok(/守军本体/.test(bad.message));
+ l.books[P].money=1000000;l.books[P].grain=1000000;
+ assert.equal(l.request('recruit',P,{area:P,troops:2000},l.proposalActor('recruit',P,{})).ok,true);
+ const u1=l.requests.at(-1);assert.equal(u1.status,'已完成','招募即刻办结');
+ const k1=u1.unitKey,st=l.saveState();
+ assert.equal(st.military.version,2);assert.equal(st.military.units[k1].mobile,true);
+ const garrisonTroops=st.military.units[P].troops;
+ const t1=l.request('move',E,{destination:'直隶/2',unit:k1},l.proposalActor('move',E,{}));
+ assert.equal(t1.ok,true);const t1c=l.requests.at(-1);
+ assert.deepEqual(t1c.chain,[]);assert.equal(t1c.status,'待生效','州内调兵兵部直接批');
+ assert.equal(l.request('recruit',P,{area:P,troops:2000},l.proposalActor('recruit',P,{})).ok,true);
+ const k2=l.requests.at(-1).unitKey;
+ const t2=l.request('move',E,{destination:'冀州/1',unit:k2},l.proposalActor('move',E,{}));
+ assert.equal(t2.ok,true);assert.deepEqual(l.requests.at(-1).chain,['尚书令']);
+ assert.equal(l.request('recruit',P,{area:P,troops:6000},l.proposalActor('recruit',P,{})).ok,true);
+ const k3=l.requests.at(-1).unitKey;
+ const t3=l.request('move',E,{destination:'冀州/1',unit:k3},l.proposalActor('move',E,{}));
+ assert.equal(t3.ok,true);assert.deepEqual(l.requests.at(-1).chain,['尚书令','皇帝']);
+ assert.equal(l.saveState().military.units[P].troops,garrisonTroops,'守军本体人数不变');
+ const s2=l.saveState(),l2=setup().l;
+ assert.equal(l2.loadState(s2),true);
+ assert.equal(l2.saveState().military.units[k3].troops,6000);
+}
+console.log('V0.7 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵三级权限、招募拆建 OK');
