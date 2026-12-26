@@ -194,6 +194,200 @@ add('canal',
  P('M19 47L35 35 30 49 23 51Z','wood','gold')+P('M22 45L27 38 32 36 31 42Z','cream','wood')+
  L('M23 45L30 39','gold',1.1)+L('M39 17Q47 13 50 9','cream',1.2));
 
+// V0.26 十三州名胜：每座名胜有独立轮廓和可辨识的风物。
+add('hengqu',
+ P('M6 49H58L54 56H10Z','stone')+
+ G(6,6,.76,hall(0,25,48,21,'tile'))+
+ R(40,36,15,15,'wood','gold',1)+scroll(41,31,13,15)+
+ P('M9 53Q18 45 27 51Q34 46 40 50V59Q32 55 26 59Q17 55 9 58Z','cream','wood')+
+ L('M26 51V58M13 52L22 54M30 53L36 51','wood',1.1)+
+ R(49,9,7,21,'red','gold',1)+L('M52 13V26','light',1.4));
+add('songyang',
+ P('M3 54H61V59H3Z','stone')+
+ G(13,15,.82,hall(0,23,47,22,'tile'))+
+ P('M6 52L11 27 7 14 12 9 17 23 15 35 18 51Z','wood')+
+ P('M3 24Q-1 16 7 14Q3 8 13 5Q24 7 18 16Q24 22 15 27Z','leaf','deep')+
+ P('M48 52L52 24 58 11 57 34 60 50Z','wood')+
+ P('M49 25Q44 18 50 13Q48 8 56 6Q63 7 62 16Q66 22 60 25Z','leaf','deep')+
+ R(28,32,10,5,'deep','gold',1)+L('M30 34H36','light',1.2));
+add('honggou',
+ P('M3 16H60V54H3Z','field','wood')+
+ P('M4 21L21 21 34 38 60 38V46H31L18 29H4Z','water','darkwater')+
+ P('M27 29L39 9H47L33 34Z','water','darkwater')+
+ L('M5 25H20L33 42H59M31 31L43 11','blue',2)+
+ L('M9 34L9 49M15 35L15 50M23 39L23 51M40 14V28M48 17V31M54 17V32','soil',1.6)+
+ G(4,1,.36,hall(0,23,43,17,'tile'))+
+ P('M35 42L49 42 45 46H39Z','wood','light')+L('M39 40L45 40','gold',1.4));
+add('daimiao',
+ P('M5 49H59L55 56H9Z','stone')+
+ R(10,29,44,21,'red','wood')+R(15,34,8,15,'deep')+R(41,34,8,15,'deep')+
+ P('M27 48V38Q32 33 37 38V48Z','deep','gold')+
+ L('M12 31H52M25 31V49M39 31V49','gold',1.35)+
+ roof(5,29,54,13,'tile')+R(20,16,24,10,'cream','wood')+
+ roof(15,16,34,9,'tile')+R(26,29,12,6,'deep','gold')+L('M28 32H36','light')+
+ P('M19 52H45L49 59H15Z','stone')+L('M17 55H47','light'));
+add('dingtao',
+ P('M4 46H58V56H4Z','soil')+
+ G(3,8,.65,hall(0,22,38,21,'tile'))+G(29,4,.69,hall(0,22,43,21,'red'))+
+ P('M5 37H33V43H5Z','cream','wood')+P('M8 37H15V43H8ZM22 37H29V43H22Z','red','none')+
+ crate(7,44,15,10)+crate(24,40,13,11)+
+ O(47,51,8,'gold','wood',1.4)+O(47,51,5,'ochre','light',1)+R(44.5,48.5,5,5,'deep','wood',.2)+
+ O(55,46,5.5,'gold','wood')+R(53.5,44.5,3,3,'deep','wood'));
+add('maijishan',
+ P('M3 57L7 36 15 23 21 8 35 4 45 10 51 29 58 43 61 57Z','ochre','ink')+
+ P('M8 53L15 30 24 13 28 7 22 34 27 57Z','soil','wood')+
+ L('M42 12L46 28 53 43M15 35L20 30M29 12L34 10','light',1.4)+
+ P('M27 29V23Q32 16 37 23V29ZM39 33V27Q44 20 49 27V33ZM20 41V35Q25 28 30 35V41ZM34 46V39Q39 31 44 39V46Z','deep','wood',1)+
+ G(27,24,.35,hall(0,21,40,20,'red'))+
+ L('M14 34H40V37H51M18 43H34V47H56M15 34V41M37 37V46M48 38V46M24 44V52','wood',2)+L('M15 34H40M18 43H34M34 47H56','gold',1.15));
+add('xiaoguan',
+ P('M3 57V27L9 10 22 5 27 23 22 46 18 57Z','ochre')+
+ P('M61 57V29L54 9 42 7 37 29 43 45 47 57Z','soil')+
+ P('M12 56L19 28H45L53 56Z','stone','wood')+
+ P('M19 27H45V38H19Z','cream','wood')+P('M15 24H49L46 29H18Z','tile')+
+ P('M26 56V43Q32 34 38 43V56Z','deep')+
+ L('M14 52H23M42 52H51M17 47H24M40 47H48','ochre',1.2)+pennant(33,9,'red'));
+add('mogao',
+ P('M4 56L9 29 25 13 39 14 58 30 60 56Z','ochre','wood')+
+ P('M6 55L13 37 20 33 23 55Z','soil')+
+ P('M40 36V31Q45 23 50 31V36ZM42 49V43Q47 36 52 43V49ZM11 45V39Q15 33 19 39V45Z','deep','wood')+
+ R(25,29,12,23,'red','wood')+roof(21,28,20,7,'tile')+
+ R(27,20,8,9,'red','wood')+roof(23,20,16,6,'tile')+
+ R(29,12,4,8,'red','wood')+roof(26,12,10,5,'tile')+
+ R(29,35,4,14,'deep','gold')+L('M6 57Q20 53 34 57T61 57','cream',2));
+add('heihe',
+ P('M2 38L17 7 28 23 40 4 62 40Z','mountain','deep')+
+ P('M11 19L17 7 24 18 20 16 17 20ZM31 16L40 4 48 17 40 14 37 19Z','cream','none')+
+ P('M2 41L20 30 39 35 61 26V58H2Z','field','wood')+
+ P('M38 18L29 30 37 36 20 47 18 58H7L12 44 27 35 21 29 32 18Z','water','darkwater')+
+ L('M34 19L25 29 32 35 16 45 12 57','blue',2)+
+ L('M36 37L56 37V58M25 45H45V57','darkwater',4)+
+ L('M36 37H56V58M25 45H45V57','blue',2)+
+ L('M31 48H40M31 52H40M48 43H53M48 48H53','wood',1.4));
+add('santai',
+ P('M5 51H59V58H5Z','stone')+
+ R(5,35,16,16,'ochre')+base(5,51,16)+
+ R(43,32,16,19,'ochre')+base(43,51,16)+
+ R(22,26,20,25,'ochre')+base(22,51,20)+
+ G(3,17,.45,hall(0,23,43,15,'red'))+
+ G(41,14,.45,hall(0,23,43,15,'red'))+
+ G(20,4,.55,hall(0,21,43,16,'tile'))+
+ L('M28 50V35H36V50M25 48H39M26 43H38M28 38H36','cream',1.45));
+add('jingxing',
+ P('M3 57V12L14 5 23 8 27 19 17 40 19 57Z','mountain','deep')+
+ P('M3 57V20L14 13 17 24 12 42 16 57Z','leaf','deep')+
+ P('M61 57V12L53 6 43 14 38 29 47 46 45 57Z','mountain','deep')+
+ P('M61 57V17L51 14 47 29 54 48 51 57Z','leaf','deep')+
+ P('M21 57L29 43 25 35 34 22 31 13H36L39 23 32 35 37 44 32 57Z','stone','wood')+
+ L('M27 57L33 43 29 35 36 23 34 14','cream',2)+
+ G(23,21,.39,hall(0,23,43,18,'tile'))+
+ L('M13 8L19 19M48 12L44 26','cream',1.3));
+add('jixia',
+ P('M3 50H61V57H3Z','stone')+
+ G(4,8,.7,hall(0,23,43,22,'red'))+G(31,8,.7,hall(0,23,43,22,'tile'))+
+ P('M10 43L31 46 32 60 10 56Z','cream','wood')+
+ P('M32 46L54 43 54 56 32 60Z','cream','wood')+
+ L('M14 47L27 50M14 51L27 54M38 50L50 47M38 54L50 51','wood',1.1)+
+ P('M29 28L35 31 25 44 20 46 23 40Z','gold','wood')+
+ P('M29 29V18L35 18 35 28Z','deep','gold'));
+add('langya',
+ P('M3 42Q25 36 42 42T62 43V59H3Z','water','darkwater')+
+ L('M5 53Q12 50 19 53T33 53T47 53T61 53','blue',1.8)+
+ P('M7 50L15 31 28 21 45 30 55 50 37 59 18 57Z','leaf','deep')+
+ P('M10 49L25 29 43 31 49 47Z','mountain','deep')+
+ R(18,25,29,8,'stone','wood')+base(16,32,33)+
+ G(17,4,.73,hall(0,23,40,18,'tile'))+
+ L('M21 39L43 39M18 43H46M15 47H49','cream',1.3));
+add('ximata',
+ P('M4 48H60L56 56H8Z','stone')+
+ P('M10 39H54V48H10Z','ochre')+L('M12 43H52','gold',1.1)+
+ P('M18 37L20 19 30 13 39 15 43 21 55 23 57 28 47 34 39 30 33 38H25Z','ochre','wood')+
+ P('M21 19Q24 11 32 12L37 15 29 20 26 31 22 36 18 33Z','darkred')+
+ P('M39 18L39 10 45 14 44 20Z','ochre','wood')+O(45,23,1.2,'deep','light',.5)+
+ L('M49 27L54 28','wood',1.1)+pennant(7,7,'red')+
+ L('M16 51H48','cream',1.4));
+add('hangou',
+ P('M3 20L61 19V57H3Z','field','wood')+
+ P('M8 58V39L30 39 30 22 48 22 48 7H57V30H39V47H17V58Z','water','darkwater')+
+ L('M12 57V43H34V26H52V10','blue',2.1)+
+ G(4,1,.43,hall(0,23,43,17,'tile'))+
+ P('M23 39H36L33 45H26Z','wood','light')+P('M26 39L28 33H33L35 39Z','cream','wood')+
+ L('M5 48L8 44M5 44L5 39M20 51L20 56M24 51L24 56M43 35V43M48 35V43','leaf',1.7));
+add('yanmen',
+ P('M3 57L4 32 12 7 25 25 30 47 34 40 45 4 61 32 61 57Z','mountain','deep')+
+ P('M4 34L12 7 19 27 14 43Z','leaf')+P('M34 40L45 4 51 27 46 44Z','leaf')+
+ P('M8 50L19 35 28 39 43 28 56 39 53 46 43 36 29 48 20 43Z','stone')+
+ R(21,31,22,23,'cream','wood')+P('M27 54V44Q32 35 37 44V54Z','deep')+
+ roof(17,30,30,9,'tile')+
+ L('M24 36H40M21 49H25M39 49H43','ochre',1.5)+R(27,32,10,4,'deep','gold')+L('M29 34H35','light'));
+add('jinci',
+ P('M4 38L17 12 28 21 45 8 59 34V58H4Z','mountain','deep')+
+ G(7,6,1.02,hall(0,23,46,19,'tile'))+
+ P('M6 42Q20 37 32 42Q45 36 58 43L53 57Q32 62 10 57Z','stone','ink')+
+ P('M11 45Q21 41 32 46Q43 41 53 45L49 54Q32 59 15 54Z','water','darkwater')+
+ L('M18 50Q25 47 32 50T46 50','blue',1.9)+
+ R(28,39,8,5,'gold','wood')+L('M32 44V50','blue',2.1));
+add('juyong',
+ P('M3 58L4 25 16 8 29 28 41 5 60 29 61 58Z','mountain','deep')+
+ P('M4 36L16 8 21 29 13 47Z','leaf')+
+ P('M29 28L41 5 47 24 39 42Z','leaf')+
+ P('M5 48L15 41 24 28 31 35 42 24 51 31 58 24V34L51 40 42 34 31 44 24 38 16 50 5 57Z','stone','ink')+
+ G(12,27,.63,tower(0,0))+G(45,14,.65,tower(0,0))+
+ R(27,37,15,17,'cream','wood')+P('M31 54V46Q34.5 40 38 46V54Z','deep')+
+ roof(24,37,21,7,'tile')+L('M29 39H40','gold',1.2));
+add('xiangping',
+ P('M5 18L33 7 59 19 56 47 31 58 6 46Z','soil','wood')+
+ P('M5 18L31 31 59 19V42L31 55 5 42Z','stone','ink')+
+ P('M5 18L33 7 59 19 31 31Z','cream','wood')+
+ P('M13 19L33 12 50 19 31 27Z','deep')+
+ G(25,1,.4,hall(0,22,43,19,'tile'))+
+ P('M23 51V43Q31 37 39 43V51L31 55Z','deep','wood')+
+ L('M5 28L31 41 59 28M6 35L22 43M40 42L56 35','ochre',1.3)+
+ G(3,12,.55,tower(0,0))+G(49,12,.55,tower(0,0)));
+add('longzhong',
+ P('M3 50L14 23 28 6 42 26 49 15 61 47V57H3Z','mountain','deep')+
+ P('M5 50L14 23 20 34 16 48Z','leaf')+
+ P('M11 37Q23 23 36 37H43L40 42H7Z','gold','wood')+
+ R(12,41,24,13,'cream','wood')+R(21,44,7,10,'deep')+
+ L('M14 42V54M34 42V54M9 43L39 43','wood',1.1)+
+ P('M38 54Q34 35 52 30Q62 46 47 55L43 61Z','cream','wood',1.3)+
+ L('M43 57L43 44 49 36M44 52L53 42M44 49L39 43M46 55L57 49','ochre',1.2));
+add('jinancheng',
+ P('M3 46L16 26 47 26 61 46 47 57 14 57Z','field','wood')+
+ P('M8 28L32 14 57 28 53 50 32 59 10 49Z','soil','wood')+
+ P('M8 28L32 14 57 28 32 41Z','ochre','wood')+
+ P('M15 28L32 19 49 28 32 36Z','field','wood')+
+ R(26,21,12,10,'cream','wood')+roof(24,21,16,5,'red')+
+ P('M8 28V45L26 54V44L32 41 38 44V54L56 44V28L32 41Z','ochre','ink')+
+ L('M10 38L24 45M40 45L54 38M17 32L17 45M46 34V43','cream',1.35)+
+ P('M28 45L32 43 36 45V56L32 59 28 56Z','deep'));
+add('jianhu',
+ P('M2 40L14 15 24 23 35 11 49 26 60 19V56H2Z','mountain','deep')+
+ P('M4 36Q16 32 27 37Q41 32 61 35V58H3Z','water','darkwater')+
+ L('M6 49Q15 46 24 49T42 49T60 49M8 55Q16 52 24 55T40 55','blue',1.8)+
+ P('M3 39Q31 16 60 39L57 44Q31 26 6 44Z','stone','wood')+
+ P('M19 38Q31 27 43 38L39 42Q31 35 23 42Z','water','darkwater')+
+ G(5,3,.38,hall(0,23,43,19,'tile'))+G(42,6,.35,hall(0,23,43,19,'tile'))+
+ P('M45 51H58L54 55H49Z','wood','light'));
+add('shaopi',
+ P('M3 26L20 12 40 15 61 30V58H3Z','field','wood')+
+ P('M6 24Q32 13 57 25Q60 39 46 43L34 48 15 43Q6 36 6 24Z','water','darkwater')+
+ P('M3 26Q6 42 15 47L34 52 48 47 61 36V44L49 52 34 57 13 52 3 43Z','stone','wood')+
+ L('M4 28Q7 42 15 48L34 54 48 49 59 40','cream',1.6)+
+ L('M12 30Q20 27 28 30T43 30T55 30M18 36Q25 33 32 36T47 36','blue',1.7)+
+ L('M31 54L25 59M42 52L40 59M17 49L12 57','darkwater',3)+
+ grain(12,19,.52,-10)+grain(50,20,.55,13)+G(28,0,.35,hall(0,23,43,19,'tile')));
+add('jianmen',
+ P('M3 57V14L7 5 13 12 17 4 23 12 28 8 28 30 21 45 23 57Z','mountain','deep')+
+ P('M61 57V12L56 5 50 13 45 4 39 13 35 8 35 32 43 46 41 57Z','mountain','deep')+
+ P('M7 7L10 42 16 49 13 15Z','leaf')+
+ P('M48 10L44 42 51 49 53 12Z','leaf')+
+ P('M19 57L24 45H40L46 57Z','stone','wood')+
+ R(24,36,16,16,'cream','wood')+P('M28 52V45Q32 40 36 45V52Z','deep')+
+ roof(20,36,24,8,'tile')+R(28,38,8,4,'deep','gold')+L('M30 40H34','light')+
+ L('M5 41L14 46M50 42L59 36M16 7L18 31M45 7L42 29','cream',1.1));
+
+
 const BUILDING_ICONS_V025=Object.freeze(icons);
 const aliases=Object.freeze({seeds:'seed',irrigation:'water',zhengzhou:'zhengguo',grandcanal:'canal',great_wall:'greatwall',fort:'wall'});
 const bySuffix=Object.freeze({academy:'academy',seeds:'seed',seed:'seed',register:'register',instructors:'instructors',granary:'granary',transport:'transport',works:'works',camp:'camp',armory:'armory',horses:'horses',road:'road',post:'post',market:'market',farm:'farm',water:'water',workshop:'workshop',ferry:'ferry',drill:'drill',tuntian:'tuntian',wall:'wall',office:'office',dujiangyan:'dujiangyan',zhengguo:'zhengguo',zhengzhou:'zhengguo',greatwall:'greatwall',canal:'canal',grandcanal:'canal'});
@@ -202,7 +396,7 @@ function buildingIconV025(b){
  const key=typeof b==='object'&&b?String(b.icon||''):'';
  const suffix=id.replace(/^(imperial|province|county|specialty|wonder|regional)_/,'');
  const family=Object.hasOwn(icons,key)?key:Object.hasOwn(aliases,key)?aliases[key]:
- id==='province_farm'?'tuntian':Object.hasOwn(bySuffix,suffix)?bySuffix[suffix]:'works';
+ id==='province_farm'?'tuntian':Object.hasOwn(icons,suffix)?suffix:Object.hasOwn(bySuffix,suffix)?bySuffix[suffix]:'works';
  return icons[family];
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={BUILDING_ICONS_V025,buildingIconV025};

@@ -212,6 +212,7 @@ function roleArea(a,tab='summary'){
  else if(tab==='military')data=militaryPanel(a);
  else if(tab==='buffs')data=buffPanel(a);
  else data=roleAreaSummary(a);
+ if(tab==='summary'&&typeof r26AttachWonderOverview==='function')data=r26AttachWonderOverview(a,data);
  roleFrame(roleAreaName(a)+' · '+roleTitle(s),r103AreaHeading(a,s)+'<div class="r103-toolbar"><button data-role-home>‹ 人物</button><button data-role-directory>辖域</button><button data-role-inbox>案牍</button><small>仅列本职可阅事项</small></div><nav class="r10-area-tabs r103-tabs" aria-label="辖区管理">'+tabs.map(t=>'<button data-role-area="'+esc(a)+'" data-role-tab="'+t+'" class="'+(t===tab?'on':'')+'" aria-current="'+(t===tab?'page':'false')+'">'+esc(t==='remit'?'征解方案':ROLE_LABEL[t]||t)+'</button>').join('')+'</nav><div class="r10-area-content">'+data+'</div>','area');
  const root=$('detail'),act=f=>roleAction(f);
  r16BindAreaSummary(root);

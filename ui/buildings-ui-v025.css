@@ -67,3 +67,21 @@
  .v025-build-pair>.v025-building-group{grid-column:span var(--v025-span,6);min-width:0}
  .v025-build-pair .v025-building-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
 }
+/* V0.26 regional wonder overview: compact, scoped entry points. */
+.v026-wonder-overview{border:1px solid #cbb68b;background:linear-gradient(110deg,#f8eed7,#fef7e6);border-radius:5px;padding:9px 11px;margin:10px 0;min-width:0;color:#3a5546}
+.v026-wonder-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #dfcba3;padding-bottom:5px;margin-bottom:6px}
+.v026-wonder-heading h3{font:700 19px/1.2 KaiTi,STKaiti,serif;margin:0;color:#345446;white-space:nowrap}
+.v026-wonder-heading small{color:#917e54;font-size:11px;text-align:right}
+.v026-wonder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}
+.v026-wonder-record{display:flex;align-items:center;gap:7px;min-width:0;background:#fbf7e6;border:1px solid #d2c097;border-radius:4px;padding:4px 6px;min-height:45px}
+.v026-wonder-detail{display:flex;align-items:center;gap:6px;flex:1;min-width:0;border-radius:3px}
+.v026-wonder-detail:hover{background:#e2d4b23d}
+.v026-wonder-detail .building-icon-v025{width:35px;height:35px;flex:0 0 35px}
+.v026-wonder-detail>div{min-width:0;display:grid;gap:2px}
+.v026-wonder-detail strong{font:700 16px/1.2 KaiTi,STKaiti,"Microsoft YaHei",sans-serif;color:#365445;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v026-wonder-detail small{font-size:10px;color:#8a7855;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v026-wonder-phase{font:700 11px "Microsoft YaHei",sans-serif;color:#55725b;flex:none;white-space:nowrap}
+.v026-wonder-overview .v026-wonder-open,.gov .v026-wonder-overview .v026-wonder-open{border:1px solid #b3a072;background:#eee3c6;color:#3e6150;font:11px/1.25 "Microsoft YaHei",sans-serif;border-radius:3px;padding:5px 6px;white-space:nowrap;flex:none}
+.v026-wonder-overview .v026-wonder-open:hover{background:#31584c;color:#fff0c8;border-color:#31584c}
+.v025-building.v026-wonder-selected{outline:2px solid #b48d47;outline-offset:1px}
+@media(max-width:600px){.v026-wonder-overview{padding:7px 8px}.v026-wonder-heading h3{font-size:18px}.v026-wonder-heading small{font-size:10px}}

@@ -45,11 +45,14 @@ function extendBuildingValues(values,max){
  return out;
 }
 function defineBuilding(row){
- const {id,scope,category,name,c,values,effect,enabled,locked,buff,maxLevel,icon,special,areas,region,description}=row;
+ const {id,scope,category,name,c,values,effect,enabled,locked,buff,maxLevel,icon,special,areas,region,description,wonderPrimary,wonderExtras,benefitRules,benefitLabel}=row;
  const kind=id.split('_').at(-1);
  return {id,scope,category,name,base:Math.round(c*10000),values:extendBuildingValues(values,maxLevel),legacyEffect:effect,
   enabled,locked:locked||'',buff,maxLevel,icon:icon||(id==='province_farm'?'tuntian':BUILDING_ICONS[kind])||'works',special:!!special,areas:areas||null,region:region||'',
-  description:description||BUILDING_DESCRIPTIONS[kind]||''};
+  description:description||BUILDING_DESCRIPTIONS[kind]||'',wonderPrimary:wonderPrimary||null,wonderExtras:wonderExtras||null,
+  benefitRules:benefitRules||null,beneficiaries:benefitRules?Object.keys(benefitRules):[],
+  benefitLabel:benefitLabel||region||'',funding:special?(scope==='帝国'?'central':'local'):null,
+  payer:special?(scope==='帝国'?'国库专款':'郡库（可依法请拨上级）'):null};
 }
 const unlockedBuildingStats={
  imperial_camp:[3,5,7],imperial_armory:[2,4,6],province_armory:[2,4,6],county_camp:[1,2,3],county_armory:[2,4,6],
@@ -78,6 +81,14 @@ function buildingExtra(b,key,l){
  if((id==='specialty_dujiangyan'||id==='specialty_zhengguo')&&key==='fertilityCap')return l*.07;
  return 0;
 }
+function buildingWonderValue(b,key,l){
+ if(!b?.wonderPrimary||!Number.isInteger(l)||l<1||l>b.maxLevel)return 0;
+ return key===b.wonderPrimary?buildingValue(b,l):Math.round((b.wonderExtras?.[key]||0)*l*10000)/10000;
+}
+function buildingWonderWeight(b,target,l){
+ const rule=b?.benefitRules?.[target];return rule&&l>=rule.phase?rule.weight:0;
+}
+const WONDER_EFFECT_NAMES={yield:'土地肥力',fertilityCap:'肥力上限',storage:'仓容',tax:'钱粮税效',study:'年度研习概率',admin:'行政效率',defense:'守军驻防战力',drill:'强化操练'};
 function buildingRoadLimit(b,l){return b?.id==='county_road'?1:b?.id==='imperial_road'&&l>=1?([0,3,5,8][l]??8+2*(l-3)):0;}
 function buildingEffectText(b,l,scale=1){
  if(!b||!l)return '尚未营造，暂无收益。';
@@ -85,6 +96,12 @@ function buildingEffectText(b,l,scale=1){
  const id=b.id,k=id.split('_').at(-1),n=Math.round(buildingValue(b,l)*scale*100)/100,x=key=>Math.round(buildingExtra(b,key,l)*scale*100)/100;
  const reach=b.scope==='帝国'?'全国':b.scope==='州'?'全州':'本郡';
  const pct=v=>v.toLocaleString('zh-CN',{maximumFractionDigits:2});
+ if(b.wonderPrimary){
+  const keys=[b.wonderPrimary,...Object.keys(b.wonderExtras||{})];
+  const text=keys.map(key=>WONDER_EFFECT_NAMES[key]+' +'+pct(buildingWonderValue(b,key,l)*scale)+(['yield','storage','defense'].includes(key)?'%':key==='fertilityCap'?'':'点')).join('；');
+  const tip=keys.includes('study')?'；特质习得概率另增年度研习增量的一半（两项概率均有上限）':'';
+  return '工程本址标准：'+text+tip+'；其余受益郡按分期和权度折算，同政权且工程运转时有效。';
+ }
  if(k==='academy')return reach+'行政效率 +'+pct(n)+'点；年研习成功率 +'+pct(x('study'))+'点，特质习得概率 +'+pct(x('study')/2)+'点（概率有上限）';
  if(k==='office')return reach+'行政效率 +'+pct(n)+'点、钱粮税效 +'+pct(x('tax'))+'点；本级各公廨行政员额俸粮开支 +'+pct(x('payroll'))+'%';
  if(k==='seeds')return reach+'肥力 +'+pct(n)+'%（一般肥力上限1.65，地域水利奇观可提高）';
@@ -99,8 +116,6 @@ function buildingEffectText(b,l,scale=1){
  if(k==='farm'||k==='tuntian')return '守军休整时至多 '+Math.floor(n).toLocaleString('zh-CN')+' 名实兵在本地未垦地屯田，每兵至多6亩';
  if(k==='water')return (b.scope==='州'?'辖内可灌溉郡':'本郡')+'有效肥力 +'+pct(n)+'%'+(b.scope==='郡'?'（受行政效率及当地肥力上限约束）':'（一般肥力上限1.65，地域水利奇观可提高）');
  if(k==='wall')return '本郡驻防守军战力 +'+pct(n)+'%（非行军野战）';
- if(id==='specialty_dujiangyan')return '蜀郡肥力 +'+pct(n)+'%；本郡仓容 +'+pct(x('storage'))+'%；肥力上限 +'+pct(x('fertilityCap'))+'，一般1.65升至'+pct(1.65+x('fertilityCap'))+'。';
- if(id==='specialty_zhengguo')return '冯翊郡肥力 +'+pct(n)+'%；肥力上限 +'+pct(x('fertilityCap'))+'，一般1.65升至'+pct(1.65+x('fertilityCap'));
  if(id==='specialty_greatwall')return '朝廷辖雍、凉、并、幽四州及其郡驻防守军战力 +'+pct(n)+'%（非行军野战）';
  if(id==='specialty_canal')return '中央调粮额度 +'+pct(n)+'万石；沿线兖、冀、徐、扬、豫州属郡钱粮税效 +'+pct(x('tax'))+'点（上限100%）';
  return b.legacyEffect||b.description;
@@ -153,12 +168,48 @@ const BUILDINGS=[
  ['county_wall','郡','军事','郡城垣',2.4,[4,7,10],'守备整备 +4/7/10点，损耗率 −2/4/6pp',false,'待守备细化']
 ].map(([id,scope,category,name,c,values,effect,enabled,locked,buff])=>defineBuilding({id,scope,category,name:BUILDING_NAMES[id]||name,c,values:unlockedBuildingStats[id]||values,effect,enabled:enabled||!!unlockedBuildingStats[id],locked:unlockedBuildingStats[id]?'':locked,buff,maxLevel:BUILDING_EXTENT[id]}));
 for(const [prefix,scope,name,c] of [['imperial','帝国','百官台省',13],['province','州','州府公廨',5],['county','郡','郡府公廨',2]])BUILDINGS.push(defineBuilding({id:prefix+'_office',scope,category:'民政',name,c,values:[1.5,3,4.5],enabled:true,buff:'admin',maxLevel:12}));
+/* Regional names draw on real sites across several dynasties. Exact engineering phases,
+ * financial yields and the fictional commandery map boundaries are game abstractions. */
+function regionalWonder(id,site,name,category,c,maxLevel,icon,primary,values,extras,neighbors,description){
+ const rules={[site]:{phase:1,weight:1}},labels=[];
+ const areaName=key=>typeof LITE_DATA!=='undefined'?LITE_DATA.commanderies[key]?.name||key:key;
+ labels.push(areaName(site)+'（首期·100%）');
+ for(const [key,phase,weight] of neighbors){rules[key]={phase,weight};labels.push(areaName(key)+'（'+phase+'期·'+Math.round(weight*100)+'%）');}
+ return defineBuilding({id:'specialty_'+id,scope:'郡',category,name,c,values,maxLevel,icon:icon||id,areas:[site],region:site.split('/')[0]+'·'+areaName(site),description,
+  special:true,enabled:true,wonderPrimary:primary,wonderExtras:extras,benefitRules:rules,benefitLabel:labels.join('、')});
+}
 for(const row of [
- {id:'specialty_dujiangyan',scope:'郡',category:'基础',name:'都江堰',c:14,values:[18,30,42],maxLevel:8,icon:'dujiangyan',areas:['益州/1'],region:'益州·蜀郡',description:'分水治岷，沃野千里。以鱼嘴、飞沙堰、宝瓶口所代表的水利体系，逐期整治成都平原。'},
- {id:'specialty_zhengguo',scope:'郡',category:'基础',name:'郑国渠',c:13,values:[20,32,44],maxLevel:8,icon:'zhengzhou',areas:['直隶/4'],region:'直隶·冯翊郡',description:'引泾注洛，溉泽关中。按秦郑国渠的地理风貌，分期修复渠系。'},
- {id:'specialty_greatwall',scope:'帝国',category:'军事',name:'万里长城',c:65,values:[6,11,15],maxLevel:10,icon:'greatwall',region:'雍、凉、并、幽边塞',description:'沿北疆修整关塞、城垣和烽燧。按帝国层级建设，收益只传至朝廷实际控制的北部驻守军。'},
- {id:'specialty_canal',scope:'帝国',category:'基础',name:'南北大运河',c:70,values:[22,40,65],maxLevel:10,icon:'grandcanal',region:'兖、冀、徐、扬、豫漕路',description:'沟通南北漕路，以各地历史运河为灵感，分期营建。为跨时代架空帝国设施，不复刻单一朝代。'}
+ ['dujiangyan','益州/1','都江堰','基础',14,8,'dujiangyan','yield',[18,30,42],{storage:3,fertilityCap:.07},[['益州/2',1,.5],['益州/3',3,.35],['益州/6',5,.3],['益州/9',6,.25]],'分水治岷，沃野千里。以鱼嘴、飞沙堰、宝瓶口为历史原型，依岷、沱、涪流域设计架空的分期延伸灌区；非指秦代即覆盖后世全部灌区。'],
+ ['zhengguo','直隶/4','郑国渠','基础',13,8,'zhengzhou','yield',[20,32,44],{fertilityCap:.07},[['直隶/7',3,.4],['直隶/2',5,.3]],'引泾注洛，溉泽关中。以秦郑国渠为原型，分期缮治渠系、扩大灌区。'],
+ ['hengqu','直隶/3','横渠讲院','民政',5.5,7,null,'study',[4,7,10],{admin:.8},[['直隶/6',3,.4]],'名贤张载于横渠讲学。以宋代关学书院为原型，增拓藏书、讲席和生员舍。'],
+ ['songyang','豫州/1','嵩阳书院','民政',7,8,null,'study',[5,9,13],{admin:.85},[['豫州/8',3,.45],['豫州/12',4,.3]],'嵩山讲学之地；游戏将周边学术影响折算为颍川及邻近州县的教育成效。'],
+ ['honggou','豫州/3','鸿沟','基础',11,8,null,'tax',[4,7,10],{storage:2.5,yield:2.7,fertilityCap:.025},[['豫州/4',2,.55],['豫州/7',4,.3]],'古鸿沟沟通中原水系；架空分期疏浚颍汝与淮上漕路，改善粮仓、征解和沿岸水利。'],
+ ['daimiao','兖州/5','岱庙','民政',6,7,null,'study',[4,7,10],{admin:1},[['兖州/10',3,.45]],'泰山封禅礼制所系，增葺典籍、礼乐讲席与文教设施。'],
+ ['dingtao','兖州/12','定陶商埠','民政',6.5,7,null,'tax',[5,8,11],{storage:2.5},[['兖州/3',3,.45],['兖州/11',4,.3]],'定陶自古为商贸都会；以市廛、粮行和漕仓风貌设计，抽象为真实钱粮征解和储藏收益。'],
+ ['maijishan','雍州/1','麦积山石窟','民政',6.5,7,null,'study',[4,7,10],{admin:.8},[['雍州/2',3,.35]],'陇右石窟群汇聚手艺与典籍；分期修治题刻、文书收藏与研习场所。'],
+ ['xiaoguan','雍州/9','萧关','军事',7,7,null,'defense',[8,13,18],{drill:1},[['雍州/3',3,.45],['雍州/4',4,.3]],'陇北古关隘，以戍守及关塞文化为原型，提升游戏内守军驻防指数。'],
+ ['mogao','凉州/4','莫高窟','民政',7,8,null,'study',[4,7,10],{admin:.85},[['凉州/3',4,.35]],'敦煌藏经与壁画传承；模拟文书、工艺与学术交流带给当地士人的研习机会。'],
+ ['heihe','凉州/2','黑河渠','基础',8.5,8,null,'yield',[16,28,40],{fertilityCap:.06,storage:1.5},[['凉州/7',4,.25]],'河西走廊汉代以来引黑河灌田，以张掖灌区为核心，分期改善绿洲农田。'],
+ ['santai','冀州/1','邺城三台','民政',8,8,null,'admin',[2,4,6],{study:3},[['冀州/10',3,.4],['冀州/8',5,.25]],'邺城铜雀、金虎、冰井三台及文人荟萃之历史风貌，作为架空的区域文政中心。'],
+ ['jingxing','冀州/14','井陉古道','军事',6.5,7,null,'defense',[7,12,17],{tax:1},[['冀州/3',3,.45]],'太行古陉与关城；以通道沿线储运及驻守为灵感，改善游戏内守军和钱粮征收。'],
+ ['jixia','青州/1','稷下学宫','民政',9,8,null,'study',[6,10,14],{admin:1},[['青州/2',2,.5],['青州/6',4,.35]],'战国齐都临淄稷下学术重镇；分期延聘诸子、增设典籍与讲席。'],
+ ['langya','青州/10','琅琊台','民政',5.5,7,null,'study',[4,7,10],{admin:.8},[['青州/9',3,.35]],'秦汉海滨巡狩与刻石遗址，借学术、礼制和地方文献建设改善区域研习。'],
+ ['ximata','徐州/1','戏马台','军事',5.5,7,null,'drill',[3,5,7],{defense:1.5},[['徐州/6',4,.3]],'彭城戏马台的古代校阅意象；不模拟具体战争，仅提升游戏内操练及驻防指标。'],
+ ['hangou','徐州/4','邗沟','基础',8.5,8,null,'tax',[4,7,10],{storage:2.5,yield:2.2,fertilityCap:.02},[['徐州/7',2,.5],['徐州/8',4,.3]],'广陵至淮水的古运河段；与中央贯通全国的南北大运河是不同建设范围。'],
+ ['yanmen','并州/3','雁门关','军事',8.5,8,null,'defense',[8,13,18],{drill:1},[['并州/6',3,.35]],'雁门古关文化与戍城遗址，模拟地方驻防建设及操练条件改善。'],
+ ['jinci','并州/1','晋祠水利','基础',7.5,8,null,'yield',[15,25,35],{fertilityCap:.06,storage:1.5},[['并州/4',4,.3]],'晋水与祠泉灌溉历史，分期疏泉通渠、整理粮仓。'],
+ ['juyong','幽州/3','居庸关','军事',8,8,null,'defense',[8,13,18],{drill:1},[['幽州/1',3,.4]],'燕山关城遗址，以地方军务、驻防抽象增益表现。'],
+ ['xiangping','幽州/7','襄平古城','军事',7,7,null,'defense',[7,12,17],{tax:1.2,storage:1},[['幽州/8',3,.4]],'辽东襄平旧城，分期修整地方城郭与仓廪。'],
+ ['longzhong','荆州/8','古隆中','民政',5.5,7,null,'study',[5,8,11],{admin:.8},[['荆州/1',4,.3]],'诸葛亮躬耕与著述的文化意象；以士人研习和田籍治学交流呈现。'],
+ ['jinancheng','荆州/2','纪南城','军事',8,7,null,'defense',[7,12,17],{storage:2},[['荆州/12',3,.35]],'楚故都江陵纪南城遗址，分期修葺并营建地方仓储，模拟驻防与粮储。'],
+ ['jianhu','扬州/2','鉴湖','基础',9,8,null,'yield',[16,28,40],{fertilityCap:.065,storage:2},[['扬州/13',4,.3]],'东汉会稽鉴湖蓄水灌田工程的历史原型，分期整治湖渠与附近农田。'],
+ ['shaopi','扬州/4','芍陂','基础',9,8,null,'yield',[16,27,39],{fertilityCap:.065,storage:2},[['扬州/5',4,.35]],'淮南寿春的古灌溉工程，又称安丰塘；以架空郡界折算受益范围。'],
+ ['jianmen','益州/6','剑门关','军事',8.5,8,null,'defense',[8,13,18],{drill:1},[['益州/5',3,.35],['益州/7',5,.3]],'蜀道剑阁关隘历史风貌；以梓潼及相邻区域驻军游戏指标体现。']
+])BUILDINGS.push(regionalWonder(...row));
+for(const row of [
+ {id:'specialty_greatwall',scope:'帝国',category:'军事',name:'万里长城',c:65,values:[6,11,15],maxLevel:10,icon:'greatwall',region:'雍、凉、并、幽边塞',benefitLabel:'朝廷辖雍、凉、并、幽各州及所属守军',description:'沿北疆修整关塞、城垣和烽燧。按帝国层级建设、国库专款，不从州郡财政另行征收。收益只传至朝廷实际控制的北部驻守军。'},
+ {id:'specialty_canal',scope:'帝国',category:'基础',name:'南北大运河',c:70,values:[22,40,65],maxLevel:10,icon:'grandcanal',region:'兖、冀、徐、扬、豫漕路',benefitLabel:'朝廷辖兖、冀、徐、扬、豫所属郡与中央调粮',description:'沟通南北漕路，以各地历史运河为灵感，分期营建。国库专款，不摊派州郡费用。为跨时代架空帝国设施，不复刻单一朝代。'}
 ])BUILDINGS.push(defineBuilding({...row,special:true,enabled:true}));
 for(const b of BUILDINGS)b.effect=buildingEffectText(b,1);
 const BUILDING_BY=Object.fromEntries(BUILDINGS.map(b=>[b.id,b]));
-if(typeof module!=='undefined')module.exports={BUILDINGS,BUILDING_BY,buildingAvailable,buildingCost,buildingUpkeep,buildingYears,buildingValue,buildingExtra,buildingRoadLimit,buildingEffectText};
+if(typeof module!=='undefined')module.exports={BUILDINGS,BUILDING_BY,buildingAvailable,buildingCost,buildingUpkeep,buildingYears,buildingValue,buildingExtra,buildingWonderValue,buildingWonderWeight,buildingRoadLimit,buildingEffectText};

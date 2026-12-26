@@ -195,7 +195,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function noteSalary(id,area,office,due,paid,detail=null){const l=salaryEntry(id,area,office);l.annual=due;l.paid+=paid;l.arrears+=due-paid;if(detail)Object.assign(l,detail);creditPersonal(id,area,office,paid,false,detail?.payer??homeOf(area));}
  function mark(kind,area){if(!inAI)manualLocks.add(kind+':'+area);}
  const stat=(p,k,d=50)=>Math.max(0,(p?.stats?.[k]??d)+(p&&traitModel?traitModel.modifiers(p)[{'行政':'administration','军事':'military','外交':'diplomacy','廉洁':'integrity'}[k]]||0:0));
- function schoolBonus(p){const seat=primarySeat(p.id),area=seat?homeOf(seat.area):payArea(p,null);return books[area]?sources(area).reduce((n,k)=>n+extra(k,tiers[scope(k)]+'_academy','study'),0):0;}
+ function schoolBonus(p){const seat=primarySeat(p.id),area=seat?homeOf(seat.area):payArea(p,null);return books[area]?sources(area).reduce((n,k)=>n+extra(k,tiers[scope(k)]+'_academy','study'),0)+regionalBonus(area,'study'):0;}
  function developmentProfile(id){const p=officers[id];if(!p||!traitModel)return null;const school=schoolBonus(p);return {...traitModel.profile(p,school),schoolBonus:school,reason:p.npcStudyReason||(p.development?.path?'本人选择或沿用旧档主修':'待本人选择')};}
  function chooseStudy(path){if(!playerActor||!traitModel)return fail('先选择扮演人物');const p=officers[playerActor],r=traitModel.select(p,path,year);if(r.ok){delete p.npcStudyReason;playerLocked=true;}return r;}
  function chooseNPCStudy(p){
@@ -376,12 +376,38 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  }
  const northWall=a=>a!==EMPIRE&&['雍州','凉州','并州','幽州'].includes(prov(a));
  const canalRegion=a=>a!==EMPIRE&&['兖州','冀州','徐州','扬州','豫州'].includes(prov(a));
+ const regionalByTarget=new Map();
+ for(const def of BUILDINGS.filter(b=>b.special&&b.scope==='郡'))for(const target of def.beneficiaries){
+  if(!books[target])continue;const arr=regionalByTarget.get(target)||[];arr.push({area:def.areas[0],def});regionalByTarget.set(target,arr);
+ }
+ function wonderBeneficiaries(host,id,phase){
+  const def=BUILDING_BY[id];if(!def?.special||!item(host,id))return [];
+  if(def.scope==='帝国'){
+   const matches=id==='specialty_greatwall'?a=>northWall(a):a=>scope(a)==='郡'&&canalRegion(a);
+   if(phase===0)return [];return [...(id==='specialty_canal'?[EMPIRE]:[]),...areas.filter(a=>a!==EMPIRE&&realm(a)===EMPIRE&&matches(a))];
+  }
+  return def.beneficiaries.filter(a=>books[a]&&sameRealm(host,a)&&(phase===undefined||buildingWonderWeight(def,a,phase)>0));
+ }
+ function regionalAmount(host,def,stat,target){
+  const b=getBuilding(host,def.id);if(!b.level||!sameRealm(host,target))return 0;
+  return buildingWonderValue(def,stat,b.level)*buildingWonderWeight(def,target,b.level)*operating(host,def.id);
+ }
+ function regionalBonus(target,stat){
+  return (regionalByTarget.get(target)||[]).reduce((n,{area,def})=>n+regionalAmount(area,def,stat,target),0);
+ }
+ function wonderSources(target){
+  if(!books[target])return [];
+  return [
+   ...(regionalByTarget.get(target)||[]).filter(({area,def})=>getBuilding(area,def.id).level>0&&operating(area,def.id)>0&&sameRealm(area,target)&&buildingWonderWeight(def,target,getBuilding(area,def.id).level)>0).map(({area,def})=>({area,id:def.id,name:def.name,level:level(area,def.id),operating:operating(area,def.id),weight:buildingWonderWeight(def,target,level(area,def.id)),beneficiaries:wonderBeneficiaries(area,def.id,level(area,def.id)),effect:buildingEffectText(def,level(area,def.id),operating(area,def.id)*buildingWonderWeight(def,target,level(area,def.id))).replace('工程本址标准：','本地折算：')})),
+   ...['specialty_greatwall','specialty_canal'].filter(id=>level(EMPIRE,id)>0&&operating(EMPIRE,id)>0&&wonderBeneficiaries(EMPIRE,id).includes(target)).map(id=>({area:EMPIRE,id,name:BUILDING_BY[id].name,level:level(EMPIRE,id),operating:operating(EMPIRE,id),weight:1,beneficiaries:wonderBeneficiaries(EMPIRE,id),effect:buildingEffects(EMPIRE,id)}))
+  ];
+ }
  function buildingContribution(k,id,stat,target){
   const def=BUILDING_BY[id];if(!def?.enabled)return 0;
   if(def.buff===stat)return value(k,id);
-  if(stat==='storage'&&(id.endsWith('_granary')||id==='specialty_dujiangyan'))return extra(k,id,'storage');
+  if(stat==='storage'&&id.endsWith('_granary'))return extra(k,id,'storage');
   if(stat==='tax'&&(id.endsWith('_office')||id==='specialty_canal'&&canalRegion(target)))return extra(k,id,'tax');
-  if(stat==='yield'&&(id==='specialty_dujiangyan'||id==='specialty_zhengguo'||id==='province_water'&&scope(target)==='郡'&&geo.arable(target)&&geo.water(target)))return value(k,id);
+  if(stat==='yield'&&id==='province_water'&&scope(target)==='郡'&&geo.arable(target)&&geo.water(target))return value(k,id);
   return 0;
  }
  function contribution(k,stat,target=k){
@@ -390,12 +416,11 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(stat==='admin'||stat==='tax')n+=buildingContribution(k,prefix+'_office',stat,target);
   if(stat==='tax'&&k===EMPIRE)n+=buildingContribution(k,'specialty_canal',stat,target);
   if(stat==='yield'&&scope(k)==='州')n+=buildingContribution(k,'province_water',stat,target);
-  if(stat==='yield'&&scope(k)==='郡')n+=buildingContribution(k,'specialty_dujiangyan',stat,target)+buildingContribution(k,'specialty_zhengguo',stat,target);
-  if(stat==='storage'&&scope(k)==='郡')n+=buildingContribution(k,'specialty_dujiangyan',stat,target);
+
   return n;
  }
  function bonus(a,stat){
-  let n=0;for(let k=a;k;k=parent(k))n+=contribution(k,stat,a);
+  let n=regionalBonus(a,stat);for(let k=a;k;k=parent(k))n+=contribution(k,stat,a);
   return Math.round(n*100)/100;
  }
  function operating(a,id){
@@ -409,13 +434,17 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function worksDiscount(){return extra(EMPIRE,'imperial_works','discount');}
  function buffs(a){
   const totals=Object.fromEntries(Object.keys(buffKeys).map(stat=>[stat,bonus(a,stat)]));
-  const groups=sources(a).map(area=>{
+  const path=sources(a),peerSources=wonderSources(a).filter(row=>!path.includes(row.area));
+  const groups=[...path,...new Set(peerSources.map(x=>x.area))].map(area=>{
    const list=Object.entries(buildings[area]).flatMap(([id,b])=>{
     const def=BUILDING_BY[id];if(!def||!def.enabled)return [];
-    const stats=Object.keys(buffKeys).map(stat=>[stat,buildingContribution(area,id,stat,a)]).filter(([,n])=>n!==0);
+    const isRegional=!!def.wonderPrimary,weight=isRegional&&sameRealm(area,a)?buildingWonderWeight(def,a,b.level):0;
+    if(!path.includes(area)&&!weight)return [];
+    if(isRegional&&!weight)return [];
+    const stats=Object.keys(buffKeys).map(stat=>[stat,isRegional?regionalAmount(area,def,stat,a):buildingContribution(area,id,stat,a)]).filter(([,n])=>n!==0);
     const stat=stats[0]?.[0]??null;
-    if(area!==a&&!stats.length&&!(id.endsWith('_academy')||id==='imperial_works'||id==='specialty_greatwall'&&northWall(a)||id==='province_market'&&marketTargets(area).includes(a)))return [];
-    let effect=buildingEffects(area,id);
+    if(area!==a&&!stats.length&&!isRegional&&!(id.endsWith('_academy')||id==='imperial_works'||id==='specialty_greatwall'&&northWall(a)||id==='province_market'&&marketTargets(area).includes(a)))return [];
+    let effect=isRegional?buildingEffectText(def,b.level,weight*operating(area,id)).replace('工程本址标准：','本地折算：'):buildingEffects(area,id);
     if(id==='province_market'&&area!==a){
      if(!marketTargets(area).includes(a)||!geo.hasTrade(a))return [];
      effect='本郡钱税征收 +'+Number((value(area,id)*administration(a).value/100).toFixed(2))+' 点，与本郡商路合计上限 15 点';
@@ -437,7 +466,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const d=LAND_DATA[a];if(!d)return null;
   const farm=value(a,'county_farm'),water=value(a,'county_water'),factor=administration(a).value/100;
   const population=populations[a],cultivated=Math.min(d.arableCap,population*6,round(d.cultivated*(1+farm*factor/100)));
-  const fertilityCap=Math.round((1.65+extra(a,'specialty_dujiangyan','fertilityCap')+extra(a,'specialty_zhengguo','fertilityCap'))*1000)/1000;
+  const fertilityCap=Math.round((1.65+regionalBonus(a,'fertilityCap'))*1000)/1000;
   const fertility=Math.round(Math.min(fertilityCap,d.fertility*((1+water*factor/100)*(1+bonus(a,'yield')/100)))*1000)/1000;
   const p=prov(a),civil=stat(officers[house(a,'郡丞').actor],'行政',officers[house(a,'郡丞').actor].admin),provCivil=stat(officers[house(p,'州别驾').actor],'行政',officers[house(p,'州别驾').actor].admin);
   const quality=ownIndependentCounty(a)?civil:Math.round(.75*civil+.25*provCivil);
@@ -449,7 +478,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function trainingEffect(a){
   const prefix=tiers[scope(a)];return bonus(a,'drill')+value(a,prefix+'_armory')+(a===EMPIRE?value(a,'imperial_camp'):scope(a)==='州'?value(a,'province_camp')/1000:value(a,'county_drill')+value(a,'county_camp'));
  }
- function defenseEffect(a){return Math.min(100,value(a,'county_wall')+(!disconnected(a)&&northWall(a)?value(EMPIRE,'specialty_greatwall'):0));
+ function defenseEffect(a){return Math.min(100,value(a,'county_wall')+regionalBonus(a,'defense')+(!disconnected(a)&&northWall(a)?value(EMPIRE,'specialty_greatwall'):0));
  }
  function militaryInfo(a){
   if(!books[a])return mobileArmies().find(u=>u.area===a)||null;
@@ -534,11 +563,48 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   books[from][resource]-=amount;books[to][resource]+=amount;if(amount){log('调拨',from,to,amount,resource,detail);const [out,inc]=transferLabels(detail);fiscalRecord(from,resource,'expense',out,amount);fiscalRecord(to,resource,'income',inc,amount);}return true;
  }
  function slots(a){return (scope(a)==='帝国'?3:scope(a)==='州'?2:1)+Math.floor(value(a,scope(a)==='帝国'?'imperial_works':'province_works'));}
+ // A proposed wonder budget is earmarked in approval, but no public money moves
+ // until the legal chain finishes. Reserve the essential cash buffer at each funding
+ // level, including prior pending wonder commitments. The actual transfer is recorded.
+ function buildingFundsAvailable(a,exclude=null){
+  if(!books[a])return 0;
+  const f=ownForecast(a),essential=f.essentialCash,b=books[a];
+  const reserve=Math.max(Math.ceil(essential*.25),Math.ceil(essential+(b.arrears?.money||0)+f.maintenance-f.statement.money.totalIncome+essential*.20),0);
+  const pledged=requests.reduce((n,r)=>n+(r.id!==exclude&&r.kind==='build'&&['待审核','待资金'].includes(r.status)&&r.quote?.funding?.sources?.find(x=>x.area===a)?.amount||0),0);
+  return Math.max(0,b.money-reserve-pledged);
+ }
+ function wonderFunding(a,id,cost,exclude=null){
+  const def=BUILDING_BY[id];if(!def?.special||!item(a,id))return null;
+  let remaining=cost,local=0,province=0,central=0;const sources=[];
+  function take(from,limit=Infinity){
+   const amount=Math.min(remaining,limit,buildingFundsAvailable(from,exclude));if(amount>0){sources.push({area:from,amount});remaining-=amount;}return amount;
+  }
+  if(a===EMPIRE){central=take(EMPIRE);}
+  else{
+   local=take(a,Math.floor(books[a].money*.60));
+   const p=parent(a);
+   if(p&&sameRealm(a,p)){province=take(p,Math.floor(buildingFundsAvailable(p,exclude)*.35));}
+   if(remaining&&realm(a)===EMPIRE&&p&&sameRealm(a,p))central=take(EMPIRE,Math.floor(buildingFundsAvailable(EMPIRE,exclude)*.25));
+  }
+  return {kind:def.funding,local,province,central,sources,unfunded:remaining,total:cost};
+ }
+ function validateBuildFunding(r){
+  const q=r?.quote,f=q?.funding,a=r?.area,def=BUILDING_BY[r?.data?.building];if(!q||!f||!def?.special||!item(a,def.id)||!Array.isArray(f.sources))return false;
+  if(!Number.isSafeInteger(q.cost)||q.cost<=0||f.total!==q.cost||f.unfunded!==0||![f.local,f.province,f.central].every(x=>Number.isSafeInteger(x)&&x>=0)||f.local+f.province+f.central!==q.cost)return false;
+  const p=parent(a),wanted=a===EMPIRE?[[EMPIRE,f.central]]:[[a,f.local],[p,f.province],[EMPIRE,f.central]];
+  const expected=wanted.filter(([,amount])=>amount>0);
+  if(a===EMPIRE&&(f.local||f.province||f.central!==q.cost)||a!==EMPIRE&&(f.province&&(!p||!sameRealm(a,p))||f.central&&(realm(a)!==EMPIRE||!p||!sameRealm(a,p))))return false;
+  if(f.sources.length!==expected.length||expected.some(([area,amount],i)=>f.sources[i]?.area!==area||f.sources[i]?.amount!==amount||buildingFundsAvailable(area,r.id)<amount))return false;
+  // Only the relevant approvers may release a different government's cash.
+  if(a!==EMPIRE&&(f.province&&!r.chain.includes('州牧')||f.central&&(!r.chain.includes('工部')||!r.chain.includes('户部')||isLarge('工部','money',f.central)&&!r.chain.includes('皇帝'))))return false;
+  if(a===EMPIRE&&(!r.chain.includes('户部')||!r.chain.includes('皇帝')))return false;
+  return true;
+ }
  function quote(a,id){
   const b=BUILDING_BY[id],l=level(a,id)+1;
   if(!item(a,id)||l>b.maxLevel)return null;
   let discount=(!disconnected(a)&&(a===EMPIRE||books[a].money<buildingCost(b,l)))?worksDiscount()/100:0;
-  const years=buildingYears(b,l);return {level:l,cost:round(buildingCost(b,l)*(1-discount)),years,quarters:years*4,upkeep:buildingUpkeep(b,l)};
+  const years=buildingYears(b,l),cost=round(buildingCost(b,l)*(1-discount));return {level:l,cost,years,quarters:years*4,upkeep:buildingUpkeep(b,l),...(b.special?{funding:wonderFunding(a,id,cost)}:{})};
  }
  function marketTargets(p){
   const l=level(p,'province_market');if(!l||!value(p,'province_market'))return [];
@@ -733,12 +799,17 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(kind==='build'){
    const why=eligible(a,data.building,data.edges);if(why)return fail(why);
    q=quote(a,data.building);const b=BUILDING_BY[data.building];
+   if(q.funding?.unfunded)return fail('名胜专项营造须保障各级必需储备，目前仍缺 '+q.funding.unfunded.toLocaleString('zh-CN')+' 贯');
    if(disconnected(a))chain.push(localAgency(a));
-   else{if(a!==EMPIRE)chain.push('州牧');
-    if(b.category==='军事')chain.push('兵部');
-    if(a===EMPIRE||books[a].money<q.cost)chain.push('工部');
-    if(a!==EMPIRE&&books[a].money<q.cost)chain.push('户部');
-    if((a===EMPIRE||books[a].money<q.cost)&&isLarge('工部','money',a===EMPIRE?q.cost:q.cost-books[a].money))chain.push('中书令','尚书令','皇帝');}
+   else if(a===EMPIRE){
+    // 工部自拟民政工程不能自签；兵部自拟军务工程亦不能自签。
+    if(b.category==='军事')chain.push('工部');chain.push('户部');
+    if(isLarge('工部','money',q.cost)||b.special)chain.push('中书令','尚书令','皇帝');
+   }else{
+    chain.push('州牧');if(b.category==='军事')chain.push('兵部');
+    const subsidy=q.funding?q.funding.central:Math.max(0,q.cost-books[a].money);
+    if(subsidy){chain.push('工部','户部');if(isLarge('工部','money',subsidy))chain.push('中书令','尚书令','皇帝');}
+   }
   }else if(kind==='tax'){
    if(scope(a)!=='郡'||![0,1,2].includes(data.value)||data.value===books[a].tax)return fail('税案无效');
    if(!disconnected(a)&&data.value>taxCap)return fail('超出全国税负上限（当前上限 '+taxCap+' 级）');
@@ -807,8 +878,21 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    const q=r.quote;
    if(!item(a,d.building)||!BUILDING_BY[d.building].enabled||q.level>BUILDING_BY[d.building].maxLevel||level(a,d.building)!==q.level-1||activeOrders(a).length>=slots(a)){r.status='撤销';r.message='等级或营造槽位已经变化';return;}
    if(['county_road','imperial_road'].includes(d.building)&&!validEdges(a,d.building,d.edges,q.level)){r.status='撤销';r.message='道路目标变更';return;}
+   if(q.funding){
+    if(!validateBuildFunding(r)){r.status='待资金';r.message='原专项拨款来源或必需储备已变化；不予支取，待原计划恢复后重试，或撤回重呈。';return;}
+    const {province,central}=q.funding,p=parent(a);
+    if(province&&!transfer(p,a,province,'money','州府名胜专项拨付'))throw Error('名胜州库拨付预核异常');
+    if(a!==EMPIRE&&central){
+     if(!transfer(EMPIRE,p,central,'money','工部名胜专项拨付')||!transfer(p,a,central,'money','工部名胜专项拨付'))throw Error('名胜国库拨付预核异常');
+    }
+   }
    const missing=Math.max(0,q.cost-books[a].money);
-   if(missing){
+   // Imported V0.25 pending wonders keep their approved funding route and quote;
+   // do not silently drain essential reserves or invent a new subsidy.
+   if(!q.funding&&BUILDING_BY[d.building].special&&(buildingFundsAvailable(a,r.id)<q.cost-missing||a!==EMPIRE&&missing>buildingFundsAvailable(EMPIRE,r.id))){
+    r.status='待资金';r.message='旧专项款需保留必需支出；原资金方案尚不满足储备。可待足额或撤回应按新专项方案呈请。';return;
+   }
+   if(missing&&!q.funding){
     if(disconnected(a)){r.status='待资金';r.message='自治政权须用本地库银；可由本政权内上级拨款后重试';return;}
     if(a===EMPIRE||!r.chain.includes('户部')){r.status='待资金';r.message='需补足资金并追加工部、户部审批';return;}
     if(isLarge('工部','money',missing)&&!r.chain.includes('皇帝')){
@@ -928,6 +1012,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function retry(id,actor){
   const r=requests.find(x=>x.id===id);if(!r||(r.realm??EMPIRE)!==realm(r.area)||r.status!=='待资金'||actor!==r.actor)return fail('无权重提');
   mark('review',id);mark(r.kind,r.area);
+  if(r.kind==='build'&&r.quote?.funding){finish(r);return ok({status:r.status});}
   if(r.kind==='build'&&!disconnected(r.area)&&r.area!==EMPIRE&&books[r.area].money<r.quote.cost&&
      (!r.chain.includes('户部')||!r.chain.includes('皇帝')&&isLarge('工部','money',r.quote.cost-books[r.area].money))){
    const at=clockTick();if(at>=r.deadlineTick){r.status='逾期';r.expiredTick=at;r.message='追加审核将超三季度，需重新呈请';return fail(r.message);}
@@ -1251,7 +1336,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   try{
    const rows=runOfficerAI({year,quarter,tick:clockTick(),reviewOnly,playerActor,seats,officers,areas,provinceNames,areaKeys,rotationManaged:!!(officialOrder&&career?.rotationEligible),power:career?.power,canImpeach:career?.canImpeach,state:aiState,locks:(kind,area)=>manualLocks.has(kind+':'+area),
     relation:(a,b)=>2*((relationships?.favor(a,b)??50)-50),loyalty:(a,b)=>relationships?.loyalty(a,b)??50,courtLoyalty:a=>relationships?.courtLoyalty(a)??50,interaction:interactions?{act:(actor,target,kind,opt)=>actor!==playerActor?interactions.act(actor,target,kind,opt):fail('玩家自主'),contacts:actor=>interactionContacts(actor),profile:actor=>interactions.profile(actor),balance:actor=>officers[actor]?.personalCash?.balance||0}:null,
-    api:{books,plans,buildings,requests,orders,grants,countyShare,realm,parent,subordinates,scope,prov,forecast:ownForecast,quote,eligible,proposalActor,actorFor,request,review,retry,decideGrant,budget,setArmy,audit,militaryInfo,postInfo:n=>military.forecast(n),postOwner:n=>specialOwners[n],land,getBuilding,value,capacity,caseTiming,remittancePlan,remittancePlans,requestRemit,aidPreview,refreshPetitions:()=>prepareFiscalRequests(true),adjustLoyalty:(x,y,d)=>{relationships?.adjustLoyalty(x,y,d);}}});
+    api:{books,plans,buildings,requests,orders,grants,countyShare,realm,parent,subordinates,scope,prov,forecast:ownForecast,quote,validateBuildFunding,wonderBeneficiaries,eligible,proposalActor,actorFor,request,review,retry,decideGrant,budget,setArmy,audit,militaryInfo,postInfo:n=>military.forecast(n),postOwner:n=>specialOwners[n],land,getBuilding,value,capacity,caseTiming,remittancePlan,remittancePlans,requestRemit,aidPreview,refreshPetitions:()=>prepareFiscalRequests(true),adjustLoyalty:(x,y,d)=>{relationships?.adjustLoyalty(x,y,d);}}});
    if(aiState.history.length>8000)aiState.history.splice(0,aiState.history.length-8000);return Array.isArray(rows)?rows:[];
   }finally{inAI=false;}
  }
@@ -1473,6 +1558,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   if(!Array.isArray(s.people)||s.people.length!==Object.keys(officers).length||!Array.isArray(s.orders)||!Array.isArray(s.requests)||s.orders.some(o=>!books[o.area]||!BUILDING_BY[o.building]||!Number.isSafeInteger(o.remaining)||o.remaining<0)||s.people.some(p=>!officers[p.id]))return false;
   if(areas.some(a=>Object.entries(s.buildings[a]).some(([id,b])=>!item(a,id)||!b||!Number.isInteger(b.level)||b.level<0||b.level>BUILDING_BY[id].maxLevel||!Number.isFinite(b.operating)||b.operating<0||b.operating>1||!Number.isFinite(b.condition)||b.condition<0||b.condition>100)))return false;
   if(s.orders.some(o=>!item(o.area,o.building)||!Number.isInteger(o.target)||o.target<1||o.target>BUILDING_BY[o.building].maxLevel))return false;
+  if(s.requests.some(r=>r.kind==='build'&&r.quote?.funding&&(!Array.isArray(r.quote.funding.sources)||r.quote.funding.sources.some(x=>!books[x.area]||!Number.isSafeInteger(x.amount)||x.amount<=0))))return false;
   if(!validateWallets(s.people,s.year,s.version>=5?s.quarter:1))return false;
   if(traitModel&&s.people.some(p=>p.development!==undefined&&(!traitModel.validateDevelopment(p.development)||p.development.lastYear>=s.year)))return false;
   if(interactions&&s.interactions!=null&&!interactions.validate(s.interactions))return false;
@@ -1623,7 +1709,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  if(typeof makeCareerV011==="function")career=makeCareerV011({seats,officers,relationships,realm,parent,scope,prov,books,plans,orders,requests,grants});
  if(traitModel){for(const p of Object.values(officers))traitModel.ensure(p);initializeNPCStudy();}
  if(typeof makeInteractionsV018==='function'&&relationships)interactions=makeInteractionsV018({officers,relationships,year:()=>year,tick:clockTick,canReach:interactionReach,transfer:transferPrivate,minister:()=>court('吏部尚书')?.actor,canImpeachTarget:canCharacterImpeach,evidence:impeachmentEvidence,canAfford:(id,amount)=>Number.isSafeInteger(amount)&&amount>0&&(officers[id]?.personalCash?.balance||0)>=amount,traits:p=>({'行政':stat(p,'行政',p.admin??50),'军事':stat(p,'军事'),'廉洁':stat(p,'廉洁'),'外交':stat(p,'外交')})});
- return {developmentProfile,chooseStudy,interactionProfile,interactionContacts:()=>interactionContacts(),interactionReachable:target=>interactionReach(playerActor,target),interact,stopSway,reviewInteraction,officeSeats,get playerSeat(){return playerSeat()},selectPlayerSeat,conclusion,officialStyle,rotationPlan,decideRotation:playerCall(decideRotation,2),nobleCatalog,officialPayRule,personalTreasury,grantNoble:playerCall(grantNoble,2),compensation,setCareer:c=>{career=c},get career(){return career},get playerActor(){return playerActor},get playerLocked(){return playerLocked||clockTick()>0},selectPlayerActor,lockPlayerActor:()=>{if(playerActor)playerLocked=true;},relationships,buffs,autonomyEnabled:()=>aiEnabled,setAutonomy:on=>{if(playerActor&&officers[playerActor]?.office!=='皇帝')return fail('只有开局设置可调节全局自治');aiEnabled=!!on&&hasPeople&&typeof runOfficerAI==='function';return ok()},aiHistory:()=>copy(aiState.history),memoranda,dismissMemoranda:id=>playerMemo(id,false),convertMemoranda:id=>playerMemo(id,true),runAnnualAI,vetoRisk,get taxCap(){return taxCap;},envelope,threshold,ministryBudget,reliefReport,aidChain,mobileArmies,recruitPlan,recruitPayer:homeOf,marchPlan,books,plans,buildings,requests,orders,journal,movements,realm,parent,subordinates,refreshPetitions:prepareFiscalRequests,militaryInfo,administration,land,fiscal,statementAt,setRemit:playerCall(setRemit,3),requestRemit:playerCall(requestRemit,2),remittancePlan,remittancePlans,requestAid:playerCall(requestAid,4),aidPreview,decideGrant:playerCall(decideGrant,2),grants,scope,prov,quote,getBuilding,value,buildingEffects,eligible,actorFor,proposalActor,request:playerCall(request,3),review:playerCall(review,3),retry:playerCall(retry,1),cancel:playerCall(cancel,1),budget:playerCall(budget,3),setArmy:playerCall(setArmy,2),audit:playerCall(audit,2),forecast,total,provinceForecast,settle:()=>{if(playerActor)playerLocked=true;return settle()},advanceQuarter:()=>{if(playerActor)playerLocked=true;return advanceQuarter()},caseTiming,pendingBuilding,capacity,grainLimit,reserved,slots,maintenance,balanceTotal,roadDiscount,saveState,loadState,marketTargets,
+ return {developmentProfile,chooseStudy,interactionProfile,interactionContacts:()=>interactionContacts(),interactionReachable:target=>interactionReach(playerActor,target),interact,stopSway,reviewInteraction,officeSeats,get playerSeat(){return playerSeat()},selectPlayerSeat,conclusion,officialStyle,rotationPlan,decideRotation:playerCall(decideRotation,2),nobleCatalog,officialPayRule,personalTreasury,grantNoble:playerCall(grantNoble,2),compensation,setCareer:c=>{career=c},get career(){return career},get playerActor(){return playerActor},get playerLocked(){return playerLocked||clockTick()>0},selectPlayerActor,lockPlayerActor:()=>{if(playerActor)playerLocked=true;},relationships,buffs,autonomyEnabled:()=>aiEnabled,setAutonomy:on=>{if(playerActor&&officers[playerActor]?.office!=='皇帝')return fail('只有开局设置可调节全局自治');aiEnabled=!!on&&hasPeople&&typeof runOfficerAI==='function';return ok()},aiHistory:()=>copy(aiState.history),memoranda,dismissMemoranda:id=>playerMemo(id,false),convertMemoranda:id=>playerMemo(id,true),runAnnualAI,vetoRisk,get taxCap(){return taxCap;},envelope,threshold,ministryBudget,reliefReport,aidChain,mobileArmies,recruitPlan,recruitPayer:homeOf,marchPlan,books,plans,buildings,requests,orders,journal,movements,realm,parent,subordinates,refreshPetitions:prepareFiscalRequests,militaryInfo,administration,land,fiscal,statementAt,setRemit:playerCall(setRemit,3),requestRemit:playerCall(requestRemit,2),remittancePlan,remittancePlans,requestAid:playerCall(requestAid,4),aidPreview,decideGrant:playerCall(decideGrant,2),grants,scope,prov,quote,getBuilding,value,buildingEffects,wonderBeneficiaries,wonderSources,validateBuildFunding,eligible,actorFor,proposalActor,request:playerCall(request,3),review:playerCall(review,3),retry:playerCall(retry,1),cancel:playerCall(cancel,1),budget:playerCall(budget,3),setArmy:playerCall(setArmy,2),audit:playerCall(audit,2),forecast,total,provinceForecast,settle:()=>{if(playerActor)playerLocked=true;return settle()},advanceQuarter:()=>{if(playerActor)playerLocked=true;return advanceQuarter()},caseTiming,pendingBuilding,capacity,grainLimit,reserved,slots,maintenance,balanceTotal,roadDiscount,saveState,loadState,marketTargets,
   setGeography:g=>{geo={...geo,...g};geographyReady=true;prepareFiscalRequests()},get year(){return year},get quarter(){return quarter},get tick(){return clockTick()},get dateLabel(){return calendarLabel()},get lastSettlement(){return lastSettlement}};
 }
 if(typeof module!=='undefined')module.exports={makeTreasury,approvalTiers};

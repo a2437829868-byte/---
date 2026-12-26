@@ -147,13 +147,17 @@ function buffPanel(a){
   '<div class="v09-stock"><b>本级粮仓</b><span>'+fmt(stored)+' / '+fmt(cap)+' 石</span><progress value="'+Math.min(stored,cap)+'" max="'+cap+'"></progress></div>'+
   heading('加成来源','按实际管辖范围生效')+
   groups.map(({area,list})=>{
-   const span=reach[ledger.scope(area)];
-   return '<article><div class="v025-buff-heading"><b>'+span+' · '+esc(nameOf(area))+'</b><button data-v09-build="'+esc(area)+'">前往营造 ›</button></div>'+
+   const span=ledger.scope(area)==='郡'&&area!==a?'异地受益':reach[ledger.scope(area)];
+   const canVisit=roleAccess.canRead(area,'build')||roleAccess.canRead(area,'milBuild');
+   return '<article><div class="v025-buff-heading"><b>'+span+' · '+esc(nameOf(area))+'</b>'+(canVisit?'<button data-v09-build="'+esc(area)+'">前往营造 ›</button>':'<small>来源限阅</small>')+'</div>'+
     (list.length?list.map(x=>{
-      const detail=r25EffectString(x.effect),statLabel=x.stat&&labels[x.stat];
-      const tip=[x.name+' · 第 '+x.level+' 阶',x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运，无收益',detail,'名义运转收益仍受实际行政、地理、容量和效率限制。'].filter(Boolean).join('\n');
-      return '<div class="v09-source v025-buff-source"'+r21Tip(x.name,tip)+'><div class="v025-buff-name">'+(typeof buildingIconV025==='function'&&BUILDING_BY[x.id]?buildingIconV025(BUILDING_BY[x.id]):'')+'<div><b>'+esc(x.name)+' · '+x.level+' 阶</b><small>'+(x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运')+'</small></div></div><span>'+
-       (statLabel?statLabel+' <b>'+amount(x.stat,x.amount)+'</b>':x.operating?esc(detail.split('；')[0]):'停运期间无加成')+'</span></div>';
+      const def=BUILDING_BY[x.id],statLabel=x.stat&&labels[x.stat],restricted=!!def?.special&&!roleAccess.canRead(area,def.category==='军事'?'milBuild':'build');
+      let detail=r25EffectString(x.effect);
+      if(restricted){detail=def.benefitRules?r26CompactEffect(def,detail):statLabel?'本地折算：'+statLabel+' '+amount(x.stat,x.amount):'本地折算：'+detail.replace(/^朝廷辖.*?驻防守军战力/,'驻防守军战力');}
+      const name=x.name+(restricted?'':' · 第 '+x.level+' 阶'),state=restricted?'本地折算 · 来源限阅':x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运';
+      const tip=[name,state,detail,'名义运转收益仍受实际行政、地理、容量和效率限制。'].filter(Boolean).join('\n');
+      return '<div class="v09-source v025-buff-source"'+r21Tip(x.name,tip)+'><div class="v025-buff-name">'+(typeof buildingIconV025==='function'&&def?buildingIconV025(def):'')+'<div><b>'+esc(name)+'</b><small>'+esc(state)+'</small></div></div><span>'+
+       (statLabel?statLabel+' <b>'+amount(x.stat,x.amount)+'</b>':x.operating?esc(detail.split('；')[0]):restricted?'本地当前无收益':'停运期间无加成')+'</span></div>';
      }).join(''):
      '<p>暂无生效建筑。兴建学府、公廨、水利、武备或官仓，可惠及'+span+'。</p>')+'</article>';
   }).join('')+'<p>各项数值按运转率折算。建筑耐久低于 40 时停效，独立政权不再承接原上级加成。</p></section>';
@@ -199,7 +203,8 @@ function renderGov(a,tab='summary'){
  $('detailTitle').textContent=sc==='帝国'?'帝国 · 国政':nameOf(a)+(sc==='州'?' · 州府':' · 郡府');
  const subtitle=sc==='帝国'?'三省六部 · 实领 '+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+' 州':(sc==='州'?A.provinces[a].region+' · '+ledger.subordinates(a).length+' 郡':CM[a].geography)+(ledger.realm(a)!=='帝国'?' · 自治政权 '+nameOf(ledger.realm(a)):'');
  const newLocalSummary=tab==='summary'&&(sc==='州'&&typeof roleProvinceDashboard==='function'?roleProvinceDashboard:sc==='郡'&&typeof roleCountyDashboard==='function'?roleCountyDashboard:null);
- const data=newLocalSummary?newLocalSummary(a):(tab==='summary'&&sc==='帝国'&&typeof roleEmpireDashboard!=='function'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
+ let data=(newLocalSummary?newLocalSummary(a):(tab==='summary'&&sc==='帝国'&&typeof roleEmpireDashboard!=='function'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a));
+ if(tab==='summary'&&typeof r26AttachWonderOverview==='function')data=r26AttachWonderOverview(a,data);
  $('detail').innerHTML='<div class="gov gov-'+sc+'">'+r103AreaHeading(a,roleCurrent(),{legacy:true})+'<div class="r103-toolbar r103-legacy-tools"><button data-nav="directory">辖域</button><button data-role-home>‹ 人物</button><button data-role-inbox>案牍</button>'+(a!=='帝国'?'<button data-nav="empire">帝国</button>':'')+(CM[a]?localJump(ledger.prov(a),'summary','‹ '+esc(ledger.prov(a))):'')+'</div>'+tabs(a,tab)+'<div class="gov-content">'+(govNotice?'<div role="status" class="note notice">'+esc(govNotice)+'</div>':'')+(ledger.realm(a)!=='帝国'?'<div class="note warning">自治政权 '+esc(nameOf(ledger.realm(a)))+' · 此处操作以当地官职身份办理；不受朝廷节制。</div>':'')+data+'</div><div class="finish"><div><b>'+yearText()+'</b><small>'+savedNote+' · 冬季结束核算年度收支</small></div><button id="settle" class="primary">推进一季度 ›</button></div></div>';
  const sub=$('detail').querySelector('.local-sub');if(sub)$('detail').querySelector('.gov-content').prepend(sub);bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);roleBind($('detail'));if(tab==='orders'&&(sc==='帝国'||sc==='州'&&ledger.parent(a)==='帝国')){$('detail').querySelector('.gov-content').insertAdjacentHTML('afterbegin',roleImperialAppointment(sc==='帝国'?null:a));roleBind($('detail'));}roleFilterActions($('detail'),a);r103BindPanelLinks($('detail'),a);if(typeof r16BindAreaSummary==='function')r16BindAreaSummary($('detail'));$('info').scrollTop=0;
 }

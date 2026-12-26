@@ -23,10 +23,25 @@
  }
  function position(){
   if(!active?.isConnected||!tip)return;
-  const r=active.getBoundingClientRect(),b=tip.getBoundingClientRect(),gap=9;
+  const r=active.getBoundingClientRect(),gap=9;
   if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){hide();return;}
-  const left=Math.max(gap,Math.min(innerWidth-b.width-gap,r.left+(r.width-b.width)/2));
-  let top=r.bottom+gap;if(top+b.height>innerHeight-gap)top=Math.max(gap,r.top-b.height-gap);
+  // Fit the whole popup above/below if possible, then alongside. Long tooltips
+  // must never cover their own trigger: on a narrow viewport use a scrollable
+  // panel confined to the larger vertical space, rather than clamping over it.
+  tip.style.maxHeight='';
+  let b=tip.getBoundingClientRect(),left=Math.max(gap,Math.min(innerWidth-b.width-gap,r.left+(r.width-b.width)/2)),top;
+  const below=innerHeight-r.bottom-2*gap,above=r.top-2*gap;
+  if(below>=b.height)top=r.bottom+gap;
+  else if(above>=b.height)top=r.top-b.height-gap;
+  else if(innerWidth-r.right-2*gap>=b.width||r.left-2*gap>=b.width){
+   left=innerWidth-r.right-2*gap>=b.width?r.right+gap:r.left-b.width-gap;
+   top=Math.max(gap,Math.min(innerHeight-b.height-gap,r.top));
+  }else{
+   const goBelow=below>=above,room=Math.max(1,goBelow?below:above);
+   tip.style.maxHeight=room+'px';b=tip.getBoundingClientRect();
+   top=goBelow?r.bottom+gap:r.top-b.height-gap;
+   top=Math.max(gap,Math.min(innerHeight-b.height-gap,top));
+  }
   tip.style.left=left+'px';tip.style.top=top+'px';
  }
  function show(el,pin=false){
@@ -81,7 +96,12 @@
   });
   document.addEventListener('keydown',e=>{
    if(e.key==='Escape'&&active){hide();e.preventDefault();e.stopPropagation();return;}
-   const el=trigger(e);if(el&&!native(el)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(active===el&&pinned)hide();else show(el,true);}
+   const el=trigger(e);
+   if(el===active&&tip&&!action(el)&&tip.scrollHeight>tip.clientHeight&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)){
+    const delta=e.key==='ArrowDown'?40:e.key==='ArrowUp'?-40:e.key==='PageDown'?tip.clientHeight*.8:e.key==='PageUp'?-tip.clientHeight*.8:e.key==='Home'?-tip.scrollHeight:tip.scrollHeight;
+    tip.scrollTop+=delta;e.preventDefault();return;
+   }
+   if(el&&!native(el)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(active===el&&pinned)hide();else show(el,true);}
   },true);
   document.addEventListener('scroll',e=>{if(active&&!isInside(tip,e.target)){if(pinned||isInside(active,document.activeElement))position();else hide();}},true);
   window.addEventListener('resize',hide);

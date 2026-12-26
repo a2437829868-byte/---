@@ -135,6 +135,9 @@ const OFFICER_AI_V04=(()=>{
   function releaseApprovedAid(){
    if(!api.retry||!api.aidPreview)return;
    for(const r of api.requests){
+    if(r.kind==='build'&&r.quote?.funding&&r.status==='待资金'&&!isLocked('review',r.id)&&!isLocked('build',r.area)&&r.realm===api.realm(r.area)&&r.step===r.chain.length&&automated(r.actor)){
+     if(api.validateBuildFunding?.(r))attempt('build',r.area,r.actor,officeOf(r.actor),'重提名胜款项 #'+r.id,'原专项款项来源均重新达到必需储备要求',()=>api.retry(r.id,r.actor),r.id);continue;
+    }
     if(r.kind!=='aid'||r.status!=='待资金'||isLocked('review',r.id)||isLocked('aid',r.area)||
        r.realm!==api.realm(r.area)||!r.chain.length||r.step!==r.chain.length)continue;
     const {resource,amount}=r.data;
@@ -254,19 +257,22 @@ const OFFICER_AI_V04=(()=>{
     ['imperial_granary','imperial_transport','imperial_works'];
    const prefix={郡:'county',州:'province',帝国:'imperial'}[scope];
    ids.push(...['academy','seeds','register','instructors','office','armory'].map(k=>prefix+'_'+k));
-   if(scope==='帝国')ids.push('imperial_camp','specialty_greatwall','specialty_canal');
+   if(scope==='帝国')ids.push('imperial_camp');
    if(scope==='州')ids.push('province_water','province_transport');
-   if(scope==='郡')ids.push('county_camp','county_wall','specialty_dujiangyan','specialty_zhengguo');
+   if(scope==='郡')ids.push('county_camp','county_wall');
+   if(typeof BUILDINGS!=='undefined')ids.push(...BUILDINGS.filter(b=>b.special&&b.enabled&&buildingAvailable(b,a)).map(b=>b.id));
    const l=scope==='郡'?api.land(a):null, ratio=typeof api.capacity==='function'?b.grain/Math.max(1,api.capacity(a)):0;
    const candidates=[];
    for(const id of ids){
     const q=api.quote(a,id),actor=api.proposalActor('build',a,{building:id}),t=attr(actor),d=disposition(actor);
     if(!q||!canAct('build',a,actor)||api.eligible(a,id,[]))continue;
-    const martial=typeof BUILDING_BY!=='undefined'?BUILDING_BY[id]?.category==='军事':['county_drill','province_camp','province_farm'].includes(id)||id.endsWith('_instructors');
-    if((martial?t.军事:t.行政)+6*d.diligence<55||q.cost>available(a,'money')||q.cost>Math.max(0,b.money)*.60)continue;
+    const def=typeof BUILDING_BY!=='undefined'?BUILDING_BY[id]:null,martial=def?def.category==='军事':['county_drill','province_camp','province_farm'].includes(id)||id.endsWith('_instructors');
+    const funding=q.funding,localOut=funding?(scope==='帝国'?funding.central:funding.local):q.cost;
+    if((martial?t.军事:t.行政)+6*d.diligence<55||funding?.unfunded||localOut>available(a,'money')||localOut>Math.max(0,b.money)*.60)continue;
     const old=api.getBuilding(a,id).level,addedMaintenance=Math.max(0,q.upkeep-(typeof buildingUpkeep==='function'?buildingUpkeep(BUILDING_BY[id],old):0));
     const extraOffice=id.endsWith('_office')?Math.max(0,scalar(f.civil,0)*.05):0;
-    if((addedMaintenance+extraOffice)>Math.max(0,b.money-q.cost)/5)continue;
+    const affordableRecurring=Math.max(Math.max(0,b.money-localOut)/5,def?.special?Math.max(0,scalar(f.cash,0))*.20:0);
+    if((addedMaintenance+extraOffice)>affordableRecurring)continue;
     let score=0;
     if(id.endsWith('_academy'))score=30+Math.max(0,85-scalar(f.admin?.value,60))*.6;
     if(id.endsWith('_office'))score=32+Math.max(0,85-scalar(f.admin?.value,60))*.8;
@@ -284,16 +290,24 @@ const OFFICER_AI_V04=(()=>{
     if(id==='county_drill'||id==='province_camp')score=16+Math.max(0,85-scalar(u.training,50))*.45+t.军事*.15;
     if(id==='province_farm')score=b.army===0?40:20;
     if(id==='province_market'||id==='province_works'||id==='imperial_transport'||id==='imperial_works')score=30;
-    score+=(t.悟性-50)*.18+(martial?t.军事:t.行政)*.18+(t.野心-50)*.08-q.cost/Math.max(1,available(a,'money'))*22+6*d.diligence+3*d.integrity+(martial?6:2)*d.courage;
-    candidates.push({id,actor,score,q,martial});
+    if(def?.special){
+     // Regional wonders compete on actual benefit and the real local share,
+     // not the entire multi-government construction cost.
+     const reach=typeof api.wonderBeneficiaries==='function'?api.wonderBeneficiaries(a,id,q.level).length:1;
+     const kind=def.wonderPrimary;
+     score=(scope==='帝国'?70:kind==='yield'?64+12*clamp(l.cultivated/Math.max(1,l.arableCap),0,1):kind==='study'?65+Math.max(0,t.悟性-50)*.10:kind==='tax'?64+Math.max(0,100-scalar(f.taxEfficiency?.money,80))*.22:kind==='defense'||kind==='drill'?58+Math.max(0,90-scalar(u.training,50))*.30:63)+Math.min(12,Math.max(0,reach-1)*3)-7*(q.level-1);
+     if(funding&&scope!=='帝国')score-=Math.min(9,(funding.province+funding.central)/Math.max(1,q.cost)*9);
+    }
+    score+=(t.悟性-50)*.18+(martial?t.军事:t.行政)*.18+(t.野心-50)*.08-localOut/Math.max(1,available(a,'money'))*22+6*d.diligence+3*d.integrity+(martial?6:2)*d.courage;
+    candidates.push({id,actor,score,q,martial,localOut});
    }
    candidates.sort((x,y)=>y.score-x.score||idSort(x.id,y.id));
    const best=candidates[0];if(!best||best.score<36)return;
    const role=scope===EMPIRE?(best.martial?'兵部尚书':'工部尚书'):scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
    const r=attempt('build',a,best.actor,role,'呈请营造 '+(typeof BUILDING_BY!=='undefined'?BUILDING_BY[best.id]?.name||best.id:best.id)+'（'+best.q.level+'级）',
-    '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+'；评估 '+best.score.toFixed(1),
+    '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+(best.q.funding?'；核算出资 '+best.q.funding.sources.map(x=>x.area+' '+x.amount+'贯').join('、'):'')+'；评估 '+best.score.toFixed(1),
     ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
-   if(r?.ok)spent[a]=(spent[a]||0)+best.q.cost;
+   if(r?.ok)spent[a]=(spent[a]||0)+best.localOut;
   }
   // 礼部安抚州主官：对朝廷忠诚偏低的州行礼制教化（真实政令，走审批链）
   function rites(){
@@ -373,6 +387,7 @@ const OFFICER_AI_V04=(()=>{
     const q=r.quote||api.quote(r.area,r.data.building);
     if(!q||!Number.isFinite(q.cost))return false;
     if(r.step<r.chain.length-1)return true;
+    if(q.funding)return typeof api.validateBuildFunding==='function'&&api.validateBuildFunding(r);
     if(q.cost<=available(r.area,'money'))return true;
     if(q.cost<=books[r.area].money)return false; // would consume essential reserve
     if(!r.chain.includes('户部')||api.realm(r.area)!==EMPIRE)return false;
