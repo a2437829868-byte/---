@@ -1,0 +1,11 @@
+/* Character assets use the full square composition (no clipped hats). */
+.r10-profile.r13-profile-illustrated{grid-template-columns:minmax(160px,228px) minmax(0,1fr);align-items:center}
+.r10-art-frame.r13-has-portrait{aspect-ratio:1/1;background:#463f34;border:3px double #bca16a}
+.r13-has-portrait:before,.r13-has-portrait:after{display:none}
+.r13-portrait{display:block;width:100%;height:100%;object-fit:contain}
+.r13-portrait-mini{overflow:hidden;flex:none;border:1px solid #ad9463;background:#514d40}
+.r13-portrait-mini img{display:block;width:100%;height:100%;object-fit:cover}
+.r10-picker-list button.r13-picker-illustrated{padding-left:65px;min-height:61px;justify-content:center}
+.r13-picker-thumb{position:absolute;left:8px;top:8px;width:48px;height:48px;border-radius:3px}
+@media(max-width:850px){.r10-profile.r13-profile-illustrated{grid-template-columns:122px minmax(0,1fr)}}
+@media(max-width:450px){.r10-profile.r13-profile-illustrated{grid-template-columns:101px minmax(0,1fr)}.r10-picker-list button.r13-picker-illustrated{padding-left:42px;min-height:53px}.r13-picker-thumb{left:4px;top:8px;width:33px;height:33px}}

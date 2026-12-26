@@ -125,19 +125,20 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  const salaryEntry=(id,area,office)=>{const p=officers[id];p.salaryLedger??={};return p.salaryLedger[JSON.stringify([area,office])]??={area,office,annual:0,paid:0,arrears:0};};
  function officePayroll(a){
   const offices=ownForecast(a).offices,amounts=Object.fromEntries(Object.entries(offices).filter(([k])=>k!=='爵禄'));
-  const chief=scope(a)==='州'?'州牧署':scope(a)==='郡'?'太守署':'皇帝署';
-  return {amounts,chief,allocation:officialOrder.distribute(amounts,chief,Object.values(amounts).reduce((n,v)=>n+v,0))};
+  const chief=scope(a)==='州'?'州牧署':scope(a)==='郡'?'太守署':null;
+  const allocation=chief?officialOrder.localDistribute(amounts[chief],scope(a)):null;
+  return {amounts,chief,allocation};
  }
  function officePayLabel(area,office){return !scope(area)?'要津俸 · '+area:office==='州别驾'?'别驾署':office+'署';}
  function compensationV012(id){
   const p=officers[id];if(!p)return {annual:0,paid:0,arrears:0,lines:[]};
-  const lines=Object.values(copy(p.salaryLedger||{}));for(const l of lines)l.annual=0;
+  const lines=Object.values(copy(p.salaryLedger||{}));for(const l of lines){l.annual=0;l.active=false;}
   for(const t of officeSeats(id)){
-   const payer=homeOf(t.area),label=officePayLabel(t.area,t.office),pay=officePayroll(payer),due=pay.amounts[label]||0;
+   const payer=homeOf(t.area),label=officePayLabel(t.area,t.office),pay=officePayroll(payer),isLocal=!!pay.allocation&&Object.hasOwn(pay.allocation.due,label),due=isLocal?pay.allocation.due[label]:pay.amounts[label]||0;
    let l=lines.find(x=>x.area===t.area&&x.office===t.office);if(!l){l={area:t.area,office:t.office,paid:0,arrears:0};lines.push(l);}
-   Object.assign(l,{annual:due,payer,isPrincipal:label===pay.chief,appropriation:label===pay.chief?pay.allocation.total:due,distributed:label===pay.chief?pay.allocation.staffDue:0});
+   Object.assign(l,{annual:due,payer,active:true,isPrincipal:isLocal&&label===pay.chief,kind:isLocal?'local':!scope(t.area)?'post':'central',appropriation:isLocal?pay.allocation.total:due,distributed:isLocal&&label===pay.chief?pay.allocation.staffDue:0,ratio:isLocal?pay.allocation.ratios[label]:null});
   }
-  if(p.nobleLevel){let l=lines.find(x=>x.area===EMPIRE&&x.office==='爵禄');if(!l){l={area:EMPIRE,office:'爵禄',paid:0,arrears:0};lines.push(l);}l.annual=nobleCatalog[p.nobleLevel]?.salary||0;l.payer=EMPIRE;}
+  if(p.nobleLevel){let l=lines.find(x=>x.area===EMPIRE&&x.office==='爵禄');if(!l){l={area:EMPIRE,office:'爵禄',paid:0,arrears:0};lines.push(l);}l.annual=nobleCatalog[p.nobleLevel]?.salary||0;l.payer=EMPIRE;l.active=true;l.kind='noble';}
   return {annual:lines.reduce((n,x)=>n+x.annual,0),paid:lines.reduce((n,x)=>n+x.paid,0),arrears:lines.reduce((n,x)=>n+x.arrears,0),lines};
  }
  function compensation(id){if(officialOrder)return compensationV012(id);const p=officers[id];if(!p)return {annual:0,paid:0,arrears:0,lines:[]};const lines=Object.values(copy(p.salaryLedger||{}));for(const l of lines)l.annual=0;for(const t of officeSeats(id)){let l=lines.find(x=>x.area===t.area&&x.office===t.office);if(!l){l={area:t.area,office:t.office,paid:0,arrears:0};lines.push(l);}l.annual=roleSalary(t.office);}if(p.nobleLevel){let l=lines.find(x=>x.area===EMPIRE&&x.office==="爵禄");if(!l){l={area:EMPIRE,office:"爵禄",paid:0,arrears:0};lines.push(l);}l.annual=nobleCatalog[p.nobleLevel]?.salary||0;}return {annual:lines.reduce((n,x)=>n+x.annual,0),paid:lines.reduce((n,x)=>n+x.paid,0),arrears:lines.reduce((n,x)=>n+x.arrears,0),lines};}
@@ -819,10 +820,10 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const troops=units.reduce((n,u)=>n+u.troops,0),horses=units.reduce((n,u)=>n+u.horses,0),pay=units.reduce((n,u)=>n+u.expectedPay,0),supply=units.reduce((n,u)=>n+u.expectedGrain,0);
   const offices={},officeGrain={};
   const scale=isCounty?clamp(.7+pop/1250000,.7,1.6):isState?clamp(.8+pop/12000000,.8,1.5):1;
-  const officeBase=isCounty?{'太守署':6000,'郡丞署':5000,'都尉署':3000}:isState?{'州牧署':30000,'别驾署':24000,'都督署':18000,'刺史署':12000}:Object.fromEntries(seats.court.map(x=>[x.office+'署',x.office==='皇帝'?32000:x.office.endsWith('尚书')?16000:x.office.endsWith('侍郎')?10000:8000]));
+  const officeBase=isCounty?(officialOrder?{'太守署':6000}:{'太守署':6000,'郡丞署':5000,'都尉署':3000}):isState?(officialOrder?{'州牧署':30000}:{'州牧署':30000,'别驾署':24000,'都督署':18000,'刺史署':12000}):Object.fromEntries(seats.court.map(x=>[x.office+'署',x.office==='皇帝'?32000:x.office.endsWith('尚书')?16000:x.office.endsWith('侍郎')?10000:8000]));
   for(const [name,cost] of Object.entries(officeBase)){offices[name]=round(cost*scale);officeGrain[name]=round(cost*scale*.0857);}
   const inspector=isState?officers[house(a,'刺史').actor]:null;
-  const auditSaving=isState&&plans[a].audit==='州府'?round(offices['都督署']*(inspector?.stats?(.65*inspector.stats.行政+.35*inspector.stats.廉洁):(inspector?.dims.洞察||0))/700):0;
+  const auditSaving=!officialOrder&&isState&&plans[a].audit==='州府'?round(offices['都督署']*(inspector?.stats?(.65*inspector.stats.行政+.35*inspector.stats.廉洁):(inspector?.dims.洞察||0))/700):0;
   if(auditSaving)offices['都督署']-=auditSaving;
   if(career||officialOrder)for(const t of Object.values(seats.posts||{}))if(homeOf(t.area)===a)offices["要津俸 · "+t.area]=roleSalary(t.office);
   if(a===EMPIRE){const total=Object.values(officers).reduce((n,p)=>n+(nobleCatalog[p.nobleLevel||0]?.salary||0),0);if(total)offices['爵禄']=total;}
@@ -1163,17 +1164,27 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
    }
    const pastSalary=Object.values(officers).flatMap(p=>Object.values(p.salaryLedger||{}).filter(l=>homeOf(l.area)===a&&l.arrears>0).map(l=>({l,old:l.arrears})));
     if(officialOrder){
-     const amounts=Object.fromEntries(Object.entries(r.offices).filter(([label])=>label!=='爵禄')),chief=scope(a)==='州'?'州牧署':scope(a)==='郡'?'太守署':'皇帝署';
-     const alloc=officialOrder.distribute(amounts,chief,books[a].money);
-     for(const label of [...Object.keys(amounts).filter(x=>x!==chief),chief]){
-      if(!(label in amounts))continue;
-      const n=amounts[label],isPost=label.startsWith('要津俸 · '),post=isPost?label.slice('要津俸 · '.length):null;
-      const role=label==='别驾署'?'州别驾':label.slice(0,-1);
-      const seat=isPost?Object.values(seats.posts).find(t=>t.area===post):a===EMPIRE?court(role):house(a,role);
-      const received=pay(a,alloc.lines[label]||0,'money',label+'经费');actualCash+=received;
-      if(seat?.actor)noteSalary(seat.actor,post||a,isPost?seat.office:role,n,received,{payer:a,isPrincipal:label===chief,receivedBudget:label===chief?alloc.funded:received,paidToStaff:label===chief?alloc.staff:0,retained:received,lastYear:year});
+     const amounts=Object.fromEntries(Object.entries(r.offices).filter(([label])=>label!=='爵禄'));
+     const sc=scope(a),chief=sc==='州'?'州牧署':sc==='郡'?'太守署':null;
+     if(chief){
+      const budget=amounts[chief]||0,alloc=officialOrder.localDistribute(budget,sc,books[a].money);
+      const received=pay(a,alloc.funded,'money',chief+'经费');actualCash+=received;
+      if(received!==alloc.funded)throw Error('官署实拨与分俸不一致');
+      for(const [label,due] of Object.entries(alloc.due)){
+       const role=label==='别驾署'?'州别驾':label.slice(0,-1),seat=house(a,role),principal=label===chief,share=alloc.lines[label]||0;
+       if(seat?.actor)noteSalary(seat.actor,a,role,due,share,{payer:a,isPrincipal:principal,receivedBudget:principal?received:share,paidToStaff:principal?alloc.staff:0,retained:share,lastYear:year,payrollScheme:'local-total-v2'});
+      }
      }
-     if(r.offices['爵禄'])for(const p of Object.values(officers)){const due=nobleCatalog[p.nobleLevel||0]?.salary||0;if(due){const received=pay(a,due,'money','爵禄经费');actualCash+=received;noteSalary(p.id,a,'爵禄',due,received,{payer:a,lastYear:year});}}
+     // The imperial ministries and special military posts are separate
+     // institutions. Their disbursement is not part of a governor or emperor's pool.
+     for(const [label,due] of Object.entries(amounts)){
+      if(label===chief)continue;
+      const isPost=label.startsWith('要津俸 · '),post=isPost?label.slice('要津俸 · '.length):null,role=label.slice(0,-1);
+      const seat=isPost?Object.values(seats.posts).find(t=>t.area===post):a===EMPIRE?court(role):null;
+      const received=pay(a,due,'money',label+(isPost?'':'经费'));actualCash+=received;
+      if(seat?.actor)noteSalary(seat.actor,post||a,isPost?seat.office:role,due,received,{payer:a,isPrincipal:false,receivedBudget:received,paidToStaff:0,retained:received,lastYear:year,payrollScheme:isPost?'post-v2':'central-v2'});
+     }
+     if(r.offices['爵禄'])for(const p of Object.values(officers)){const due=nobleCatalog[p.nobleLevel||0]?.salary||0;if(due){const received=pay(a,due,'money','爵禄经费');actualCash+=received;noteSalary(p.id,a,'爵禄',due,received,{payer:a,lastYear:year,payrollScheme:'noble-v2'});}}
     }else for(const [label,n] of Object.entries(r.offices)){
      if(label==='爵禄'){for(const p of Object.values(officers)){const due=nobleCatalog[p.nobleLevel||0]?.salary||0;if(due){const received=pay(a,due,'money','爵禄经费');actualCash+=received;noteSalary(p.id,a,'爵禄',due,received);}}continue;}
      if(label.startsWith('要津俸 · ')){const post=label.slice('要津俸 · '.length),seat=seats.posts[post]||Object.values(seats.posts).find(x=>x.area===post),received=pay(a,n,'money',label);actualCash+=received;if(seat?.actor)noteSalary(seat.actor,post,seat.office,n,received);continue;}

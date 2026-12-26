@@ -148,3 +148,22 @@ dialog.r10-petition-dialog::backdrop{background:#102825aa;backdrop-filter:blur(2
 
 @media(max-width:420px){.r10-area-tabs.r103-tabs button,.gov .gov-tabs button{font-size:11px;padding:7px 6px}.r10-area-tabs.r103-tabs,.gov .gov-tabs{gap:2px;padding-left:7px;padding-right:7px}}
 @media(max-width:350px){.r10-area-tabs.r103-tabs,.gov .gov-tabs{flex-wrap:wrap;overflow:visible}}
+/* 州牧辖域概览采用郡治卡片体系，区分本级实存与直属郡统计。 */
+.r112-province-dashboard .r102-sheet-head h3{margin:0 0 3px}.r112-province-dashboard .r102-sheet-head>div{min-width:0}
+.r112-province-dashboard .r102-quickstrip>div{min-height:58px}
+.r112-year-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e1d4b5;padding:8px 0 0;margin-top:8px;font-size:11px;color:#796b50}
+.r112-year-row b{color:#36574a;overflow-wrap:anywhere;text-align:right}
+.r112-subtitle{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px;margin:15px 0 8px;padding:8px 0 5px;border-top:1px solid #ddcdb0;color:#4c5943;font-weight:700;font-size:12px}
+.r112-subtitle small{font-weight:400;font-size:10px;color:#887b5d}
+.r112-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r112-county-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.r112-county-card{min-width:0;border:1px solid #d9c7a4;border-radius:5px;padding:11px;background:#f6edd8}
+.r112-county-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-bottom:7px;border-bottom:1px solid #e1d0ad}
+.r112-county-head b{display:block;font:700 19px KaiTi,serif;color:#254b42}.r112-county-head small{font-size:10px!important;color:#796c51}
+.r112-county-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0}
+.r112-county-metrics>div{min-width:0}.r112-county-metrics span,.r112-county-metrics b{display:block}
+.r112-county-metrics span{font-size:10px;color:#887b5c}.r112-county-metrics b{font:700 14px Georgia,"Microsoft YaHei",sans-serif;color:#30584b;overflow-wrap:anywhere}
+.r112-county-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.r10-shell .r112-county-actions .r102-link{font-size:11px;padding:6px 3px}
+.r112-state-offices{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.r112-county-list{grid-template-columns:1fr}.r112-state-offices{grid-template-columns:1fr}.r112-province-dashboard .r102-sheet-head small{display:block}.r112-province-dashboard .r102-metrics{gap:6px}.r112-province-dashboard .r102-metric>strong{font-size:18px}}

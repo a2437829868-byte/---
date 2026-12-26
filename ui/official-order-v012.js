@@ -27,6 +27,16 @@ function distribute(amounts,principal,funded){
  const retained=funded-staff;if(principal in due)lines[principal]=retained;
  return {total,funded,staff,staffDue,retained,lines,due};
 }
+// A local institution has exactly ONE annual appropriation. Subordinate
+// salaries are carved out of this sum, never another treasury expense.
+function localDistribute(total,level,funded=total){
+ total=Math.max(0,Math.round(total||0));
+ const state=level==='州',chief=state?'州牧署':'太守署';
+ const ratios=state?{'别驾署':20,'都督署':20,'刺史署':20}:{'郡丞署':35,'都尉署':25};
+ const due=Object.fromEntries(Object.entries(ratios).map(([k,v])=>[k,Math.floor(total*v/100)]));
+ due[chief]=total-Object.values(due).reduce((a,b)=>a+b,0);
+ return {...distribute(due,chief,funded),chief,ratios:{...ratios,[chief]:40}};
+}
 function plan(cycle,candidates){
  if(!Number.isInteger(cycle)||cycle<6||cycle%6)return [];
  const src=candidates.filter(x=>x.actor&&x.area&&Number.isFinite(x.score)&&idx(x.office)>=0), rows=[],used=new Set();
@@ -45,6 +55,6 @@ function plan(cycle,candidates){
  }
  return rows;
 }
-const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,plan};
+const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,localDistribute,plan};
 root.OFFICIAL_ORDER_V012=OFFICIAL_ORDER_V012;if(typeof module!=='undefined')module.exports={OFFICIAL_ORDER_V012};
 })(typeof globalThis==='undefined'?this:globalThis);
