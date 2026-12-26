@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 武备关津 V0.28</title>
+<title>奄有天下 · 汉廷纹章 V0.28.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -67,9 +67,10 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="equipment-ui-v027.css">
 <link rel="stylesheet" href="military-ui-v0273.css">
 <link rel="stylesheet" href="compact-ui-v027.css">
+<link rel="stylesheet" href="imperial-heraldry-v0281.css">
 <link rel="stylesheet" href="region-badges-v0272.css">
 <link rel="stylesheet" href="post-preview-v0274.css">
-<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
+<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>奄有天下</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -112,6 +113,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
   </div>
 </main>
 <script src="map-data.js"></script>
+<script src="imperial-heraldry-v0281.js"></script>
 <script src="region-badges-v0272.js"></script>
 <script src="court-flavor-v024.js"></script>
 <script src="people-v04.js"></script>

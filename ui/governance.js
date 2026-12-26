@@ -51,7 +51,7 @@ async function restoreDatabaseAuto(){
  }catch(e){if(savedNote==='正在检查大容量存档')savedNote='未能恢复存档';}
 }
 function exportGame(){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-V0.10-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='奄有天下-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
 }
 function yearText(){return '帝国纪年 · '+v05DateLabel()}
 const v05DirectoryState={query:'',filter:'',sort:'province'};

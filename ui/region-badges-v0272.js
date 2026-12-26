@@ -178,7 +178,9 @@ postAdd('蒲津渡','ferry','west','河渭津口 · 横舟',()=>P('M5 39L17 18 2
 postAdd('孟津渡','ferry','central','大河孟津 · 中原渡',()=>P('M5 40Q20 23 30 28Q45 23 59 40Z','green')+riverPost(40)+G(3,3,.96,ferryBoat('canopy'))+P('M43 27H57V32H43Z','gold')+P('M46 32H57V36H46Z','light')+L('M51 27V19','accent',1.7));
 const POST_BADGES_V0274=Object.freeze(posts);
 
-const REGION_BADGES_V0272=Object.freeze(store);
+// V0.28.1: use the new unified court heraldry only for empire/provinces.
+const courtHeraldry=typeof root?.imperialHeraldryV0281==='function'?{imperialHeraldryV0281:root.imperialHeraldryV0281,IMPERIAL_HERALDRY_V0281:root.IMPERIAL_HERALDRY_V0281}:typeof module!=='undefined'&&module.exports?require('./imperial-heraldry-v0281.js'):null;
+const REGION_BADGES_V0272=courtHeraldry?.IMPERIAL_HERALDRY_V0281||Object.freeze(store);
 const escapeMarkup=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function knownCounty(area){
  if(typeof area!=='string'||!area.includes('/'))return '';
@@ -204,6 +206,7 @@ function regionBadgeV0272(area,options={}){
  const css=typeof o.className==='string'?o.className.trim().split(/\s+/).filter(t=>/^[A-Za-z0-9_-]+$/.test(t)).slice(0,5).join(' '):'';
  const cls='r272-region-badge'+(css?' '+css:'');
  const province=Object.hasOwn(store,key)?store[key]:null,post=Object.hasOwn(posts,key)?posts[key]:null;
+ if(province&&courtHeraldry)return courtHeraldry.imperialHeraldryV0281(key,{size,className:css});
  const name=knownCounty(key)||(typeof o.name==='string'&&o.name.trim()?o.name.trim():key.split('/').at(-1)||'郡');
  const safeName=Array.from(name).slice(0,16).join('');
  return '<svg xmlns="http://www.w3.org/2000/svg" class="'+cls+'" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true" focusable="false" data-r272-region-kind="'+(province?'province':post?post.kind:'seal')+'"><title>'+escapeMarkup(province?key+' · '+province.motif:post?key:safeName)+'</title>'+(province?province.body:post?post.body:seal(safeName))+'</svg>';
