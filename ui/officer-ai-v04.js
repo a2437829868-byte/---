@@ -319,8 +319,10 @@ const OFFICER_AI_V04=(()=>{
       // local subordinates. Neither preference bypasses qualifications.
       const allegiance=alignment>=60?(courtLoyal(cand)-50)*.13*alignment/100:
        (loyal(cand,gov)-courtLoyal(cand))*.08*(1-alignment/100)*t.野心/100;
-      const score=gain*(seats.provinces[a]?1.18:1)+bias+allegiance;
-      options.push({a,role,old,cand,previous,base,gain,score});
+      const careerPower=typeof ctx.power==='function'?scalar(ctx.power(cand),0):0,incumbentPower=typeof ctx.power==='function'?scalar(ctx.power(old),0):0;
+      const careerBias=typeof ctx.power==='function'?(careerPower-incumbentPower)*.18:0;
+      const score=gain*(seats.provinces[a]?1.18:1)+bias+allegiance+careerBias;
+      options.push({a,role,old,cand,previous,base,gain,score,careerPower});
      }
     }
    }
@@ -330,7 +332,7 @@ const OFFICER_AI_V04=(()=>{
    if(actor!==gov)return;
    attempt('appointment',best.a,gov,seats.provinces[govArea]?'州牧':'太守',
     '荐任 '+best.role+'：'+(person(best.cand).name||best.cand),
-    '现任匹配 '+best.previous.toFixed(1)+'，候选 '+best.base.toFixed(1)+'；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0)+'、野心 '+t.野心.toFixed(0)+'、朝廷忠诚 '+courtLoyal(gov).toFixed(0),
+    '现任匹配 '+best.previous.toFixed(1)+'，候选 '+best.base.toFixed(1)+'；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0)+'、野心 '+t.野心.toFixed(0)+'、朝廷忠诚 '+courtLoyal(gov).toFixed(0)+(typeof ctx.power==='function'?'；候选权势 '+best.careerPower.toFixed(0):''),
     ()=>api.request('appointment',best.a,{role:best.role,candidate:best.cand},gov));
   }
 
@@ -357,7 +359,7 @@ const OFFICER_AI_V04=(()=>{
     return own(r.area,target)&&Number.isSafeInteger(amount)&&amount>0&&amount<=available(r.area,'grain')
       &&(typeof api.capacity!=='function'||books[target].grain+amount<=api.capacity(target));
    }
-   return ['tax','appointment','taxCap','rite','move'].includes(r.kind);
+   return ['tax','appointment','impeachment','taxCap','rite','move'].includes(r.kind);
   }
   function reviewAll(){
    for(let pass=0;pass<6;pass++){
@@ -483,6 +485,11 @@ const OFFICER_AI_V04=(()=>{
   }
   if(!reviewOnly){
    for(const p of provinces)inspect(p);
+   if(typeof ctx.canImpeach==='function')for(const p of provinces){
+    const actor=seats.provinces[p]?.刺史?.actor;if(!canAct('impeachment',p,actor))continue;
+    const targets=[...['州牧','州别驾','都督'].map(role=>({a:p,role})),...children(p).flatMap(a=>['太守','郡丞','都尉'].map(role=>({a,role})))].filter(t=>!hasRequest(t.a,'impeachment')).map(t=>({...t,...ctx.canImpeach(t.a,t.role,actor)})).filter(t=>t.ok).sort((a,b)=>a.power-b.power||b.streak-a.streak);
+    if(targets.length){const t=targets[0];attempt('impeachment',t.a,actor,'刺史','弹劾 '+t.role,'连续失职 '+t.streak+' 年，权势 '+t.power+'，达到法定弹劾门槛',()=>api.request('impeachment',t.a,{role:t.role},actor));}
+   }
    for(const a of [EMPIRE,...provinces,...countyKeys])train(a);
    for(const a of countyKeys)if(!tax(a))build(a);
    for(const a of [EMPIRE,...provinces])build(a);

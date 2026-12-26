@@ -1,6 +1,6 @@
 /* V0.10 · 具名案卷阅读器。只展示案卷原文、已记载的呈请参数和履历，不推测官员动机。 */
 const R10_CASE_READER=(()=>{
- const labels={appointment:'人事任命',tax:'调整赋税',taxCap:'全国税负上限',build:'营造工程',aid:'请拨钱粮',remit:'分辖上解',move:'军队移驻',recruit:'招募新军',grain:'官粮调拨',rite:'礼制教化',grant:'缺口请拨',memo:'奏议'};
+ const labels={appointment:'人事任命',impeachment:'监察弹劾',tax:'调整赋税',taxCap:'全国税负上限',build:'营造工程',aid:'请拨钱粮',remit:'分辖上解',move:'军队移驻',recruit:'招募新军',grain:'官粮调拨',rite:'礼制教化',grant:'缺口请拨',memo:'奏议'};
  const tax=['轻徭','常赋','加征'],categories={relief:'补缺与赈济',works:'工程专项',military:'军需'};
  const memoStatus={new:'未阅',dismissed:'已阅归档',converted:'已转正式呈请',expired:'已过期'};
  const clean=(v,f='未记载')=>v===null||v===undefined||String(v).trim()===''||/^(null|undefined|NaN)$/i.test(String(v).trim())?f:String(v);
@@ -26,6 +26,7 @@ const R10_CASE_READER=(()=>{
   if(type==='memo')return clean(r.detail,a+' · 奏议');
   if(type==='grant')return a+' · 财政缺口请拨'+resName(r.resource);
   switch(r.kind){
+   case 'impeachment':return a+' · 弹劾'+person(d.expected)+'（'+clean(d.role,'官员')+'）';
    case 'appointment':return a+' · 荐任'+person(d.candidate)+'为'+clean(d.role,'官员');
    case 'tax':return a+' · 调整赋税为'+clean(tax[d.value],'待查税率');
    case 'taxCap':return '全国税负上限 · '+clean(tax[d.value],'待查税率');
@@ -67,6 +68,7 @@ const R10_CASE_READER=(()=>{
   const d=r.data||{},a=area(r.area),sender=type==='grant'?a+'官署':person(r.actor),u=resUnit(d.resource);
   if(type==='memo')return sender+'上呈这份意见，尚不是正式政令。以下保留具名建议与原始理由，供有权官员判断。';
   if(type==='grant')return a+'报告财政缺口，拟由'+area(r.parent)+'拨付'+resName(r.resource)+' '+amt(r.amount,resUnit(r.resource))+'，尚未实拨 '+amt(Math.max(0,(r.amount||0)-(r.paid||0)),resUnit(r.resource))+'。';
+  if(r.kind==='impeachment')return sender+'呈请弹劾'+person(d.expected)+'，涉及'+a+clean(d.role,'官员')+'；由法定机关审核，不直接罢免。';
   if(r.kind==='appointment'){
    const score=String(why.text||'').match(/现任匹配[ ]*([\d.]+)[，, ]+候选[ ]*([\d.]+)/);
    return sender+'呈请任命'+person(d.candidate)+'为'+a+clean(d.role,'官员')+'。'+(score?'按呈报时的岗位匹配评估，现任为 '+score[1]+' 分，拟任者为 '+score[2]+' 分，较现任'+(Number(score[2])>=Number(score[1])?'高 ':'低 ')+Math.abs(Number(score[2])-Number(score[1])).toFixed(1)+' 分。原记录其余行政、廉洁、野心与忠诚数值属于荐举者。':'用人依据见下方已保存的根由。')+' 此案须依原审批链核准，方可变更任职。';

@@ -1,0 +1,55 @@
+
+'use strict';
+const assert=require('node:assert/strict');
+const {makeCareerV011}=require('../ui/career-v011.js');
+const seats={court:[{office:'皇帝',actor:'em'},{office:'中书令',actor:'c1'},{office:'侍中',actor:'c2'},{office:'尚书令',actor:'c3'},{office:'吏部尚书',actor:'hr'},{office:'兵部尚书',actor:'war'}],
+ provinces:{州:{州牧:{actor:'g'},州别驾:{actor:'v'},都督:{actor:'m'},刺史:{actor:'i'}}},
+ commanderies:{'州/大郡':{actor:'l'},'州/小郡':{actor:'s'}},staff:{'州/大郡':{郡丞:{actor:'civil'},都尉:{actor:'mil'}}}};
+seats.posts={'关':{office:'关将',actor:'gate'},'渡':{office:'渡将',actor:'ferry'}};
+const officers=Object.fromEntries(['em','c1','c2','c3','hr','g','v','m','i','l','s','civil','mil','war','gate','ferry'].map(id=>[id,{}]));
+const scope=a=>a==='帝国'?'帝国':a==='州'?'州':'郡';
+const parent=a=>a==='帝国'?null:a==='州'?'帝国':'州';
+const prov=a=>'州';
+const books=Object.fromEntries(['帝国','州','州/大郡','州/小郡'].map(a=>[a,{financeHealth:20}]));
+const plans={州:{audit:'州/大郡'}};
+const archives={}; const forecasts={};const expectedRemit={};const requests=[];const orders=[];
+for(const a of Object.keys(books)){archives[a]=[];forecasts[a]={essentialCash:100,essentialGrain:100};expectedRemit[a]={money:100,grain:100};}
+expectedRemit['州/大郡']={money:1000,grain:1000};
+function rec(year,a){let n=expectedRemit[a].money/10;return {year,money:{expense:{'上解上级':n},unpaid:100},grain:{expense:{'上解上级':n},unpaid:100},tax:{moneyEfficiency:80,grainEfficiency:80}};}
+const engine=makeCareerV011({seats,officers,relationships:{favor:(a,b)=>a==='g'&&b==='l'?90:50},realm:()=> '帝国',parent,scope,prov,books,plans,orders,requests});
+assert.deepEqual(engine.appraiser({area:'帝国',office:'吏部尚书',actor:'hr'}),['c1','c2','c3']);
+assert.deepEqual(engine.appraiser({area:'州',office:'州牧',actor:'g'}),['hr']);
+assert.deepEqual(engine.appraiser({area:'州/大郡',office:'郡丞',actor:'civil'}),['l']);
+assert.deepEqual(engine.appraiser({area:'州',office:'州别驾',actor:'v'}),['g']);
+assert.deepEqual(engine.appraiser({area:'关',office:'关将',actor:'gate'}),['war']);
+assert.deepEqual(engine.appraiser({area:'渡',office:'渡将',actor:'ferry'}),['war']);
+requests.push({status:'已完成',reviews:[{actor:'hr',agency:'吏部尚书',year:1}]});
+for(let y=1;y<=3;y++){
+ for(const a of Object.keys(books))archives[a].push(rec(y,a));
+ const ctx={archives,forecasts,expectedRemit,playerActor:y===1?'c2':null,
+ beforeMilitary:{州:{training:50},'州/大郡':{training:60}},
+ afterMilitary:{州:{receivedRate:88,grainRate:90,training:65},'州/大郡':{receivedRate:1,grainRate:100,training:61}}};
+ engine.assessAnnual(y,ctx);
+ assert.equal(engine.assessAnnual(y,ctx).length,0);
+ if(y===1){
+  const r=engine.profile('hr').records[0];
+  assert.equal(r.status,'待考定');
+  assert.equal(engine.reviewAssessment(r.id,80,'c2').ok,false);
+  assert.equal(engine.reviewAssessment(r.id,90,'em').ok,false);
+  assert.equal(engine.reviewAssessment(r.id,95,'c2').ok,true);
+  assert.equal(engine.profile('hr').records[0].score,98);
+ }
+}
+assert.equal(engine.profile('s').performance,engine.profile('l').performance);
+assert.equal(engine.profile('l').tenureYears,3);
+assert.ok(engine.profile('l').network>engine.profile('s').network);
+assert.equal(engine.profile('mil').records[0].metrics[0].value,1);
+assert.equal(engine.profile('v').records[0].metrics[0].value,80);
+assert.equal(engine.profile('v').records[0].reviewers[0].actor,'g');
+assert.equal(engine.canImpeach('州/小郡','太守','i').ok,true);
+assert.equal(engine.canImpeach('州','州牧','i').ok,true);
+assert.equal(engine.canImpeach('州','州牧','em').ok,false);
+const power=engine.power('l');officers.l.nobleLevel=3;assert.ok(engine.power('l')>power);
+const state=engine.save();engine.load(null);assert.equal(engine.profile('l').tenureYears,0);
+assert.equal(engine.load(state),true);assert.deepEqual(engine.save(),state);
+console.log('V0.11 career tests passed');

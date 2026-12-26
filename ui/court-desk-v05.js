@@ -232,5 +232,13 @@ function v05QuarterAction(){
  const before=v05DateLabel(),r=ledger.advanceQuarter();
  if(r?.ok===false)return r;
  const s=r.settlement,events=Array.isArray(r.decisions)?r.decisions.length:Number(r.decisions)||0;
+ // Only the emperor receives aggregate empire statistics. Lower offices see the filtered report of the current office.
+ if(typeof roleAccess!=='undefined'&&ledger.playerActor&&!roleAccess.isEmpire(roleAccess.get())){
+  const q=typeof roleAccess.quarterSummary==='function'?roleAccess.quarterSummary(r):null;
+  const n=q&&Array.isArray(q.decisions)?q.decisions.length:null;
+  const local=n==null?'':('；本职可阅政务 '+n+' 项');
+  const paid=q&&Number.isFinite(q.engineeringPaid)?('；职权范围内工程实付 '+fmt(q.engineeringPaid)+' 贯'):'';
+  return {ok:true,message:(s?'年度结算已完成，现为 ':'已推进至 ')+v05DateLabel()+local+paid+'。请在本人官署及案牍查看所属政务。'};
+ }
  return {ok:true,message:s?before+'年终结算已完成 · 现为 '+v05DateLabel()+'；人口变化 '+fmt(s.populationGrowth||0)+' 人，钱粮守恒差额 '+(s.moneyResidual||0)+' / '+(s.grainResidual||0)+'。':'已推进至 '+v05DateLabel()+' · 官员办理 '+events+' 项；本季实付工程 '+fmt(r.engineeringPaid||0)+' 贯；年度赋税、军俸在冬季结束后结算。'};
 }
