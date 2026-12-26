@@ -8,7 +8,7 @@ function localTabs(a,tab) {
   const cases=caseDeskCounts(a).local;
   const groups=[
     ['总览',['summary']], ['钱粮',['fiscal','land']], ['军务',['military']],
-    ['营造',['build']], ['官署',['ai','orders']], ['案牍'+(cases?' · '+cases:''),['papers']]
+    ['营造',['build']], ['官署',['ai','orders']], ['案牍'+(cases?'<span class="v07-count">'+cases+'</span>':''),['papers']]
   ];
   const names={fiscal:'收支与征解',land:'田籍',ai:'官员政务',orders:'地方政令'};
   const button=(value,label,on)=>'<button data-tab="'+value+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'>'+label+'</button>';
@@ -47,7 +47,7 @@ function localStats(a,r,state) {
     item(prefix+'年粮余 · 石',signed(r.grain),(state?'州':'郡')+'库存粮 '+fmt(b.grain),'fiscal',r.grain<0?'ld-loss':'')+
     item(state?'全州兵员':'驻军',fmt(r.troops),state?'州直属 '+fmt(r.own.troops):'民心 '+b.support,'military')+'</div>';
 }
-const localColumns=[['name','郡府'],['officer','太守'],['pop','人口'],['cash','钱余'],['grain','粮余'],['support','民心'],['risk','预警']];
+const localColumns=[['name','郡府'],['officer','太守'],['pop','人口'],['cash','钱余·贯'],['grain','粮余·石'],['support','民心'],['risk','预警']];
 function localTable(a,rows) {
   const s=listState(a);
   const value=r=>s.sort==='officer'?r.chief.name:r[s.sort];
@@ -82,7 +82,7 @@ function localSummary(a) {
   }
   return '<div class="ld">'+localIssues([own,...rows].sort((x,y)=>y.risk-x.risk))+localStats(a,r,state)+
     '<div class="ld-chief">'+(state?'州牧':'太守')+'　<button data-person="'+esc(own.chief.actor)+'">'+esc(own.chief.name)+'</button>　'+esc(ledger.books[a].status)+
-    localJump(a,'ai','官员政务 ›')+'</div>'+body+
+    localJump(a,'ai','官员政务'+v07Badge(pendingMemos(a).length)+' ›')+'</div>'+body+
     heading(state?'州府四官':'郡府三官','点选姓名查看履历')+officerCards(staff)+
     '<details class="ld-account"><summary>'+(state?'全州':'本郡')+'年度收支明细</summary>'+accountTable(r)+'</details></div>';
 }

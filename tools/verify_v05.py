@@ -48,6 +48,8 @@ def verify():
           ck(!rev(nr(),'皇帝').ok,'emperor cannot skip ministry');
           ledger.advanceQuarter();
           ck(rev(nr(),'吏部').ok,'central approval');
+          ck(!rev(nr(),'皇帝').ok,'cannot skip council');
+          ck(rev(nr(),'中书令').ok,'same-quarter council review');
           ck(!rev(nr(),'皇帝').ok,'emperor delayed');
           ledger.advanceQuarter();
           ck(A.provinces[z].州别驾.actor===old&&ledger.caseTiming(nr()).ready,'explicit imperial approval required');

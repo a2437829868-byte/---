@@ -35,10 +35,11 @@ def verify():
           const local=records(P).children.map(x=>({area:x.area,money:x.current.money,grain:x.current.grain}));
           local.find(x=>x.area===C).money=.4;local.find(x=>x.area===D2).money=.2;
           const county=ledger.requestRemit(P,local,governor);ck(county.ok,'state batch: '+county.message);
-          ck(ledger.requests.find(x=>x.id===county.id).chain.join()==='户部','state petition ministry approval');
+          ck(ledger.requests.find(x=>x.id===county.id).chain.join()==='户部,中书令','state petition ministry and council approval');
           ledger.advanceQuarter();
           ck(ledger.review(req.id,'皇帝',true,emperor).ok,'imperial review');
           ck(ledger.review(county.id,'户部',true,ledger.actorFor(P,'户部')).ok,'ministry review');
+          ck(ledger.review(county.id,'中书令',true,ledger.actorFor(P,'中书令')).ok,'council review');
           ck(ledger.fiscal(P).rate.money===.4&&ledger.fiscal(P).pendingRate.money===.5,'rate deferred');
           const snap=ledger.saveState();
           ck(ledger.loadState(snap)&&ledger.fiscal(P).pendingRate.money===.5,'approved pending schedule persists');

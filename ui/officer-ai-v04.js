@@ -138,7 +138,7 @@ const OFFICER_AI_V04=(()=>{
       '实拨'+(g.resource==='money'?'钱':'粮')+' '+amount,
       '辖区请拨尚缺 '+remaining+'，先保留本级应支与应急储备；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0),
       ()=>api.decideGrant(g.id,amount,actor),g.id);
-     if(r?.ok){invalidate(a);invalidate(g.area);}
+     if(r?.ok){if(r.result.id){r.detail='大额请拨转呈 #'+r.result.id;r.requestId=r.result.id;}invalidate(a);invalidate(g.area);}
     }
    }
   }
@@ -223,11 +223,28 @@ const OFFICER_AI_V04=(()=>{
    }
    candidates.sort((x,y)=>y.score-x.score||idSort(x.id,y.id));
    const best=candidates[0];if(!best||best.score<36)return;
-   const role=scope===EMPIRE?'工部侍郎':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
+   const role=scope===EMPIRE?'工部尚书':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
    const r=attempt('build',a,best.actor,role,'呈请营造 '+best.id+'（'+best.q.level+'级）',
     '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+'；评估 '+best.score.toFixed(1),
     ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
    if(r?.ok)spent[a]=(spent[a]||0)+best.q.cost;
+  }
+  // 礼部安抚州主官：对朝廷忠诚偏低的州行礼制教化（真实政令，走审批链）
+  function rites(){
+   const actor=court('礼部尚书');
+   if(!actor||actor===emperor||isLocked('rite',EMPIRE))return;
+   const t=attr(actor);
+   if(t.行政<40&&t.外交<60)return;
+   for(const p of provinces){
+    if(api.realm(p)!==EMPIRE)continue;
+    const chief=leader(p);
+    if(!chief||chief===emperor)continue;
+    const cl=courtLoyal(chief);
+    if(cl>=70||hasRequest(p,'rite'))continue;
+    attempt('rite',p,actor,'礼部尚书','礼制教化 '+p,
+     '州主官对朝廷忠诚 '+cl.toFixed(0)+'，行礼安其心；外交 '+t.外交.toFixed(0)+'、行政 '+t.行政.toFixed(0),
+     ()=>api.request('rite',p,{},actor));
+   }
   }
   function roleGrade(actor,role){
    const t=attr(actor);
@@ -278,7 +295,7 @@ const OFFICER_AI_V04=(()=>{
   }
 
   // Review valid submissions within the existing chain. Do not act as the
-  // emperor, issue/review moves, or bypass explicit player review locks.
+  // emperor, issue moves, or bypass explicit player review locks.
   function reviewBudget(r,agency){
    if(r.kind==='build'){
     const q=r.quote||api.quote(r.area,r.data.building);
@@ -300,12 +317,12 @@ const OFFICER_AI_V04=(()=>{
     return own(r.area,target)&&Number.isSafeInteger(amount)&&amount>0&&amount<=available(r.area,'grain')
       &&(typeof api.capacity!=='function'||books[target].grain+amount<=api.capacity(target));
    }
-   return ['tax','appointment'].includes(r.kind);
+   return ['tax','appointment','taxCap','rite','move'].includes(r.kind);
   }
   function reviewAll(){
    for(let pass=0;pass<6;pass++){
     let acted=false;
-    const open=api.requests.filter(r=>r.status==='待审核'&&r.kind!=='move'&&!isLocked('review',r.id)).sort((a,b)=>a.id-b.id);
+    const open=api.requests.filter(r=>r.status==='待审核'&&!isLocked('review',r.id)).sort((a,b)=>a.id-b.id);
     for(const r of open){
      const agency=r.chain[r.step];if(!agency||agency==='皇帝'||(r.realm??EMPIRE)!==api.realm(r.area)||api.caseTiming&&!api.caseTiming(r).ready)continue;
      const actor=api.actorFor(r.area,agency);
@@ -344,13 +361,24 @@ const OFFICER_AI_V04=(()=>{
   remittanceProposal(api.remittancePlan(EMPIRE));
  }
  function memoranda(){
-  const advice=(actor,office,area,detail,reason)=>{
+  const advice=(actor,office,area,detail,reason,suggest)=>{
    if(!canAct('memorandum',area,actor)||!books[area]||count(actor,'memorandum'))return;
+   const prev=state.memoranda?.find(m=>m.status==='new'&&m.actor===actor&&m.area===area&&m.detail===detail);
+   if(prev){prev.reason=reason;prev.suggest=suggest||null;return;}
    const t=attr(actor),head=area===EMPIRE?emperor:leader(area);
    const r=attempt('memorandum',area,actor,office,'奏议· '+detail,
     reason+'；悟性 '+t.悟性.toFixed(0)+'，外交 '+t.外交.toFixed(0)+'，对上级忠诚 '+loyal(actor,head).toFixed(0),
     ()=>({ok:true,advisory:true,status:'仅奏议·未执行'}));
-   if(r){r.advisory=true;r.executed=false;}
+   if(r){r.advisory=true;r.executed=false;
+    state.memoSeq=(state.memoSeq||0)+1;
+    if(!Array.isArray(state.memoranda))state.memoranda=[];
+    state.memoranda.push({id:'M'+state.memoSeq,tick,year,quarter,actor,name:person(actor).name||actor,
+     office:office||officeOf(actor),area,detail,reason,status:'new',suggest:suggest||null});
+    if(state.memoranda.length>200){
+     const closed=state.memoranda.findIndex(m=>m.status!=='new');
+     state.memoranda.splice(closed<0?200:closed,1);
+    }
+   }
   };
   const loyalCounties=countyKeys.filter(k=>api.realm(k)===EMPIRE),loyalProvinces=provinces.filter(k=>api.realm(k)===EMPIRE);
   const courtAreas=[...loyalProvinces,...loyalCounties];
@@ -371,26 +399,14 @@ const OFFICER_AI_V04=(()=>{
   const fiscalForecast=forecast(EMPIRE);
   const descriptions={
    '中书令':['汇整政务要案','辖区财政/秩序异常 '+crisis.length+' 处，现有待行或待审文案 '+pendingDocs.length+' 件；建议先理危急政务'],
-   '中书侍郎':['拟议政务次序','钱粮请拨尚欠 '+grantMoney+' 贯、'+grantGrain+' 石，待行营造 '+projects.length+' 项；建议依实需排序'],
-   '中书舍人':['整理待发文案','尚待处理 '+pendingDocs.length+' 件，其中待天子裁定 '+higher.length+' 件；不代行诏命'],
    '侍中':['覆核政令程序','待天子裁定 '+higher.length+' 件，所有未结文案 '+pendingDocs.length+' 件；建议逐件核验权限'],
-   '门下侍郎':['覆议财力与政令','中央库钱 '+books[EMPIRE].money+' 贯，预计本级必需开支 '+fiscalForecast.essentialCash+'；建议不得以未到账赋税虚拨'],
-   '给事中':['备查审核文书','待审核 '+pendingDocs.filter(r=>r.status==='待审核').length+' 件；未批文案不可视为已经施行'],
    '尚书令':['核阅百司执行','辖内未结公文 '+pendingDocs.length+'、施工 '+projects.length+' 项；异常辖区 '+crisis.length+' 处'],
-   '尚书左仆射':['统筹钱粮请拨','实有待拨 '+pendingGrant.length+' 件：'+grantMoney+' 贯、'+grantGrain+' 石；保留本级必要支出'],
-   '尚书右仆射':['核览工程执行','开工 '+projects.length+' 项，待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件；建议先完成已预留工程'],
    '吏部尚书':['核阅铨选案','现有待任命 '+nominations+' 件，尚待天子裁定 '+higher.length+' 件；不能代皇帝裁定'],
-   '吏部侍郎':['备选人才录','当前候任人才 '+(seats.unassigned||[]).filter(id=>!officers[id]?.office).length+' 名，尚待审核荐任 '+nominations+' 件'],
    '户部尚书':['核阅国库请拨','国库实有 '+books[EMPIRE].money+' 贯、'+books[EMPIRE].grain+' 石，未足请拨 '+pendingGrant.length+' 件'],
-   '户部侍郎':['核算州郡请拨','实际未足申请 '+grantMoney+' 贯、'+grantGrain+' 石，尚未拨付部分不得计入地方收入'],
    '礼部尚书':['察民情与礼教','朝廷辖区当前登记人口 '+pop+'，民情异常辖区 '+crisis.length+' 处；宜先解决民生后议文教'],
-   '礼部侍郎':['民情备忘',lowSupport?'民心最低的辖郡 '+lowSupport+'，民心 '+books[lowSupport].support+'；建议关注赋役与教化需求':'当前无所属郡可据'],
    '兵部尚书':['查阅军政状态','羽林卫 '+(army?.troops||0)+' 人，操练 '+scalar(army?.training,0).toFixed(1)+'，辖内已哗变驻军 '+armyAreas.length+' 处'],
-   '兵部侍郎':['整备守军备忘','驻军哗变 '+armyAreas.length+' 处；羽林卫现驻 '+(army?.location||'长安')+'，未经合法调令保持驻地'],
    '刑部尚书':['奏陈秩序风险','辖区叛乱 '+crisis.filter(a=>books[a].status==='叛乱').length+' 处、军队哗变 '+armyAreas.length+' 处；仅作风险记录，不擅定罪'],
-   '刑部侍郎':['稽查征收异常',worstLoss?'该年预测税钱损耗最高辖郡 '+worstLoss+'，损耗 '+scalar(forecast(worstLoss).tax?.moneyLost,0)+' 贯；建议有权机关核查':'当前无辖郡记录'],
    '工部尚书':['审视工程储备','在建 '+projects.length+' 项，已预留应按历年进度核销；未批工程不得耗库'],
-   '工部侍郎':['汇总待审营造','待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件，在建 '+projects.length+' 项；不凭空开工']
   };
   for(const s of seats.court||[]){
    const t=descriptions[s.office];if(t&&!rows.some(r=>r.actor===s.actor&&r.ok&&!r.advisory))advice(s.actor,s.office,EMPIRE,t[0],t[1]);
@@ -400,8 +416,12 @@ const OFFICER_AI_V04=(()=>{
   for(const a of [...provinces,...countyKeys]){
    const b=books[a],f=forecast(a),actor=leader(a);
    if(rows.some(r=>r.actor===actor&&r.ok)||!(f.unpaid||f.hungry||b.risk>=35))continue;
+   const gm=liveGrantGap(a,'money'),gg=liveGrantGap(a,'grain');
+   const suggest=actualParent(a)&&(gm>0||gg>0)?{kind:'aid',area:a,data:{resource:gm>=gg?'money':'grain',
+    amount:Math.max(1,Math.max(gm,gg)),purpose:'奏议转呈·本辖钱粮缺口'}}:null;
    advice(actor,seats.provinces[a]?'州牧':'太守',a,'察本辖钱粮',
-    '库钱 '+b.money+' 贯、库粮 '+b.grain+' 石；预计本级必需 '+f.essentialCash+' 贯、'+f.essentialGrain+' 石，风险 '+b.risk+'；建议先呈请拨款、保必要经费');
+    '库钱 '+b.money+' 贯、库粮 '+b.grain+' 石；预计本级必需 '+f.essentialCash+' 贯、'+f.essentialGrain+' 石，风险 '+b.risk+'；建议先呈请拨款、保必要经费',
+    suggest);
   }
   const defaultOwners={'萧关':'雍州','大散关':'直隶','武关':'直隶','潼关':'直隶','剑门关':'益州','井陉关':'冀州','雁门关':'并州','玉门关':'凉州','夔门':'益州','榆关':'幽州','蒲津渡':'直隶','风陵渡':'直隶','孟津渡':'豫州','白马津':'兖州','沙市渡':'荆州','城陵矶渡':'荆州','采石渡':'扬州','瓜洲渡':'扬州'};
   const ownerFn=ctx.postOwner||api.postOwner,infoFn=ctx.postInfo||api.postInfo||ctx.postMilitaryInfo||api.postMilitaryInfo;
@@ -423,6 +443,7 @@ const OFFICER_AI_V04=(()=>{
    for(const a of countyKeys)if(!tax(a))build(a);
    for(const a of [EMPIRE,...provinces])build(a);
    for(const p of provinces)nomination(p,[p,...children(p)]);
+  rites();
    for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
    annualProvinceRemit();if(!reviewedAlready)reviewAll();memoranda();
   }

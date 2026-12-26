@@ -59,9 +59,13 @@ function directory(){
  const rows=W.provinces.map((p,i)=>{
   const r=ledger.total(p.name),b=ledger.books[p.name],state=ledger.realm(p.name)!=='帝国'?'独立':b.status||'安定',chief=A.provinces[p.name].州牧.name;
   const risk=Number(b.risk||0),pending=caseDeskCounts(p.name).local;
-  return '<tr class="click" data-name="'+p.name+'" data-v05-row data-index="'+i+'" data-v05-cash="'+r.cash+'" data-v05-risk="'+risk+'" data-v05-status="'+esc(state)+'" data-v05-search="'+esc(p.name+' '+chief+' '+state)+'"><td><button>'+p.name+'</button><small class="v05-dir-status '+(state==='安定'?'':'loss')+'">'+esc(state)+'</small></td><td>'+ledger.subordinates(p.name).length+'</td><td>'+esc(chief)+'</td><td>'+fmt(b.money)+'</td><td>'+balance(r.cash)+'</td><td>'+balance(r.grain)+'</td><td>'+fmt(r.troops)+'</td><td class="v05-dir-quick-cell"><div class="v05-dir-quick"><button data-v05-dir-tab="fiscal">钱粮</button><button data-v05-dir-tab="military">军务</button><button data-v05-dir-tab="ai">官务</button><button data-v05-dir-tab="papers">案牍'+(pending?' '+pending:'')+'</button></div></td></tr>';
+  const cashCls=r.cash>=0?'v05-num-ok':'v05-num-bad';
+  const grainCls=r.grain>=0?'v05-num-ok':'v05-num-bad';
+  const stCls=state==='安定'?'':(state==='独立'?'v05-st-ind':'v05-st-bad');
+  const badge=pending?'<span class="v05-badge">'+pending+'</span>':'';
+  return '<tr class="click" data-name="'+p.name+'" data-v05-row data-index="'+i+'" data-v05-cash="'+r.cash+'" data-v05-risk="'+risk+'" data-v05-status="'+esc(state)+'" data-v05-search="'+esc(p.name+' '+chief+' '+state)+'"><td><button>'+p.name+'</button><small class="v05-dir-status '+stCls+'">'+esc(state)+'</small></td><td class="v05-num">'+ledger.subordinates(p.name).length+'</td><td>'+esc(chief)+'</td><td class="v05-num v05-money">'+fmt(b.money)+'</td><td class="v05-num '+cashCls+'">'+signed(r.cash)+'</td><td class="v05-num '+grainCls+'">'+signed(r.grain)+'</td><td class="v05-num">'+fmt(r.troops)+'</td><td class="v05-dir-quick-cell"><div class="v05-dir-quick"><button data-v05-dir-tab="fiscal">钱粮</button><button data-v05-dir-tab="military">军务</button><button data-v05-dir-tab="ai">官务</button><button data-v05-dir-tab="papers">案牍'+badge+'</button></div></td></tr>';
  }).join('');
- $('regions').innerHTML='<div class="dir-head"><div><span>'+yearText()+'</span><h3>十三州 · 天下形势</h3><p>总钱库 '+money(ledger.balanceTotal('money'))+'　总粮 '+grain(ledger.balanceTotal('grain'))+'</p></div><button id="dirEmpire">帝国总览 ›</button></div><div class="v05-directory-toolbar"><label>查找州府 <input type="search" id="v05DirQuery" placeholder="州名、主官、状态" value="'+esc(v05DirectoryState.query)+'"></label><label>状态 <select id="v05DirFilter">'+opts([['','全部'],['attention','异常或告急'],['independent','独立政权']],v05DirectoryState.filter)+'</select></label><label>排序 <select id="v05DirSort">'+opts([['province','舆图顺序'],['cash','钱余最低'],['risk','风险最高']],v05DirectoryState.sort)+'</select></label><span id="v05DirCount"></span></div><div class="v05-directory-rows"><table><thead><tr><th>州府</th><th>郡</th><th>州牧</th><th>州库</th><th>预计钱余</th><th>粮余</th><th>兵力</th><th>快捷管理</th></tr></thead><tbody id="v05DirRows">'+rows+'</tbody></table></div><div class="dir-foot"><small>冬季结束核算岁赋、俸饷 · '+savedNote+'</small><button id="dirSettle" class="primary">推进一季度 ›</button></div>';
+ $('regions').innerHTML='<div class="dir-head"><div><span>'+yearText()+'</span><h3>十三州 · 天下形势</h3><p>总钱库 '+money(ledger.balanceTotal('money'))+'　总粮 '+grain(ledger.balanceTotal('grain'))+'</p></div><button id="dirEmpire">帝国总览 ›</button></div><div class="v05-directory-toolbar"><label>查找州府 <input type="search" id="v05DirQuery" placeholder="州名、主官、状态" value="'+esc(v05DirectoryState.query)+'"></label><label>状态 <select id="v05DirFilter">'+opts([['','全部'],['attention','异常或告急'],['independent','独立政权']],v05DirectoryState.filter)+'</select></label><label>排序 <select id="v05DirSort">'+opts([['province','舆图顺序'],['cash','钱余最低'],['risk','风险最高']],v05DirectoryState.sort)+'</select></label><span id="v05DirCount"></span></div><div class="v05-directory-rows"><table><thead><tr><th>州府</th><th class="v05-num">郡</th><th>州牧</th><th class="v05-num">州库·贯</th><th class="v05-num">预计钱余·贯</th><th class="v05-num">粮余·石</th><th class="v05-num">兵力</th><th>快捷管理</th></tr></thead><tbody id="v05DirRows">'+rows+'</tbody></table></div><div class="dir-foot"><small>冬季结束核算岁赋、俸饷 · '+savedNote+'</small><button id="dirSettle" class="primary">推进一季度 ›</button></div>';
  const update=()=>{
   const q=$('v05DirQuery').value.trim();Object.assign(v05DirectoryState,{query:q,filter:$('v05DirFilter').value,sort:$('v05DirSort').value});
   const rs=[...$('v05DirRows').querySelectorAll('[data-v05-row]')];
@@ -95,11 +99,16 @@ function hero(a,title,subtitle){
 function tabs(a,tab){
  if(a!=='帝国')return localTabs(a,tab);
  const c=caseDeskCounts(a),count=a==='帝国'?c.emperor:c.local;
- return '<nav class="gov-tabs">'+[['summary','总览'],['land','田籍'],['fiscal','钱粮'],['military','军务'],['build','营造'],['orders','政令'],['papers','案牍 '+(count||'')],['ai','官员政务']].map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav>';
+ return '<nav class="gov-tabs">'+[['summary','总览'],['land','田籍'],['fiscal','钱粮'],['military','军务'],['build','营造'],['orders','朝政'],['papers','案牍'+v07Badge(count)],['ai','奏议'+v07Badge(pendingMemos(a).length)]].map(([k,n])=>'<button data-tab="'+k+'" class="'+(tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav>';
 }
 function v05QuickNav(a){
- const c=caseDeskCounts(a),count=a==='帝国'?c.emperor:c.local;
- return '<div class="v05-quick-nav" aria-label="快捷管理">'+[['papers','案牍',count+' 件待处理'],['fiscal','钱粮','收支 · 拨款 · 上解'],['military','军务','军饷 · 操练 · 驻地'],['ai','官员政务','关系 · 人才 · 自主决策']].map(([tab,title,label])=>'<button data-tab="'+tab+'"><b>'+title+' ›</b><small>'+label+'</small></button>').join('')+'</div>';
+ const c=caseDeskCounts(a),m=pendingMemos(a);
+ return '<div class="v05-quick-nav" aria-label="快捷管理">'+[
+  ['papers','御批'+v07Badge(c.emperorReady),'待批 '+c.emperor+' · 到案 '+c.emperorReady],
+  ['ai','奏议'+v07Badge(m.length),'可转呈 '+m.filter(canFileMemo).length+' 件'],
+  ['orders','三省议政','税限 · 礼制 · 部银'],
+  ['military','兵部','机动军 '+ledger.mobileArmies().length+' 支 · 招募']
+ ].map(([tab,title,label])=>'<button data-tab="'+tab+'"><b>'+title+' ›</b><small>'+label+'</small></button>').join('')+'</div>';
 }
 function accountTable(r){
  return '<div class="finance-box"><table><thead><tr><th>年度科目</th><th>入账</th><th>支出预算</th><th>预计差额</th></tr></thead><tbody><tr><td>钱 · 贯</td><td>'+fmt(r.revenue)+'</td><td>'+fmt(r.expense)+'</td><td>'+balance(r.cash)+'</td></tr><tr><td>粮 · 石</td><td>'+fmt(r.food+r.farm)+'</td><td>'+fmt(r.use)+'</td><td>'+balance(r.grain)+'</td></tr></tbody></table><p>营造增税 '+signed(r.buildingRevenue||0)+' 贯　维护 '+fmt(r.maintenance||0)+' 贯　封渡损失 '+fmt(r.tradeLoss||0)+' 贯</p></div>';
@@ -156,28 +165,29 @@ function militaryButtons(a){return '<div class="choice-bar">'+['休整','常备'
 function ordersTab(a){
  const sc=ledger.scope(a),p=ledger.prov(a),b=ledger.books[a],local=ledger.realm(a)!=='帝国',taxLabels=['轻徭','常赋','加征'];
  if(sc==='郡'){
-  return heading('郡政方略',local?'自治税案由本政权审核，来年生效':'税案经州牧、户部，来年生效')+'<div class="action-card"><h4>赋税政策 · '+taxLabels[b.tax]+'</h4><div class="choice-bar">'+taxLabels.map((n,i)=>'<button data-tax="'+i+'" '+(i===b.tax?'class="on" disabled':'')+'>'+n+'</button>').join('')+'</div><p>加征提升当年税基，但压低民心；申请未核准前现行税率不变。</p></div>'+
+  return heading('郡政方略',local?'自治税案由本政权审核，来年生效':'税案经州牧、户部，来年生效')+'<div class="action-card"><h4>赋税政策 · '+taxLabels[b.tax]+'</h4><div class="choice-bar">'+taxLabels.map((n,i)=>'<button data-tax="'+i+'" '+(i===b.tax?'class="on" disabled':!local&&i>ledger.taxCap?'disabled title="超过朝廷税负上限"':'')+'>'+n+'</button>').join('')+'</div><p>'+(local?'自治郡按本政权税制办理。':'朝廷税负上限 · '+taxLabels[ledger.taxCap]+'。')+'税案核准后于下一年施行。</p></div>'+
   heading('都尉军务')+'<div class="action-card">'+militaryButtons(a)+'<p>守军不能移驻；操练提高操练度，不增加战争经验。</p></div>'+
   (ledger.realm(a)===a?heading('自治郡府任用','太守自行任用，无须中央审核')+'<div class="action-card"><select id="appointRole">'+opts(['郡丞','都尉'].map(role=>[a+'|'+role,role]))+'</select><select id="appointCandidate">'+opts(A.unassigned.map(id=>[id,BY[id].name+' · 行政 '+BY[id].admin]))+'</select><button data-appoint>呈太守核准</button></div>':'<button data-state="'+p+'">返回州府 · 预算与审核</button>');
  }
  if(sc==='州'){
   const ks=ledger.subordinates(a),g=A.provinces[a],choices=ks.map(k=>[k,CM[k].name]),targets=[...['州别驾','都督','刺史'].map(role=>[a+'|'+role,role]),...ks.flatMap(k=>['太守','郡丞','都尉'].map(role=>[k+'|'+role,CM[k].name+' · '+role]))];
-  return heading('州牧预算与任免')+'<div class="action-grid"><div class="action-card"><h4>州牧拨付预算</h4><select id="budgetTo">'+opts(choices)+'</select><input id="budgetAmount" type="number" min="1" step="1000" value="10000"><button data-budget>下拨经费</button><small>已核定额度内，从州库实扣。</small></div><div class="action-card"><h4>太守与属官任命</h4><select id="appointRole">'+opts(targets)+'</select><select id="appointCandidate">'+opts(A.unassigned.map(id=>[id,BY[id].name+' · 行政 '+BY[id].admin]))+'</select><button data-appoint>'+(local?'呈州牧核准':'呈吏部审核')+'</button><small>'+(local?'独立政权内直接任用，无须朝廷审批。':'四品及以上另须皇帝核准。')+'</small></div></div>'+
-  heading('别驾民政')+'<div class="action-card"><select id="provTaxTarget">'+opts(choices)+'</select><select id="provTaxValue">'+opts(taxLabels.map((n,i)=>[i,n]),2)+'</select><button data-prov-tax>呈请税案</button><small>'+(local?'州牧核准后，下一年生效。':'州牧审核后报户部，下一年生效。')+'</small></div>'+
+  return heading('州牧预算与任免')+'<div class="action-grid"><div class="action-card"><h4>州牧拨付预算</h4><select id="budgetTo">'+opts(choices)+'</select><input id="budgetAmount" type="number" min="1" step="1000" value="10000"><button data-budget>下拨经费</button><small>已核定额度内，从州库实扣。</small></div><div class="action-card"><h4>太守与属官任命</h4><select id="appointRole">'+opts(targets)+'</select><select id="appointCandidate">'+opts(A.unassigned.map(id=>[id,BY[id].name+' · 行政 '+BY[id].admin]))+'</select><button data-appoint>'+(local?'呈州牧核准':'呈吏部审核')+'</button><small>'+(local?'独立政权内直接任用，无须朝廷审批。':'吏部、中书令审议，州级任用另须御批。')+'</small></div></div>'+
+  heading('别驾民政')+'<div class="action-card"><select id="provTaxTarget">'+opts(choices)+'</select><select id="provTaxValue">'+opts(taxLabels.slice(0,local?3:ledger.taxCap+1).map((n,i)=>[i,n]),local?2:ledger.taxCap)+'</select><button data-prov-tax>呈请税案</button><small>'+(local?'州牧核准后，下一年生效。':'州牧审核后报户部，下一年生效。')+'</small></div>'+
   heading('都督 · 州兵军务')+'<div class="action-card">'+militaryButtons(a)+'<p>驻地固定在本州。守军操练、军饷与哗变情况请见军务。 </p><button data-tab="military">州军军务面板</button></div>'+
   heading('刺史 · 独立监察')+'<div class="action-card"><select id="audit">'+opts([['','未派遣'],['州府','州府 · 军需监察'],...choices],ledger.plans[a].audit)+'</select><p>每年选定一处巡察。州府审军需，郡府查征解流失。</p></div>'+
   heading('开仓赈济')+grainOrder(a,choices);
  }
- return heading('羽林卫','唯一可移动军队')+'<div class="action-card"><button data-tab="military">羽林卫驻地、操练及调令 ›</button></div>'+heading('中央财政')+'<div class="action-card"><p>帝国钱粮与地方账目分开。工部核工程，户部实际拨款。请在案牍中审核来自州郡的奏议。 </p><button data-tab="papers">中央待审奏议</button></div>'+heading('太仓调粮')+grainOrder(a,[...W.provinces.filter(p=>ledger.realm(p.name)==='帝国').map(p=>[p.name,p.name+' 州仓']),]);
+ return v07Council()+heading('太仓调粮')+grainOrder(a,[...W.provinces.filter(p=>ledger.realm(p.name)==='帝国').map(p=>[p.name,p.name+' 州仓']),]);
 }
 function grainOrder(a,choices){return '<div class="action-card"><small>当前实粮 '+grain(ledger.books[a].grain)+'，年度可调额度 '+grain(ledger.grainLimit(a))+'</small><select id="grainTo">'+opts(choices)+'</select><input id="grainAmount" type="number" min="1" step="1000" value="10000"><button data-grain>呈请调粮</button></div>'}
 function requestTitle(r){
  const special=typeof v06RequestTitle==='function'?v06RequestTitle(r):null;if(special)return special;
  const d=r.data||{};
- return {build:'营造 '+(BUILDING_BY[d.building]?.name||''),tax:'调整赋税 · '+['轻徭','常赋','加征'][d.value],appointment:'任 '+(BY[d.candidate]?.name||'')+' 为'+d.role,move:'羽林卫移驻至 '+nameOf(d.destination),grain:'调粮至 '+nameOf(d.to)+' '+fmt(d.amount)+' 石'}[r.kind]||r.kind;
+ return {build:'营造 '+(BUILDING_BY[d.building]?.name||''),tax:'调整赋税 · '+['轻徭','常赋','加征'][d.value],appointment:'任 '+(BY[d.candidate]?.name||'')+' 为'+d.role,taxCap:'全国税负上限 · '+v07Taxes[d.value],rite:'礼制教化 · '+nameOf(r.area),recruit:'招募新军 · '+fmt(d.troops)+' 人',move:(d.unit&&d.unit!=='帝国'?'新募第'+d.unit.split('·募').at(-1)+'军':'羽林卫')+'移驻至 '+nameOf(d.destination),grain:'调粮至 '+nameOf(d.to)+' '+fmt(d.amount)+' 石'}[r.kind]||r.kind;
 }
 function papers(a){return caseDeskPanel(a);}
 function renderGov(a,tab='summary'){
+ if(a!==govArea||tab!==govTab||$('info').hidden)govNotice='';
  govArea=a;govTab=tab;
  const sc=ledger.scope(a),p=ledger.prov(a);
  const top=$('info').scrollTop;
@@ -195,10 +205,14 @@ function showCommandery(a,tab='summary'){renderGov(a,tab)}
 function showEmpire(tab='summary'){renderGov('帝国',tab)}
 function bindGov(a){
  const root=$('detail'),p=ledger.prov(a),sc=ledger.scope(a);
- const act=(f)=>{const scroll=root.querySelector('.gov-content')?.scrollTop||0,tab=govTab;try{const r=f();govNotice=r?.ok===false?r.message:r?.message||'政令已记录。';saveGame();renderStats();renderGov(a,tab);renderPeople();renderCourt();if(tab==='papers')root.querySelector('.gov-content').scrollTop=scroll;}catch(e){govNotice=e.message;renderGov(a,tab);}};
+ const act=(f)=>{const scroll=root.querySelector('.gov-content')?.scrollTop||0,tab=govTab;try{const r=f();govNotice=r?.ok===false?r.message:r?.message||'政令已记录。';saveGame();renderStats();renderGov(a,tab);renderPeople();renderCourt();if(['papers','ai'].includes(tab))root.querySelector('.gov-content').scrollTop=scroll;}catch(e){govNotice=e.message;renderGov(a,tab);}};
  const each=(q,fn)=>root.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b));
- bindV03Panel(root,a,act);bindV04Governance(root,a,act);bindCaseDesk(root,a,act);
- each('[data-tab]',b=>{govNotice='';renderGov(a,b.dataset.tab)});
+ bindV03Panel(root,a,act);bindV07(root,a,act);bindV04Governance(root,a,act);bindCaseDesk(root,a,act);
+ each('[data-tab]',b=>{
+  govNotice='';
+  if(b.dataset.tab==='papers')v05ResetDesk(a,a==='帝国'?'emperor':'local');
+  renderGov(a,b.dataset.tab);
+ });
  each('[data-state]',b=>showProvince(b.dataset.state));
  each('[data-nav]',b=>{govNotice='';const nav=b.dataset.nav;nav==='directory'?openPanel('directory'):nav==='empire'?showEmpire(b.dataset.reqArea?'papers':'summary'):showProvince(b.dataset.reqArea||p,'papers')});
  root.querySelectorAll('[data-road]').forEach(sel=>sel.onchange=()=>{const id=sel.dataset.road,q=ledger.quote(a,id),btn=root.querySelector('[data-build="'+id+'"]');if(!q||!btn)return;const why=ledger.eligible(a,id,roadPlan(a,id,q.level,sel.value));btn.disabled=!!why;btn.title=why;btn.textContent=why|| (ledger.getBuilding(a,id).level?'呈请扩建':'呈请营造');});

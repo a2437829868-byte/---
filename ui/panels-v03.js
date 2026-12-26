@@ -46,9 +46,11 @@ function v03GrantCards(a,list){
  if(!grants.length)return '<div class="v03-empty">尚无本级拨粮、拨款申请。</div>';
  return '<div class="v03-grants">'+grants.map(g=>{
   const unit=V03_UNITS[g.resource]||'',want=v03Num(g.amount),paid=v03Num(g.paid),left=Math.max(0,want-paid);
-  const state=String(g.status??'待审核'),pending=!/驳回|撤销|完成|结清|已拨足|失效|独立|逾期|closed|rejected|fulfilled/i.test(state)&&left>0;
+  const state=String(g.status??'待审核'),pending=!/驳回|撤销|完成|结清|已结案|已转呈|已拨足|失效|独立|逾期|closed|rejected|fulfilled/i.test(state)&&left>0;
   const cap=Math.max(0,Math.min(left,v03Num(ledger.books?.[a]?.[g.resource]))),timing=typeof ledger.caseTiming==='function'?ledger.caseTiming(g):null,ready=!timing||timing.ready&&!timing.overdue;
   return '<article class="v03-grant"><div class="v03-grant-head"><b>'+esc(v03Area(g.area))+' · 请拨'+(g.resource==='money'?'钱':'粮')+'</b><span class="v03-chip '+(pending?'warning':'ok')+'">'+v03Text(state)+'</span></div><p>'+esc(v03Area(g.parent))+' → '+esc(v03Area(g.area))+'　　第 '+v03Text(g.year)+' 年</p><div class="v03-grant-totals"><span>申报 <b>'+v03Amount(want,unit)+'</b></span><span>已实拨 <b>'+v03Amount(paid,unit)+'</b></span><span>未拨 <b class="'+(left?'loss':'')+'">'+v03Amount(left,unit)+'</b></span></div>'+
+  (g.requestId?'<button data-v06-case-jump="'+g.requestId+'">查看转呈案 #'+g.requestId+' ›</button>':'')+
+  (pending&&g.parent==='帝国'&&ledger.threshold&&want>=ledger.threshold('户部',g.resource)?'<p class="v03-note">本案累计核拨达 '+v03Amount(ledger.threshold('户部',g.resource),unit)+'，须呈中书令、尚书令与皇帝。</p>':'')+
   (a===g.parent&&pending&&!ready?'<p class="v03-note">'+(timing.overdue?'逾期不可审批':'在途 · 到案 '+(typeof v05Date==='function'?v05Date(timing.readyTick):'后办理'))+'</p>':'')+(a===g.parent&&pending&&ready?'<div class="v03-control-line"><label>准拨金额 <input type="number" min="1" max="'+left+'" step="1" value="'+cap+'" data-v03-grant-input="'+esc(g.id)+'" aria-label="拨付金额"></label><button class="primary" data-v03-grant="'+esc(g.id)+'" '+(!cap?'disabled':'')+'>代行准拨</button><button data-v03-reject="'+esc(g.id)+'">驳回</button></div>':'')+'</article>';
  }).join('')+'</div>';
 }
@@ -109,19 +111,23 @@ function landPanel(a){
 }
 function v03Commander(x){return typeof x==='string'?BY[x]?.name||x:x?.name||BY[x?.actor]?.name||'—';}
 function militaryPanel(a){
- const u=ledger.militaryInfo(a);if(!u)return '<div class="v03-empty">本地暂无独立驻军编制。</div>';
+ const field=typeof v07FieldDesk==='function'&&ledger.mobileArmies;
+ const tools=field?v07FieldDesk(a):'';
+ if(field&&a==='帝国'&&v07View.mode==='recruit')return tools;
+ const key=field&&a==='帝国'?v07View.army:a;
+ const u=ledger.militaryInfo(key);if(!u)return '<div class="v03-empty">本地暂无独立驻军编制。</div>';
  const sc=ledger.scope(a),isMobile=sc==='帝国',name=u.name||(isMobile?'羽林卫':v03Area(a)+'守军');
  const posted=u.hasSettlement!==false,command=u.commanderName||v03Commander(u.commander),paid=posted?(u.paid??u.budgetPaid??(v03Num(u.receivedPay)+v03Num(u.leakage))):undefined,expected=u.expectedPay,actual=posted?u.receivedPay:undefined,budgetRate=posted?(u.budgetRate??u.fundedRate??(v03Num(expected)>0&&paid!==undefined?100*v03Num(paid)/v03Num(expected):undefined)):undefined;
  const alert=!!u.mutiny&&String(u.mutiny)!=='正常'&&String(u.mutiny)!=='无';
  const current=u.location?.name||u.location?.key||u.location||a,pending=u.pending?u.pending.destination||u.pending.to||u.pending.location||u.pending:null;
- return '<section class="v03">'+v03Header('武',name,isMobile?'禁军 · 独立可移动编制':'地方驻防 · 固定守军编制',isMobile?'机动部队':'驻地守军')+
+ return tools+'<section class="v03">'+v03Header('武',name,isMobile?(u.kind==='recruit'?'新募军 · 国库供养':'禁军 · 独立可移动编制'):'地方驻防 · 固定守军编制',isMobile?'机动部队':'驻地守军')+
  '<div class="v03-army-banner"><div class="v03-army-badge">軍</div><div><span>实战战斗力</span><strong>'+v03Fmt(u.combat)+'</strong><small>兵员、操练度、战争经验与实际领饷共同决定</small></div><span class="v03-chip '+(alert?'warning':'ok')+'">'+(alert?'哗变 / 军纪告急':'在册')+'</span></div>'+
  '<div class="v03-metrics">'+v03Metric('兵员',v03Amount(u.troops,'人'),'编制内兵员')+v03Metric('军马',v03Amount(u.horses,'匹'),'驻军军马')+v03Metric('操练度',v03Pct(u.training),'受主官与行政效率影响')+v03Metric('战争经验',v03Fmt(u.experience),'经验仅战争获得；操练不增加')+'</div>'+
  heading('军饷督察','区分财库欠拨、军官侵吞、士兵实领')+'<div class="v03-pay">'+(posted?'':'<div class="v03-note">尚未结算首个财年，实拨与实领仍待结算；当前满饷率是按军官素质推算。</div>')+v03Gauge('满饷率 · 军事主官',u.fullPayRate,'军事能力（40%）与廉洁（60%）共同决定；差额为贪污或损耗')+v03Gauge('财政拨付率',budgetRate,'实际拨付 / 应发军饷',Number(budgetRate)<80?'warning':'')+v03Gauge(posted?'实际领饷率':'预计实领率',u.receivedRate,'士兵真正领到的军饷；过低可能哗变',Number(u.receivedRate)<70?'warning':'')+
  '<div class="v03-pay-items"><span>应发军饷 <b>'+v03Amount(expected,'贯')+'</b></span><span>财政实拨 <b>'+v03Amount(paid,'贯')+'</b></span><span>贪污损耗 <b class="'+(v03Num(u.leakage)?'loss':'')+'">'+v03Amount(posted?u.leakage:undefined,'贯')+'</b></span><span>军士实领 <b>'+v03Amount(actual,'贯')+'</b></span><span>财政欠拨 <b class="loss">'+v03Amount(posted?Math.max(0,v03Num(expected)-v03Num(paid)):undefined,'贯')+'</b></span><span>军粮实配率 <b>'+v03Pct(posted?u.grainRate:undefined)+'</b></span></div><p>预计年需军粮 '+v03Amount(u.expectedGrain,'石')+'；财政实拨是库中实际支出，侵吞部分不回流国库。</p></div>'+
  (alert?'<div class="v03-alert">⚠ 军队哗变风险或实际哗变：'+v03Text(typeof u.mutiny==='string'?u.mutiny:'实际满饷不足，须优先补给并整肃军纪。')+'</div>':'')+
- heading('统兵与调令','操练不得代替战争经验')+'<div class="v03-policy"><div class="v03-armyline"><span>军事主官 <b>'+esc(command)+'</b></span><span>驻地 <b>'+esc(v03Area(current))+'</b></span></div><div class="v03-actions">'+['休整/屯田','常备','操练'].map((n,i)=>'<button data-v03-army="'+i+'" class="'+(Number(u.mode??ledger.books[a]?.army)===i?'on':'')+'" '+(Number(u.mode??ledger.books[a]?.army)===i?'disabled':'')+'>'+n+'</button>').join('')+'</div><p>'+(isMobile?'羽林卫可申请移驻，道路或钱粮不足则调令等待。':'本地守军不得跨区调动；将来另设拆分军队功能。本期可更改守军训练模式。')+'</p>'+
- (isMobile?'<div class="v03-control-line"><label>调令目的地 <select data-v03-destination aria-label="羽林卫目的地">'+Object.entries(CM).filter(([k])=>!ledger.realm||ledger.realm(k)==='帝国').map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'disabled':'')+'>'+esc(k.split('/')[0]+' · '+v.name)+'</option>').join('')+'</select></label><button data-v03-move class="primary" '+(pending?'disabled':'')+'>呈请移驻</button></div>'+(pending?'<div class="v03-note">待执行或审核中的去向：'+esc(v03Area(pending))+'。可在案牍查看调令。</div><button data-tab="papers">查阅调令案牍 ›</button>':''):'')+'</div></section>';
+ heading('统兵与调令','操练不得代替战争经验')+'<div class="v03-policy"><div class="v03-armyline"><span>军事主官 <b>'+esc(command)+'</b></span><span>驻地 <b>'+esc(v03Area(current))+'</b></span></div>'+(u.kind==='recruit'?'<p>新募军按常备模式操练，军饷由国库实付。</p>':'<div class="v03-actions">'+['休整/屯田','常备','操练'].map((n,i)=>'<button data-v03-army="'+i+'" class="'+(Number(u.mode??ledger.books[a]?.army)===i?'on':'')+'" '+(Number(u.mode??ledger.books[a]?.army)===i?'disabled':'')+'>'+n+'</button>').join('')+'</div><p>'+(isMobile?'羽林卫移驻须御批。道路或钱粮不足，调令顺延。':'守军固定驻防。兵部可另募机动军，不抽调本地守军。')+'</p>')+
+ (isMobile&&!field?'<div class="v03-control-line"><label>调令目的地 <select data-v03-destination aria-label="羽林卫目的地">'+Object.entries(CM).filter(([k])=>!ledger.realm||ledger.realm(k)==='帝国').map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'disabled':'')+'>'+esc(k.split('/')[0]+' · '+v.name)+'</option>').join('')+'</select></label><button data-v03-move class="primary" '+(pending?'disabled':'')+'>呈请移驻</button></div>'+(pending?'<div class="v03-note">待执行或审核中的去向：'+esc(v03Area(pending))+'。可在案牍查看调令。</div><button data-tab="papers">查阅调令案牍 ›</button>':''):'')+'</div></section>';
 }
 function bindV03Panel(root,a,act){
  const each=(q,fn)=>root.querySelectorAll(q).forEach(button=>button.onclick=()=>fn(button));

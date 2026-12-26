@@ -52,7 +52,7 @@ function v06ValidateRates(plan,rows,allowSame=false){
 }
 function v06Authority(parent){
  if(parent==='帝国')return {proposer:'户部尚书',review:'皇帝',actor:A.court.find(x=>x.office==='户部尚书')?.actor};
- if(ledger.scope(parent)==='州')return {proposer:'州牧',review:ledger.realm(parent)==='帝国'?'户部':'州牧（自治）',actor:A.provinces[parent]?.州牧?.actor};
+ if(ledger.scope(parent)==='州')return {proposer:'州牧',review:ledger.realm(parent)==='帝国'?'户部、中书令':'州牧（自治）',actor:A.provinces[parent]?.州牧?.actor};
  return {proposer:'—',review:'—',actor:null};
 }
 function v06ResourceCards(resources,preview){
@@ -93,10 +93,11 @@ function v06AidPreviewMarkup(a,resource,amount){
  if(typeof ledger.aidPreview!=='function')return '<p>呈案后按实际库存、政权管辖及安全储备核拨。</p>';
  if(!Number.isSafeInteger(amount)||amount<=0)return '<div class="v06-notice">请输入正整数请拨数量，方可测算可拨额。</div>';
  const p=ledger.aidPreview(a,resource,amount),unit=resource==='money'?'贯':'石';
- return '<div class="v06-aid-preview"><div><span>实际拨付来源</span><b>'+esc(p.source?nameOf(p.source):'无合法来源')+'</b></div><div><span>来源需保留储备</span><b>'+v06TextAmount(p.reserve,unit)+'</b></div><div><span>目前可拨上限</span><b class="'+(p.available<amount?'loss':'gain')+'">'+v06TextAmount(p.available,unit)+'</b></div>'+(resource==='grain'?'<div><span>收粮方剩余仓容</span><b>'+v06TextAmount(p.capacityRoom,unit)+'</b></div>':'')+'<p class="v06-aid-path">实拨路径：'+(p.path||[]).map(x=>esc(nameOf(x))).join(' → ')+'；'+esc(p.reason||'待核准')+'。'+(p.canPay?'当下测算可供实拨，仍须完成审批。':'可先呈案；实际资金不足时批准后仍须等待。')+'</p></div>';
+ const path=ledger.aidChain?.(a,resource,amount);
+ return (path?'<p class="v06-notice">本案送审　'+esc(path.join(' → '))+'</p>':'')+'<div class="v06-aid-preview"><div><span>实际拨付来源</span><b>'+esc(p.source?nameOf(p.source):'无合法来源')+'</b></div><div><span>来源需保留储备</span><b>'+v06TextAmount(p.reserve,unit)+'</b></div><div><span>目前可拨上限</span><b class="'+(p.available<amount?'loss':'gain')+'">'+v06TextAmount(p.available,unit)+'</b></div>'+(resource==='grain'?'<div><span>收粮方剩余仓容</span><b>'+v06TextAmount(p.capacityRoom,unit)+'</b></div>':'')+'<p class="v06-aid-path">实拨路径：'+(p.path||[]).map(x=>esc(nameOf(x))).join(' → ')+'；'+esc(p.reason||'待核准')+'。'+(p.canPay?'当下测算可供实拨，仍须完成审批。':'可先呈案；实际资金不足时批准后仍须等待。')+'</p></div>';
 }
 function v06AidPanel(a,f){
- const rows=v06AidRows(a),path=v06AidPath(a),actor=v06AidActor(a),form=path&&actor?'<div class="v06-aid-form"><div><h4>自主呈请拨款 / 拨粮</h4><p>上解后如仍有军饷、赈济、营造或其他确需，可由本府主官主动呈案，按实际库藏审批；批准不等同于已拨付。</p></div><div class="v06-aid-fields"><label>资源<select data-v06-aid-resource aria-label="请拨资源"><option value="money">钱 · 贯</option><option value="grain">粮 · 石</option></select></label><label>金额 / 数量<input data-v06-aid-amount type="number" min="1" step="1" value="10000" aria-label="请拨数量"></label><label class="purpose">具体用途<input data-v06-aid-purpose type="text" maxlength="100" placeholder="例：修渠补款、赈济、支付军饷" aria-label="请拨用途"></label></div><div data-v06-aid-preview>'+v06AidPreviewMarkup(a,'money',10000)+'</div><div class="v06-form-foot"><div><b>审批：'+esc(path)+'</b><small>本府主官具名；需到案后方可核准。</small></div><button class="primary" data-v06-aid-submit>呈请拨付 ›</button></div></div>':'<div class="v06-status-box"><b>'+ (a==='帝国'?'朝廷为最终核拨机关':'本政权无上级拨付机关')+'</b><p>'+ (a==='帝国'?'使用案牍六部审批栏办理各州郡请拨案；此处查看申请及实付记录。':'独立政权无权向原上级请拨，仅能依本府库藏运行。')+'</p></div>';
+ const rows=v06AidRows(a),path=v06AidPath(a),actor=v06AidActor(a),form=path&&actor?'<div class="v06-aid-form"><div><h4>自主呈请拨款 / 拨粮</h4><p>上解后如仍有军饷、赈济、营造或其他确需，可由本府主官主动呈案，按实际库藏审批；批准不等同于已拨付。</p></div><div class="v06-aid-fields"><label>资源<select data-v06-aid-resource aria-label="请拨资源"><option value="money">钱 · 贯</option><option value="grain">粮 · 石</option></select></label><label>金额 / 数量<input data-v06-aid-amount type="number" min="1" step="1" value="10000" aria-label="请拨数量"></label><label class="purpose">具体用途<input data-v06-aid-purpose type="text" maxlength="100" placeholder="例：修渠补款、赈济、支付军饷" aria-label="请拨用途"></label></div><div data-v06-aid-preview>'+v06AidPreviewMarkup(a,'money',10000)+'</div><div class="v06-form-foot"><div><b>常规送审 · '+esc(path)+'</b><small>本府主官具名，按请拨数额送审。</small></div><button class="primary" data-v06-aid-submit>呈请拨付 ›</button></div></div>':'<div class="v06-status-box"><b>'+ (a==='帝国'?'朝廷为最终核拨机关':'本政权无上级拨付机关')+'</b><p>'+ (a==='帝国'?'使用案牍六部审批栏办理各州郡请拨案；此处查看申请及实付记录。':'独立政权无权向原上级请拨，仅能依本府库藏运行。')+'</p></div>';
  const list=rows.length?'<div class="v06-aid-list">'+rows.slice(0,30).map(r=>'<article><div><button class="v06-area-link" data-v06-case-jump="'+r.id+'">#'+r.id+' '+esc(nameOf(r.area))+' · '+(r.data.resource==='money'?'请拨钱':'请拨粮')+' ›</button><span class="v03-chip '+(['待审核','待资金'].includes(r.status)?'warning':'ok')+'">'+esc(r.status)+'</span></div><p>申报 '+v06TextAmount(r.data.amount,r.data.resource==='money'?'贯':'石')+' · '+esc(r.data.purpose||'用途未载')+'</p><p>'+esc(r.message||'尚未拨付，待办')+'</p></article>').join('')+'</div>':'<div class="v03-empty">暂无主动请拨案。</div>';
  return '<section class="v06-aid">'+form+heading('自主请拨记录','申请、审批与实际拨付状态')+list+heading('财政缺口请拨','原有缺口申报按实际库藏办理')+v03GrantCards(a,f.grants)+'</section>';
 }
@@ -115,7 +116,7 @@ function v06CaseJump(id,a){
  const r=(ledger.requests||[]).find(x=>Number(x.id)===Number(id));if(!r)return;
  const stage=r.chain?.[r.step],active=['待审核','待资金','待生效','执行中'].includes(r.status);
  let target,group;
- if(!active){target=a;group='history';}else if(r.status!=='待审核'){target=a;group='progress';}else if(stage==='皇帝'||['吏部','户部','礼部','兵部','刑部','工部'].includes(stage)){target='帝国';group=stage==='皇帝'?'emperor':'ministries';}else{target=stage==='州牧'?ledger.prov(r.area):r.area;group='local';}
+ if(!active){target=a;group='history';}else if(r.status!=='待审核'){target=a;group='progress';}else if(stage==='皇帝'||['吏部','户部','礼部','兵部','刑部','工部','中书令','尚书令'].includes(stage)){target='帝国';group=stage==='皇帝'?'emperor':'ministries';}else{target=stage==='州牧'?ledger.prov(r.area):r.area;group='local';}
  v05ResetDesk(target,group);v05DeskState(target).query='#'+id;
  if(target==='帝国')showEmpire('papers');else if(CM[target])showCommandery(target,'papers');else showProvince(target,'papers');
 }

@@ -62,6 +62,7 @@ def verify():
     const office=A.provinces[p].州别驾.actor,nom=ledger.request('appointment',p,{role:'州别驾',candidate:A.unassigned[0]},A.provinces[p].州牧.actor);
     check(nom.ok,'nomination');
     ready(nom.id);check(ledger.review(nom.id,'吏部',true,ledger.actorFor(p,'吏部')).ok&&A.provinces[p].州别驾.actor===office,'fourth rank awaits emperor');
+    check(ledger.review(nom.id,'中书令',true,ledger.actorFor(p,'中书令')).ok,'appointment council review');
     ready(nom.id);check(ledger.review(nom.id,'皇帝',true,ledger.actorFor(p,'皇帝')).ok&&A.provinces[p].州别驾.actor!==office,'sovereign approval');
     check(ledger.loadState(snap),'reset after appointment');
     const idx=points.findIndex(x=>x.key===k),edge=segments.find(x=>x.a===idx||x.b===idx),id=[edge.a,edge.b].sort((x,y)=>x-y).join('/');
@@ -74,7 +75,7 @@ def verify():
   }""")
   page.evaluate("showProvince('直隶')")
   assert page.get_by_text("都督",exact=True).count()
-  for tab in ["land","fiscal","military","build","orders","papers"]:
+  for tab in ["fiscal","land","military","build","ai","orders","papers"]:
    page.locator('[data-tab="'+tab+'"]').click()
    assert page.evaluate("document.querySelector('.gov-content').scrollWidth<=document.querySelector('.gov-content').clientWidth+2"),tab
   page.evaluate("showCommandery('凉州/4','fiscal')")
@@ -83,11 +84,11 @@ def verify():
   page.screenshot(path=str(root/"tools/v03-land-qa.png"))
   page.evaluate("showEmpire('military')")
   page.screenshot(path=str(root/"tools/v03-military-qa.png"))
-  # Preserve stable panels across all seven tabs at a narrow viewport.
+  # Preserve stable panels across primary tabs and subviews at a narrow viewport.
   page.set_viewport_size({"width":768,"height":800})
   page.evaluate("showProvince('直隶')")
   dims=page.locator("#info").bounding_box()
-  for tab in ("land","fiscal","military","build","orders","papers","summary"):
+  for tab in ("fiscal","land","military","build","ai","orders","papers","summary"):
    page.locator('[data-tab="'+tab+'"]').first.click()
    assert page.locator("#info").bounding_box()==dims,tab
    assert page.evaluate("document.querySelector('.gov-content').scrollWidth<=document.querySelector('.gov-content').clientWidth+2"),tab
@@ -111,7 +112,9 @@ def verify():
     check(ledger.books[p].money===from-amount&&ledger.books[k].money===to+amount&&ledger.balanceTotal('money')===pre,'actual aid transfer');
     const req=ledger.request('move','帝国',{destination:'豫州/1'},ledger.proposalActor('move','帝国',{}));
     check(req.ok,'guard move request '+req.message);
-    ready(req.id);check(ledger.review(req.id,'兵部',true,ledger.actorFor('帝国','兵部')).ok,'move approval');
+    for(const agency of ['尚书令','皇帝']){
+      ready(req.id);check(ledger.review(req.id,agency,true,ledger.actorFor('帝国',agency)).ok,'guard approval '+agency);
+    }
     const guard=ledger.militaryInfo('帝国');check(guard.pending==='豫州/1'&&guard.location!==guard.pending,'approval not movement');
     ledger.settle();check(ledger.militaryInfo('帝国').location==='豫州/1','approved guard arrives '+JSON.stringify({request:ledger.requests.find(x=>x.id===req.id),unit:ledger.militaryInfo('帝国'),central:ledger.books['帝国'],destination:ledger.books['豫州/1']}));
     check(ledger.militaryInfo(k).location===k,'county remains fixed');

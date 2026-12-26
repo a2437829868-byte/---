@@ -1,6 +1,6 @@
 /* V0.5: the throne's actionable inbox, subordinate agency watchlists, and a searchable archive. */
-const V05_CASE_GROUPS=[['emperor','皇帝待批','御批'],['ministries','六部审批','部议'],['local','州郡审批','地方'],['progress','执行与候款','执行'],['history','已办档案','存档']];
-const V05_MINISTRIES=['吏部','户部','礼部','兵部','刑部','工部'];
+const V05_CASE_GROUPS=[['emperor','皇帝待批','御批'],['ministries','三省六部','部议'],['local','州郡审批','地方'],['progress','执行与候款','执行'],['history','已办档案','存档']];
+const V05_MINISTRIES=['吏部','户部','礼部','兵部','刑部','工部','中书令','尚书令'];
 const V05_CASE_PAGE=12;
 const v05DeskStates=new Map();
 function v05Quarter(){return [1,2,3,4].includes(Number(ledger.quarter))?Number(ledger.quarter):1;}
@@ -79,13 +79,18 @@ function v05CaseCard(a,c,group){
  const currentStatus=active?(t.ready?'已到案':'在途'):(t.overdue&&c.status==='待审核'?'逾期':c.status);
  let actions='';
  if(active&&authorized&&ready&&c.caseType==='request'){
-  const label=agency==='皇帝'?'御批 · 准':'代行'+agency+' · 准';
-  actions='<button class="primary" data-review="'+c.id+'" data-agency="'+esc(agency)+'">'+esc(label)+'</button><button data-reject="'+c.id+'" data-agency="'+esc(agency)+'">'+(agency==='皇帝'?'御批 · 驳':'驳回')+'</button>';
+  const label='代行'+agency+' · 准';
+  if(agency==='皇帝'){
+   actions='<button class="primary" data-v05-review-open="'+c.id+'" data-agency="'+esc(agency)+'"> '+(c.vetoes?'复议封驳':'御批裁决')+' ›</button>';
+  }else{
+   actions='<button class="primary" data-review="'+c.id+'" data-agency="'+esc(agency)+'">'+esc(label)+'</button><button data-reject="'+c.id+'" data-agency="'+esc(agency)+'">驳回</button>';
+  }
  }
  if(active&&authorized&&ready&&c.caseType==='grant'){
   const left=Math.max(0,Number(c.amount)-Number(c.paid)),b=ledger.books?.[a]?.[c.resource],cap=Math.max(0,Math.min(left,Number.isFinite(b)?b:left));
-  actions='<label class="v05-grant-value">准拨 <input data-v05-grant-input="'+c.id+'" aria-label="准拨金额" type="number" min="1" max="'+left+'" step="1" value="'+cap+'"></label><button class="primary" data-v05-grant="'+c.id+'" '+(cap<=0?'disabled':'')+'>实际拨付</button><button data-v05-reject-grant="'+c.id+'">驳回</button>';
+  actions='<label class="v05-grant-value">准拨 <input data-v05-grant-input="'+c.id+'" aria-label="准拨金额" type="number" min="1" max="'+left+'" step="1" value="'+cap+'"></label><button class="primary" data-v05-grant="'+c.id+'" '+(cap<=0?'disabled':'')+'>核拨</button><button data-v05-reject-grant="'+c.id+'">驳回</button>';
  }
+ if(c.caseType==='grant'&&c.requestId)actions+='<button data-v05-forward="'+c.requestId+'">查阅转呈案 #'+c.requestId+' ›</button>';
  if(active&&!authorized){
   const target=v05LocalJump(c);
   if(target!==a)actions='<button data-v05-jump="'+esc(target)+'" data-v05-jump-group="'+esc(group)+'">前往'+esc(agency||'办理机关')+' ›</button>';
@@ -93,7 +98,8 @@ function v05CaseCard(a,c,group){
  if(active&&!ready&&authorized)actions='<button disabled title="奏议仍在传递，须到案后才能审批">尚未到案</button>';
  if(c.caseType==='request'&&group==='progress'&&c.status==='待资金')actions+='<button data-retry="'+c.id+'">补款后重试</button>';
  if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
- const grantText=c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'';
+ const elevated=active&&c.caseType==='grant'&&c.parent==='帝国'&&ledger.threshold&&c.amount>=ledger.threshold('户部',c.resource);
+ const grantText=(elevated?'<p class="v05-message">本案累计核拨达到 '+fmt(ledger.threshold('户部',c.resource))+(c.resource==='money'?' 贯':' 石')+' 将转中书令、尚书令与皇帝审议。</p>':'')+(c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'');
  const reviews=c.reviews||[];
  const remitSummary=typeof v06CaseSummary==='function'?v06CaseSummary(c):'';
  const history=reviews.length?'<details class="v05-review-history"><summary>办理记录 '+reviews.length+' 条</summary>'+reviews.map(r=>'<p>'+esc(r.agency||'办理机关')+' · '+esc(BY[r.actor]?.name||r.actor||'')+' · '+esc(r.approve===true?'核准':r.approve===false?'驳回':r.result||r.action||r.status||'已办理')+' · '+v05Date(Number.isInteger(r.tick)?r.tick:(Math.max(1,Number(r.year)||1)-1)*4+Math.max(0,(r.quarter||1)-1))+'</p>').join('')+'</details>':'';
@@ -105,7 +111,7 @@ function caseDeskPanel(a,view){
  let cases=v05ScopeCases(a).filter(c=>v05CaseGroup(c)===state.group);
  const agencies=[...new Set(cases.map(v05CaseAgency).filter(Boolean))].sort();
  const query=String(state.query||'').trim().toLowerCase();
- if(query)cases=cases.filter(c=>v05SearchText(c).includes(query));
+ if(query)cases=cases.filter(c=>/^#\d+$/.test(query)?v05CaseNumber(c)===query:v05SearchText(c).includes(query));
  if(state.agency)cases=cases.filter(c=>v05CaseAgency(c)===state.agency);
  if(state.readiness==='ready')cases=cases.filter(c=>v05CaseTiming(c).ready);
  if(state.readiness==='waiting')cases=cases.filter(c=>!v05CaseTiming(c).ready);
@@ -127,6 +133,50 @@ function caseDeskPanel(a,view){
  '<details class="v05-transfer-history"><summary>近年拨款记录 · 最近12条</summary><div class="journal">'+(ledger.journal||[]).filter(x=>x.type==='调拨'&&(a==='帝国'||x.from===a||x.to===a)).slice(-12).reverse().map(j=>'<div><span>第'+j.year+'年 · '+esc(j.detail)+'</span><b>'+esc(nameOf(j.from))+' → '+esc(nameOf(j.to))+' '+fmt(j.amount)+(j.resource==='money'?'贯':'石')+'</b></div>').join('')+'</div></details></section>';
 }
 const MAX_SAFE_INTEGER_V05=Number.MAX_SAFE_INTEGER;
+
+/* 御前批奏弹窗：完整案牍 + 门下封驳风险提示，玩家批红或驳回 */
+function v05ImperialReviewModal(c){
+ const t=v05CaseTiming(c);
+ const veto=ledger.vetoRisk?.(c);
+ const warning=c.vetoes?'已封驳一次 · '+(c.vetoReason||c.message)+'。再次批红将执行原议，侍中对皇帝及朝廷的忠诚各减 3。':veto?'本次批红将被门下封驳 · '+veto.reason+'。封驳后可再议或驳回。':'';
+ const summary=v05CaseSummaryText(c);
+ return '<dialog class="v05-imperial-modal" aria-labelledby="v07-modal-title">'
+  +'<div class="v07-modal-head"><div class="v05-seal" aria-hidden="true">敕</div><div><h3 id="v07-modal-title">御前批奏</h3><p>'+v05CaseNumber(c)+' · '+esc(v05CaseTitle(c))+'</p></div></div>'
+  +'<div class="v05-modal-body">'
+  +'<div class="v05-modal-origin"><b>'+esc(nameOf(c.area))+'</b><span>呈报 '+esc(BY[c.actor]?.name||c.actor||'')+' · '+esc(c.source||'政务申报')+'</span></div>'
+  +'<div class="v05-modal-chain">'+(c.chain||[]).map((v,i)=>'<span class="v05-step '+(i<c.step?'done':'current')+'">'+esc(v)+(i<c.step?' ✓':'')+'</span>').join('<i>›</i>')+'</div>'
+  +'<div class="v05-modal-detail">'+summary+'</div>'
+  +(warning?'<div class="v05-veto-warning">'+esc(warning)+'</div>':'')
+  +'<p class="v05-modal-time">呈递 '+v05Date(v05CaseSubmitted(c))+' · 时限 '+v05Date(t.deadlineTick)+(Number.isInteger(t.remaining)?' · 余 '+t.remaining+' 季':'')+'</p>'
+  +'</div>'
+  +'<footer><button class="quiet" autofocus data-v05-modal-cancel>暂不裁决</button><button data-v05-review-reject>驳回</button><button class="primary" data-v05-review-approve>'+(c.vetoes?'违谏批红':'准 · 朱批')+'</button></footer>'
+  +'</dialog>';
+}
+function v05CaseSummaryText(c){
+ const d=c.data||{};
+ if(c.kind==='appointment'){
+  const p=BY[d.candidate],stats=p?.stats||{};
+  return '任用 <b>'+esc(d.role)+'</b> · '+esc(p?.name||d.candidate||'')+'　'+esc(p?.home||'')+
+   '<br>'+Object.entries(stats).map(([k,v])=>esc(k)+' '+esc(v)).join('　');
+ }
+ if(c.kind==='build')return '营造 <b>'+esc(BUILDING_BY[d.building]?.name||d.building)+'</b> · 第 '+esc(c.quote?.level||1)+' 阶 · 造价 '+fmt(c.quote?.cost||0)+' 贯';
+ if(c.kind==='aid'){
+  const p=ledger.aidPreview(c.area,d.resource,d.amount),unit=d.resource==='money'?'贯':'石';
+  return '请拨 <b>'+fmt(d.amount)+'</b> '+unit+' · '+esc(d.purpose||'')+
+   '<br>拨付路径　'+p.path.map(k=>esc(nameOf(k))).join(' → ')+'<br>可拨 '+fmt(p.available)+' '+unit+' · '+esc(p.reason);
+ }
+ if(c.kind==='remit')return v06CaseSummary(c);
+ if(c.kind==='tax')return '税赋调整：'+(['减赋','常赋','加赋'][d.value]||d.value);
+ if(c.kind==='taxCap')return '全国税负上限调整为 <b>'+(d.value)+'</b> 级';
+ if(c.kind==='rite')return '礼制教化 <b>'+esc(nameOf(c.area))+'</b>（提升州主官对朝廷忠诚）';
+ if(c.kind==='grain')return '调粮 <b>'+fmt(d.amount)+'</b> 石 → '+esc(nameOf(d.to));
+ if(c.kind==='move'){
+  const u=ledger.militaryInfo(d.unit||'帝国');
+  return u?esc(u.name)+' · '+fmt(u.troops)+' 人 · '+esc(nameOf(u.location))+' → '+esc(nameOf(d.destination))+'<br>冬末查验道路与国库钱粮后移驻。':'原军已撤编';
+ }
+ if(c.kind==='recruit')return '招募 <b>'+fmt(d.troops)+'</b> 人（'+esc(nameOf(d.area))+'，拆建独立军）';
+ return (c.message?'':'奏议事项')+esc(c.message||'');
+}
 function openEmperorDesk(group='emperor'){govNotice='';v05ResetDesk('帝国',group);showEmpire('papers');}
 function refreshEmperorBadge(){
  const e=document.getElementById('emperorInboxCount');if(!e)return;
@@ -147,10 +197,33 @@ function bindCaseDesk(root,a,act){
  const r=root.querySelector('[data-v05-readiness]');if(r)r.onchange=()=>{state.readiness=r.value;state.page=0;refresh();};
  each('[data-v05-jump]',b=>{const target=b.dataset.v05Jump;v05ResetDesk(target,b.dataset.v05JumpGroup);target==='帝国'?showEmpire('papers'):CM[target]?showCommandery(target,'papers'):showProvince(target,'papers');});
  each('[data-v05-area]',b=>{const k=b.dataset.v05Area;k==='帝国'?showEmpire():CM[k]?showCommandery(k):showProvince(k);});
+ each('[data-v05-forward]',b=>v06CaseJump(Number(b.dataset.v05Forward),a));
  each('[data-v05-central-desk]',()=>openEmperorDesk());
  const grantActor=()=>a==='帝国'?A.court.find(x=>x.office==='户部尚书')?.actor:A.provinces[a]?.州牧?.actor;
  each('[data-v05-grant]',b=>act(()=>{const id=Number(b.dataset.v05Grant),v=Number(root.querySelector('[data-v05-grant-input="'+id+'"]')?.value);if(!Number.isSafeInteger(v)||v<=0)return {ok:false,message:'请输入正整数拨款金额'};return ledger.decideGrant(id,v,grantActor());}));
  each('[data-v05-reject-grant]',b=>act(()=>ledger.decideGrant(Number(b.dataset.v05RejectGrant),0,grantActor())));
+ // One native dialog per decision. No document listeners survive a redraw.
+ each('[data-v05-review-open]',b=>{
+  const id=Number(b.dataset.v05ReviewOpen),req=ledger.requests.find(r=>r.id===id);
+  if(a!=='帝国'||!req||v05CaseAgency(req)!=='皇帝'||!v05CaseTiming(req).ready||document.querySelector('.v05-imperial-modal'))return;
+  document.body.insertAdjacentHTML('beforeend',v05ImperialReviewModal(req));
+  const dialog=document.querySelector('.v05-imperial-modal');
+  dialog.onclose=()=>dialog.remove();
+  dialog.onclick=e=>{
+   if(e.target===dialog||e.target.closest('[data-v05-modal-cancel]')){dialog.close();return;}
+   const choice=e.target.closest('[data-v05-review-approve],[data-v05-review-reject]');
+   if(!choice||!dialog.open)return;
+   const approve=choice.hasAttribute('data-v05-review-approve');
+   dialog.close();dialog.remove();
+   act(()=>{
+    if(ledger.requests.find(r=>r.id===id)!==req)return {ok:false,message:'奏案已更新，请重新查阅'};
+    const result=ledger.review(id,'皇帝',approve,ledger.actorFor(req.area,'皇帝'));
+    if(!result.ok||result.vetoed)return result;
+    return {...result,message:'#'+id+' '+(approve?'已批红':'已驳回')+' · '+(req.message||req.status)};
+   });
+  };
+  dialog.showModal();
+ });
 }
 function v05QuarterAction(){
  const before=v05DateLabel(),r=ledger.advanceQuarter();

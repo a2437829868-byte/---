@@ -138,3 +138,91 @@ main{height:calc(100dvh - var(--v05-masthead))}
 .v05-directory-rows{max-width:100%;overflow-x:auto}
 .v05-dir-status{display:block;font:10px "Microsoft YaHei",sans-serif;color:#7e6b4f}.v05-dir-status.loss{color:#9a412e}
 @media(max-width:650px){#regions .v05-directory-rows th:nth-child(n+4):nth-child(-n+7),#regions .v05-directory-rows td:nth-child(n+4):nth-child(-n+7){display:none}#regions .v05-directory-rows th,#regions .v05-directory-rows td{padding:7px 5px;white-space:normal}#regions .v05-dir-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 御前批奏弹窗 */
+.v05-imperial-modal::backdrop{background:#10262299;backdrop-filter:blur(3px)}
+.v05-imperial-modal{padding:0;color:#382f21;width:min(590px,94vw);max-height:86vh;overflow:auto;background:#fff9ea;border:1px solid #b2955e;border-top:4px solid #913c2b;box-shadow:0 12px 40px rgba(20,14,4,.45);border-radius:4px}
+.v05-imperial-modal .v07-modal-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(105deg,#23483f,#1a3432);color:#ffeac0;border-bottom:1px solid #b2955e}
+.v05-imperial-modal .v07-modal-head h3{margin:0;font:22px KaiTi,serif;letter-spacing:2px;color:#f7e1b0}
+.v05-imperial-modal .v07-modal-head p{margin:4px 0 0;font-size:12px;color:#ecdab6}
+.v05-imperial-modal .v05-seal{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #c0392b;color:#f7dfab;font:18px KaiTi,serif;background:rgba(145,60,43,.35)}
+.v05-modal-body{padding:16px}
+.v05-modal-origin{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#725336;margin-bottom:10px}.v05-modal-origin b{font:17px KaiTi,serif;color:#4d3824}
+.v05-modal-chain{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.v05-modal-chain .v05-step{padding:3px 8px;font-size:11px;border:1px solid #c8b38a;color:#7f6948;background:#eee5d0;border-radius:2px}
+.v05-modal-chain .v05-step.current{border-color:#a14a30;color:#fff8ea;background:#913c2b}
+.v05-modal-chain .v05-step.done{border-color:#a7ba9e;color:#3c6549;background:#e9eddc}
+.v05-modal-chain i{color:#a18a55;font-style:normal}
+.v05-modal-detail{padding:12px;background:#f3ead5;border:1px solid #e0d0b0;border-radius:3px;font-size:13px;line-height:1.7;color:#4d3824}
+.v05-modal-detail b{color:#913c2b}
+.v05-veto-warning{margin-top:12px;padding:10px 12px;border-left:3px solid #a14a30;background:#f6e7d5;color:#7a3b25;font-size:12px;line-height:1.6}
+.v05-modal-time{margin:12px 0 0;font-size:11px;color:#8a7151}
+.v05-imperial-modal footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px dashed #d6c39d;background:#f7efdc}
+.v05-imperial-modal footer button{padding:8px 16px;font-size:13px;border:1px solid #baa479;border-radius:3px;background:#f5ecd4;color:#503c26;cursor:pointer}
+.v05-imperial-modal footer button:hover{border-color:#913c2b}
+.v05-imperial-modal footer .primary{background:#913c2b;color:#fff8ea;border-color:#6f2c1e}
+.v05-imperial-modal footer .quiet{background:transparent;border-color:transparent;color:#8a7151}
+
+/* 州郡总览表格优化：数字右对齐、盈亏着色、状态点、待办角标 */
+#regions .v05-directory-rows .v05-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#regions .v05-directory-rows th.v05-num{text-align:right}
+#regions .v05-num-ok{color:#3c6549}
+#regions .v05-num-bad{color:#9a412e;font-weight:600}
+#regions .v05-money{color:#4d3824;font-weight:600}
+#regions .v05-dir-status{padding-left:10px;position:relative}
+#regions .v05-dir-status::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#6c8f6a}
+#regions .v05-dir-status.v05-st-bad::before{background:#c0392b}
+#regions .v05-dir-status.v05-st-ind::before{background:#a18a55}
+#regions .v05-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#913c2b;color:#fff8ea;font-size:10px;font-weight:600}
+.v05-quick-nav .v05-badge{background:#913c2b;color:#fff8ea}
+.v05-imperial-modal[open]{display:flex;flex-direction:column;max-height:90dvh;overflow:hidden}
+.v05-imperial-modal .v05-modal-body{overflow:auto;overscroll-behavior:contain}
+.v05-imperial-modal .v07-modal-head,.v05-imperial-modal footer{flex:none}
+.v05-imperial-modal .v06-case-summary{margin:0;padding:0;border:none;background:none}
+.v05-imperial-modal summary{cursor:pointer}
+.v05-imperial-modal button:focus-visible,.gov button:focus-visible{outline:2px solid #ab7f3b;outline-offset:-2px}
+.gov .v07-count{display:inline-block;min-width:17px;line-height:17px;margin-left:4px;padding:0 4px;text-align:center;background:#923e2c;color:#fff5dc;border-radius:12px;font:600 11px/17px sans-serif}
+.gov .gov-content>.notice{position:sticky;top:-1px;z-index:4;background:#fff4d9;box-shadow:0 3px 7px #432b111a}
+.v07-council,.v07-card,.v07-memos,.v07-row{font:14px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.v07-row,.v07-fields{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:8px 0}
+.gov .v07-row h3,.gov .v07-card h4{font:bold 18px KaiTi,serif;letter-spacing:1px;color:#234842;margin:0}
+.gov .v07-card h4{font-size:16px}
+.v07-council .v07-row:first-child,.v07-switch{margin-top:0}
+.gov .v07-card,.v07-memos{background:#fff9eb;border:1px solid #d3c098;padding:13px;margin:10px 0}
+.v07-heads,.v07-limits,.v07-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+.v07-heads{color:#f4deae;background:#214640;padding:12px 4px;border-bottom:3px double #c19551}
+.v07-heads>div,.v07-limits>div{text-align:center;border-right:1px solid #ad936260}
+.v07-heads>div:last-child,.v07-limits>div:last-child{border:none}
+.gov .v07-person{padding:1px 4px;color:#893f24;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.gov .v07-heads .v07-person{color:#fff0d2;font-size:16px;margin-left:4px}
+.v07-heads small{display:block;color:#d6c39d;margin-top:5px}
+.v07-pair{grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.v07-pair .v07-card{margin:0}
+.v07-limits{background:#f1e6ce;padding:11px 0;margin:10px 0;color:#62513a;font-size:12px}
+.v07-limits b{display:block;color:#205249;font:600 17px/1.7 Georgia,serif}
+.gov .v07-card p,.gov .v07-memos>p{font-size:13px;line-height:1.55;margin:8px 0;color:#5a4936}
+.gov .v07-card small,.gov .v07-row small{color:#796142;font-size:12px}
+.gov .v07-fields{align-items:end}
+.v07-fields label,.v07-fields select{flex:1;min-width:0}
+.v07-fields label select,.v07-fields label input{width:100%;display:block;margin-top:4px}
+.gov .v07-switch [aria-pressed=true],.gov .v07-memos [aria-pressed=true]{background:#204943;color:#fff3cf}
+.v07-switch span{margin-left:auto}
+.gov .v07-field [data-v07-route]{background:#e6ecdf;padding:8px;border-left:3px solid #38665b;color:#25534f}
+.v07-memos{scroll-margin-top:50px}
+.v07-memos article small{font-variant-numeric:tabular-nums}
+.gov .v07-card .loss{color:#953b21}
+.gov .v07-card select,.gov .v07-fields input{font-size:14px;padding:7px 5px}
+@media(max-width:650px){
+ .v07-pair{grid-template-columns:1fr}
+ .v07-heads .v07-person{display:block;margin:3px auto!important}
+ .v07-heads small,.gov .v07-limits small{font-size:10px}
+ .v07-limits b{font-size:14px}
+ .v05-imperial-modal footer{padding:10px;gap:4px}
+ .v05-imperial-modal footer button{padding:10px 7px}
+ .v05-modal-detail{padding:8px;overflow-wrap:anywhere}
+ .v05-modal-detail table{white-space:normal}
+ .v05-modal-detail :is(td,th){padding:6px 2px}
+ .v07-switch span{display:none}
+ .gov .v07-card,.gov .v07-memos{padding:10px}
+ .gov .v07-card select{max-width:100%}
+}

@@ -59,10 +59,11 @@ def verify():
         page.reload()
         page.locator('[data-open="directory"]').click()
         page.locator('[data-name="直隶"] button').first.click()
-        page.locator('[data-area="直隶/1"] button').click()
+        page.locator('[data-roster] [data-local="直隶/1"][data-view="summary"]').click()
         assert '正五品' in page.locator('#detail').inner_text() and '从六品' in page.locator('#detail').inner_text()
         # Exercise actual county tab, tax proposal, province approval, imperial approval and common year.
-        page.locator('[data-tab="orders"]').click()
+        page.locator('.local-tabs [data-tab="ai"]').click()
+        page.locator('.local-sub [data-tab="orders"]').click()
         page.evaluate('ledger.setAutonomy(false)')
         page.locator('[data-tax="2"]').click()
         assert page.evaluate("ledger.books['直隶/1'].tax===1")

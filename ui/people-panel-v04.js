@@ -19,7 +19,7 @@ function bindV04Person(p){
 }
 function v04FavorClass(n){return n>=65?'gain':n<=35?'loss':'';}
 function v04DecisionRow(d){
- const p=BY[d.actor],kind={army:'军务',build:'营造',tax:'税赋',appointment:'任用',audit:'监察',grant:'请拨',budget:'预算',review:'批复',retry:'复议',memorandum:'奏议（建议）'}[d.kind]||d.kind||'政务';
+ const p=BY[d.actor],kind={rite:'礼制',remit:'征解',aid:'请拨',taxCap:'税限',move:'调兵',recruit:'募军',army:'军务',build:'营造',tax:'税赋',appointment:'任用',audit:'监察',grant:'请拨',budget:'预算',review:'批复',retry:'复议',memorandum:'奏议（建议）'}[d.kind]||d.kind||'政务';
  let detail=typeof d.detail==='string'?d.detail:JSON.stringify(d.detail??'');
  const req=d.requestId?ledger.requests.find(r=>r.id===d.requestId):null;if(d.kind==='review'&&req&&typeof requestTitle==='function')detail='核准 '+requestTitle(req)+' #'+req.id;
  const result=typeof d.result==='string'?d.result:d.result?.message||d.result?.status||(d.result?.ok===false?'未通过':'已执行');
@@ -29,16 +29,59 @@ function v04PersonLog(p){
  const log=ledger.aiHistory().filter(d=>d.actor===p.id).slice(-8).reverse();
  return '<h3 class="v04-title">个人履职记录</h3>'+ (log.length?log.map(v04DecisionRow).join(''):'<div class="empty-state">此人尚未作出自主决策。结算年度后可查看实际处理的政务及理由。</div>');
 }
+const memoViews=new Map();
+function pendingMemos(a){
+ const scope=ledger.scope(a);
+ return (ledger.memoranda?.()||[]).filter(m=>m.status==='new'&&ledger.realm(m.area)===ledger.realm(a)&&
+  (scope==='帝国'||m.area===a||scope==='州'&&ledger.parent(m.area)===a));
+}
+function canFileMemo(m){
+ return m.suggest?.kind==='aid'&&m.suggest.area===m.area&&ledger.parent(m.area)&&
+  ledger.proposalActor('aid',m.area,{})===m.actor;
+}
+function memoRows(a){
+ const memos=pendingMemos(a),view=memoViews.get(a)||{page:0,action:false};
+ const canFile=canFileMemo;
+ const actions=memos.filter(canFile);
+ const list=(view.action?actions:memos).sort((x,y)=>x.tick-y.tick||Number(!!canFile(y))-Number(!!canFile(x)));
+ const size=5,pages=Math.max(1,Math.ceil(list.length/size)),page=Math.min(pages-1,Math.max(0,view.page));
+ const cards=list.slice(page*size,(page+1)*size).map(m=>{
+  const d=m.suggest?.data,remaining=Math.max(0,8-ledger.tick+m.tick);
+  return '<article class="v04-decision"><div><span class="v04-chip">'+esc(nameOf(m.area))+'</span><b>'+esc(m.detail)+'</b><small class="'+(remaining<=2?'loss':'')+'">余 '+remaining+' 季</small></div>'+
+   '<p><button class="v05-text-button" data-person="'+esc(m.actor)+'">'+esc(m.name)+'</button> · '+esc(m.office||'')+' · '+v05Date(m.tick)+'</p>'+
+   '<p class="v04-reason">'+esc(m.reason||'')+'</p>'+
+   (canFile(m)?'<button class="primary" data-v04-memo-convert="'+esc(m.id)+'">转呈请 · '+fmt(d.amount)+(d.resource==='money'?' 贯':' 石')+'</button> ':'')+
+   '<button data-v04-memo-dismiss="'+esc(m.id)+'">阅毕归档</button></article>';
+ }).join('');
+ return '<div class="v07-row"><h3>奏议待办 · '+memos.length+'</h3><button data-memo-filter aria-pressed="'+view.action+'">'+(view.action?'查看全部':'只看可转呈 · '+actions.length)+'</button></div>'+
+  '<p>满八季未理，呈报人对上级忠诚减 1。转呈请后仍须逐级审核。</p>'+
+  (cards||'<p class="v07-tip">此栏暂无待办奏议。</p>')+
+  (pages>1?'<div class="v07-row"><button data-memo-page="'+(page-1)+'" '+(!page?'disabled':'')+'>上一页</button><span>'+(page+1)+' / '+pages+'</span><button data-memo-page="'+(page+1)+'" '+(page===pages-1?'disabled':'')+'>下一页</button></div>':'');
+}
+function v04MemoList(a){return '<section class="v07-memos">'+memoRows(a)+'</section>';}
 function v04GovernancePanel(a){
  const scope=ledger.scope(a),latest=ledger.year-1;
  const all=ledger.aiHistory().filter(d=>a==='帝国'?ledger.realm(d.area)==='帝国':scope==='州'?d.area===a||ledger.parent(d.area)===a:d.area===a);
  const authority=ledger.autonomyEnabled(),count=all.filter(d=>d.year===latest&&!d.advisory).length,advice=all.filter(d=>d.year===latest&&d.advisory).length;
  const pending=ledger.requests.filter(r=>r.status==='待审核'&&r.chain[r.step]==='皇帝');
- return '<section class="v04-ai"><div class="v04-ai-head"><div><div class="v04-label">人物系统 · 年度决策</div><h3>自主政务</h3><p>按本职、六维和关系作出真实政令。法定审批、钱粮和辖区限制不变。</p></div><button class="'+(authority?'primary':'')+'" id="v04-ai-toggle">'+(authority?'自主决策：开启':'自主决策：关闭')+'</button></div><div class="v04-legend"><span>上年度实际政务 <b>'+count+'</b></span><span>待皇帝亲批（天下） <b>'+pending.length+'</b></span></div><div class="note">结算前开展一次自主政务；玩家已明确处理的事项优先。不开启自主决策，仍可使用全部手动政令。</div>'+ (pending.length&&a==='帝国'?'<button data-tab="papers">前往皇帝待批案牍 ›</button>':'') +'<h3 class="v04-title">官员实际决策</h3><div class="v04-log-toolbar"><label>记录类型 <select id="v04-log-filter"><option value="action">实际政务</option><option value="advice">奏议建议（'+advice+'）</option><option value="all">全部记录</option></select></label><label>年份 <select id="v04-year-filter"><option value="'+latest+'">最近一年</option><option value="all">全部年份</option>'+[...new Set(all.map(d=>d.year))].filter(y=>y!==latest).sort((a,b)=>b-a).map(y=>'<option value="'+y+'">第 '+y+' 年</option>').join('')+'</select></label></div><div class="v04-log" id="v04-log">'+v04LogRows(all.filter(d=>d.year===latest&&!d.advisory))+'</div></section>';
+ return '<section class="v04-ai"><div class="v04-ai-head"><div><div class="v04-label">人物系统 · 年度决策</div><h3>自主政务</h3><p>按本职、六维和关系作出真实政令。法定审批、钱粮和辖区限制不变。</p></div><button class="'+(authority?'primary':'')+'" id="v04-ai-toggle">'+(authority?'自主决策：开启':'自主决策：关闭')+'</button></div><div class="v04-legend"><span>上年度实际政务 <b>'+count+'</b></span><span>待皇帝亲批（天下） <b>'+pending.length+'</b></span></div><div class="note">每年拟案一次，每季办理到案公文。玩家已明确处理的事项优先。不开启自主决策，仍可使用全部手动政令。</div>'+ (pending.length&&a==='帝国'?'<button data-tab="papers">前往皇帝待批案牍 ›</button>':'') + v04MemoList(a) +'<h3 class="v04-title">官员实际决策</h3><div class="v04-log-toolbar"><label>记录类型 <select id="v04-log-filter"><option value="action">实际政务</option><option value="advice">奏议建议（'+advice+'）</option><option value="all">全部记录</option></select></label><label>年份 <select id="v04-year-filter"><option value="'+latest+'">最近一年</option><option value="all">全部年份</option>'+[...new Set(all.map(d=>d.year))].filter(y=>y!==latest).sort((a,b)=>b-a).map(y=>'<option value="'+y+'">第 '+y+' 年</option>').join('')+'</select></label></div><div class="v04-log" id="v04-log">'+v04LogRows(all.filter(d=>d.year===latest&&!d.advisory))+'</div></section>';
 }
 function v04LogRows(rows){return rows.length?rows.slice(-100).reverse().map(v04DecisionRow).join(''):'<div class="empty-state">暂无此类记录。请结算一年或切换年份、类型。</div>';}
 function bindV04Governance(root,a,act){
  const b=root.querySelector('#v04-ai-toggle');if(b)b.onclick=()=>act(()=>ledger.setAutonomy(!ledger.autonomyEnabled()));
+ const box=root.querySelector('.v07-memos');
+ if(box)box.onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  const d=button.dataset;
+  if(d.v04MemoConvert)return act(()=>ledger.convertMemoranda(d.v04MemoConvert));
+  if(d.v04MemoDismiss)return act(()=>ledger.dismissMemoranda(d.v04MemoDismiss));
+  if(d.memoFilter===undefined&&d.memoPage===undefined)return;
+  const view=memoViews.get(a)||{page:0,action:false};
+  if(d.memoFilter!==undefined){view.action=!view.action;view.page=0;}
+  else view.page=Number(d.memoPage);
+  memoViews.set(a,view);box.innerHTML=memoRows(a);
+  box.scrollIntoView({block:'start'});
+ };
  const filter=root.querySelector('#v04-log-filter'),year=root.querySelector('#v04-year-filter'),target=root.querySelector('#v04-log');
  if(filter&&year&&target){const draw=()=>{
   const scope=ledger.scope(a),rows=ledger.aiHistory().filter(d=>(a==='帝国'?ledger.realm(d.area)==='帝国':scope==='州'?d.area===a||ledger.parent(d.area)===a:d.area===a)&&(year.value==='all'||d.year===Number(year.value))&&(filter.value==='all'||(filter.value==='advice'?!!d.advisory:!d.advisory)));

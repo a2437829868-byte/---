@@ -34,9 +34,9 @@ function aid(x,area,amount,resource='money'){const actor=x.l.proposalActor('aid'
  const x=setup(),l=x.l,rows=[{area:K,money:.40,grain:.30},{area:L,money:.20,grain:.25}];
  assert.equal(l.requestRemit(P,rows,l.proposalActor('remit',E,{})).ok,false);
  assert.equal(l.requestRemit(P,[{area:K,money:.8,grain:.3}],l.proposalActor('remit',P,{})).ok,false);
- const r=remit(x,P,rows);assert.deepEqual(r.chain,['户部']);assert.equal(l.requestRemit(P,rows,r.actor).ok,false);
+ const r=remit(x,P,rows);assert.deepEqual(r.chain,['户部','中书令']);assert.equal(l.requestRemit(P,rows,r.actor).ok,false);
  assert.equal(l.fiscal(K).rate.money,.30);assert.equal(approve(l,r).ok,false);
- l.advanceQuarter();assert.equal(approve(l,r).ok,true);assert.equal(r.status,'待生效');
+ l.advanceQuarter();assert.equal(approve(l,r).ok,true);assert.equal(approve(l,r).ok,true);assert.equal(r.status,'待生效');
  assert.equal(l.fiscal(K).rate.money,.30);assert.equal(l.fiscal(K).pendingRate.money,.40);
  const result=l.settle();assert.equal(result.moneyResidual,0);assert.equal(result.grainResidual,0);
  assert.equal(l.fiscal(K).rate.money,.40);assert.equal(l.fiscal(L).rate.money,.20);assert.equal(l.fiscal(L).rate.grain,.25);assert.equal(l.fiscal(K).pendingRate,null);

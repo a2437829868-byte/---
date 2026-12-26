@@ -111,8 +111,8 @@
     "admin": 73,
     "life_expectancy": 75.5,
     "remaining_years": 28.5,
-    "office": "尚书右仆射",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0006",
@@ -916,8 +916,8 @@
     "admin": 81,
     "life_expectancy": 73.8,
     "remaining_years": 27.8,
-    "office": "中书侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0041",
@@ -1721,8 +1721,8 @@
     "admin": 76,
     "life_expectancy": 70.5,
     "remaining_years": 13.5,
-    "office": "中书舍人",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0076",
@@ -2756,8 +2756,8 @@
     "admin": 68,
     "life_expectancy": 82.8,
     "remaining_years": 39.8,
-    "office": "刑部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0121",
@@ -3193,8 +3193,8 @@
     "admin": 74,
     "life_expectancy": 72.0,
     "remaining_years": 15.0,
-    "office": "尚书左仆射",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0140",
@@ -3216,8 +3216,8 @@
     "admin": 73,
     "life_expectancy": 78.2,
     "remaining_years": 29.2,
-    "office": "吏部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0141",
@@ -4435,8 +4435,8 @@
     "admin": 75,
     "life_expectancy": 76.0,
     "remaining_years": 47.0,
-    "office": "给事中",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0194",
@@ -5263,8 +5263,8 @@
     "admin": 69,
     "life_expectancy": 78.0,
     "remaining_years": 20.0,
-    "office": "兵部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0230",
@@ -5332,8 +5332,8 @@
     "admin": 73,
     "life_expectancy": 69.9,
     "remaining_years": 21.9,
-    "office": "户部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0233",
@@ -5516,8 +5516,8 @@
     "admin": 76,
     "life_expectancy": 67.8,
     "remaining_years": 31.8,
-    "office": "门下侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0241",
@@ -5631,8 +5631,8 @@
     "admin": 72,
     "life_expectancy": 69.0,
     "remaining_years": 15.0,
-    "office": "礼部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0246",
@@ -5792,8 +5792,8 @@
     "admin": 68,
     "life_expectancy": 74.5,
     "remaining_years": 33.5,
-    "office": "工部侍郎",
-    "area": "全国"
+    "office": null,
+    "area": null
   },
   {
     "id": "P0253",

@@ -18,7 +18,7 @@ assert.equal(ctx.caseDeskCounts('帝国').ministries,1);
 assert.equal(ctx.caseDeskCounts('帝国').local,1);
 assert.equal(ctx.caseDeskCounts('帝国').history,1);
 const initial=ctx.caseDeskPanel('帝国');
-assert(initial.includes('皇帝待批'));assert(initial.includes('#20'));assert(!initial.includes('#21'));assert(!initial.includes('#22'));assert(initial.includes('data-review="20"'));assert(!initial.includes('data-review="21"'));
+assert(initial.includes('皇帝待批'));assert(initial.includes('#20'));assert(!initial.includes('#21'));assert(!initial.includes('#22'));assert(initial.includes('data-v05-review-open="20"'));assert(!initial.includes('data-v05-review-open="21"'));
 const ministry=ctx.caseDeskPanel('帝国',{group:'ministries'});
 assert(ministry.includes('#21'));assert(!ministry.includes('#20'));
 const local=ctx.caseDeskPanel('直隶',{group:'local'});
