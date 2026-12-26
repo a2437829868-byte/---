@@ -244,3 +244,36 @@ main #info .r17-person-shell{--r17-gold:#b59a60;--r17-ink:#203b37;--r17-muted:#8
 .r19-tooltip-glyph .r21-trait-badge-svg{width:31px;height:31px}
 .r19-trait-tile{position:relative}
 @media(max-width:450px){.r21-duty-chip{padding:4px 6px}.r21-duty-chip b{font-size:14px}.r21-duty-chip small{font-size:9px}.r19-trait-glyph:has(.r21-trait-badge-svg){width:25px;height:25px}.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:21px;height:21px}}
+/* V0.22: unframed emblems and condensed career summary; only keyboard focus gets a ring. */
+.r10-shell .r19-trait-tile,.r10-shell .r19-trait-tile[data-r19-category],.r10-shell .r19-trait-tile[data-r19-rarity],.r10-shell .r19-trait-tile[data-r19-level],.r10-shell .r19-trait-tile[data-r19-category]:hover,.r10-shell .r19-trait-tile[aria-describedby]{background:transparent;border:0;box-shadow:none;border-radius:0;outline:none;width:42px;height:42px;min-width:42px;padding:0 0 2px;gap:0;grid-template-rows:minmax(0,1fr) 5px}
+.r10-shell .r19-trait-tile:hover .r19-trait-glyph{filter:brightness(1.13)}
+.r10-shell .r19-trait-tile:focus-visible{outline:2px dotted #ad8b53;outline-offset:1px}
+.r10-shell .r19-trait-tile.r19-compact{width:35px;height:36px;min-width:35px;padding:0}
+.r19-trait-tile .r19-trait-glyph:has(.r21-trait-badge-svg){width:35px;height:35px;overflow:visible;text-shadow:none}
+.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:30px;height:30px}
+.r21-trait-badge-svg{filter:drop-shadow(0 .6px .6px #20180dbb)}
+.r19-trait-pips i{width:3px;height:3px;border-color:#b8a16c;background:transparent;border-radius:0}
+.r19-trait-pips .filled{background:#aa9363;border-color:#aa9363}
+.r19-trait-tile[data-r19-rarity="稀有"] .r19-trait-pips .filled{background:#70b5ba;border-color:#70b5ba}
+.r19-trait-tile[data-r19-rarity="卓越"] .r19-trait-pips .filled{background:#dca94b;border-color:#dca94b}
+.r19-tooltip-glyph{background:transparent;border:0;border-radius:0;width:40px;height:40px}
+.r19-tooltip-glyph .r21-trait-badge-svg{width:40px;height:40px}
+.r19-trait-board{border:0;background:none;padding:4px 0}
+.r19-empty-slot{background:transparent;border:0;opacity:.45}
+.r11-card .r11-metrics,.r17-person-shell .r11-card .r11-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.r11-card .r11-metric:last-child,.r17-person-shell .r11-card .r11-metric:last-child{grid-column:auto}
+.r11-card .r11-metric{padding:6px 8px;background:transparent;border:0;border-bottom:1px solid #d2c09a;border-radius:0}
+.r11-card .r11-metric b small{font-size:11px;font-weight:400}
+.r11-card .r11-pay{gap:5px}
+.r11-card .r11-pay span{padding:7px 8px;min-width:0;font-size:12px}
+.r22-duty{padding:6px 0;display:flex;flex-direction:column;gap:4px}
+.r22-duty b{font:700 16px KaiTi,serif;color:#34574b}
+.r22-duty small{font-size:11px;line-height:1.5;color:#53694d}
+.r21-bio{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;border-bottom:0}
+@media(max-width:450px){.r10-shell .r19-trait-tile.r19-compact{width:31px;height:33px;min-width:31px}.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:27px;height:27px}.r10-shell .r19-trait-tile:not(.r19-compact){width:37px;height:39px;min-width:37px}.r19-trait-tile:not(.r19-compact) .r19-trait-glyph:has(.r21-trait-badge-svg){width:31px;height:31px}.r11-card .r11-metric b{font-size:19px}}
+
+.r11-card .r11-pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.r11-card .r11-pay span{width:auto;min-width:0;overflow-wrap:anywhere}
+.r21-bio:not([data-v021-tip]){display:block;overflow:visible!important;max-height:none!important}
+
+.r10-shell button.r19-trait-tile,.r10-shell button.r19-trait-tile:is(:hover,:active,:focus,[aria-describedby]){background:transparent!important;border:0!important;box-shadow:none!important}

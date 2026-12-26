@@ -214,3 +214,18 @@
  .v03 .v03-pay>.v03-caption{margin:0}
 }
 @media(max-width:720px){.v21-land-grid{grid-template-columns:1fr;gap:0}}
+
+/* V0.22 financial overview: put actual rates on one small line rather than another row of cards. */
+.v03 .v03-tax-rates{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #dfd2b5}
+.v03 .v03-tax-rates>.v03-card-caption{margin:0;white-space:nowrap}
+.v03 .v03-tax-rates .v03-factors{display:flex;flex-wrap:wrap;gap:12px;flex:1;margin:0}
+.v03 .v03-tax-rates .v03-factors span{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:6px;border:0;background:transparent;padding:2px 0 2px 9px;border-left:1px solid #d9cba9}
+.v03 .v03-tax-rates .v03-factors b{font-size:16px}
+.v03 .v03-tax-rates .v03-factors small{font-size:10px}
+@container (min-width:980px){
+ .v03 .v03-admin{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+ .v03 .v03-admin>.v03-gauge{min-width:0}
+ .v03 .v03-admin>.v03-gauge>div:first-child{min-height:27px}
+ .v03 .v03-tax-rates{grid-row:2}
+}
+@media(max-width:500px){.v03 .v03-tax-rates{align-items:flex-start;flex-direction:column;gap:2px}.v03 .v03-tax-rates .v03-factors{gap:5px 10px}}

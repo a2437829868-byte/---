@@ -3,11 +3,11 @@
 (function(root){
 'use strict';
 const palettes={
- character:{bg:'#213c3a',rim:'#b89963',shade:'#102a2a',ink:'#19312e',g:'#e6c98c',h:'#fff0bf',a:'#81b8a7',d:'#9eb7a0'},
- vice:{bg:'#572d36',rim:'#b98b62',shade:'#311d29',ink:'#44242c',g:'#e7c08c',h:'#ffe6be',a:'#d88976',d:'#c69984'},
- administration:{bg:'#244744',rim:'#b99b66',shade:'#102e2c',ink:'#173733',g:'#e4c48a',h:'#ffedb4',a:'#81baa6',d:'#a5c5a6'},
- military:{bg:'#513b2c',rim:'#b9955c',shade:'#2d241d',ink:'#3b2920',g:'#e4c18a',h:'#fff0b8',a:'#c48466',d:'#bca78d'},
- diplomacy:{bg:'#343951',rim:'#b79b70',shade:'#1c2338',ink:'#292c45',g:'#e6c9a0',h:'#fff1c9',a:'#8ca9cb',d:'#a9c1ce'}
+ character:{bg:'#213c3a',rim:'#b89963',shade:'#102a2a',ink:'#19312e',g:'#e6c98c',h:'#ad8b53',a:'#81b8a7',d:'#9eb7a0'},
+ vice:{bg:'#572d36',rim:'#b98b62',shade:'#311d29',ink:'#44242c',g:'#e7c08c',h:'#ad8051',a:'#d88976',d:'#c69984'},
+ administration:{bg:'#244744',rim:'#b99b66',shade:'#102e2c',ink:'#173733',g:'#e4c48a',h:'#ab8c52',a:'#81baa6',d:'#a5c5a6'},
+ military:{bg:'#513b2c',rim:'#b9955c',shade:'#2d241d',ink:'#3b2920',g:'#e4c18a',h:'#b38651',a:'#c48466',d:'#bca78d'},
+ diplomacy:{bg:'#343951',rim:'#b79b70',shade:'#1c2338',ink:'#292c45',g:'#e6c9a0',h:'#ae8e61',a:'#8ca9cb',d:'#a9c1ce'}
 };
 const icons={};let C=palettes.character;
 const color=k=>k==='none'?'none':C[k]||k;
@@ -19,10 +19,8 @@ const L=(d,s='h',w=1.1)=>P(d,'none',s,w);
 const D=(x,y,r=1.1,f='h')=>O(x,y,r,f,'none',0);
 function add(id,pal,draw){
  C=palettes[pal];
- const frame=P('M20 2.1 32.6 6 37 15 35.3 27.6 28 34.5 20 38 12 34.5 4.7 27.6 3 15 7.4 6Z','shade','rim',1.25)+
- P('M20 4.3 31 7.7 34.7 15.4 33.1 26.5 26.8 32.7 20 35.6 13.2 32.7 6.9 26.5 5.3 15.4 9 7.7Z','bg','none',0)+
- P('M9 12 11 9.5 15 8.2M25 8.2 29 9.5 31 12M9 27.5 12.7 30.5 16 32M24 32 27.3 30.5 31 27.5','none','rim',.65)+D(20,5.8,.7,'rim')+D(20,34.2,.7,'rim');
- const svg='<svg xmlns="http://www.w3.org/2000/svg" class="r21-trait-badge-svg" width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'+frame+draw()+'</svg>';
+ // Standalone emblem artwork: no universal shield, border, or backing.
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" class="r21-trait-badge-svg" width="100%" height="100%" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g transform="translate(20 20) scale(1.16) translate(-20 -20)">'+draw()+'</g></svg>';
  icons[id]=svg;
 }
 // 性格：器物、动物、动作和天然物作为各不相同的纹章。

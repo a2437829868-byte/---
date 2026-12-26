@@ -11,18 +11,77 @@ function v03Signed(v){return v===undefined||v===null?'—':(Number(v)>0?'+':'')+
 function v03Balance(v,unit=''){return '<b class="'+(Number(v)<0?'loss':'gain')+'">'+v03Signed(v)+'</b>'+(unit?' <small class="v03-unit">'+unit+'</small>':'');}
 function v03Area(a){return CM?.[a]?.name||a||'—';}
 function v03Plain(html){return String(html||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');}
+/* V0.22: tooltips contain useful, actual calculations instead of definitions. */
+function v22Val(n,u=''){return Number.isFinite(n)?v03Fmt(n)+(u?' '+u:''):'—';}
+function v22Percent(n){return Number.isFinite(n)?v03Pct(n):'—';}
+function v22AdminDetail(x){
+ if(!x||![x.chief,x.finance,x.military,x.value].every(Number.isFinite))return '';
+ const base=Math.round(.5*x.chief+.25*x.finance+.25*x.military);
+ return ['主官素质：'+x.chief+' × 50% = '+v03Fmt(x.chief*.5),'财政状况：'+x.finance+' × 25% = '+v03Fmt(x.finance*.25),'军队状况：'+x.military+' × 25% = '+v03Fmt(x.military*.25),'基础行政效率（取整）：'+base+'%','有效营造等加成（受100%上限限制）：'+v03Signed(x.value-base)+' 个百分点','有效行政效率：'+x.value+'%'].join('\n');
+}
+function v22BudgetDetail(q,unit){
+ if(!q||!Number.isFinite(q.totalIncome)||!Number.isFinite(q.totalExpense))return '';
+ const entries=(obj)=>v03Rows(obj).filter(([,v])=>Number.isFinite(v)&&v!==0).map(([k,v])=>k+'：'+v22Val(v,unit));
+ return ['预计收入：'+v22Val(q.totalIncome,unit),...entries(q.income),'','预计支出：'+v22Val(q.totalExpense,unit),...entries(q.expense),'','预计净额：'+v22Val(q.totalIncome-q.totalExpense,unit),'预算未实际结算。'].join('\n');
+}
+function v22RatioDetail(n,d,u=''){
+ return Number.isFinite(n)&&Number.isFinite(d)&&d>0?'分子：'+v22Val(n,u)+'\n分母：'+v22Val(d,u)+'\n比率：'+v22Percent(100*n/d):'';
+}
+function v22YieldDetail(t){
+ if(!t||![t.cultivated,t.fertility,t.grainPotential].every(Number.isFinite))return '';
+ return '已垦田地：'+v22Val(t.cultivated,'亩')+'\n有效肥力：'+t.fertility+'\n单位产量：1.2 石 / 标准亩\n总产（向下取整）：'+v22Val(t.grainPotential,'石')+'\n此为民间产粮估计，不是实物税收。';
+}
+function v22GrowthDetail(t){
+ if(!t||typeof POPULATION_RULES==='undefined'||!Number.isFinite(t.growthCivilQuality)||!Number.isFinite(t.growthRate))return '';
+ const parts=POPULATION_RULES.components(t.growthCivilQuality,t.growthBenefits);
+ return ['年增长基准：'+(parts.base*100).toFixed(2)+'%','有效民政官素质：'+t.growthCivilQuality,'民政加成：'+(parts.civilBonus>=0?'+':'')+(parts.civilBonus*100).toFixed(2)+' 个百分点','建筑效益：+'+(parts.buildingBonus*100).toFixed(2)+'%（百分点）','有效年增长率（0.40%—2.00%）：'+(parts.value*100).toFixed(2)+'%','现有人口：'+v22Val(t.population,'人'),'预计新增：'+v22Val(t.annualGrowth,'人')].join('\n');
+}
+function v22TaxDetail(t,isMoney){
+ if(!t)return '';
+ const rows=isMoney?[['田赋折钱',t.assessedCash,t.cash],['人头税',t.assessedHead,t.head]]:[['实物田赋',t.assessedGrain,t.grain]],unit=isMoney?'贯':'石';
+ if(!rows.every(([,a,b])=>Number.isFinite(a)&&Number.isFinite(b)))return '';
+ const assessed=rows.reduce((n,r)=>n+r[1],0),actual=rows.reduce((n,r)=>n+r[2],0);
+ return [...rows.flatMap(([label,a,b])=>[label+'应征：'+v22Val(a,unit),label+'预计实征：'+v22Val(b,unit)]),'合计应征：'+v22Val(assessed,unit),'预计实征：'+v22Val(actual,unit),(isMoney?'钱税未征解：':'赋粮未征解：')+v22Val(assessed-actual,unit),'征收效率（引擎税率取整显示）：'+v22Percent(isMoney?t.moneyEfficiency:t.grainEfficiency)].join('\n');
+}
+function v22ReadinessDetail(u){
+ if(!u||![u.training,u.experience,u.receivedRate,u.grainRate,u.readiness].every(Number.isFinite))return '';
+ return ['操练：'+u.training+' × 55%','经验：'+u.experience+' × 20%',(u.hasSettlement?'实领饷率：':'预计领饷率：')+u.receivedRate+' × 15%',(u.hasSettlement?'军粮配给率：':'预计粮配率：')+u.grainRate+' × 10%',...(u.mutiny?['哗变：基础战备取25%']:[]),'最终战备（取整）：'+u.readiness+'%'].join('\n');
+}
+function v22CombatDetail(u){
+ if(!u||![u.troops,u.training,u.experience,u.receivedRate,u.grainRate,u.combat].every(Number.isFinite))return '';
+ return ['兵员：'+v22Val(u.troops,'人'),'操练系数：0.35 + 0.65 × '+u.training+'% = '+v03Fmt(.35+.65*u.training/100),'经验系数：1 + 0.5 × '+u.experience+'% = '+v03Fmt(1+.5*u.experience/100),(u.hasSettlement?'饷粮系数：':'预计饷粮系数：')+v03Fmt(.4+.6*u.receivedRate/100)+' × '+v03Fmt(.4+.6*u.grainRate/100),...(u.mutiny?['哗变系数：0.15']:[]),'以上因子相乘并取整（系数显示有四舍五入）：'+v22Val(u.combat)].join('\n');
+}
+function v22FullPayDetail(u){
+ if(!u||!Number.isFinite(u.fullPayRate)||!Number.isFinite(u.militaryQuality))return '';
+ const p=typeof BY!=='undefined'?BY[u.commander]:null,allowed=typeof roleAccess==='undefined'||roleAccess.canSeePerson(u.commander);
+ if(!allowed)return '';
+ const integrity=p?.stats?.廉洁,bonus=typeof TRAITS_V018!=='undefined'&&p?TRAITS_V018.modifiers(p).integrity:0;
+ if(allowed&&Number.isFinite(integrity)){
+  const eff=Math.min(100,Math.max(0,integrity+bonus));
+  return '有效军事：'+u.militaryQuality+'\n有效廉洁：'+eff+'\n满饷率 = 20 + 0.8 × (军事 × 40% + 廉洁 × 60%)\n取整结果：'+u.fullPayRate+'%';
+ }
+ return allowed?'有效军事：'+u.militaryQuality+'\n满饷率由军事、廉洁综合计算。': '';
+}
+function v22ActualPayDetail(u){
+ if(!u||!u.hasSettlement||![u.receivedPay,u.leakage,u.fundedRate,u.receivedRate].every(Number.isFinite))return '';
+ return '上期实拨：'+v22Val(u.receivedPay+u.leakage,'贯')+'\n上期贪污损耗：'+v22Val(u.leakage,'贯')+'\n上期实领：'+v22Val(u.receivedPay,'贯')+'\n上期财政拨付率：'+u.fundedRate+'%\n上期实际领饷率：'+u.receivedRate+'%';
+}
+function v22ArmyCostDetail(u){
+ if(!u||![u.expectedSalary,u.expectedHorsePay,u.expectedPay].every(Number.isFinite))return '';
+ return '士兵年饷：'+v22Val(u.expectedSalary,'贯')+'\n军马年费：'+v22Val(u.expectedHorsePay,'贯')+'\n合计应发：'+v22Val(u.expectedPay,'贯');
+}
 function v03Tip(label,detail){return detail?' data-v021-tip="'+esc(v03Plain(detail))+'" data-v021-tip-title="'+esc(label)+'"':'';}
 function v03Info(label,detail){return '<span class="v03-info"'+v03Tip(label,detail)+' aria-label="'+esc(label)+'说明">?</span>';}
 function v03Metric(label,val,sub,klass=''){
- const keep=sub&&/预估本年差额|上年实增|可垦上限|剩余可垦|密度|预计|上期|实收/.test(sub);
- return '<div class="v03-metric '+klass+'"'+v03Tip(label,sub)+'><span>'+esc(label)+'</span><b>'+val+'</b>'+(keep?'<small>'+sub+'</small>':'')+'</div>';
+ const keep=sub&&/预估本年差额|上年实增|可垦上限|剩余可垦|密度/.test(sub)&&!sub.includes('\n');
+ return '<div class="v03-metric '+klass+'"'+v03Tip(label,keep?'':sub)+'><span>'+esc(label)+'</span><b>'+val+'</b>'+(keep?'<small>'+sub+'</small>':'')+'</div>';
 }
 function v03Gauge(label,value,hint,kind=''){
  const x=Math.max(0,Math.min(100,Number(value)||0));
  return '<div class="v03-gauge '+kind+'"'+v03Tip(label,hint)+'><div><span>'+esc(label)+'</span><b>'+v03Pct(value)+'</b></div><div class="v03-gauge-track" role="progressbar" aria-label="'+esc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+x+'"><i style="width:'+x+'%"></i></div></div>';
 }
 function v03Header(seal,title,sub,tag=''){
- return '<div class="v03-pagehead"><div class="v03-seal" aria-hidden="true">'+esc(seal)+'</div><div><h3>'+esc(title)+v03Info(title,sub)+'</h3></div>'+(tag?'<span class="v03-heading-tag">'+esc(tag)+'</span>':'')+'</div>';
+ return '<div class="v03-pagehead"><div class="v03-seal" aria-hidden="true">'+esc(seal)+'</div><div><h3>'+esc(title)+'</h3></div>'+(tag?'<span class="v03-heading-tag">'+esc(tag)+'</span>':'')+'</div>';
 }
 function v03Rows(obj){return Object.entries(obj||{}).map(([k,v])=>[k,typeof v==='object'&&v!==null?(v.amount??v.actual??v.value):v]);}
 function v03Total(obj){return v03Rows(obj).reduce((n,[,v])=>n+v03Num(v),0);}
@@ -67,20 +126,20 @@ function fiscalPanel(a){
  const healthy=/安定|正常|平稳|无异常/.test(status);
  const tax=f.taxEfficiency??admin.taxEfficiency??(sc==='郡'&&typeof ledger.forecast==='function'?ledger.forecast(a)?.taxEfficiency:undefined);
  const assessment=f.taxAssessment||f.tax||f.assessment||{};
- const taxGauges=tax!=null?(typeof tax==='object'?v03Gauge('折钱田赋及人头税实收率',tax.money,'未征解的钱税为贪污、漏征与损耗')+v03Gauge('实物赋粮实收率',tax.grain,'未征解的实物赋粮不入官仓'):v03Gauge('实际征收效率',tax,'理论应征与实收之间的差额为贪污、漏征及损耗')):'';
- const taxLoss=assessment.moneyLost!==undefined||assessment.grainLost!==undefined?'<div class="v03-factors v03-tax-factors"><span>应征钱税 · 贯 <b>'+v03Fmt(v03Num(assessment.assessedCash)+v03Num(assessment.assessedHead))+'</b></span><span>钱税未征解 · 贯 <b>'+v03Fmt(assessment.moneyLost)+'</b></span><span>应征赋粮 · 石 <b>'+v03Fmt(assessment.assessedGrain)+'</b></span><span>赋粮未征解 · 石 <b>'+v03Fmt(assessment.grainLost)+'</b></span></div>':'';
- const taxRates=assessment.grainRate!==undefined?'<div class="v03-card-caption">现行税率</div><div class="v03-factors"><span>实物田赋<b>'+v03Pct(v03RatePct(assessment.grainRate))+'</b></span><span>田赋折钱<b>'+v03Pct(v03RatePct(assessment.moneyRate))+'</b></span><span>人头税<b>'+v03Fmt(assessment.headRate)+'</b><small>贯 / 人 / 年</small></span></div>':'';
- const riskGauge=Number.isFinite(f.risk)?v03Gauge('财政失序风险',f.risk,'长期欠付会引发民心下降、叛乱乃至独立',f.risk>=55?'warning':''):'';
+ const taxGauges=tax!=null?(typeof tax==='object'?v03Gauge('折钱田赋及人头税实收率',tax.money,v22TaxDetail(assessment,true))+v03Gauge('实物赋粮实收率',tax.grain,v22TaxDetail(assessment,false)):v03Gauge('实际征收效率',tax,'')):'';
+ const taxLoss=(!v22TaxDetail(assessment,true)||!v22TaxDetail(assessment,false))&&(assessment.moneyLost!==undefined||assessment.grainLost!==undefined)?'<div class="v03-factors v03-tax-factors"><span>应征钱税 · 贯 <b>'+v03Fmt(v03Num(assessment.assessedCash)+v03Num(assessment.assessedHead))+'</b></span><span>钱税未征解 · 贯 <b>'+v03Fmt(assessment.moneyLost)+'</b></span><span>应征赋粮 · 石 <b>'+v03Fmt(assessment.assessedGrain)+'</b></span><span>赋粮未征解 · 石 <b>'+v03Fmt(assessment.grainLost)+'</b></span></div>':'';
+ const taxRates=assessment.grainRate!==undefined?'<div class="v03-tax-rates"><span class="v03-card-caption">现行税率</span><div class="v03-factors"><span>实物田赋<b>'+v03Pct(v03RatePct(assessment.grainRate))+'</b></span><span>田赋折钱<b>'+v03Pct(v03RatePct(assessment.moneyRate))+'</b></span><span>人头税<b>'+v03Fmt(assessment.headRate)+'</b><small>贯 / 人 / 年</small></span></div></div>':'';
+ const riskGauge=Number.isFinite(f.risk)?v03Gauge('财政失序风险',f.risk,'',f.risk>=55?'warning':''):'';
  const view=v06FinanceView(a),title=v03Header('度','钱粮簿','第 '+f.year+' 年 · '+(sc==='郡'?'郡府专账':sc==='州'?'州府专账 · 不含辖郡重计':'朝廷专账'),status);
  if(view==='remittance')return '<section class="v03">'+title+v06FiscalNav(a,view)+v06RemittancePanel(a,f)+'</section>';
  if(view==='aid')return '<section class="v03">'+title+v06FiscalNav(a,view)+v06AidPanel(a,f)+'</section>';
  const remit=v06Outward(a,f);
  const c=f.consolidated;
- const aggregate=c&&(sc!=='郡')?'<details class="v03-details"><summary>合并钱粮总账 · 本级及下辖</summary><div class="v03-note">'+v03Info('合并口径','内部上解、拨付在合并账中抵消，不能重复计入全国收入。')+' 各级合并账</div>'+v03BookPair(c.forecast||c)+((c.last)?'<h4>前期合并实绩</h4>'+v03BookPair(c.last,true):'')+'</details>':'';
+ const aggregate=c&&(sc!=='郡')?'<details class="v03-details"><summary>合并钱粮总账 · 本级及下辖</summary><div class="v03-note">各级合并账 · 内部上解及拨付抵消</div>'+v03BookPair(c.forecast||c)+((c.last)?'<h4>前期合并实绩</h4>'+v03BookPair(c.last,true):'')+'</details>':'';
  return '<section class="v03">'+title+v06FiscalNav(a,view)+
  (typeof reliefCard==='function'?(a==='帝国'?ministryCard():'')+reliefCard(a):'')+
- '<div class="v03-metrics">'+v03Metric('钱库可用',v03Amount(b.money,'贯'),'预估本年差额 '+v03Balance(v03Net(m),'贯'))+v03Metric('粮仓实存',v03Amount(b.grain,'石'),'预估本年差额 '+v03Balance(v03Net(g),'石'))+v03Metric('累计欠付钱',v03Amount(arrears.money,'贯'),'未实付不计作支出',v03Num(arrears.money)>0?'bad':'')+v03Metric('累计欠付粮',v03Amount(arrears.grain,'石'),'受实际供给约束',v03Num(arrears.grain)>0?'bad':'')+'</div>'+
- '<div class="v03-admin">'+v03Gauge('行政效率',admin.value,'影响税收、营造及军队操练',healthy?'':'warning')+'<div class="v03-factors"><span>主官素质 <b>'+v03Pct(admin.chief)+'</b></span><span>财政状况 <b>'+v03Pct(admin.finance)+'</b></span><span>军队状况 <b>'+v03Pct(admin.military)+'</b></span></div>'+taxGauges+taxLoss+taxRates+riskGauge+'</div>'+
+ '<div class="v03-metrics">'+v03Metric('钱库可用',v03Amount(b.money,'贯'),'预估本年差额 '+v03Balance(v03Net(m),'贯'))+v03Metric('粮仓实存',v03Amount(b.grain,'石'),'预估本年差额 '+v03Balance(v03Net(g),'石'))+v03Metric('累计欠付钱',v03Amount(arrears.money,'贯'),'',v03Num(arrears.money)>0?'bad':'')+v03Metric('累计欠付粮',v03Amount(arrears.grain,'石'),'',v03Num(arrears.grain)>0?'bad':'')+'</div>'+
+ '<div class="v03-admin">'+v03Gauge('行政效率',admin.value,v22AdminDetail(admin),healthy?'':'warning')+taxGauges+taxLoss+taxRates+riskGauge+'</div>'+
  heading('本年预计收支','分列钱、粮的来源去向')+v03BookPair(budget)+
  '<h3 class="v03-title">逐级征解</h3>'+remit+'<div class="v06-status-box"><b>各地收支约束下的上解方案</b><div class="v03-chiprow"><span class="v03-chip">钱粮分列</span><span class="v03-chip">按正盈余征解</span><span class="v03-chip">审批后次年生效</span></div><div class="tool-row"><button data-v06-finance-view="remittance">查看征解方案 ›</button><button data-v06-finance-view="aid">请拨钱粮 ›</button></div></div>'+aggregate+
  '<details class="v03-details" '+(!f.last?'':'')+'><summary>'+(f.last?'第 '+f.last.year+' 年 · 结算实录':'上一年 · 结算实录')+'</summary>'+(f.last?'<div class="tool-row"><label>查阅财年 <select data-v03-history>'+ (f.years||[f.last.year]).slice().reverse().map(y=>'<option value="'+y+'">第 '+y+' 年</option>').join('')+'</select></label></div><div data-v03-history-detail>'+v03BookPair(f.last,true)+'</div>':'<div class="v03-empty">尚未结算首个财年；本页预算并非已经收付的账目。</div>')+'</details>'+
@@ -103,11 +162,11 @@ function landPanel(a){
   const buildingFactors=[['农田开垦',growth.farm],['水利灌溉',growth.water],['市贸发展',growth.market]].filter(([,value])=>Number.isFinite(value)&&value>0);
   const buildingNotes=buildingFactors.length?buildingFactors.map(([label,value])=>'<span class="v03-chip">'+label+' <b>'+Number(value).toFixed(2)+'</b></span>').join(''):'<span class="v03-chip v03-chip-quiet">暂无生效的营造增益</span>';
   return '<section class="v03">'+v03Header('田','田籍 · '+v03Area(a),'疆域、户口、田赋税基','地理禀赋')+
-  '<div class="v03-metrics">'+v03Metric('辖境面积',v03Amount(t.areaKm2,'平方公里'),'依地图州界与治所估算')+v03Metric('在籍人口',v03Amount(t.population,'人'),'密度 '+v03Fmt(density)+' 人/平方公里')+v03Metric('可垦上限',v03Amount(t.arableCap,'亩'),'地貌限制，不等于辖境面积')+v03Metric('已垦田',v03Amount(t.cultivated,'亩'),'剩余可垦 '+v03Amount(Math.max(0,v03Num(t.arableCap)-v03Num(t.cultivated)),'亩'))+'</div>'+
-  '<div class="v21-land-grid"><div class="v21-land-growth">'+heading('户口增长'+v03Info('户口增长','基准为每年 1.00%，结算时按当年有效条件增长。'))+'<div class="v03-metrics">'+v03Metric('人口年增长率',pct(t.growthRate),'民政能力与民生营造共同影响')+v03Metric('本年预计新增',delta(t.annualGrowth),'上年实增 '+delta(t.lastGrowth))+'</div>'+
-  '<div class="v03-origin v03-explainer"><div class="v03-card-caption">增长构成 <small>年增长率</small>'+v03Info('开垦与人口','人口增加不会自动扩张耕地。')+'</div><div class="v03-factors"><span'+v03Tip('基准增长','固定年增长基准。')+'>基准增长<b>1.00%</b></span><span>民政官素质<b>'+v03Fmt(t.growthCivilQuality)+'</b><small>'+(parts?(parts.civilBonus>=0?'+':'')+(parts.civilBonus*100).toFixed(2)+' 个百分点':'—')+'</small></span><span'+v03Tip('建筑效益','有效民生营造给人口年增长率带来的加成。')+'>建筑效益<b>'+(parts?'+'+(parts.buildingBonus*100).toFixed(2)+'%':'—')+'</b></span></div><div class="v03-chiprow">'+buildingNotes+'</div></div>'+
-  '</div><div class="v21-land-production">'+heading('田土开垦'+v03Info('田土开垦','地理上限与土地肥力。'))+'<div class="v03-landchart">'+v03Gauge('田地开发率',ratio,'已垦田 / 可垦上限')+'<div class="v03-fertility"'+v03Tip('当前有效肥力指数','1.00 为标准田地。')+'><span>当前有效肥力指数</span><b>'+ (Number.isFinite(Number(t.fertility))?Number(t.fertility).toFixed(2):'—')+'</b></div></div>'+
-  heading('年粮产与赋税','')+'<div class="v03-grain-potential v03-explainer"><div class="v03-card-caption">全年总产估计'+v03Info('全年总产估计','已垦田 × 肥力 × 单位产量。总产不直接入官仓。实征赋粮、折钱田赋另见钱粮簿。')+'</div><strong>'+v03Amount(t.grainPotential,'石')+'</strong><button class="v03-link-action" data-tab="fiscal">查看实物税与折钱田赋 ›</button></div>'+
+  '<div class="v03-metrics">'+v03Metric('辖境面积',v03Amount(t.areaKm2,'平方公里'),'')+v03Metric('在籍人口',v03Amount(t.population,'人'),'密度 '+v03Fmt(density)+' 人/平方公里')+v03Metric('可垦上限',v03Amount(t.arableCap,'亩'),'')+v03Metric('已垦田',v03Amount(t.cultivated,'亩'),'剩余可垦 '+v03Amount(Math.max(0,v03Num(t.arableCap)-v03Num(t.cultivated)),'亩'))+'</div>'+
+  '<div class="v21-land-grid"><div class="v21-land-growth">'+heading('户口增长','')+'<div class="v03-metrics">'+v03Metric('人口年增长率',pct(t.growthRate),v22GrowthDetail(t))+v03Metric('本年预计新增',delta(t.annualGrowth),'上年实增 '+delta(t.lastGrowth))+'</div>'+
+  '<div class="v03-chiprow">'+buildingNotes+'</div>'+
+  '</div><div class="v21-land-production">'+heading('田土开垦','')+'<div class="v03-landchart">'+v03Gauge('田地开发率',ratio,v22RatioDetail(t.cultivated,t.arableCap,'亩'))+'<div class="v03-fertility"><span>当前有效肥力指数</span><b>'+ (Number.isFinite(Number(t.fertility))?Number(t.fertility).toFixed(2):'—')+'</b></div></div>'+
+  heading('年粮产与赋税','')+'<div class="v03-grain-potential v03-explainer"><div class="v03-card-caption">全年总产估计'+''+'</div><strong'+v03Tip('全年总产估计',v22YieldDetail(t))+'>'+v03Amount(t.grainPotential,'石')+'</strong><button class="v03-link-action" data-tab="fiscal">查看实物税与折钱田赋 ›</button></div>'+
   heading('地理档案','')+'<div class="v03-origin v03-explainer"><div class="v03-card-caption">地形与环境</div><h4>'+v03Text(t.terrain||CM[a]?.geography)+'</h4>'+(CM[a]?.geography&&CM[a].geography!==t.terrain?'<p>'+v03Text(CM[a].geography)+'</p>':'')+'<div class="v03-source"><span>资料依据 '+v03Info('资料依据',v03Text(t.source))+'</span></div></div></div></div></section>';
  }
  const rows=v03CountyKeys(a).map(k=>({key:k,...v03LandEntry(k)})),sum=key=>rows.reduce((n,r)=>n+v03Num(r[key]),0),cap=sum('arableCap'),taken=sum('cultivated');
@@ -115,7 +174,7 @@ function landPanel(a){
  const weightedRate=n>0&&known?rows.reduce((s,r)=>s+r.population*r.growthRate,0)/n:null;
  const list=rows.slice().sort((x,y)=>v03Num(y.grainPotential)-v03Num(x.grainPotential));
  return '<section class="v03">'+v03Header('疆','田籍总册 · '+v03Area(a),'统计各郡辖境面积与田赋禀赋',rows.length+' 郡')+
- '<div class="v03-metrics">'+v03Metric('辖境合计',v03Amount(Math.round(sum('areaKm2')),'平方公里'),'按各郡口径合计')+v03Metric('在籍人口',v03Amount(sum('population'),'人'),'各郡户口总和')+v03Metric('已垦田',v03Amount(taken,'亩'),'可垦上限 '+v03Amount(cap,'亩'))+v03Metric('估算总产',v03Amount(Math.round(sum('grainPotential')),'石'),'税收前理论粮产')+v03Metric('人口年增长率',pct(weightedRate),'按各郡现有人口加权')+v03Metric('本年预计新增',known?delta(sum('annualGrowth')):'—','上年实增 '+(lastKnown?delta(sum('lastGrowth')):'—'))+'</div><div class="v03-landchart">'+v03Gauge('区域开垦率',cap?100*taken/cap:0,'各郡已垦田合计 / 可垦上限合计')+'</div>'+
+ '<div class="v03-metrics">'+v03Metric('辖境合计',v03Amount(Math.round(sum('areaKm2')),'平方公里'),'')+v03Metric('在籍人口',v03Amount(sum('population'),'人'),'')+v03Metric('已垦田',v03Amount(taken,'亩'),'可垦上限 '+v03Amount(cap,'亩'))+v03Metric('估算总产',v03Amount(Math.round(sum('grainPotential')),'石'),'')+v03Metric('人口年增长率',pct(weightedRate),'')+v03Metric('本年预计新增',known?delta(sum('annualGrowth')):'—','上年实增 '+(lastKnown?delta(sum('lastGrowth')):'—'))+'</div><div class="v03-landchart">'+v03Gauge('区域开垦率',cap?100*taken/cap:0,v22RatioDetail(taken,cap,'亩'))+'</div>'+
  heading('各郡田籍','按理论粮产排序 · 点击郡名查明细')+'<div class="v03-register"><table><thead><tr><th scope="col">郡府</th><th scope="col">人口 / 年增长</th><th scope="col">已垦亩</th><th scope="col">肥力</th><th scope="col">粮产 · 石</th></tr></thead><tbody>'+list.map(r=>'<tr><td><button class="v03-land-link" data-v03-land="'+esc(r.key)+'">'+esc(v03Area(r.key))+'</button><small>'+v03Text(r.terrain)+'</small></td><td>'+v03Fmt(r.population)+'<small>'+pct(r.growthRate)+'</small></td><td>'+v03Fmt(r.cultivated)+'</td><td>'+(Number.isFinite(Number(r.fertility))?Number(r.fertility).toFixed(2):'—')+'</td><td>'+v03Fmt(Math.round(v03Num(r.grainPotential)))+'</td></tr>').join('')+'</tbody></table></div></section>';
 }
 function v03Commander(x){return typeof x==='string'?BY[x]?.name||x:x?.name||BY[x?.actor]?.name||'—';}
@@ -130,10 +189,10 @@ function militaryPanel(a){
  const alert=!!u.mutiny&&String(u.mutiny)!=='正常'&&String(u.mutiny)!=='无';
  const current=u.location?.name||u.location?.key||u.location||a,pending=u.pending?u.pending.destination||u.pending.to||u.pending.location||u.pending:null;
  return tools+'<section class="v03">'+v03Header('武',name,isMobile?(u.kind==='recruit'?'新募军 · 国库供养':'禁军 · 独立可移动编制'):'地方驻防 · 固定守军编制',isMobile?'机动部队':'驻地守军')+
- '<div class="v03-army-banner"><div class="v03-army-badge">軍</div><div><span>实战战斗力</span><strong>'+v03Fmt(u.combat)+'</strong><small>兵员、操练度、战争经验与实际领饷共同决定</small></div><span class="v03-chip '+(alert?'warning':'ok')+'">'+(alert?'哗变 / 军纪告急':'在册')+'</span></div>'+
- '<div class="v03-metrics">'+v03Metric('兵员',v03Amount(u.troops,'人'),'编制内兵员')+v03Metric('军马',v03Amount(u.horses,'匹'),'驻军军马')+v03Metric('操练度',v03Pct(u.training),'受主官与行政效率影响')+v03Metric('战争经验',v03Fmt(u.experience),'经验仅战争获得；操练不增加')+'</div>'+
- heading('军饷督察','区分财库欠拨、军官侵吞、士兵实领')+'<div class="v03-pay">'+(posted?'':'<div class="v03-note"'+v03Tip('尚未结算','尚未结算首个财年，实拨与实领仍待结算；当前满饷率是按军官素质推算。')+'>尚未结算 · 预计数据</div>')+v03Gauge('满饷率 · 军事主官',u.fullPayRate,'军事能力（40%）与廉洁（60%）共同决定；差额为贪污或损耗')+v03Gauge('财政拨付率',budgetRate,'实际拨付 / 应发军饷',Number(budgetRate)<80?'warning':'')+v03Gauge(posted?'实际领饷率':'预计实领率',u.receivedRate,'士兵真正领到的军饷；过低可能哗变',Number(u.receivedRate)<70?'warning':'')+
- '<div class="v03-pay-items"><span>应发军饷 <b>'+v03Amount(expected,'贯')+'</b></span><span>财政实拨 <b>'+v03Amount(paid,'贯')+'</b></span><span>贪污损耗 <b class="'+(v03Num(u.leakage)?'loss':'')+'">'+v03Amount(posted?u.leakage:undefined,'贯')+'</b></span><span>军士实领 <b>'+v03Amount(actual,'贯')+'</b></span><span>财政欠拨 <b class="loss">'+v03Amount(posted?Math.max(0,v03Num(expected)-v03Num(paid)):undefined,'贯')+'</b></span><span>军粮实配率 <b>'+v03Pct(posted?u.grainRate:undefined)+'</b></span></div><div class="v03-resource"><span>预计年需军粮'+v03Info('饷粮账口径','财政实拨为真实出库数，贪污损耗不回流国库。')+'</span><b>'+v03Amount(u.expectedGrain,'石')+'</b></div></div>'+
+ '<div class="v03-army-banner"><div class="v03-army-badge">軍</div><div'+v03Tip('实战战斗力',v22CombatDetail(u))+'><span>实战战斗力</span><strong>'+v03Fmt(u.combat)+'</strong></div><span class="v03-chip '+(alert?'warning':'ok')+'">'+(alert?'哗变 / 军纪告急':'在册')+'</span></div>'+
+ '<div class="v03-metrics">'+v03Metric('兵员',v03Amount(u.troops,'人'),'')+v03Metric('军马',v03Amount(u.horses,'匹'),'')+v03Metric('操练度',v03Pct(u.training),'')+v03Metric('战争经验',v03Fmt(u.experience),'')+'</div>'+
+ heading('军饷督察','区分财库欠拨、军官侵吞、士兵实领')+'<div class="v03-pay">'+(posted?'':'<div class="v03-note">尚未结算 · 预计数据</div>')+v03Gauge('满饷率 · 军事主官',u.fullPayRate,v22FullPayDetail(u))+v03Gauge('财政拨付率',budgetRate,'',Number(budgetRate)<80?'warning':'')+v03Gauge(posted?'实际领饷率':'预计实领率',u.receivedRate,posted?v22ActualPayDetail(u):'',Number(u.receivedRate)<70?'warning':'')+
+ '<div class="v03-pay-items"><span'+v03Tip('应发军饷',v22ArmyCostDetail(u))+'>应发军饷 <b>'+v03Amount(expected,'贯')+'</b></span><span>财政实拨 <b>'+v03Amount(paid,'贯')+'</b></span><span>贪污损耗 <b class="'+(v03Num(u.leakage)?'loss':'')+'">'+v03Amount(posted?u.leakage:undefined,'贯')+'</b></span><span>军士实领 <b>'+v03Amount(actual,'贯')+'</b></span><span>财政欠拨 <b class="loss">'+v03Amount(posted?Math.max(0,v03Num(expected)-v03Num(paid)):undefined,'贯')+'</b></span><span>军粮实配率 <b>'+v03Pct(posted?u.grainRate:undefined)+'</b></span></div><div class="v03-resource"><span>预计年需军粮'+'</span><b>'+v03Amount(u.expectedGrain,'石')+'</b></div></div>'+
  (alert?'<div class="v03-alert">⚠ 军队哗变风险或实际哗变：'+v03Text(typeof u.mutiny==='string'?u.mutiny:'实际满饷不足，须优先补给并整肃军纪。')+'</div>':'')+
  heading('统兵与调令','操练不得代替战争经验')+'<div class="v03-policy"><div class="v03-armyline"><span>军事主官 <b>'+esc(command)+'</b></span><span>驻地 <b>'+esc(v03Area(current))+'</b></span></div>'+(u.kind==='recruit'?'<p>新募军按常备模式操练，军饷由国库实付。</p>':'<div class="v03-actions">'+['休整/屯田','常备','操练'].map((n,i)=>'<button data-v03-army="'+i+'" class="'+(Number(u.mode??ledger.books[a]?.army)===i?'on':'')+'" '+(Number(u.mode??ledger.books[a]?.army)===i?'disabled':'')+'>'+n+'</button>').join('')+'</div><p>'+(isMobile?'羽林卫移驻须御批。道路或钱粮不足，调令顺延。':'守军固定驻防。兵部可另募机动军，不抽调本地守军。')+'</p>')+
  (isMobile&&!field?'<div class="v03-control-line"><label>调令目的地 <select data-v03-destination aria-label="羽林卫目的地">'+Object.entries(CM).filter(([k])=>!ledger.realm||ledger.realm(k)==='帝国').map(([k,v])=>'<option value="'+esc(k)+'" '+(k===current?'disabled':'')+'>'+esc(k.split('/')[0]+' · '+v.name)+'</option>').join('')+'</select></label><button data-v03-move class="primary" '+(pending?'disabled':'')+'>呈请移驻</button></div>'+(pending?'<div class="v03-note">待执行或审核中的去向：'+esc(v03Area(pending))+'。可在案牍查看调令。</div><button data-tab="papers">查阅调令案牍 ›</button>':''):'')+'</div></section>';

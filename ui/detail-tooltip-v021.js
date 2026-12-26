@@ -35,7 +35,18 @@
   tip=document.createElement('div');tip.className='v021-detail-tooltip';tip.id='v021-detail-tooltip';tip.setAttribute('role','tooltip');
   const title=el.dataset.v021TipTitle||'说明';
   const head=document.createElement('h4');head.textContent=title;tip.append(head);
-  const body=document.createElement('div');body.className='v021-detail-body';body.textContent=el.dataset.v021Tip;tip.append(body);
+  const body=document.createElement('div');body.className='v021-detail-body';
+  const lines=el.dataset.v021Tip.split(/\r?\n/);
+  if(lines.length===1){body.textContent=lines[0];}
+  else{
+   for(const line of lines){
+    if(!line.trim())continue;
+    const row=document.createElement('div');row.className='v021-detail-line';row.textContent=line;
+    if(/^(?:合计|总计|预计合计|Total)\s*[：:]/u.test(line.trim()))row.classList.add('v021-detail-total');
+    body.append(row);
+   }
+  }
+  tip.append(body);
   tip.addEventListener('pointerenter',cancel);
   tip.addEventListener('pointerleave',()=>{if(!pinned&&active!==document.activeElement)delayHide();});
   document.body.append(tip);el.setAttribute('aria-describedby',tip.id);position();

@@ -115,34 +115,47 @@ function r14OfficeRegistry(){
   return line&&Number.isFinite(line.annual)?'<small data-r15-holderpay="'+clean(h.actor)+'">预计本职岁俸 '+clean(fmt(line.annual))+' 贯</small>':'';
  };
  const renderHolder=(h,entry,withPay=false)=>'<button class="r14-holder" data-person="'+clean(h.actor)+'"><span>'+(typeof r13PortraitMini==='function'?r13PortraitMini(BY[h.actor],'r14-holder-seal',h.name.slice(0,1)):'<i>'+clean(h.name.slice(0,1))+'</i>')+'</span><span><b>'+clean(h.name)+'</b><small>'+clean([h.title,areaLabel(h.area)].filter(Boolean).join(' · '))+'</small>'+(withPay?holderPay(h,entry):'')+(st.tab==='commission'&&entry.name==='兼领'&&typeof CAREER_POWER_V015!=='undefined'?'<small>实职权势 +'+clean(fmt(CAREER_POWER_V015.office(h.office,OFFICIAL_ORDER_V012.gradeOf(h.office),h.level)))+'</small>':'')+'</span><em>›</em></button>';
- const effectBlock=x=>{
+ const rowCells=x=>{
   const e=effect(x),pay=e.pay;
   const money=n=>Number.isFinite(n)?fmt(n)+' 贯':'—';
   const range=(min,max)=>Number.isFinite(min)&&Number.isFinite(max)?min===max?money(min):fmt(min)+'–'+money(max):'尚未定额';
   const headline=e.mode==='reserved'?'未启用':e.mode==='attached'?'随实职，不另计':e.mode==='concurrent'?'各实职独立给俸':pay?range(pay.min,pay.max):'待定';
-  const payLabel=e.mode==='office'?'主官个人岁俸':e.mode==='personal'?'法定个人岁俸':'俸给制度';
-  const budget=e.mode==='office'&&pay?'署衙年拨 '+range(pay.grossMin,pay.grossMax)+'；其余供本署幕僚小吏。':'';
   const power=e.mode==='reserved'?'不产生':e.mode==='attached'?'不另计':e.mode==='concurrent'?'按实职累加':Number.isFinite(e.power)?'+'+fmt(e.power):'待定';
-  const powerLabel=e.mode==='office'?'实职权势':e.mode==='personal'?'独立权势':'权势制度';
   const tip=(title,body)=>' data-v021-tip-title="'+clean(title)+'" data-v021-tip="'+clean(body)+'"';
-  const rights=e.rights.length?e.rights.map(t=>'• '+t).join('\n'):'不另授实职权柄。';
-  const rightsTitle=e.mode==='reserved'?'拟议权柄（尚未生效）':'权柄与职责';
-  const powerDetail=e.mode==='office'?'每个实职全额计入累计权势。':e.mode==='concurrent'?'权势加成不封顶；任职资格仍依现行职制。':e.mode==='personal'?'叠加进累积权势，不因兼任重复。':'不产生额外实授权势。';
-  return '<div class="r15-role-effects r21-registry-effects"><div class="r15-reward-grid"><button type="button" class="r15-pay-cell"'+tip(payLabel,headline+'\n'+budget+'\n'+e.policy)+'><small>'+payLabel+'　ⓘ</small><b>'+clean(headline)+'</b></button><button type="button" class="r15-power-cell"'+tip(powerLabel,power+'\n'+powerDetail)+'><small>'+powerLabel+'　ⓘ</small><b>'+clean(power)+'</b></button></div><div class="r21-registry-detail-links"><button type="button" class="r15-rights-list v021-info-mark"'+tip(rightsTitle,rights)+'>'+clean(rightsTitle)+' · '+e.rights.length+' 项 ⓘ</button><button type="button" class="r15-effect-policy v021-info-mark"'+tip('制度口径',e.policy)+' >制度口径 ⓘ</button></div></div>';
+  let breakdown='';
+  if(e.mode==='office'&&pay){
+   const staff=range(Math.max(0,pay.grossMin-pay.max),Math.max(0,pay.grossMax-pay.min));
+   breakdown='署衙年拨：'+range(pay.grossMin,pay.grossMax)+'\n主官法定职俸：'+range(pay.min,pay.max)+'\n幕僚、小吏经费'+(pay.min!==pay.max?'（区间估算）':'')+'：'+staff+'\n幕僚、小吏经费 = 署衙年拨 − 主官法定职俸。'+e.policy;
+  }else if(e.mode==='personal'||e.mode==='concurrent')breakdown=e.policy;
+  const primary=e.rights.slice(0,2),extra=e.rights.slice(2);
+  const rightItems=items=>items.map(t=>'<li>'+clean(t)+'</li>').join('');
+  const rightCell='<div class="r22-rights" role="cell"><ul class="r22-rights-summary">'+rightItems(primary.length?primary:['不另授实职权柄。'])+'</ul>'+(extra.length?'<details class="r22-rights-more"><summary>其余 '+extra.length+' 项</summary><ul>'+rightItems(extra)+'</ul></details>':'')+(x.reserved?'<small class="r22-reserved-note">拟议权柄，尚未生效</small>':'')+'</div>';
+  const payCell='<div class="r22-pay" role="cell">'+(breakdown?'<button type="button" class="r15-pay-cell"'+tip(x.name+' · 俸给明细',breakdown)+'><b>'+clean(headline)+'<span class="r22-detail-sign" aria-label="查看明细"> ⓘ</span></b></button>':'<div class="r15-pay-cell"><b>'+clean(headline)+'</b></div>')+'</div>';
+  const powerCell='<div class="r15-power-cell" role="cell"><b>'+clean(power)+'</b></div>';
+  return rightCell+payCell+powerCell;
  };
  const draw=()=>{
   const rows=r[st.tab].filter(matches),order=st.tab==='noble'?gradeOptions:['不入品',...(D.world.grades||[]),'不另定品'],groups=new Map();
   for(const x of rows){if(!groups.has(x.grade))groups.set(x.grade,[]);groups.get(x.grade).push(x);}
   const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
-  const row=x=>'<article class="r14-office-row"><div class="r14-office-head"><div><h4>'+clean(x.name)+'</h4><p>'+clean(x.grade+' · '+x.org+' · '+x.level)+'</p></div><span class="r14-office-status '+(x.reserved?'reserved':x.vacant.length?'vacant':x.occupied.length?'held':'muted')+'">'+clean(statusOf(x))+'</span></div>'+effectBlock(x)+(x.reserved?'<p class="r14-note">制度预留，拟定品秩；目前没有实授或可执行权限。</p>':(x.occupied.length?'<details class="r14-holders" data-r15-holders="'+clean(x.name)+'" '+(st.q||x.occupied.length<=3?'open':'')+'><summary>现任'+(st.tab==='noble'?'受爵者':'人员')+' '+x.occupied.length+' 人／席　›</summary><div class="r14-holder-grid">'+x.occupied.map(h=>renderHolder(h,x,st.q||x.occupied.length<=3)).join('')+'</div></details>':'')+(x.vacant.length?'<details class="r14-holders" open><summary>实席空缺 '+x.vacant.length+' 席</summary><div class="r14-vacancy-list">'+x.vacant.map(t=>'<label>'+clean(areaLabel(t.area)+' · '+t.office)+' · 待授</label>').join('')+'</div></details>':'')+(!x.occupied.length&&!x.vacant.length?'<p class="r14-note">'+(full?'此名号目前没有实任人员。':'本职权限内未见任职资料；不代表全国无人。')+'</p>':''))+'</article>';
-  const out=keys.map(g=>'<section class="r14-grade"><h3><span>'+clean(g)+'</span><small>'+groups.get(g).length+' 项</small></h3><div class="r14-office-grid">'+groups.get(g).map(row).join('')+'</div></section>').join('');
+  const holderCell=x=>{
+   const status='<span class="r14-office-status '+(x.reserved?'reserved':x.vacant.length?'vacant':x.occupied.length?'held':'muted')+'">'+clean(statusOf(x))+'</span>';
+   const held=x.occupied.length===1?'<div class="r14-holder-grid r22-single-holder">'+renderHolder(x.occupied[0],x,!!st.q)+'</div>':x.occupied.length?'<details class="r14-holders" data-r15-holders="'+clean(x.name)+'" '+(st.q?'open':'')+'><summary>现任'+(st.tab==='noble'?'受爵者':'人员')+' '+x.occupied.length+' 人／席　›</summary><div class="r14-holder-grid">'+x.occupied.map(h=>renderHolder(h,x,!!st.q)).join('')+'</div></details>':'';
+   const vacant=x.vacant.length?'<details class="r14-holders"><summary>实席空缺 '+x.vacant.length+' 席</summary><div class="r14-vacancy-list">'+x.vacant.map(t=>'<label>'+clean(areaLabel(t.area)+' · '+t.office)+' · 待授</label>').join('')+'</div></details>':'';
+   const note=!x.occupied.length&&!x.vacant.length&&!x.reserved&&!full?'<p class="r14-note">本职权限内未见任职资料；不代表全国无人。</p>':'';
+   return '<div class="r22-holders-cell" role="cell">'+status+held+vacant+note+'</div>';
+  };
+  const row=x=>'<article class="r14-office-row" role="row"><div class="r14-office-head" role="cell"><h4>'+clean(x.name)+'</h4><p>'+clean(x.grade+' · '+x.org+' · '+x.level)+'</p></div>'+rowCells(x)+holderCell(x)+'</article>';
+  const head='<div class="r22-list-head" role="row"><span role="columnheader">官职 / 品秩</span><span role="columnheader">权柄与职责</span><span role="columnheader">法定岁俸</span><span role="columnheader">权势</span><span role="columnheader">任职名册</span></div>';
+  const out=keys.length?head+keys.map(g=>'<section class="r14-grade" role="rowgroup"><h3><span>'+clean(g)+'</span><small>'+groups.get(g).length+' 项</small></h3><div class="r14-office-grid">'+groups.get(g).map(row).join('')+'</div></section>').join(''):'';
   const dest=document.getElementById('r14RegistryRows');if(dest){
    dest.innerHTML=out||'<div class="r14-empty">没有符合当前筛选的名号或实席。</div>';
    if(st.tab==='office')dest.querySelectorAll('[data-r15-holders]').forEach(d=>{d.ontoggle=()=>{if(!d.open||d.dataset.payLoaded)return;const x=rows.find(t=>t.name===d.dataset.r15Holders);if(!x)return;d.querySelector('.r14-holder-grid').innerHTML=x.occupied.map(h=>renderHolder(h,x,true)).join('');d.dataset.payLoaded='true';};});
   }
   const count=document.getElementById('r14RegistryCount');if(count)count.textContent='展示 '+rows.length+' 项 · '+rows.reduce((a,x)=>a+x.occupied.length,0)+' 人／席';
  };
- roleFrame('官秩总簿 · 官职表','<div class="r10-topnav"><button data-role-home>‹ 人物</button><button data-role-directory>辖区</button><button data-role-career>仕途考成</button></div><section class="r14-registry"><div class="r14-registry-hero"><div><small>大汉架空官制 · 铨叙名籍</small><h2>官秩总簿</h2><p>逐项查看职事官、差遣、本官散阶与爵位的权柄、年俸及权势。实席实时更新，预留名号不授职权。</p></div><div class="r14-registry-stamp">官<br>秩</div></div><div class="r15-registry-meta"><div class="r14-registry-scope">'+(full?'天子阅览全部实任与空缺。':'制度名目公开，仅展示本职有权查阅的人员；未开放资料不等于无人。')+'</div><div class="r15-registry-legend"><span>法定职俸 · 实职权势累加 · 散阶爵位另计</span><button type="button" class="v021-info-mark" data-v021-tip-title="俸给与权势口径" data-v021-tip="官秩决定个人法定职俸；署衙余款供本署幕僚小吏，不因地方人口而任意抬高主官俸禄。散阶俸与爵禄另由主要任职地财政列支。中央、州、郡权势分层；所有实任官职按各自权势基数逐项加总。散阶、爵位另计，结衔不重复。">制度说明 ⓘ</button></div></div><nav class="r14-registry-tabs">'+r14RegistryTabs.map(([k,n])=>'<button data-r14-tab="'+k+'" class="'+(st.tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav><div class="r14-registry-filters"><input id="r14RegistrySearch" type="search" value="'+clean(st.q)+'" placeholder="搜索官职、姓名、州郡或名号"><select id="r14RegistryGrade" aria-label="品秩">'+opt('','全部品秩')+gradeOptions.map(g=>opt(g)).join('')+'</select><select id="r14RegistryStatus" aria-label="任职状态">'+[['','全部状态'],['held','已有任职'],['vacant','实席空缺'],['reserved','预留未启用'],['unfilled','未见任职']].map(([v,n])=>'<option value="'+v+'"'+(v===st.status?' selected':'')+'>'+n+'</option>').join('')+'</select><span id="r14RegistryCount"></span></div><div id="r14RegistryRows"></div></section>','registry');
+
+ roleFrame('官秩总簿 · 官职表','<div class="r10-topnav"><button data-role-home>‹ 人物</button><button data-role-directory>辖区</button><button data-role-career>仕途考成</button></div><section class="r14-registry"><div class="r14-registry-hero"><div><small>大汉架空官制 · 铨叙名籍</small><h2>官秩总簿</h2><p>实席实时更新</p></div><div class="r14-registry-stamp">官<br>秩</div></div><div class="r15-registry-meta"><div class="r14-registry-scope">'+(full?'天子阅览全部实任与空缺。':'制度名目公开，仅展示本职有权查阅的人员；未开放资料不等于无人。')+'</div><div class="r15-registry-legend"><span>个人定俸，署拨另计 · 实职权势逐项累加，散阶爵位另计</span></div></div><nav class="r14-registry-tabs">'+r14RegistryTabs.map(([k,n])=>'<button data-r14-tab="'+k+'" class="'+(st.tab===k?'on':'')+'">'+n+'</button>').join('')+'</nav><div class="r14-registry-filters"><input id="r14RegistrySearch" type="search" value="'+clean(st.q)+'" placeholder="搜索官职、姓名、州郡或名号"><select id="r14RegistryGrade" aria-label="品秩">'+opt('','全部品秩')+gradeOptions.map(g=>opt(g)).join('')+'</select><select id="r14RegistryStatus" aria-label="任职状态">'+[['','全部状态'],['held','已有任职'],['vacant','实席空缺'],['reserved','预留未启用'],['unfilled','未见任职']].map(([v,n])=>'<option value="'+v+'"'+(v===st.status?' selected':'')+'>'+n+'</option>').join('')+'</select><span id="r14RegistryCount"></span></div><div id="r14RegistryRows" role="table" aria-label="官职与品秩一览"></div></section>','registry');
  document.querySelectorAll('[data-r14-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.r14Tab;st.grade='';st.status='';r14OfficeRegistry();});
  document.getElementById('r14RegistryGrade').onchange=e=>{st.grade=e.target.value;draw()};
  document.getElementById('r14RegistryStatus').onchange=e=>{st.status=e.target.value;draw()};

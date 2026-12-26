@@ -19,8 +19,8 @@ with sync_playwright() as p:
   if touch:page.locator('.r17-section-heading').tap()
   else:page.keyboard.press('Escape')
   assert tip.count()==0
-  assert page.locator('#r11-career .r11-metrics [data-v021-tip]').count()==8
-  assert page.locator('#r16-personal-treasury [data-v021-tip]').count()>=4
+  assert page.locator('#r11-career .r11-metrics [data-v021-tip]').count()==3
+  assert page.locator('#r16-personal-treasury [data-v021-tip]').count()==3
   page.locator("[data-role-scroll='r11-career']").first.click()
   metric=page.locator('#r11-career .r11-metrics [data-v021-tip]').first
   if touch:metric.tap()

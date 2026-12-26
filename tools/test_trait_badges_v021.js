@@ -8,7 +8,8 @@ for(const [id,svg] of Object.entries(B)){
  assert.equal(badge(id),svg);
  assert.match(svg,/^<svg /);assert.match(svg,/<\/svg>$/);
  assert.match(svg,/viewBox="0 0 40 40"/);assert.match(svg,/aria-hidden="true"/);
- assert.ok((svg.match(/<(?:path|circle|rect|ellipse|line|polygon) /g)||[]).length>=5,id+' overly simple');
+ assert.ok((svg.match(/<(?:path|circle|rect|ellipse|line|polygon) /g)||[]).length>=2,id+' overly simple');
+ assert.match(svg,/<g transform=/);assert.doesNotMatch(svg,/M20 2\.1 32\.6 6|M20 4\.3 31 7\.7/);
  assert.ok(!/<(?:script|foreignObject|image|use|text)\b|(?:href|on\w+)\s*=|url\s*\(/i.test(svg));
 }
 assert.equal(badge('not-a-real-id'),null);
