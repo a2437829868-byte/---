@@ -20,7 +20,7 @@ class BaselineTest(unittest.TestCase):
 
     def test_people_and_six_dims(self):
         s = self.store
-        self.assertEqual(len(s.people), 22 + 13*5 + 143*3 + len(s.appointments["posts"]))
+        self.assertEqual(len(s.people), 10 + 13*4 + 143*3 + len(s.appointments["posts"]) + len(s.appointments["unassigned"]))
         self.assertEqual(len(s.by_name), len(s.people))
         for p in s.people:
             self.assertEqual(set(p["dims"]), set(rules.SIX_DIMS))
@@ -31,17 +31,17 @@ class BaselineTest(unittest.TestCase):
     def test_appointments(self):
         s = self.store
         a = s.appointments
-        self.assertEqual(len(a["court"]), 22)
+        self.assertEqual(len(a["court"]), 10)
         self.assertEqual(len(a["provinces"]), 13)
         self.assertEqual(len(a["commanderies"]), 143)
-        self.assertEqual(len(a["unassigned"]), 13)
+        self.assertEqual(len(a["unassigned"]), 25)
         self.assertEqual(a["court"][0]["actor"], "P0001")
         self.assertEqual(a["court"][0]["name"], "周承钧")
         self.assertEqual(next(x for x in a["court"] if x["office"] == "户部尚书")["actor"], "P0002")
         assigned = [x["actor"] for x in a["court"]]
         assigned += [v["州牧"]["actor"] for v in a["provinces"].values()]
         assigned += [v["actor"] for v in a["commanderies"].values()]
-        self.assertEqual(len(set(assigned)), 178)
+        self.assertEqual(len(set(assigned)), 166)
         for name,prov in a["provinces"].items():
             assigned.extend(prov[n]["actor"] for n,*_ in rules.PROVINCE_OFFICES[1:])
             self.assertGreater(prov["都督"]["troops"],0)
@@ -122,7 +122,7 @@ class BaselineTest(unittest.TestCase):
         self.assertEqual(grades['都尉'], '正六品')
         self.assertEqual(grades['关将'], '正七品')
         rank = self.store.world['grades']
-        for high, low in [('中书令','中书侍郎'),('尚书令','尚书左仆射'),('户部尚书','户部侍郎'),
+        for high, low in [('中书令','吏部尚书'),('尚书令','户部尚书'),('吏部尚书','太守'),
                           ('州牧','州别驾'),('州牧','都督'),('州牧','刺史'),
                           ('州牧','太守'),('太守','郡丞'),
                           ('太守','都尉'),('都尉','关将'),('都尉','渡将')]:

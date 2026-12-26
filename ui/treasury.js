@@ -265,15 +265,15 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function proposalActor(kind,a,data){
   if(kind==='build'){
    const b=BUILDING_BY[data.building];if(!b)return null;
-   if(scope(a)==='帝国')return court(b.category==='军事'?'兵部侍郎':'工部侍郎')?.actor;
+   if(scope(a)==='帝国')return court(b.category==='军事'?'兵部尚书':'工部尚书')?.actor;
    return house(a,scope(a)==='州'?(b.category==='军事'?'都督':'州别驾'):(b.category==='军事'?'都尉':'郡丞'))?.actor;
   }
   if(kind==='tax')return scope(a)==='郡'?house(a,'郡丞')?.actor:house(a,'州别驾')?.actor;
   if(kind==='remit')return a===EMPIRE?court('户部尚书')?.actor:scope(a)==='州'?house(a,'州牧')?.actor:null;
   if(kind==='aid')return scope(a)==='州'?house(a,'州牧')?.actor:scope(a)==='郡'?house(a,'太守')?.actor:null;
   if(kind==='appointment')return localActor(a);
-  if(kind==='move')return a===EMPIRE?court('兵部侍郎')?.actor:null;
-  if(kind==='grain')return scope(a)==='帝国'?court('户部侍郎')?.actor:house(prov(a),'州牧')?.actor;
+  if(kind==='move')return a===EMPIRE?court('兵部尚书')?.actor:null;
+  if(kind==='grain')return scope(a)==='帝国'?court('户部尚书')?.actor:house(prov(a),'州牧')?.actor;
   return null;
  }
  function targetSeat(a,role){return role==='州牧'||ownIndependentCounty(a)&&role==='太守'?null:house(a,role);}

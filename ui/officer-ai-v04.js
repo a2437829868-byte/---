@@ -223,7 +223,7 @@ const OFFICER_AI_V04=(()=>{
    }
    candidates.sort((x,y)=>y.score-x.score||idSort(x.id,y.id));
    const best=candidates[0];if(!best||best.score<36)return;
-   const role=scope===EMPIRE?'工部侍郎':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
+   const role=scope===EMPIRE?'工部尚书':scope==='州'?best.martial?'都督':'州别驾':best.martial?'都尉':'郡丞';
    const r=attempt('build',a,best.actor,role,'呈请营造 '+best.id+'（'+best.q.level+'级）',
     '既有必需开支和应急储备保留；可支 '+available(a,'money')+'，工程 '+best.q.cost+'；评估 '+best.score.toFixed(1),
     ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
@@ -386,26 +386,14 @@ const OFFICER_AI_V04=(()=>{
   const fiscalForecast=forecast(EMPIRE);
   const descriptions={
    '中书令':['汇整政务要案','辖区财政/秩序异常 '+crisis.length+' 处，现有待行或待审文案 '+pendingDocs.length+' 件；建议先理危急政务'],
-   '中书侍郎':['拟议政务次序','钱粮请拨尚欠 '+grantMoney+' 贯、'+grantGrain+' 石，待行营造 '+projects.length+' 项；建议依实需排序'],
-   '中书舍人':['整理待发文案','尚待处理 '+pendingDocs.length+' 件，其中待天子裁定 '+higher.length+' 件；不代行诏命'],
    '侍中':['覆核政令程序','待天子裁定 '+higher.length+' 件，所有未结文案 '+pendingDocs.length+' 件；建议逐件核验权限'],
-   '门下侍郎':['覆议财力与政令','中央库钱 '+books[EMPIRE].money+' 贯，预计本级必需开支 '+fiscalForecast.essentialCash+'；建议不得以未到账赋税虚拨'],
-   '给事中':['备查审核文书','待审核 '+pendingDocs.filter(r=>r.status==='待审核').length+' 件；未批文案不可视为已经施行'],
    '尚书令':['核阅百司执行','辖内未结公文 '+pendingDocs.length+'、施工 '+projects.length+' 项；异常辖区 '+crisis.length+' 处'],
-   '尚书左仆射':['统筹钱粮请拨','实有待拨 '+pendingGrant.length+' 件：'+grantMoney+' 贯、'+grantGrain+' 石；保留本级必要支出'],
-   '尚书右仆射':['核览工程执行','开工 '+projects.length+' 项，待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件；建议先完成已预留工程'],
    '吏部尚书':['核阅铨选案','现有待任命 '+nominations+' 件，尚待天子裁定 '+higher.length+' 件；不能代皇帝裁定'],
-   '吏部侍郎':['备选人才录','当前候任人才 '+(seats.unassigned||[]).filter(id=>!officers[id]?.office).length+' 名，尚待审核荐任 '+nominations+' 件'],
    '户部尚书':['核阅国库请拨','国库实有 '+books[EMPIRE].money+' 贯、'+books[EMPIRE].grain+' 石，未足请拨 '+pendingGrant.length+' 件'],
-   '户部侍郎':['核算州郡请拨','实际未足申请 '+grantMoney+' 贯、'+grantGrain+' 石，尚未拨付部分不得计入地方收入'],
    '礼部尚书':['察民情与礼教','朝廷辖区当前登记人口 '+pop+'，民情异常辖区 '+crisis.length+' 处；宜先解决民生后议文教'],
-   '礼部侍郎':['民情备忘',lowSupport?'民心最低的辖郡 '+lowSupport+'，民心 '+books[lowSupport].support+'；建议关注赋役与教化需求':'当前无所属郡可据'],
    '兵部尚书':['查阅军政状态','羽林卫 '+(army?.troops||0)+' 人，操练 '+scalar(army?.training,0).toFixed(1)+'，辖内已哗变驻军 '+armyAreas.length+' 处'],
-   '兵部侍郎':['整备守军备忘','驻军哗变 '+armyAreas.length+' 处；羽林卫现驻 '+(army?.location||'长安')+'，未经合法调令保持驻地'],
    '刑部尚书':['奏陈秩序风险','辖区叛乱 '+crisis.filter(a=>books[a].status==='叛乱').length+' 处、军队哗变 '+armyAreas.length+' 处；仅作风险记录，不擅定罪'],
-   '刑部侍郎':['稽查征收异常',worstLoss?'该年预测税钱损耗最高辖郡 '+worstLoss+'，损耗 '+scalar(forecast(worstLoss).tax?.moneyLost,0)+' 贯；建议有权机关核查':'当前无辖郡记录'],
    '工部尚书':['审视工程储备','在建 '+projects.length+' 项，已预留应按历年进度核销；未批工程不得耗库'],
-   '工部侍郎':['汇总待审营造','待审营造 '+pendingDocs.filter(r=>r.kind==='build').length+' 件，在建 '+projects.length+' 项；不凭空开工']
   };
   for(const s of seats.court||[]){
    const t=descriptions[s.office];if(t&&!rows.some(r=>r.actor===s.actor&&r.ok&&!r.advisory))advice(s.actor,s.office,EMPIRE,t[0],t[1]);

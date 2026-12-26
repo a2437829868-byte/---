@@ -7,8 +7,8 @@ class HanGovernanceTest(unittest.TestCase):
         self.assertEqual([x[0] for x in rules.PROVINCE_OFFICES],['州牧','州别驾','都督','刺史'])
         self.assertEqual([x[0] for x in rules.COMMANDERY_OFFICES],['太守','都尉','郡丞'])
         self.assertEqual(len(s.people),534)
-        self.assertEqual(len(a['unassigned']),13)
-        self.assertEqual(sum(bool(p['office']) for p in s.people),521)
+        self.assertEqual(len(a['unassigned']),25)
+        self.assertEqual(sum(bool(p['office']) for p in s.people),509)
         self.assertTrue(all(s.by_id[i]['office'] is None for i in a['unassigned']))
         for prov in a['provinces'].values():
             self.assertEqual({k for k,v in prov.items() if isinstance(v,dict)}, {'州牧','州别驾','都督','刺史'})

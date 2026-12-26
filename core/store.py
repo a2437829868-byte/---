@@ -51,14 +51,14 @@ class Store:
                 raise ValueError(f"{p['id']} 预期寿命与公式不符")
         a = self.appointments
         seats = list(a["court"])+list(a["commanderies"].values())+list(a["posts"].values())
-        if len(a["court"])!=22 or set(a["staff"])!=expected or set(a["commanderies"])!=expected:
+        if len(a["court"])!=10 or set(a["staff"])!=expected or set(a["commanderies"])!=expected:
             raise ValueError("官缺未补齐")
         for province in provinces:
             seats.extend(a["provinces"][province["name"]][n] for n,*_ in rules.PROVINCE_OFFICES)
         for key in expected:
             seats.extend(a["staff"][key][n] for n,*_ in rules.COMMANDERY_OFFICES[1:])
         assigned = [s["actor"] for s in seats]
-        if len(set(assigned)) != len(seats) or len(seats)!=521 or len(a["unassigned"])!=13 or len(set(a["unassigned"]))!=13 or set(assigned)&set(a["unassigned"]) or set(assigned)|set(a["unassigned"])!=set(self.by_id) or any(self.by_id[i]["office"] is not None or self.by_id[i]["area"] is not None for i in a["unassigned"]):
+        if len(set(assigned)) != len(seats) or len(seats)!=509 or len(a["unassigned"])!=25 or len(set(a["unassigned"]))!=25 or set(assigned)&set(a["unassigned"]) or set(assigned)|set(a["unassigned"])!=set(self.by_id) or any(self.by_id[i]["office"] is not None or self.by_id[i]["area"] is not None for i in a["unassigned"]):
             raise ValueError("官员任命重复或存在空缺")
         from .staff import GATES, FERRY_COMMANDERS
         if set(a["posts"]) != set(GATES) | set(FERRY_COMMANDERS):
