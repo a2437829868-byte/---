@@ -1,0 +1,116 @@
+/* V0.27 compact, progressively disclosed workspaces. */
+.r27-fold{min-width:0;margin:5px 0 0;border:1px solid #d5c39b;border-radius:4px;background:#f7eed9;overflow:hidden}
+.r27-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:29px;padding:5px 9px;color:#365949;line-height:1.25}
+.r27-fold>summary::-webkit-details-marker{display:none}
+.r27-fold>summary>b{font:700 13px "Microsoft YaHei",sans-serif;min-width:0}
+.r27-fold>summary>small{font:10px "Microsoft YaHei",sans-serif;margin-left:auto;color:#917b52;text-align:right}
+.r27-chevron{font:700 20px/1 Georgia,serif;flex:none;transition:transform .12s}
+.r27-fold[open]>summary .r27-chevron{transform:rotate(90deg)}
+.r27-fold>summary:hover{background:#e8debf}
+.r27-fold>summary:focus-visible{outline:2px solid #b69a60;outline-offset:-2px}
+.r27-fold[open]>summary{border-bottom:1px solid #ddcfaf}
+.r27-fold-body{min-width:0;padding:8px 9px}
+.r27-fold-body>*:first-child{margin-top:0}
+.r27-fold-body>*:last-child{margin-bottom:0}
+.r27-compact-person .r17-person-stage{gap:9px}
+.r27-compact-person .r17-person-stage>.r10-profile{grid-template-columns:minmax(125px,172px) minmax(0,1fr);gap:14px;padding:12px 14px;align-items:center}
+.r27-compact-person .r10-profile-text h2{font-size:34px;margin:2px 0}
+.r27-compact-person .r17-hero-meters{gap:6px;margin:6px 0}
+.r27-compact-person .r17-hero-meters>button{padding:6px 9px;min-height:0}
+.r27-compact-person .r17-hero-meters>button b{font-size:22px}
+.r27-compact-person .r17-traits{padding:11px 12px}
+.r27-compact-person .r17-section-heading{margin-bottom:7px;padding-bottom:5px}
+.r27-compact-person .r17-section-heading span{font-size:20px}
+.r27-compact-person .r17-traits .r10-stat{padding:7px 9px;gap:4px}
+.r27-compact-person .r17-traits .r10-stat b{font-size:22px}
+.r27-compact-person .r17-traits .r17-duty{margin:7px 0 0;padding:6px 8px}
+.r27-compact-person .r22-duty small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r27-compact-person .r17-person-deck{gap:9px;margin-top:9px}
+.r27-compact-person .r17-career-main,.r27-compact-person .r17-person-rail{gap:7px}
+.r27-compact-person .r11-card>header{padding:7px 12px}
+.r27-compact-person .r11-card>header h3{font-size:18px}
+.r27-compact-person .r11-card>header strong{font-size:23px}
+.r27-compact-person .r11-inner,.r27-compact-person .r17-person-rail .r10-block{padding:8px 11px}
+.r27-compact-person .r17-person-rail .r10-block h3{font-size:18px;margin-bottom:6px;padding-bottom:5px}
+.r27-compact-person .r17-person-rail .r102-hierarchy-self{display:none}
+.r27-compact-person .r18-study-status{gap:5px}
+.r27-compact-person .r18-study-status>div{padding:6px 7px;min-width:0}
+.r27-compact-person .r18-study-status b{font-size:17px}
+.r27-compact-person #r18-development .r11-inner>h4{margin:7px 0 4px}
+.r27-compact-person .r19-study-note{font-size:11px;margin:3px 0 6px}
+.r27-compact-person .r17-person-rail .r10-tiles>button{padding:7px}
+.r27-compact-person .r17-person-rail .r10-tiles strong{font-size:17px}
+.r27-compact-board{gap:8px!important}
+.r27-compact-board .r16-primary,.r27-compact-board .r16-secondary,.r27-compact-board .r21-empire-primary{gap:8px;align-items:start}
+.r27-compact-board .r16-card,.r27-compact-board .r21-empire-sheet{padding:10px 11px}
+.r27-compact-board .r102-sheet-head{margin-bottom:6px;padding-bottom:5px}
+.r27-compact-board .r102-sheet-head h3{font-size:19px}
+.r27-compact-board .r16-row{padding:4px 0}
+.r27-compact-board .r16-gauge{margin:4px 0}
+.r27-compact-board .r16-money{padding:7px 9px}
+.r27-compact-board .r16-money>strong{margin:4px 0 6px;font-size:22px}
+.r27-compact-board .r16-overview{gap:6px}
+.r27-compact-board .r16-kpi,.r27-compact-board .r16-status{padding:7px 10px}
+.r27-compact-board .r16-kpi>strong{font-size:20px}
+.r27-compact-board .r21-empire-primary>.r102-sheet:first-child:nth-last-child(4){grid-row:auto}
+.r27-compact-board .r27-region-row{padding:4px 6px;box-shadow:none;min-width:0;gap:3px}
+.r27-compact-board .r27-region-row .r112-county-head{margin:0;padding:0;border:none;display:block}
+.r27-compact-board .r27-region-jump,.gov .r27-compact-board .r27-region-jump,.r10-shell .r27-compact-board .r27-region-jump{display:flex;align-items:center;gap:6px;text-align:left;min-height:42px;width:100%;border:0;background:transparent;padding:4px 5px;box-shadow:none;color:#31564a;cursor:pointer}
+.r27-compact-board .r27-region-jump:hover{background:#e9dfc4;color:#264b40}
+.r27-region-seal{display:grid;place-items:center;flex:0 0 28px;width:28px;height:30px;border:1px solid #b89b67;background:#386054;color:#ffebc0;font:700 18px KaiTi,serif}
+.r27-region-jump>div{min-width:0;flex:1}
+.r27-region-jump>div>b{font:700 16px/1.2 KaiTi,"Microsoft YaHei",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.r27-region-jump>div>small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#8d7750}
+.r27-region-arrow{font:700 22px Georgia,serif;color:#9c804c}
+.r27-region-row .r27-fold{margin:0;border:0;background:transparent;border-top:1px solid #decdaa;border-radius:0}
+.r27-region-row .r27-fold>summary{min-height:23px;padding:3px 5px}
+.r27-region-row .r27-fold>summary>b{font-size:11px;font-weight:500}
+.r27-region-row .r27-fold-body{padding:6px 4px}
+.r27-compact-board .r16-county-list,.r27-compact-board .r112-county-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:5px}
+.r27-compact-board .v026-wonder-overview{margin:3px 0;padding:7px 8px}
+.r27-compact-board .v026-wonder-grid{gap:5px}
+/* Rich popovers: one visual hierarchy, short data grids, no document-like ruled lines. */
+.v021-detail-tooltip.v027-rich-tooltip{width:min(410px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:10px 12px;left:16px;top:16px;font-size:12px;line-height:1.35;border-color:#bf9f63;border-radius:7px;background:linear-gradient(140deg,#28453b,#172f2e 75%);box-shadow:0 10px 30px #10201d6b;color:#f4e9cd}
+.v027-rich-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 0 8px;border-bottom:1px solid #bb9f665c}
+.v027-rich-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #bba16a78;background:#f1dfaf1c;border-radius:4px;color:#efd29a;font:700 20px KaiTi,serif}
+.v027-rich-icon .building-icon-v025{width:34px;height:34px}
+.v027-rich-head h4{font:700 20px/1.06 KaiTi,STKaiti,serif;color:#ffe3a8;margin:0}
+.v027-rich-subtitle{font-size:11px;color:#c7c5a2;margin-top:3px;overflow-wrap:anywhere}
+.v027-rich-badge{border:1px solid #bda36b78;color:#fae2a6;font-size:10px;padding:3px 5px;border-radius:3px;white-space:nowrap}
+.v027-rich-flavor{color:#d2caab;padding:7px 0 3px;line-height:1.45;font-size:11px}
+.v027-rich-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0 0}
+.v027-rich-region .v027-rich-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v027-rich-grid-tight{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v027-rich-cell{display:flex;flex-direction:column;gap:2px;min-width:0;background:#5d785135;border:1px solid #b89b6033;border-radius:4px;padding:5px 7px}
+.v027-rich-cell small{font-size:10px;color:#d8cdaa;line-height:1.15}
+.v027-rich-cell b{font:700 14px/1.15 Georgia,"Microsoft YaHei",sans-serif;color:#ffe8b6;overflow-wrap:anywhere}
+.v027-rich-cell.v027-positive b{color:#bbd7a4}
+.v027-rich-cell.v027-negative b{color:#f6b18a}
+.v027-rich-section-title{font-size:11px;font-weight:700;color:#e6c98e;margin:8px 0 0;letter-spacing:.4px}
+.v027-rich-section-text{color:#d9d5b9;margin:3px 0 0;font-size:11px}
+.v027-beneficiaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0}
+.v027-beneficiary{display:flex;justify-content:space-between;gap:4px;align-items:center;padding:4px 6px;background:#f5e7b012;border-left:2px solid #9e8a5e;border-radius:2px;min-width:0}
+.v027-beneficiary b{font-size:11px;color:#e6d7ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v027-beneficiary small{font-size:10px;color:#bfbda1;white-space:nowrap}
+.v027-beneficiary.v027-benefit-on{border-color:#a9c58b;background:#87a16825}
+.v027-beneficiary.v027-benefit-off{border-color:#c47763;opacity:.68}
+.v027-rich-note{margin:8px 0 0;padding-top:5px;border-top:1px solid #bba36b40;color:#c6b894;font-size:10px;line-height:1.4}
+@media(max-width:720px){
+ .r27-compact-person .r17-person-stage>.r10-profile{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:9px}
+ .r27-compact-person .r10-profile-text h2{font-size:28px}
+ .r27-compact-person .r17-traits .r10-stat{padding:6px 7px}
+ .r27-compact-person .r17-traits .r10-stat b{font-size:20px}
+ .r27-compact-person .r17-hero-meters>button b{font-size:18px}
+ .r27-compact-board .r16-card,.r27-compact-board .r21-empire-sheet{padding:9px}
+ .r27-compact-board .r16-county-list,.r27-compact-board .r112-county-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,146px),1fr));gap:5px}
+ .r27-compact-board .r27-region-jump{gap:4px}
+ .r27-region-seal{width:23px;height:26px;flex-basis:23px;font-size:16px}
+ .r27-region-jump>div>b{font-size:14px}
+ .r27-region-jump>div>small{font-size:9px}
+ .v021-detail-tooltip.v027-rich-tooltip{width:min(358px,calc(100vw - 32px));padding:8px 10px}
+ .v027-rich-head h4{font-size:18px}.v027-rich-badge{font-size:9px}.v027-rich-icon{width:32px;height:32px}.v027-rich-icon .building-icon-v025{width:29px;height:29px}
+ .v027-rich-cell{padding:4px 5px}.v027-rich-cell b{font-size:12px}
+}
+
+/* Four wearable slots in two balanced rows on the narrower dossier rail. */
+#r27-person-equipment .r27-equipment-summary .r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}

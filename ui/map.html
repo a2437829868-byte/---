@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 山河万象 V0.26</title>
+<title>庙堂与江湖 · 旌旗百工 V0.27</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -63,6 +63,9 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="workspace-layout-v015.css">
 <link rel="stylesheet" href="roster-v023.css">
 <link rel="stylesheet" href="buildings-ui-v025.css">
+<link rel="stylesheet" href="flag-v027.css">
+<link rel="stylesheet" href="equipment-ui-v027.css">
+<link rel="stylesheet" href="compact-ui-v027.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -115,8 +118,10 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="people-panel-v04.js"></script>
 <script src="atlas.js"></script>
 <script src="building-catalog.js"></script>
+<script src="equipment-v027.js"></script>
 <script src="land-data.js"></script>
 <script src="fiscal-v03.js"></script>
+<script src="flag-v027.js"></script>
 <script src="military.js"></script>
 <script src="population-v031.js"></script>
 <script src="career-v011.js"></script>
@@ -145,6 +150,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="roster-v023.js"></script>
 <script src="building-icons-v025.js"></script>
 <script src="buildings-ui-v025.js"></script>
+<script src="equipment-ui-v027.js"></script>
+<script src="compact-ui-v027.js"></script>
 <script>
 PEOPLE_V04.apply(window.LITE_DATA);
 const D = window.LITE_DATA, W = D.world, A = D.appointments, CM = D.commanderies, BY = Object.fromEntries(D.people.map(p => [p.id, p]));
@@ -699,14 +706,10 @@ function render(){
   if(!forces.has(at))forces.set(at,[]);
   forces.get(at).push(unit);
  }
+ // Reserve the screen-space occupied by individually drawn unit standards.
  for(const [at,units] of forces){
   const where=points[at]||{x:sites[at][1],y:sites[at][2]};
-  const marker=el('g',{'pointer-events':'all',style:'cursor:pointer'},labels),r=10/s;
-  el('rect',{x:where.x+r*.7,y:where.y-r*2.3,width:r*2,height:r*2,rx:r*.25,fill:units.some(u=>u.mutiny)?'#80291f':'#233f39',stroke:'#e6b867','stroke-width':1.8/s},marker);
-  const t=el('text',{x:where.x+r*1.7,y:where.y-r*1.3,'text-anchor':'middle','dominant-baseline':'central',style:'font-size:'+13/s+'px;fill:#f7dfaa;stroke:none'},marker);
-  t.textContent=units.length>1?units.length:units[0].kind==='recruit'?'募':'羽';
-  el('title',{},marker).textContent=units.map(u=>u.name+' · '+nameOf(u.location)+' · '+fmt(u.troops)+' 人').join(' / ');
-  marker.onclick=e=>{e.stopPropagation();v07View.army=units[0].area;v07View.mode='roster';v07View.destination='';govNotice='';showEmpire('military')};
+  units.forEach((unit,i)=>{const x=where.x*s+14+(i%4)*42,y=where.y*s-70-Math.floor(i/4)*43;boxes.push([x,y,x+44,y+44]);});
  }
  const small=w<630;
  if(showRoads&&!small&&!names)label(-47,42,'西行商道',13,'#604521');
@@ -737,6 +740,11 @@ function render(){
  for(const [name,pts] of ridges){
   const [u,v]=pts[Math.floor(pts.length/2)];
   label(u,v+10/s,name,13,'#755535');
+ }
+ // Standards are above map annotations, kept legible at every zoom.
+ for(const [at,units] of forces){
+  const where=points[at]||{x:sites[at][1],y:sites[at][2]};
+  ARMY_FLAGS_V027.appendMapMarker(labels,where,s,units,el);
  }
 }
 function openPanel(id){
@@ -830,6 +838,7 @@ svg.onpointercancel=()=>drag=null;
 svg.onpointerup=e=>{
  if(!drag||!e.isPrimary)return;
  const {target,moved}=drag;drag=null;if(moved)return;
+ const banner=target.closest('[data-v027-unit]');if(banner){ARMY_FLAGS_V027.open(banner.dataset.v027Unit);return;}
  const fort=target.closest('[data-gate]');if(fort){if(!showRoads)toggleRoads(true);showPost(+fort.dataset.gate);return;}
  if(target.dataset.cmd)showCommandery(target.dataset.cmd);
  else if(target.dataset.prov)showProvince(target.dataset.prov);
@@ -869,7 +878,7 @@ ledger.setGeography({
  route:(a,b)=>{const i=nodeFor(a),j=nodeFor(b);return Number.isInteger(i)&&Number.isInteger(j)?shortest(i,j):[];}, routeCost
 });
 function refreshAfterStateChange(){renderStats();renderPeople();renderCourt();paintRoads();if(showRoads)traceRoute();else render();saveGame();}
-$('total').textContent=D.people.length+' 人';renderStats();renderPeople();paintRoads();render();
+$('total').textContent=D.people.length+' 人';roleEnsure();renderStats();renderPeople();paintRoads();render();
 roleHome();
 restoreDatabaseAuto().then(()=>{if(!$('info').hidden&&$('info').classList.contains('r10-info'))roleRerender();});
 

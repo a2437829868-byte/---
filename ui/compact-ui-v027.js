@@ -1,0 +1,213 @@
+/* V0.27: compact dossiers, progressive disclosure and structured, scoped previews. */
+const r27FoldState=new Map(),r27RegionTips=new Set();
+function r27Fold(scope,key,label,nodes,sub='',atEnd=false){
+ nodes=[...nodes].filter(Boolean);if(!nodes.length||!nodes[0].parentElement)return null;
+ const parent=nodes[0].parentElement;nodes=nodes.filter(x=>x.parentElement===parent);
+ const d=document.createElement('details');d.className='r27-fold';d.dataset.r27Fold=key;
+ const stateKey=scope+'|'+key;d.open=r27FoldState.get(stateKey)===true;
+ const summary=document.createElement('summary'),title=document.createElement('b'),hint=document.createElement('small'),chev=document.createElement('span');
+ title.textContent=label;hint.textContent=sub;chev.className='r27-chevron';chev.textContent='›';summary.append(title,hint,chev);
+ const body=document.createElement('div');body.className='r27-fold-body';
+ d.append(summary,body);if(atEnd)parent.append(d);else nodes[0].before(d);for(const n of nodes)body.append(n);
+ d.addEventListener('toggle',()=>{if(d.isConnected)r27FoldState.set(stateKey,d.open);});
+ return d;
+}
+function r27RevealTarget(target){
+ if(!target)return;
+ for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ const direct=target.querySelector('[data-r27-nav]');if(direct?.tagName==='DETAILS')direct.open=true;
+}
+function r27CompactPerson(content,screen){
+ if(!content||!['home','person'].includes(screen))return;
+ const scope='person|'+ledger.playerActor+'|'+(screen==='person'?rolePersonId:ledger.playerActor);
+ content.classList.add('r27-compact-person');
+ const duty=content.querySelector('.r22-duty'),dutyText=duty?.querySelector('small')?.textContent;
+ if(duty&&dutyText){duty.dataset.v021TipTitle='职权说明';duty.dataset.v021Tip=dutyText;}
+ const career=content.querySelector('#r11-career .r11-inner');
+ if(career){
+  const cols=career.querySelector(':scope > .r17-career-columns'),fold=r27Fold(scope,'career-pay','职爵、差遣与俸给',[cols],'展开明细');if(fold)fold.dataset.r27Nav='';
+  const assess=[...career.children].find(x=>x.tagName==='H4'&&x.textContent.includes('三年考课'));
+  if(assess){const rows=[...career.children].slice([...career.children].indexOf(assess));r27Fold(scope,'career-assess','三年考课',rows,'考成与考评记录');}
+ }
+ const development=content.querySelector('#r18-development .r11-inner');
+ if(development){
+  const board=development.querySelector(':scope > .r19-trait-board');
+  if(board){const heading=board.previousElementSibling,f=r27Fold(scope,'traits','完整特质图鉴',[heading?.tagName==='H4'?heading:null,board],'12 槽位');if(f)f.dataset.r27Nav='';}
+  const learning=development.querySelector(':scope > .r18-learning-levels');
+  if(learning)r27Fold(scope,'learning','三科累积研习',[learning],'成长明细',true);
+  const hist=[...development.children].find(x=>x.tagName==='H4'&&x.textContent.includes('历次研习记录'));
+  if(hist){const nodes=[];for(let n=hist;n&&n!==development.querySelector('.r27-fold[data-r27-fold="learning"]');n=n.nextElementSibling)nodes.push(n);r27Fold(scope,'study-history','历次研习记录',nodes,'成长履历');}
+ }
+ const hierarchy=content.querySelector('#r10-relation-tree'),groups=hierarchy?[...hierarchy.querySelectorAll(':scope > .r102-hierarchy-group')]:[];
+ if(groups.length>1){const last=groups[groups.length-1],n=last.querySelectorAll('[data-hierarchy="subordinate"]').length,fold=r27Fold(scope,'subordinates','直属下属',[last],n+' 人');if(fold)fold.dataset.r27Nav='';}
+ const responsibilities=content.querySelector('.r17-responsibility .r10-scope-chips');if(responsibilities)r27Fold(scope,'role-scope','职权范围',[responsibilities],'按岗位授权');
+ for(const [selector,key,label] of [['#r10-history-log','person-history','履职记录'],['#r10-imperial-appoint','appoint','封疆任用'],['#r27-person-equipment','equipment','个人装备']]){
+  const e=content.querySelector(selector);if(!e||e.tagName==='DETAILS')continue;
+  const nodes=[...e.children].filter(x=>!x.matches('h3,header,.r27-equipment-summary'));
+  const fold=r27Fold(scope,key,label,nodes,'展开 '+(key==='equipment'?'装备管理':'详细记录'));if(fold)fold.dataset.r27Nav='';
+ }
+}
+function r27CompactRegionRow(card,scope){
+ const head=card.querySelector(':scope > .r112-county-head'),button=head?.querySelector('button[data-role-tab="summary"]');
+ if(!head||!button)return;
+ const label=head.querySelector(':scope > div'),key=button.dataset.roleArea;if(!label||!key)return;
+ card.classList.add('r27-region-row');button.classList.add('r27-region-jump');button.dataset.r27Area=key;
+ button.removeAttribute('title');button.replaceChildren();
+ const seal=document.createElement('span');seal.className='r27-region-seal';seal.textContent=CM[key]?'郡':'州';
+ const arrow=document.createElement('i');arrow.textContent='›';arrow.className='r27-region-arrow';
+ button.append(seal,label,arrow);head.replaceChildren(button);
+ const more=[...card.children].filter(x=>x.matches('.r112-county-metrics,.r112-county-actions,.r112-empire-actions'));
+ r27Fold(scope,'region-'+key,'快捷政务',more,'明细',true);
+}
+function r27CompactArea(root,a){
+ const board=root?.querySelector('[data-empire-dashboard],[data-province-dashboard],[data-county-dashboard]');if(!board)return;
+ const scope='area|'+ledger.playerActor+'|'+a;board.classList.add('r27-compact-board');
+ for(const c of board.querySelectorAll('[data-province-county],[data-empire-province]'))r27CompactRegionRow(c,scope);
+ const finance=board.querySelector('#r16-fiscal');
+ if(finance){const rule=finance.querySelector(':scope > .r16-rule');if(rule)r27Fold(scope,'regional-fiscal','属郡合计与合并岁计',[...finance.children].slice([...finance.children].indexOf(rule)),'财政口径');}
+ const land=board.querySelector('#r16-land'),guard=board.querySelector('#r16-military');
+ if(land){const rows=[...land.children].filter(e=>e.matches('.r16-row,.r16-gauge')&&/预计人口年增|可垦上限|人口年增长率/.test(e.querySelector('span')?.textContent||''));r27Fold(scope,'extra-land','田籍补充',rows,'人口增长与土地上限',true);}
+ if(guard){const rows=[...guard.children].filter(e=>e.matches('.r16-row,.r16-gauge')&&/操练方针|战斗经验|辖郡操练度|辖郡战备/.test(e.querySelector('span')?.textContent||''));r27Fold(scope,'extra-guard','军务补充',rows,'操练、经验与辖郡战备',true);}
+ const admin=board.querySelector('#r16-admin');
+ if(admin){const rows=[...admin.children].filter(e=>!e.classList.contains('r102-sheet-head')&&!e.matches('.r16-row'));r27Fold(scope,'admin','行政细目',rows,'行政与民情',true);}
+ const officials=board.querySelector('#r16-officers>.r16-officer-list');
+ if(officials&&officials.children.length>3)r27Fold(scope,'officials','州府诸司官员',[officials],officials.children.length+' 位在任');
+ const empire=board.querySelector('.r21-empire-primary');
+ if(empire){
+  for(const [i,sheet] of [...empire.children].entries()){
+   const subtitles=[...sheet.children].filter(x=>x.classList.contains('r112-subtitle'));
+   for(const [j,sub] of subtitles.entries()){
+    const nodes=[sub];for(let n=sub.nextElementSibling;n&&!n.classList.contains('r112-subtitle');n=n.nextElementSibling)nodes.push(n);
+    const label=sub.childNodes[0]?.textContent?.trim()||'详细统计';
+    r27Fold(scope,'empire-'+i+'-'+j,label,nodes,'展开细目');
+   }
+  }
+  const offices=board.querySelector('#r21-empire-offices>.r102-office-list');if(offices){const f=r27Fold(scope,'empire-offices','朝廷诸司名册',[offices],offices.children.length+' 位在任');if(f)f.dataset.r27Nav='';}
+ }
+}
+/* Structured cards are generated from game data; renderer treats all strings as text. */
+function r27RichAttr(meta){return meta?' data-v027-card="'+esc(JSON.stringify(meta))+'"':'';}
+function r27RichLine(parent,cls,text){const n=document.createElement('div');n.className=cls;n.textContent=String(text??'');parent.append(n);return n;}
+function r27FillRichTooltip(el,tip,title){
+ if(!el.dataset.v027Card)return false;
+ let m;try{m=JSON.parse(el.dataset.v027Card);}catch{return false;}
+ if(!m||!['wonder','region'].includes(m.kind))return false;
+ tip.classList.add('v027-rich-tooltip','v027-rich-'+m.kind);
+ const head=document.createElement('div');head.className='v027-rich-head';
+ const icon=document.createElement('div');icon.className='v027-rich-icon';
+ if(m.kind==='wonder'&&BUILDING_BY[m.icon]&&typeof buildingIconV025==='function')icon.innerHTML=buildingIconV025(BUILDING_BY[m.icon]);
+ else icon.textContent=m.icon||'郡';
+ const h=document.createElement('div');const h4=document.createElement('h4');h4.textContent=title;h.append(h4);if(m.subtitle)r27RichLine(h,'v027-rich-subtitle',m.subtitle);
+ head.append(icon,h);if(m.badge)r27RichLine(head,'v027-rich-badge',m.badge);tip.append(head);
+ if(m.flavor)r27RichLine(tip,'v027-rich-flavor',m.flavor);
+ const addGrid=(items,cls='v027-rich-grid')=>{
+  if(!Array.isArray(items)||!items.length)return;
+  const grid=document.createElement('div');grid.className=cls;
+  for(const x of items){
+   const row=document.createElement('div');row.className='v027-rich-cell'+(x.tone==='bad'?' v027-negative':x.tone==='good'?' v027-positive':'');
+   const k=document.createElement('small'),v=document.createElement('b');k.textContent=x.label;v.textContent=x.value;row.append(k,v);grid.append(row);
+  }
+  tip.append(grid);
+ };
+ addGrid(m.metrics);
+ for(const section of m.sections||[]){
+  if(!section.items?.length&&!section.text)continue;
+  const title=r27RichLine(tip,'v027-rich-section-title',section.title);
+  if(section.text)r27RichLine(tip,'v027-rich-section-text',section.text);
+  if(section.items?.length)addGrid(section.items,section.compact?'v027-rich-grid v027-rich-grid-tight':'v027-rich-grid');
+ }
+ if(m.beneficiaries?.length){
+  r27RichLine(tip,'v027-rich-section-title','受益范围 · 分期 / 权重');
+  const grid=document.createElement('div');grid.className='v027-beneficiaries';
+  for(const item of m.beneficiaries){const row=document.createElement('div');row.className='v027-beneficiary'+(item.active?' v027-benefit-on':item.blocked?' v027-benefit-off':'');
+   const b=document.createElement('b'),small=document.createElement('small');b.textContent=item.name;small.textContent=item.detail;row.append(b,small);grid.append(row);}
+  tip.append(grid);
+ }
+ if(m.note)r27RichLine(tip,'v027-rich-note',m.note);
+ return true;
+}
+function r27ShortEffect(b,v){
+ return r26CompactEffect(b,v).replace(/^朝廷辖.*?驻防守军战力/,'驻防守军战力').replace(/沿线.*?州属郡钱粮税效/,'沿线钱粮税效').replace(/工程本址标准：/g,'').replace(/（[^）]{16,}）/g,'').replace(/；其余受益郡.*$/,'');
+}
+function r27EffectItems(text){
+ const items=[];for(const row of String(text||'').split(/；/)){
+  const m=row.match(/^(.+?)\s*([+−-]\s*\d[\d,.]*(?:%|点|万石|项)?)(.*)$/);
+  if(m)items.push({label:m[1].trim(),value:(m[2]+(m[3]?.length<=6?m[3]:'')).trim(),tone:'good'});
+  else if(row.trim())items.push({label:'效果',value:row.trim()});
+ }
+ return items;
+}
+function r27WonderCard(a,b,c,q,why,order,completed,req,can){
+ const max=r25LevelMax(b),isCentral=b.funding==='central',source=req||((order||completed)?ledger.requests.find(r=>r.id===(order||completed).id&&roleAccess.canSeeCase(r)):null);
+ const quote=source?.quote||q,metrics=[];
+ const stage=c?.level||0;
+ if(q){metrics.push({label:'下阶造价',value:money(quote?.cost??q.cost)},{label:'基本工期',value:(quote?.quarters??(quote?.years??q.years)*4)+' 季'},{label:'维护 / 年',value:money(quote?.upkeep??q.upkeep)});}
+ else metrics.push({label:'维护 / 年',value:money(buildingUpkeep(b,stage))});
+ const sections=[];
+ if(stage)sections.push({title:'当前运转收益',items:r27EffectItems(r27ShortEffect(b,r25Live(a,b,c))),compact:true});
+ else sections.push({title:'当前',text:'尚未营建 · 无当前收益'});
+ if(q)sections.push({title:'下阶收益 · 第 '+q.level+' 期',items:r27EffectItems(r27ShortEffect(b,r25Nominal(b,q.level))),compact:true});
+ const funding=source?.quote?.funding||(!order&&!completed&&!req?q?.funding:null);
+ if(funding){const records=(funding.sources||[]).map(x=>({label:x.area==='帝国'?'国库专款':r26AreaLabel(x.area)+(CM[x.area]?'·郡库':'·州库'),value:money(x.amount)}));if(funding.unfunded>0)records.push({label:'缺额',value:money(funding.unfunded),tone:'bad'});
+ sections.push({title:order||completed?'已核准筹资':req?'呈案筹资 · 待核':'拟筹资 · 尚未批准',items:records,compact:true});}
+ const active=stage?r26OperatingBeneficiaries(a,b,c):[],potential=r26WonderBeneficiaries(a,b),rules=b.benefitRules;
+ const beneficiaries=rules?Object.entries(rules).map(([key,v])=>({name:r26AreaLabel(key),detail:v.phase+'期 · '+Math.round(v.weight*100)+'%',active:active.includes(key),blocked:!potential.includes(key)})):isCentral&&potential.length?[...new Set(potential.map(k=>CM[k]?ledger.prov(k):k))].map(k=>({name:r26AreaLabel(k),detail:active.includes(k)?'投运受益':'规划范围',active:active.includes(k)})):[];
+ if(isCentral&&b.benefitLabel)sections.push({title:'规划受益',text:b.benefitLabel});
+ const status=order?'施工 '+Math.round(100*order.progress/order.years)+'%':completed?'已竣工 · 待投运':req?(req.source==='官员自主'?'官议 · ':'')+req.status:why&&!why.startsWith('专项筹资缺额')?why:!can?'非本人呈请':stage&&c.condition<40?'停运待修':'';
+ const flavor=(b.description||'').split(/[。；]/)[0];
+ return {kind:'wonder',icon:b.id,subtitle:(isCentral?'中央专办 · 国库专款':'地方名胜 · '+(b.region||r26AreaLabel(a))),badge:'当前 '+stage+' / 最高 '+max+'期',flavor,metrics,sections,beneficiaries,note:[status,'实效按同政权、投运、分期权重折算。'].filter(Boolean).join(' · ')};
+}
+function r27WonderOverviewCard(b,host,c,readable,connected,localTargets){
+ const potential=r26WonderBeneficiaries(host,b),active=c?r26OperatingBeneficiaries(host,b,c):[],rules=b.benefitRules;
+ const beneficiaries=rules?Object.entries(rules).map(([k,v])=>({name:r26AreaLabel(k),detail:v.phase+'期 · '+Math.round(v.weight*100)+'%',active:!!c&&active.includes(k),blocked:!potential.includes(k)})):[];
+ const sections=[];if(c&&c.level)sections.push({title:'当前运转收益',items:r27EffectItems(r27ShortEffect(b,r25Live(host,b,c))),compact:true});
+ if(!rules&&b.benefitLabel)sections.push({title:'规划受益',text:b.benefitLabel});
+ if(localTargets?.length)sections.push({title:'本辖适用',text:localTargets.map(r26AreaLabel).join('、')});
+ return {kind:'wonder',icon:b.id,subtitle:(b.funding==='central'?'中央专办 · 国库专款':'落址 '+(b.region||r26AreaLabel(host))),badge:c?'当前 '+c.level+' / '+r25LevelMax(b)+'期':'状态限阅',flavor:(b.description||'').split(/[。；]/)[0],sections,beneficiaries,note:!connected?'异政权不受益':readable?'点击营造查阅完整预算与阶段':'仅地理规划；工程等级、账目、奏案限阅。'};
+}
+function r27RegionCard(a){
+ const s=roleCurrent(),scope=ledger.scope(a),title=roleAreaName(a),can=d=>roleAccess.canRead(a,d,s),metrics=[];
+ const add=(label,value,tone)=>{if(value!=null)metrics.push({label,value,tone});};
+ if(!can('summary'))return {kind:'region',icon:scope==='州'?'州':'郡',subtitle:'舆图 · 公开地理',badge:'权限外',note:'无当前职权查阅权限；内部政务不公开。'};
+ if(can('land')){
+  if(CM[a]){const land=ledger.land(a);if(land){add('人口',fmt(land.population)+' 人');add('已垦田地',fmt(land.cultivated)+' 亩');}}
+  else if(scope==='州'){
+   const kids=ledger.subordinates(a).filter(k=>CM[k]&&roleAccess.canRead(k,'land',s)),pop=kids.reduce((n,k)=>n+(ledger.land(k)?.population||0),0);
+   add('辖郡人口',fmt(pop)+' 人');add('可阅辖郡',kids.length+' 郡');
+  }
+ }
+ if(can('fiscal')){const b=ledger.books[a],f=ledger.forecast(a);add('钱库',money(b.money));add('粮仓',grain(b.grain));if(Number.isFinite(f?.cash))add('预计钱余',signed(f.cash)+' 贯',f.cash<0?'bad':'good');}
+ if(can('military')){const m=ledger.militaryInfo(a);if(m){add('本级守军',fmt(m.troops)+' 人');add('战备',Math.round(m.readiness)+'%');}}
+ if(can('audit')){add('行政效率',Math.round(ledger.administration(a).value)+'%');add('秩序',ledger.books[a].status||'安定');}
+ const chief=scope==='州'?A.provinces[a]?.州牧:CM[a]?A.commanderies[a]:null;
+ const sub=chief&&roleAccess.canSeeSeat(chief,s)&&roleAccess.canSeePerson(chief.actor,s)?chief.office+' · '+(BY[chief.actor]?.name||chief.name):scope+'域 · 权限内情报';
+ return {kind:'region',icon:scope==='州'?'州':'郡',subtitle:sub,badge:ledger.realm(a)==='帝国'?'朝廷统辖':'自治政权',metrics,note:'点击进入详细管理 · 仅显示本职可阅情报。'};
+}
+function r27ClearRegionTips(){
+ for(const el of r27RegionTips){if(el.dataset.r27RegionDecorated){delete el.dataset.v027Card;delete el.dataset.v021Tip;delete el.dataset.v021TipTitle;delete el.dataset.r27RegionDecorated;delete el.dataset.r27Anchor;el.removeAttribute('aria-describedby');}}
+ r27RegionTips.clear();
+}
+function r27RegionTarget(el){
+ if(!el?.closest)return null;
+ const hit=el.closest('button[data-r27-area],a[data-r27-area],button[data-role-area],a[data-role-area],#atlas [data-cmd],#atlas [data-prov]');
+ if(!hit||hit.closest('form')||hit.dataset.roleTab&&hit.dataset.roleTab!=='summary')return null;
+ const a=hit.dataset.r27Area||hit.dataset.roleArea||hit.dataset.cmd||hit.dataset.prov;
+ if(!a||(!CM[a]&&!A.provinces[a]))return null;
+ return {hit,a};
+}
+function r27PrepareRegionTip(e){
+ const found=r27RegionTarget(e.target);if(!found)return;
+ const {hit,a}=found;
+ if(e.type==='pointerover'&&(e.pointerType==='touch'||hit.contains(e.relatedTarget)))return;
+ // Build fresh under the current seat on intent, not for all 143 map circles.
+ const meta=roleAccess.withSnapshot(()=>r27RegionCard(a));
+ hit.dataset.v027Card=JSON.stringify(meta);hit.dataset.v021TipTitle=roleAreaName(a);
+ hit.dataset.v021Tip=[meta.subtitle,...(meta.metrics||[]).map(x=>x.label+'：'+x.value),meta.note].join('\n');
+ hit.dataset.r27RegionDecorated='1';r27RegionTips.add(hit);
+ if(hit.closest('#atlas')&&e.type==='pointerover'){hit.dataset.r27Anchor=JSON.stringify({x:e.clientX,y:e.clientY});}
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('pointerover',r27PrepareRegionTip,true);
+ document.addEventListener('focusin',r27PrepareRegionTip,true);
+ document.addEventListener('pointerdown',e=>{if(e.target?.closest?.('#atlas'))V021DetailTooltip?.hide();},true);
+}

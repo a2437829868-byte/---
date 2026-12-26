@@ -26,6 +26,9 @@ with sync_playwright() as pw:
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto((root/'ui/map.html').as_uri());page.wait_for_selector('.r19-compact-slots .r19-trait-tile')
         for selector in ['.r19-compact-slots .r19-trait-tile','.r19-trait-board .r19-trait-tile']:
+            if selector.startswith(".r19-trait-board"):
+                fold=page.locator('details[data-r27-fold="traits"]')
+                if fold.count() and fold.get_attribute("open") is None: fold.locator(":scope > summary").click()
             tiles=page.locator(selector)
             assert tiles.count()>=2
             tiles.first.scroll_into_view_if_needed();page.wait_for_timeout(100);page.mouse.move(0,0)

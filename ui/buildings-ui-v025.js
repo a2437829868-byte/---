@@ -67,7 +67,7 @@ function r25BuildingCard(a,b,s,order,completed,req){
  }
  const progress=order?Math.max(0,Math.min(100,100*order.progress/order.years)):Math.max(0,Math.min(100,100*c.level/max));
  const icon=typeof buildingIconV025==='function'?buildingIconV025(b):'<span class="v025-icon-fallback">'+(b.category==='军事'?'武':b.category==='基础'?'工':'治')+'</span>';
- const body='<div class="v025-building-main"><div class="v025-building-detail" data-v025-building-detail tabindex="0" role="button" aria-label="'+esc(b.name+'营造明细')+'"'+r21Tip(b.name,detail)+'>'+icon+
+ const body='<div class="v025-building-main"><div class="v025-building-detail" data-v025-building-detail tabindex="0" role="button" aria-label="'+esc(b.name+'营造明细')+'"'+r21Tip(b.name,detail)+(b.special&&typeof r27WonderCard==='function'?r27RichAttr(r27WonderCard(a,b,c,q,why,order,completed,req,can)):'')+'>'+icon+
  '<div class="v025-building-name"><strong>'+esc(b.name)+'</strong><small>'+esc(b.special?'山河名胜':c.level?(c.condition<40?'停运':'运转 '+Math.round((c.operating??1)*100)+'%'):'未建')+'</small></div></div>'+
  '<div class="v025-level-wrap"><small>'+(b.special?'期数':'等级')+'</small><b class="v025-level">'+c.level+' / '+max+'</b></div></div>'+
  '<div class="v025-building-progress" aria-label="'+esc(order?'施工进度':'等级进度')+'"><i style="width:'+progress+'%"></i></div>'+
@@ -98,7 +98,7 @@ function r25BuildCards(a){
    pair(['山河名胜',current.filter(b=>b.special),'独有营造'],['津梁水土',current.filter(b=>!b.special&&b.category==='基础'),''])+
    pair(['民政营造',current.filter(b=>!b.special&&b.category==='民政'),''],['武备营造',current.filter(b=>!b.special&&b.category==='军事'),''])+
    (defs.some(b=>!b.enabled)?'<details class="v025-locked"><summary>尚未开放的营造 · '+defs.filter(b=>!b.enabled).length+' 种</summary><div class="v025-building-grid">'+defs.filter(b=>!b.enabled).map(card).join('')+'</div></details>':'')+
-   (!defs.length?'<p class="r10-muted">此处暂无本职可阅营造。</p>':'')+'</div>';
+   (!defs.length?'<p class="r10-muted">此处暂无本职可阅营造。</p>':'')+(typeof r27WorkshopPanel==='function'?r27WorkshopPanel(a):'')+'</div>';
  };
  return typeof roleAccess.withSnapshot==='function'?roleAccess.withSnapshot(show):show();
 }
@@ -196,7 +196,7 @@ function r26WonderOverview(a,forBuild=false){
    else detail.push('本职仅查阅地理及辖域影响，工程等级、账目与奏案不在权限范围。');
    detail.push('辖域规则：仅同政权且实际投运受益，按分期和地理权重折算。');
    const icon=typeof buildingIconV025==='function'?buildingIconV025(b):'';
-   return '<article class="v026-wonder-record" data-r26-wonder-id="'+esc(b.id)+'"><div class="v026-wonder-detail" tabindex="0" role="button"'+r21Tip(b.name,detail.filter(Boolean).join('\n'))+'>'+icon+'<div><strong>'+esc(b.name)+'</strong><small>'+esc(localSite?'落址 '+r26AreaLabel(host):'受益项目 · '+r26AreaLabel(host))+'</small></div></div><span class="v026-wonder-phase">'+esc(state)+'</span>'+
+   return '<article class="v026-wonder-record" data-r26-wonder-id="'+esc(b.id)+'"><div class="v026-wonder-detail" tabindex="0" role="button"'+r21Tip(b.name,detail.filter(Boolean).join('\n'))+(typeof r27WonderOverviewCard==='function'?r27RichAttr(r27WonderOverviewCard(b,host,c,readable,connected,localTargets)):'')+'>'+icon+'<div><strong>'+esc(b.name)+'</strong><small>'+esc(localSite?'落址 '+r26AreaLabel(host):'受益项目 · '+r26AreaLabel(host))+'</small></div></div><span class="v026-wonder-phase">'+esc(state)+'</span>'+
     (readable?'<button type="button" class="v026-wonder-open" data-role-area="'+esc(host)+'" data-role-tab="build" data-r26-wonder-jump="'+esc(b.id)+'" aria-label="前往'+esc(b.name)+'营造">营造 ›</button>':'')+'</article>';
   };
   return '<section class="v026-wonder-overview" data-r26-wonder-overview><div class="v026-wonder-heading"><h3>'+(forBuild?'周边山河名胜':'山河名胜')+'</h3><small>'+records.length+' 项 · 落址与受益范围分别列示</small></div><div class="v026-wonder-grid">'+records.map(render).join('')+'</div></section>';

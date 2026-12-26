@@ -36,6 +36,9 @@ with sync_playwright() as pw:
             page.wait_for_selector('[data-province-dashboard]')
         first = keys[0]
         for tab in ['summary','fiscal','land','military']:
+            if tab != 'summary':
+                fold=page.locator(f'[data-province-county="{first}"] details[data-r27-fold]')
+                if fold.count() and fold.get_attribute('open') is None: fold.locator(':scope > summary').click()
             page.locator(f'[data-province-county="{first}"] button[data-role-tab="{tab}"]').click()
             assert page.locator('.r103-tabs .on').get_attribute('data-role-tab') == tab
             assert page.locator('[data-fixed-area-title]').get_attribute('data-fixed-area-title') == first

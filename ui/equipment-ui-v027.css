@@ -1,0 +1,50 @@
+/* V0.27 · 武库与佩饰，紧凑、同一视觉语言。 */
+.r27-pane{margin:10px 0;border:1px solid #bba77f;background:#f6efdf;color:#243e3a;border-radius:6px;min-width:0;overflow:hidden}
+.r27-pane>header{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:linear-gradient(110deg,#244c46,#153534);color:#e5d4ad;border-bottom:1px solid #b29b70;gap:12px}
+.r27-pane>header h3{font:700 19px Georgia,"Microsoft YaHei",serif;margin:0;color:#f4d995;letter-spacing:.05em}
+.r27-pane>header small{font-size:11px;color:#d2c29c;white-space:normal;text-align:right}
+.r27-content{padding:10px 12px;display:grid;gap:10px;min-width:0}
+.r27-heading{font-weight:700;color:#294b45;margin:0;font-size:14px;display:flex;align-items:center;gap:8px;line-height:1.5}
+.r27-note{color:#736747;font-size:12px;line-height:1.5;margin:0}
+.r27-meter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.r27-meter{background:#ede2c9;border:1px solid #dbccac;border-radius:4px;padding:8px 9px;min-width:0}
+.r27-meter small{display:block;font-size:11px;color:#746751}
+.r27-meter strong{display:block;font:700 19px Georgia,"Microsoft YaHei",serif;color:#255047;line-height:1.4;overflow-wrap:anywhere}
+.r27-slot-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.r27-slot{display:flex;align-items:center;gap:9px;min-width:0;padding:8px;border:1px solid #d7c5a0;background:#f9f3e5;border-radius:5px;cursor:help;position:relative}
+.r27-slot.r27-empty{background:#eee6d5;border-style:dashed;opacity:.82}
+.r27-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;line-height:1;color:#78552a;filter:drop-shadow(0 1px 0 #fff4d5)}
+.r27-icon svg{width:100%;height:100%;overflow:visible}
+.r27-slot .r27-item-text{flex:1;min-width:0}
+.r27-item-text b{display:block;font:700 14px Georgia,"Microsoft YaHei",serif;white-space:normal;overflow-wrap:anywhere;color:#214b43}
+.r27-item-text small{display:block;color:#807150;font-size:11px}
+.r27-grade{font-size:10px;font-weight:700;padding:2px 5px;border-radius:3px;background:#e4d8be;color:#6e5637;white-space:nowrap;align-self:flex-start}
+.r27-grade[data-quality="rare"],.r27-grade[data-quality="fine"]{background:#d7e4d6;color:#2d604b}
+.r27-grade[data-quality="master"],.r27-grade[data-quality="legend"]{background:#f2e1ac;color:#885520}
+.r27-disclosure{display:block;border:1px solid #d6c6a3;background:#f9f3e5;border-radius:4px;margin:0}
+.r27-disclosure>summary{cursor:pointer;padding:8px 10px;color:#34584e;font-weight:700;font-size:13px;list-style-position:inside}
+.r27-disclosure[open]>summary{border-bottom:1px solid #d6c6a3}
+.r27-disclosure>div{padding:8px 9px;display:grid;gap:7px;min-width:0}
+.r27-inventory{display:grid;gap:6px}
+.r27-line{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;background:#eee5d2;border:1px solid #d6c5a3;border-radius:3px;min-width:0;cursor:help}
+.r27-line .r27-count{font-size:13px;font-weight:700;color:#2b5148;white-space:nowrap}
+.r27-line .r27-mini{color:#78694d;font-size:11px}
+.r27-actions{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}
+.r27-actions label{display:grid;gap:3px;color:#6f6044;font-size:11px;min-width:0}
+.r27-actions select,.r27-actions input{min-height:32px;padding:5px 7px;border:1px solid #cbb796;background:#fcf7ec;color:#24443c;border-radius:4px;max-width:100%;font:inherit;font-size:12px}
+.r27-actions input[type="number"]{width:80px}
+.r27-actions button,.r27-button{background:#315b50;color:#f6e4b4;border:1px solid #315b50;border-radius:4px;padding:6px 10px;font-size:12px;min-height:32px;cursor:pointer}
+.r27-actions button:hover,.r27-button:hover{background:#1d453b}
+.r27-actions button:disabled,.r27-button:disabled{background:#e2d9c3;border-color:#d2c3a4;color:#807359;cursor:not-allowed}
+.r27-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px;min-width:0}
+.r27-order{border:1px solid #d6c5a1;background:#efe6d3;border-radius:4px;padding:7px 9px;min-width:0}
+.r27-order b{font-size:13px;color:#2c5047}
+.r27-order small{display:block;color:#7a6b51;font-size:11px}
+.r27-progress{display:block;width:100%;height:4px;background:#dcd0b3;margin-top:6px;border-radius:3px;overflow:hidden}
+.r27-progress em{display:block;height:100%;background:#3b6857}
+.r27-locked{border-left:3px solid #b19456;padding:6px 9px;background:#eee3ca;color:#766344;font-size:12px;line-height:1.5}
+.r27-subtle{font-size:11px;color:#807251}
+.r27-item-tip:focus-visible,.r27-disclosure summary:focus-visible{outline:2px solid #b08a4c;outline-offset:2px}
+@media(max-width:650px){.r27-pane>header{padding:7px 9px}.r27-content{padding:8px 9px}.r27-pane>header h3{font-size:16px}.r27-icon{width:27px;height:27px;flex-basis:27px}.r27-grid{grid-template-columns:minmax(0,1fr)}.r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}.r27-slot{padding:6px;gap:6px}.r27-item-text b{font-size:12px}.r27-actions{align-items:stretch}.r27-actions label{flex:1 1 110px}.r27-actions select{width:100%}.r27-actions button{min-height:32px}.r27-meter strong{font-size:17px}}
+
+#r27-person-equipment .r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}

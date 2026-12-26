@@ -79,10 +79,11 @@ function v07FieldDesk(a){
   '<button class="primary" data-v03-move disabled>呈请移驻</button></div><p data-v07-route aria-live="polite"></p>';
  return header+'<section class="v07-card v07-field">'+
   '<div class="v07-row"><select aria-label="机动军编制" data-v07-army>'+opts(armies.map(x=>[x.area,x.name+' · '+nameOf(x.location)+(x.order?' · '+x.order.status:'')]),u.area)+'</select>'+
-  '<b>'+fmt(u.troops)+' 人　'+fmt(u.horses)+' 马</b></div>'+command+
+  '<b>'+fmt(u.troops)+' 人　'+fmt(u.horses)+' 马</b></div>'+ARMY_FLAGS_V027.panel(u)+command+
   '<small>冬末执行，国库按实际路线付费。羽林卫或五千人及以上须御批，其余跨州由尚书令核准，州内由兵部直办。</small></section>';
 }
 function bindV07(root,a,act){
+ ARMY_FLAGS_V027.bind(root);
  const one=q=>root.querySelector(q);
  const on=(key,fn)=>root.querySelectorAll('[data-v07-'+key+']').forEach(b=>b.onclick=()=>fn(b));
  const issue=(kind,area,data)=>ledger.request(kind,area,data,ledger.proposalActor(kind,area,data));

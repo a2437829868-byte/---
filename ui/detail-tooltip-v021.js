@@ -6,7 +6,7 @@
  const selector='[data-v021-tip]';
  const trigger=e=>e?.target instanceof Element?e.target.closest(selector):null;
  const native=e=>e.matches('button,input,select,textarea,a[href],summary,[contenteditable="true"]');
- const action=e=>{if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
+ const action=e=>{if(e?.dataset?.r27RegionDecorated&&e.closest('#atlas'))return true;if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
  function prepare(rootNode){
   const nodes=[];if(rootNode instanceof Element&&rootNode.matches(selector))nodes.push(rootNode);
   if(rootNode?.querySelectorAll)nodes.push(...rootNode.querySelectorAll(selector));
@@ -23,7 +23,8 @@
  }
  function position(){
   if(!active?.isConnected||!tip)return;
-  const r=active.getBoundingClientRect(),gap=9;
+  let r=active.getBoundingClientRect();const gap=tip.classList.contains('v027-rich-tooltip')?16:9;
+  if(active.dataset.r27Anchor){try{const a=JSON.parse(active.dataset.r27Anchor);if(Number.isFinite(a.x)&&Number.isFinite(a.y))r={left:a.x-4,right:a.x+4,top:a.y-4,bottom:a.y+4,width:8,height:8};}catch{}}
   if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){hide();return;}
   // Fit the whole popup above/below if possible, then alongside. Long tooltips
   // must never cover their own trigger: on a narrow viewport use a scrollable
@@ -49,6 +50,8 @@
   hide();if(typeof root.r19TooltipDismiss==="function")root.r19TooltipDismiss();else root.r19ClearTooltip?.();active=el;pinned=pin;
   tip=document.createElement('div');tip.className='v021-detail-tooltip';tip.id='v021-detail-tooltip';tip.setAttribute('role','tooltip');
   const title=el.dataset.v021TipTitle||'说明';
+  const rich=typeof root.r27FillRichTooltip==='function'&&root.r27FillRichTooltip(el,tip,title);
+  if(!rich){
   const head=document.createElement('h4');head.textContent=title;tip.append(head);
   const body=document.createElement('div');body.className='v021-detail-body';
   const lines=el.dataset.v021Tip.split(/\r?\n/);
@@ -62,6 +65,7 @@
    }
   }
   tip.append(body);
+  }
   tip.addEventListener('pointerenter',cancel);
   tip.addEventListener('pointerleave',()=>{if(!pinned&&active!==document.activeElement)delayHide();});
   document.body.append(tip);el.setAttribute('aria-describedby',tip.id);position();

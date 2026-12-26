@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         assert page.locator(".r17-person-stage").count()==1
         assert page.locator("#r16-personal-treasury").count()==1
         assert page.evaluate("document.querySelector('.r17-person-scroll').scrollWidth <= document.querySelector('.r17-person-scroll').clientWidth+2")
+        page.locator("[data-role-scroll='r11-career']").first.click()
         assert page.evaluate("document.querySelector('.r17-person-scroll').scrollHeight > document.querySelector('.r17-person-scroll').clientHeight")
         nav=page.locator(".r10-topnav").bounding_box()["y"]
         page.locator("[data-role-scroll='r10-history-log']").click()

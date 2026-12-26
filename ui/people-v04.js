@@ -20,8 +20,8 @@ function stats(p){
  };
 }
 function effectiveStats(p,mods){
- const s=stats(p),m=mods??(p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{});
- return {...s,行政:ability(s.行政+(m.administration||0)),军事:ability(s.军事+(m.military||0)),外交:ability(s.外交+(m.diplomacy||0)),廉洁:ability(s.廉洁+(m.integrity||0))};
+ const s=stats(p),m=mods??(p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{}),e=p&&global.EQUIPMENT_V027?global.EQUIPMENT_V027.modifiers(p):{};
+ return {...s,行政:ability(s.行政+(m.administration||0)+(e.administration||0)),军事:ability(s.军事+(m.military||0)+(e.military||0)),外交:ability(s.外交+(m.diplomacy||0)+(e.diplomacy||0)),廉洁:ability(s.廉洁+(m.integrity||0)+(e.integrity||0))};
 }
 function normalize(p){
  if(!p)return p;const s=p.stats=stats(p),old=p.dims||{};

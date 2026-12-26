@@ -53,7 +53,7 @@ const OFFICER_AI_V04=(()=>{
   // Six dimensions and personality are immutable during one AI decision pass;
   // annual learning happens after the pass. Rebuild the cache on each invocation.
   const attrs=new Map();
-  function attr(actor){if(attrs.has(actor))return attrs.get(actor);const base=traits(person(actor));let effective=base;if(actor&&officers[actor])try{const m=traitModule?.modifiers?.(person(actor))||{};effective={...base,军事:Math.max(0,base.军事+scalar(m.military,0)),行政:Math.max(0,base.行政+scalar(m.administration,0)),廉洁:Math.max(0,base.廉洁+scalar(m.integrity,0)),外交:Math.max(0,base.外交+scalar(m.diplomacy,0))};}catch(_){}attrs.set(actor,effective);return effective;}
+  function attr(actor){if(attrs.has(actor))return attrs.get(actor);const base=traits(person(actor));let effective=base;if(actor&&officers[actor])try{const m=traitModule?.modifiers?.(person(actor))||{},e=globalThis.EQUIPMENT_V027?.modifiers(person(actor))||{};effective={...base,军事:Math.max(0,base.军事+scalar(m.military,0)+scalar(e.military,0)),行政:Math.max(0,base.行政+scalar(m.administration,0)+scalar(e.administration,0)),廉洁:Math.max(0,base.廉洁+scalar(m.integrity,0)+scalar(e.integrity,0)),外交:Math.max(0,base.外交+scalar(m.diplomacy,0)+scalar(e.diplomacy,0))};}catch(_){}attrs.set(actor,effective);return effective;}
   // V0.18 personalities steer legal decisions; never grant authority.
   const traitModule=ctx.traitModule||globalThis.TRAITS_V018;
   const traitNames=['忠信','徇私','廉正','贪婪','勤勉','懈怠','果敢','谨慎','善交','孤介'];
@@ -257,6 +257,7 @@ const OFFICER_AI_V04=(()=>{
     ['imperial_granary','imperial_transport','imperial_works'];
    const prefix={郡:'county',州:'province',帝国:'imperial'}[scope];
    ids.push(...['academy','seeds','register','instructors','office','armory'].map(k=>prefix+'_'+k));
+   if(typeof EQUIPMENT_V027!=='undefined')ids.push(prefix+'_workshop');
    if(scope==='帝国')ids.push('imperial_camp');
    if(scope==='州')ids.push('province_water','province_transport');
    if(scope==='郡')ids.push('county_camp','county_wall');
@@ -274,6 +275,7 @@ const OFFICER_AI_V04=(()=>{
     const affordableRecurring=Math.max(Math.max(0,b.money-localOut)/5,def?.special?Math.max(0,scalar(f.cash,0))*.20:0);
     if((addedMaintenance+extraOffice)>affordableRecurring)continue;
     let score=0;
+    if(id.endsWith('_workshop'))score=38+Math.max(0,75-scalar(u.training,50))*.35+Math.max(0,t.军事-50)*.15;
     if(id.endsWith('_academy'))score=30+Math.max(0,85-scalar(f.admin?.value,60))*.6;
     if(id.endsWith('_office'))score=32+Math.max(0,85-scalar(f.admin?.value,60))*.8;
     if(id==='province_water'||id==='specialty_dujiangyan'||id==='specialty_zhengguo')score=l?30+25*clamp(l.cultivated/Math.max(1,l.arableCap),0,1):30;

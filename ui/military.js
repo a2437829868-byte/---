@@ -13,6 +13,7 @@ function makeMilitary(seats,officers,opts={}){
  const has=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
  const copy=x=>JSON.parse(JSON.stringify(x));
  const units={};
+ const flagSchema=typeof ARMY_FLAGS_V027!=='undefined'?ARMY_FLAGS_V027:typeof require==='function'?require('./flag-v027.js').ARMY_FLAGS_V027:null;
  function seat(area){
   if(area===EMPIRE||area.includes('·募'))return seats.court?.find(x=>x.office==='兵部尚书')||seats.court?.find(x=>x.office==='皇帝');
   if(seats.provinces?.[area])return seats.provinces[area].都督||seats.provinces[area].护州中郎将;
@@ -22,7 +23,8 @@ function makeMilitary(seats,officers,opts={}){
   const p=officers[seat(area)?.actor],base=Math.max(0,num(p?.admin,50));
   const dim=k=>Math.max(0,num(p?.dims?.[k],base));
   // Military judgment and discipline measured from existing character stats.
-  return p?.stats?.军事!==undefined?Math.max(0,Math.round(p.stats.军事+(typeof TRAITS_V018!=='undefined'?TRAITS_V018.modifiers(p).military:0))):Math.round(.45*dim('意志')+.30*dim('洞察')+.25*dim('思辨'));
+  const gear=typeof EQUIPMENT_V027!=='undefined'&&p?num(EQUIPMENT_V027.modifiers(p).military):0;
+  return Math.max(0,Math.round((p?.stats?.军事!==undefined?p.stats.军事+(typeof TRAITS_V018!=='undefined'?TRAITS_V018.modifiers(p).military:0):.45*dim('意志')+.30*dim('洞察')+.25*dim('思辨'))+gear));
  }
  const fullPay=area=>{const p=officers[seat(area)?.actor],q=militaryQuality(area);return Math.round(clamp(20+.80*(p?.stats?.廉洁!==undefined?.40*q+.60*Math.max(0,p.stats.廉洁+(typeof TRAITS_V018!=='undefined'?TRAITS_V018.modifiers(p).integrity:0)):q),0,100));};
  function makeUnit(area,kind,name,troops,horses,training,location){
@@ -32,6 +34,7 @@ function makeMilitary(seats,officers,opts={}){
    receivedRate:fullPay(area),fundedRate:100,grainRate:100,receivedPay:0,leakage:0,unpaid:0,
    hasSettlement:false,lowPayYears:0,recoveryYears:0,mutiny:false,location,pending:null
   };
+  if(units[area].mobile&&flagSchema)units[area].flag=flagSchema.defaultFlag(area);
  }
  for(const area of Object.keys(seats.provinces||{})){
   const s=seat(area)||{};makeUnit(area,'garrison',area+'守军',s.troops,s.horses,55,area);
@@ -57,16 +60,18 @@ function makeMilitary(seats,officers,opts={}){
  function combat(u){
   const skill=.35+.65*u.training/100,experience=1+.50*u.experience/100;
   const pay=.40+.60*u.receivedRate/100,grain=.40+.60*u.grainRate/100;
-  return Math.round(u.troops*skill*experience*pay*grain*(u.mutiny?.15:1)*(1+(u.fortificationBonus||0)/100));
+  return Math.round(u.troops*skill*experience*pay*grain*(u.mutiny?.15:1)*(1+(u.fortificationBonus||0)/100)*(1+(u.equipmentBonus||0)/100));
  }
  function forecast(area,mode=1,adminEfficiency=100,trainingBonus=0,fortificationBonus=0){
   if(!has(units,area))return null;const u=units[area];
   const p=seat(area),quality=militaryQuality(area),fullPayRate=fullPay(area);
+  const gear=typeof opts.equipmentBonus==='function'?opts.equipmentBonus(area,u)||{}:{};
   // No payment has yet occurred at initial opening. Display expected receipt
   // rather than inventing a historical receipt; hasSettlement distinguishes it.
   const view={...u,receivedRate:u.hasSettlement?u.receivedRate:fullPayRate,
    commander:p?.actor||null,commanderName:officers[p?.actor]?.name||p?.name||'',militaryQuality:quality,
    fullPayRate,adminEfficiency:percent(num(adminEfficiency,100)),trainingBonus:Math.max(0,num(trainingBonus)),fortificationBonus:u.kind==='garrison'?clamp(num(fortificationBonus),0,100):0,
+   equipmentBonus:clamp(num(gear.combatBonus),0,100),equipmentCoverage:copy(gear.coverage||{}),equipment:copy(Array.isArray(gear.equipment)?gear.equipment:[]),
    ...costs(area,mode)};
   view.combat=combat(view);
   view.readiness=Math.round(.55*view.training+.20*view.experience+.15*view.receivedRate+.10*view.grainRate);
@@ -98,6 +103,12 @@ function makeMilitary(seats,officers,opts={}){
  }
  function authorized(actor){
   return typeof actor==='string'&&seats.court?.some(s=>['皇帝','兵部尚书'].includes(s.office)&&s.actor===actor);
+ }
+ function canSetFlag(key,actor){return !!flagSchema&&has(units,key)&&units[key].mobile===true&&!units[key].mutiny&&authorized(actor);}
+ function setFlag(key,flag,actor){
+  if(!canSetFlag(key,actor))return {ok:false,reason:'仅实任统兵官可更定未哗变机动军的军旗',message:'无权更定该军的军旗'};
+  if(!flagSchema.valid(flag))return {ok:false,reason:'军旗配式无效',message:'军旗配式无效'};
+  units[key].flag=flagSchema.safe(flag,key);return {ok:true,flag:copy(units[key].flag),message:'军旗已更定'};
  }
  function validDestination(a){return typeof a==='string'&&(has(seats.staff,a)||has(seats.provinces,a)||has(seats.posts,a));}
  function requestMove(destination,actor,route,unitKey){
@@ -158,6 +169,7 @@ function makeMilitary(seats,officers,opts={}){
       ||['receivedPay','leakage','unpaid','lowPayYears','recoveryYears'].some(k=>!integer(u[k]))
       ||typeof u.mutiny!=='boolean'||typeof u.hasSettlement!=='boolean')return false;
   if(base&&u.kind!==base.kind)return false;
+  if(has(u,'flag')&&(!u.mobile||!flagSchema||!flagSchema.valid(u.flag)))return false;
   return true;
  }
  function loadState(s){
@@ -186,16 +198,18 @@ function makeMilitary(seats,officers,opts={}){
    }
    if(!unitValid(u,base))return false;
   }
-  const fields=['area','kind','name','mobile','troops','horses','training','experience','receivedRate','fundedRate','grainRate','receivedPay','leakage','unpaid','hasSettlement','lowPayYears','recoveryYears','mutiny','location','pending'];
+  const fields=['area','kind','name','mobile','troops','horses','training','experience','receivedRate','fundedRate','grainRate','receivedPay','leakage','unpaid','hasSettlement','lowPayYears','recoveryYears','mutiny','location','pending','flag'];
   for(const k of Object.keys(units))if(!saved.has(k))delete units[k];
   for(const [area,u] of Object.entries(s.units)){
    const clean={};for(const f of fields)if(Object.prototype.hasOwnProperty.call(u,f))clean[f]=copy(u[f]);
    if(clean.kind==='recruit')clean.name='新募第'+area.split('·募')[1]+'军';
+   // Pre-V0.27 saves have no banner field: choose deterministic original colors.
+   if(clean.mobile&&flagSchema&&!has(clean,'flag'))clean.flag=flagSchema.defaultFlag(area);
    units[area]=clean;
   }
   recruitSeq=Math.max(highest,s.version===2&&integer(s.recruitSeq)?s.recruitSeq:0);
   return true;
  }
- return {units,militaryQuality,forecast,settle,requestMove,cancelMove,advanceMove,recruit,saveState,loadState};
+ return {units,militaryQuality,forecast,settle,requestMove,cancelMove,advanceMove,recruit,canSetFlag,setFlag,saveState,loadState};
 }
 if(typeof module!=='undefined')module.exports={makeMilitary};

@@ -5,8 +5,8 @@ const BUILDING_EXTENT={
  imperial_register:10,province_register:10,county_register:10,
  imperial_instructors:12,province_instructors:12,county_instructors:10,
  imperial_granary:15,province_granary:12,county_granary:12,
- imperial_transport:10,imperial_works:8,imperial_camp:12,imperial_armory:12,imperial_horses:8,imperial_road:8,imperial_post:6,
- province_market:10,province_works:8,province_camp:12,province_armory:10,province_farm:8,province_water:12,province_transport:8,
+ imperial_transport:10,imperial_works:8,imperial_workshop:12,imperial_camp:12,imperial_armory:12,imperial_horses:8,imperial_road:8,imperial_post:6,
+ province_market:10,province_works:8,province_workshop:10,province_camp:12,province_armory:10,province_farm:8,province_water:12,province_transport:8,
  county_farm:12,county_market:10,county_workshop:8,county_water:12,county_road:8,county_post:6,county_ferry:6,
  county_camp:10,county_drill:12,county_armory:10,county_tuntian:8,county_wall:10
 };
@@ -33,7 +33,7 @@ const BUILDING_DESCRIPTIONS={
  market:'整顿官市与行商秩序，借畅通商道减少钱税征解损耗。',
  farm:'开垦农田或官营军屯；不得突破辖地耕地、人口及实际兵员上限。',
  water:'疏渠筑堰，引水入田；唯可耕、有水源的辖郡享受州级渠堰增益。',
- workshop:'官营百工；待工商业模块正式开放。',
+ workshop:'聚工匠、备工料，依等级开放游戏军器与个人名物的打造；实付钱粮、分季交付，成果入实际库存。',
  ferry:'修整渡口亭舍；待渡口运量机制开放。',
  drill:'校阅实兵，改善强化操练，不增加战争经验。',
  tuntian:'官兵屯田，休整状态下从实际未垦土地及实兵中生产官粮。',
@@ -116,6 +116,7 @@ function buildingEffectText(b,l,scale=1){
  if(k==='farm'||k==='tuntian')return '守军休整时至多 '+Math.floor(n).toLocaleString('zh-CN')+' 名实兵在本地未垦地屯田，每兵至多6亩';
  if(k==='water')return (b.scope==='州'?'辖内可灌溉郡':'本郡')+'有效肥力 +'+pct(n)+'%'+(b.scope==='郡'?'（受行政效率及当地肥力上限约束）':'（一般肥力上限1.65，地域水利奇观可提高）');
  if(k==='wall')return '本郡驻防守军战力 +'+pct(n)+'%（非行军野战）';
+ if(k==='workshop'){const per=b.scope==='帝国'?200:b.scope==='州'?150:100,cap=Math.min(1000,Math.floor(l*scale*per)),slots=cap?Math.max(1,Math.floor((1+Math.floor((l-1)/2))*scale)):0;return '工坊 '+l+'级；同时打造 '+slots+' 项；单批军器产能 '+cap+' 件。按等级解锁兵械、护甲、坐骑与文物，实际付费、按季交付，不模拟真实工艺。';}
  if(id==='specialty_greatwall')return '朝廷辖雍、凉、并、幽四州及其郡驻防守军战力 +'+pct(n)+'%（非行军野战）';
  if(id==='specialty_canal')return '中央调粮额度 +'+pct(n)+'万石；沿线兖、冀、徐、扬、豫州属郡钱粮税效 +'+pct(x('tax'))+'点（上限100%）';
  return b.legacyEffect||b.description;
@@ -139,6 +140,7 @@ const BUILDINGS=[
  ['county_instructors','郡','军事','乡兵教场',1.2,[1, 2, 3],'本郡强化操练基础增量 +1/2/3点，受实领与行政效率影响',true,'','drill'],
  ['imperial_granary','帝国','民政','长安太仓',18,[50,100,180],'国粮容量 +50/100/180 万石，全国仓容 +5/10/15%；救济年额度 5/10/20 万石',true],
  ['imperial_transport','帝国','民政','均输大仓',12,[8,16,28],'全国调拨年容量 +8/16/28 万石',true],
+ ['imperial_workshop','帝国','军事','军器监',12,[1,2,3],'军器与个人名物打造',true],
  ['imperial_works','帝国','民政','上林尚方',14,[2,3,5],'中央工程槽位 +2/3/5；新批工部工程造价 −4/7/10%',true],
  ['imperial_camp','帝国','军事','北军大营',20,[5000,10000,16000],'中央军训练容量 +5,000/10,000/16,000；战备 +3/5/7点',false,'待中央军编制'],
  ['imperial_armory','帝国','军事','京师武库',16,[4000,8000,14000],'中央军整备上限 4/8/14千人；战备 +2/4/6点',false,'待中央军编制'],
@@ -147,6 +149,7 @@ const BUILDINGS=[
  ['imperial_post','帝国','基础','京师置传',8,[4,8,12],'中央每年额外受理4/8/12件紧急奏报',false,'待奏报容量'],
  ['province_granary','州','民政','常平大仓',5,[15,30,50],'州仓容量 +15/30/50 万石，全州仓容 +5/10/15%；年救济额度1/2/4万石',true],
  ['province_market','州','民政','均输大市',6,[5,9,12],'相通且有大廛的3/5/8郡钱税征收效率 +5/9/12个百分点',true],
+ ['province_workshop','州','军事','州兵作坊',4,[1,2,3],'军器与个人名物打造',true],
  ['province_works','州','民政','州工官苑',4,[1,2,3],'州级同时营造 +1/2/3 项',true],
  ['province_camp','州','军事','中军大营',7,[2000,4000,6000],'州军训练容量 +2/4/6千人；操练度加成，受行政效率和领饷率限制',true],
  ['province_armory','州','军事','州武库',5,[2000,4000,7000],'州军整备上限2/4/7千人；战备 +2/4/6点',false,'待独立装备库存'],
@@ -155,7 +158,7 @@ const BUILDINGS=[
  ['province_transport','州','基础','州转输漕仓',4,[2,4,7],'年转运容量+2/4/7万石；损耗率 −1/2/3个百分点',false,'待细化运损'],
  ['county_farm','郡','民政','广田苑',1.8,[6,12,18],'已垦地 +6/12/18%；不得超过地理/人口上限',true],
  ['county_market','郡','民政','诸市大廛',1.4,[12,22,30],'改善钱税征收效率，最高共增加15个百分点；道路阻断时停效',true],
- ['county_workshop','郡','民政','百工院',1.3,[18,32,45],'工税基 +18/32/45%；须匹配地方资源',false,'待工商业细分'],
+ ['county_workshop','郡','军事','郡百工坊',1.3,[1,2,3],'工坊营造与军器打造',true],
  ['county_granary','郡','民政','郡廪仓',.9,[3,6,10],'储粮容量 +3/6/10万石，本郡仓容 +5/10/15%；自然粮损 −1/2/3个百分点',true],
  ['county_water','郡','基础','官渠陂堰',2,[8,14,20],'有效土地肥力 +8/14/20%；灾害损失 −10/20/30%（待灾害模块）',true],
  ['county_road','郡','基础','郡官道',1.3,[10,18,25],'关联路段成本 −10/18/25%；改善钱税征收效率 +3/5/8个百分点',true],

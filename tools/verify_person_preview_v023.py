@@ -10,8 +10,13 @@ def bounds(p,el):
     assert r and r['x']>=0 and r['y']>=0 and r['x']+r['width']<=p.viewport_size['width']+1 and r['y']+r['height']<=p.viewport_size['height']+1,r
 
 def preview(p,trigger,keyboard=False):
+    # Reveal details using the actual disclosure UI before interaction.
+    while trigger.evaluate("e=>!!e.closest('details:not([open])')"):
+        disclosure=trigger.locator("xpath=ancestor::details[not(@open)][last()]/summary")
+        if keyboard:disclosure.press("Enter")
+        else:disclosure.click()
     trigger.scroll_into_view_if_needed()
-    p.mouse.move(2,2);p.wait_for_timeout(80)
+    p.mouse.move(2,2);p.wait_for_timeout(350)
     if keyboard:trigger.focus()
     else:
         avatar=trigger.locator('.r13-portrait-mini img').first
@@ -136,6 +141,8 @@ with sync_playwright() as pw:
     p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     p.goto((root/'ui/map.html').as_uri());p.wait_for_selector('.r10-profile')
     node=p.locator('.r102-hierarchy-person[data-person]').first;aid=node.get_attribute('data-person')
+    while node.evaluate("e=>!!e.closest('details:not([open])')"):
+        node.locator("xpath=ancestor::details[not(@open)][last()]/summary").tap()
     node.tap();assert p.locator('.r10-profile h2').inner_text()==p.evaluate('id=>BY[id].name',aid)
     assert p.locator('#v023-person-preview').count()==0
     p.close();b.close()
