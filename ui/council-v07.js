@@ -18,8 +18,6 @@ function v07Council(){
     (r.status==='待审核'||r.year===ledger.year&&r.status==='已完成'));
   return {k,chief,loyalty,seen};
  }).sort((x,y)=>Number(!!x.seen)-Number(!!y.seen)||x.loyalty-y.loyalty);
- const money=ledger.threshold('户部','money'),grain=ledger.threshold('户部','grain');
- const works=ledger.threshold('工部','money');
  const central=caseDeskCounts('帝国');
  return '<section class="v07-council">'+
   '<div class="v07-row"><h3>三省议政</h3><button data-v07-desk="ministries">中央在审 '+central.ministries+' ›</button></div>'+
@@ -35,9 +33,7 @@ function v07Council(){
   '<div class="v07-fields"><select aria-label="礼制教化州府" data-v07-state>'+candidates.map(x=>
    '<option value="'+esc(x.k)+'" '+(x.seen?'disabled':'')+'>'+esc(x.k+' · '+x.chief.name)+' '+fmt(x.loyalty)+(x.seen?' · '+x.seen.status:'')+'</option>').join('')+
   '</select><button class="primary" data-v07-rite '+(!candidates.some(x=>!x.seen)?'disabled':'')+'>呈中书令</button></div><small>依忠诚升序排列，每州每年可行一次。</small></section></div>'+
-  '<section class="v07-card"><h4>尚书省 · 大额送审线</h4><div class="v07-limits">'+
-  [['户部拨钱',money,'贯'],['户部拨粮',grain,'石'],['工部营造',works,'贯']].map(([name,val,unit])=>'<div>'+name+'<b>'+fmt(val)+' '+unit+'</b></div>').join('')+
-  '</div><small>户部、工部按国库的 15%、12% 核定年度部银。单案达到部银三成，送中书令、尚书令与皇帝。地方自费工程除外。</small></section>'+
+  ministryCard()+
   '<div class="v07-row"><button data-tab="military">兵部 · 募军与调兵 ›</button><button data-v07-remit>户部 · 征解方案 ›</button><button data-central>三省六部名册 ›</button></div></section>';
 }
 function v07Locations(){
@@ -94,6 +90,7 @@ function bindV07(root,a,act){
  const reopen=()=>{govNotice='';showEmpire('military');};
  on('desk',b=>openEmperorDesk(b.dataset.v07Desk));
  on('case',b=>v06CaseJump(Number(b.dataset.v07Case),a));
+ on('province',b=>{const p=b.dataset.v07Province;v06FinanceViews.set(p,'overview');showProvince(p,'fiscal');});
  on('remit',()=>{v06FinanceViews.set('帝国','remittance');govNotice='';showEmpire('fiscal');});
  on('open-raise',b=>{v07View.mode='recruit';v07View.base=b.dataset.v07OpenRaise;reopen();});
  on('mode',b=>{v07View.mode=b.dataset.v07Mode;reopen();});
@@ -140,4 +137,48 @@ function bindV07(root,a,act){
   on('cap',()=>act(()=>issue('taxCap','帝国',{value:Number(cap.value)})));
  }
  on('rite',()=>act(()=>issue('rite',one('[data-v07-state]').value,{})));
+}
+function ministryCard(){
+ const {base,finance,works,money,grain}=ledger.ministryBudget();
+ const row=(title,c,g)=>'<div><span>'+title+'</span><b>'+fmt(c)+'</b><b>'+fmt(g)+'</b></div>';
+ return '<section class="v07-card v08-funds"><h4>户部与工部 · 第 '+ledger.year+' 年部银</h4>'+
+  '<div class="v08-grid"><div><span>核定项目</span><span>钱 · 贯</span><span>粮 · 石</span></div>'+
+  row('年初国库',base.money,base.grain)+row('户部 15%',finance.money,finance.grain)+
+  row('工部 12%',works.money,works.grain)+row('御批线 10%',money,grain)+'</div>'+
+  '<small>部银是年度预算参考额度，共用国库。最低 5 万贯、1 万石。单案动用国库达到对应御批线才呈皇帝，其余由三省六部办理。地方自费不计，同案分拨累计。</small></section>';
+}
+function reliefCard(a){
+ if(ledger.scope(a)==='郡')return '';
+ const rows=ledger.reliefReport(a);
+ if(a!=='帝国'){
+  const r=rows[0];
+  const line=(label,key)=>'<div><span>'+label+'</span><b>'+fmt(r.money[key])+'</b><b>'+fmt(r.grain[key])+'</b></div>';
+  return '<section class="v07-card"><h4>州郡合报 · 本年钱粮</h4><div class="v08-grid">'+
+   '<div><span>测算项目</span><span>钱 · 贯</span><span>粮 · 石</span></div>'+
+   line('州府可用余缺','free')+line('辖郡总需求','demand')+line('其中待州审','pending')+
+   line('其中另案直拨','direct')+line('到账待转辖郡','earmarked')+line(ledger.parent(a)?'州府净请拨':'自治待筹','net')+'</div>'+
+   '<small>州府余缺含库存和预计上解，扣除必需支出与旧欠。待审计入预测，未作实付。各郡缺口与请拨取较高值，另案由国库经州转拨的部分不重复申领。</small></section>';
+ }
+ const needy=rows.filter(x=>x.money.net||x.grain.net||x.money.direct||x.grain.direct);
+ const sum=k=>needy.reduce((n,r)=>n+r[k].net+r[k].direct,0);
+ const status=(p,k)=>{
+  const r=ledger.requests.find(r=>r.area===p&&r.kind==='aid'&&r.data.resource===k&&['待审核','待资金'].includes(r.status));
+  if(r)return '<button data-v07-case="'+r.id+'">#'+r.id+' '+esc(r.chain[r.step]||r.status)+' ›</button>';
+  const g=ledger.grants.find(x=>x.area===p&&x.parent==='帝国'&&x.resource===k&&['待审核','待款','部分拨付'].includes(x.status));
+  if(k==='grain'&&ledger.books[p].grain>=ledger.capacity(p))return '州仓已满';
+  if(!g)return '待核算';
+  if(!ledger.caseTiming(g).ready)return '在途';
+  const info=ledger.aidPreview(p,k,1);
+  return !info.connected?'道路不通':!info.available?'国库需留用':'户部待核';
+ };
+ const list=needy.flatMap(r=>['money','grain'].map(k=>{
+  const x=r[k],unit=k==='money'?' 贯':' 石';
+  if(!x.net&&!x.direct)return '';
+  return '<div class="v08-need"><button data-v07-province="'+esc(r.area)+'">'+esc(r.area)+' ›</button><span>'+
+   fmt(x.net+x.direct)+unit+'</span><span>'+(x.net?status(r.area,k):'辖郡另案')+'</span></div>';
+ })).join('');
+ return '<section class="v07-card"><div class="v07-row"><h4>户部 · 季度调剂</h4><button data-v07-remit>征解方案 ›</button></div>'+
+  '<p>'+ (ledger.autonomyEnabled()?'每季复核':'自主政务已停')+' · '+needy.length+' 州待筹，含辖郡另案</p>'+
+  '<details '+(needy.length<=3?'open':'')+'><summary>预计需筹 '+fmt(sum('money'))+' 贯 · '+fmt(sum('grain'))+' 石</summary>'+list+'</details>'+
+  '<small>点击州名核对辖郡待审数。未到账的上解不作现银拨出。</small></section>';
 }

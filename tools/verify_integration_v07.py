@@ -38,7 +38,12 @@ def verify():
             print("V0.6 save migrated, including 12 deputies")
 
         click("#imperialGov")
+        click('.gov-tabs [data-tab="fiscal"]')
+        assert "御批线 10%" in page.inner_text(".v08-grid")
+        assert "季度调剂" in page.inner_text(".gov-content")
         click('.gov-tabs [data-tab="orders"]')
+        assert "户部 15%" in page.inner_text(".v08-grid")
+        assert "工部 12%" in page.inner_text(".v08-grid")
         page.select_option("[data-v07-tax]", "1")
         click("[data-v07-cap]")
         click("[data-v07-rite]")
@@ -145,6 +150,10 @@ def verify():
         run("showCommandery('直隶/1')")
         assert not run("!!govNotice")
         assert run("document.querySelector('.gov').scrollWidth<=innerWidth")
+        run("showProvince('直隶','fiscal')")
+        assert "其中待州审" in page.inner_text(".v08-grid")
+        assert "到账待转辖郡" in page.inner_text(".v08-grid")
+        assert run("document.querySelector('.gov-content').scrollWidth<=innerWidth")
         assert not errors, errors
         b.close()
         print("Memorial pagination, conversion and local desk OK")

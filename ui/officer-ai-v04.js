@@ -105,7 +105,9 @@ const OFFICER_AI_V04=(()=>{
   const hasRequest=(a,kind)=>api.requests.some(r=>r.area===a&&r.kind===kind&&(pending(r)||r.year===year));
   const activeBuild=a=>api.orders?.some(o=>o.area===a&&o.status==='施工中')||false;
 
+  let provincialNeeds;
   function liveGrantGap(a,res){
+   if(provincialNeeds?.[a])return provincialNeeds[a][res];
    const f=forecast(a),b=books[a],essential=scalar(res==='money'?f.essentialCash:f.essentialGrain,0);
    const local=essential+scalar(b?.arrears?.[res],0);
    const sub=seats.provinces?.[a]?children(a).reduce((n,k)=>n+liveGrantGap(k,res),0):0;
@@ -113,6 +115,20 @@ const OFFICER_AI_V04=(()=>{
   }
   // Treasury ministers and local governors allocate only existing approved
   // jurisdictional shortages; no speculative revenue or cross-realm transfer.
+  function releaseApprovedAid(){
+   if(!api.retry||!api.aidPreview)return;
+   for(const r of api.requests){
+    if(r.kind!=='aid'||r.status!=='待资金'||isLocked('review',r.id)||isLocked('aid',r.area)||
+       r.realm!==api.realm(r.area)||!r.chain.length||r.step!==r.chain.length)continue;
+    const {resource,amount}=r.data;
+    if(!api.aidPreview(r.area,resource,amount).canPay)continue;
+    const actor=api.actorFor(r.area,api.realm(r.area)===EMPIRE?'户部':'州牧');
+    if(!actor||actor===emperor)continue;
+    attempt('grant',r.area,actor,officeOf(actor),'兑付已核准请拨 #'+r.id,
+      '复核储备、仓容与通路后拨付 '+amount+(resource==='money'?' 贯':' 石'),
+      ()=>api.retry(r.id,r.actor),r.id);
+   }
+  }
   function approveGrants(){
    const cap=a=>a===EMPIRE?12:5;
    for(const a of [EMPIRE,...provinces]){
@@ -125,20 +141,36 @@ const OFFICER_AI_V04=(()=>{
       +.10*t.外交*relationship(actor,leader(g.area))/100;
     };
     grants.sort((x,y)=>severity(y)-severity(x)||x.id-y.id);
+    // Apportion the finite pool across eligible claims. A forwarded case
+    // ties up planning capacity without debiting the treasury before approval.
+    const pools={};
+    if(a===EMPIRE)for(const res of ['money','grain']){
+     const committed=api.requests.filter(r=>r.kind==='aid'&&r.realm===EMPIRE&&r.status==='待审核'&&
+       r.data.resource===res&&r.grantId).reduce((n,r)=>n+r.data.amount,0);
+     const pool=Math.max(0,available(a,res)-committed);
+     const claims=grants.filter(g=>g.resource===res&&!api.requests.some(r=>r.area===g.area&&r.kind==='aid'&&r.data.resource===res&&pending(r)));
+     const total=claims.reduce((n,g)=>n+Math.min(g.amount-g.paid,liveGrantGap(g.area,res),
+       res==='grain'&&api.capacity?Math.max(0,api.capacity(g.area)-books[g.area].grain):Infinity),0);
+     pools[res]={left:pool,share:Math.min(1,pool/Math.max(1,total))};
+    }
     for(const g of grants){
      if(count(actor,'grant')>=cap(a)||!openGrant(g))break;
+     if(api.requests.some(r=>r.kind==='aid'&&r.area===g.area&&r.data.resource===g.resource&&pending(r)))continue;
      const remaining=Math.min(g.amount-g.paid,liveGrantGap(g.area,g.resource));if(remaining<=0)continue;
      const room=g.resource==='grain'&&typeof api.capacity==='function'?Math.max(0,api.capacity(g.area)-books[g.area].grain):Infinity;
      // Competent, honest governors handle larger fractions promptly; weak
      // governments may process only a portion of an identical real petition.
      const fraction=(t.行政+t.廉洁>=135)?1:Math.max(.45,.55+.003*t.行政+.0015*t.廉洁);
-     const amount=Math.floor(Math.min(remaining,available(a,g.resource),room,remaining*fraction));
-     if(amount<Math.min(remaining,50))continue;
+     const pool=pools[g.resource],need=Math.min(remaining,room);
+     const earmarked=a===EMPIRE?0:api.countyShare?.(a,g.resource)||0;
+     const amount=Math.floor(Math.min(need*fraction,Math.max(earmarked,available(a,g.resource)),
+       pool?Math.min(pool.left,need*pool.share):Infinity));
+     if(amount<=0||(!earmarked&&amount<Math.min(remaining,50)))continue;
      const r=attempt('grant',g.area,actor,a===EMPIRE?'户部尚书':'州牧',
       '实拨'+(g.resource==='money'?'钱':'粮')+' '+amount,
-      '辖区请拨尚缺 '+remaining+'，先保留本级应支与应急储备；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0),
+      '辖区请拨尚缺 '+remaining+(earmarked?'，含辖郡待转份额 '+earmarked:'，先保留本级应支与应急储备')+'；行政 '+t.行政.toFixed(0)+'、廉洁 '+t.廉洁.toFixed(0),
       ()=>api.decideGrant(g.id,amount,actor),g.id);
-     if(r?.ok){if(r.result.id){r.detail='大额请拨转呈 #'+r.result.id;r.requestId=r.result.id;}invalidate(a);invalidate(g.area);}
+     if(r?.ok){if(pool)pool.left-=amount;if(r.result.id){r.detail='大额请拨转呈 #'+r.result.id;r.requestId=r.result.id;}invalidate(a);invalidate(g.area);}
     }
    }
   }
@@ -436,7 +468,11 @@ const OFFICER_AI_V04=(()=>{
 
   // Critical appropriations take precedence over discretionary construction.
   // Existing applications are reviewed before new suggestions.
-  if(!reviewedAlready){approveGrants();reviewAll();}
+  if(!reviewedAlready){
+   releaseApprovedAid();
+   provincialNeeds=api.refreshPetitions?.();
+   approveGrants();reviewAll();
+  }
   if(!reviewOnly){
    for(const p of provinces)inspect(p);
    for(const a of [EMPIRE,...provinces,...countyKeys])train(a);

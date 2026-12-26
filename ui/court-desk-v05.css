@@ -226,3 +226,12 @@ main{height:calc(100dvh - var(--v05-masthead))}
  .gov .v07-card,.gov .v07-memos{padding:10px}
  .gov .v07-card select{max-width:100%}
 }
+.v08-grid{margin:9px 0;font-size:13px}
+.v08-grid>div,.v08-need{display:grid;grid-template-columns:1.35fr 1fr 1fr;align-items:center;padding:7px 8px;border-bottom:1px solid #dfd1b7;gap:4px}
+.v08-grid>div>:not(:first-child),.v08-need span{text-align:right;overflow-wrap:anywhere}
+.v08-grid>div:first-child{color:#755d3c;background:#f2e8d2}
+.v08-grid>div:last-child{background:#204943;color:#fff1cb}
+.v08-need{grid-template-columns: .8fr 1fr 1.2fr;font-size:13px}
+.gov .v08-need button{font-size:13px;padding:3px 5px}
+.gov .v07-card details{margin:8px 0}
+.gov .v07-card summary{cursor:pointer;color:#204943;font-weight:600}

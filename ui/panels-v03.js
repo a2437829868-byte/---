@@ -72,6 +72,7 @@ function fiscalPanel(a){
  const c=f.consolidated;
  const aggregate=c&&(sc!=='郡')?'<details class="v03-details"><summary>合并钱粮总账 · 本级及下辖</summary><div class="v03-note">内部上解、拨付在合并账中抵消，不能重复计入全国收入。</div>'+v03BookPair(c.forecast||c)+((c.last)?'<h4>前期合并实绩</h4>'+v03BookPair(c.last,true):'')+'</details>':'';
  return '<section class="v03">'+title+v06FiscalNav(a,view)+
+ (typeof reliefCard==='function'?(a==='帝国'?ministryCard():'')+reliefCard(a):'')+
  '<div class="v03-metrics">'+v03Metric('钱库可用',v03Amount(b.money,'贯'),'预估本年差额 '+v03Balance(v03Net(m),'贯'))+v03Metric('粮仓实存',v03Amount(b.grain,'石'),'预估本年差额 '+v03Balance(v03Net(g),'石'))+v03Metric('累计欠付钱',v03Amount(arrears.money,'贯'),'未实付不计作支出',v03Num(arrears.money)>0?'bad':'')+v03Metric('累计欠付粮',v03Amount(arrears.grain,'石'),'受实际供给约束',v03Num(arrears.grain)>0?'bad':'')+'</div>'+
  '<div class="v03-admin">'+v03Gauge('行政效率',admin.value,'影响税收、营造及军队操练',healthy?'':'warning')+'<div class="v03-factors"><span>主官素质 <b>'+v03Pct(admin.chief)+'</b></span><span>财政状况 <b>'+v03Pct(admin.finance)+'</b></span><span>军队状况 <b>'+v03Pct(admin.military)+'</b></span></div>'+taxGauges+taxLoss+taxRates+riskGauge+'</div>'+
  heading('本年预计收支','分列钱、粮的来源去向')+v03BookPair(budget)+

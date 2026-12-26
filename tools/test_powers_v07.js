@@ -29,10 +29,10 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert.equal(k.ok,true);assert.deepEqual(l.requests.at(-1).chain,['吏部','中书令']);
 }
 {
- // 大额钱粮（≥部银30%）升级：中书令→尚书令→皇帝；小额止步原链。
+ // 大额钱粮（≥年初国库10%）升级：中书令→尚书令→皇帝；小额止步原链。
  const x=setup(),l=x.l;
- l.books[E].money=200000;
- const big=l.request('aid',P,{resource:'money',amount:20000,purpose:'测试大额请拨'},l.proposalActor('aid',P,{}));
+ 
+ const big=l.request('aid',P,{resource:'money',amount:l.threshold('户部','money'),purpose:'测试大额请拨'},l.proposalActor('aid',P,{}));
  assert.equal(big.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部','中书令','尚书令','皇帝']);
  const small=l.request('aid',P,{resource:'grain',amount:1000,purpose:'测试小额请拨'},l.proposalActor('aid',P,{}));
  assert.equal(small.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部']);
@@ -40,10 +40,10 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
 {
  // 门下封驳：侍中高廉洁时驳回一次大额御批，违谏强推伤其忠诚。
  const x=setup(),l=x.l;
- l.books[E].money=200000;l.books[P].risk=60;
+ l.books[P].risk=60;
  const shi=x.seats.court.find(s=>s.office==='侍中').actor;
  Object.assign(x.officers[shi].dims,{廉洁:90,悟性:80});
- const r=l.request('aid',P,{resource:'money',amount:20000,purpose:'封驳测试'},l.proposalActor('aid',P,{}));
+ const r=l.request('aid',P,{resource:'money',amount:l.threshold('户部','money'),purpose:'封驳测试'},l.proposalActor('aid',P,{}));
  assert.equal(r.ok,true);const c=l.requests.at(-1);
  drain(l,c);
  assert.equal(c.status,'待审核');assert.equal(c.vetoes,1,'门下对大额风险案封驳一次');
@@ -170,4 +170,90 @@ function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTimin
  assert(!l.loadState(bad));
  assert.equal(l.militaryInfo(k).troops,500);
 }
-console.log('V0.7 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵三级权限、招募拆建 OK');
+{
+ const {l}=setup(),row=()=>l.reliefReport(P)[0].money;
+ l.setAutonomy(false);
+ const base=l.ministryBudget();
+ for(const res of ['money','grain']){
+  const cap=Math.ceil(l.books[E][res]/10);
+  assert.equal(cap,base[res]);
+  assert.equal(l.threshold('工部',res),cap);
+  assert.deepEqual(l.aidChain(P,res,cap-1),['户部']);
+  assert.deepEqual(l.aidChain(P,res,cap),['户部','中书令','尚书令','皇帝']);
+ }
+ const initial=row(),before=l.balanceTotal('money');
+ const proposal=l.requestAid(K,'money',13456,'修渠',l.proposalActor('aid',K,{}));
+ assert(proposal.ok);
+ assert.equal(row().pending,13456);
+ assert.equal(row().direct,13456);
+ assert.equal(row().demand,initial.demand+13456);
+ assert.equal(row().net,initial.net,'no second imperial subsidy');
+ assert.equal(l.remittancePlan(P).resources.money.childNeed,row().demand);
+ assert.equal(l.balanceTotal('money'),before);
+ l.advanceQuarter();
+ assert(l.review(proposal.id,'州牧',false,l.actorFor(K,'州牧')).ok);
+ assert.deepEqual(row(),initial);
+ assert(l.loadState(l.saveState()));
+ assert.deepEqual(l.ministryBudget(),base);
+}
+{
+ const {l}=setup();
+ const s=l.saveState(),k='凉州/1',p='凉州';
+ for(const a of [k,p]){
+  s.books[a].money=0;s.current[a].money.opening=0;
+ }
+ s.books[k].arrears.money=40000;
+ assert(l.loadState(s));
+ l.refreshPetitions();
+ const x=l.reliefReport(p)[0].money;
+ assert(x.pending>0&&x.net>0);
+ assert.equal(x.pending,x.demand,'overlapping automatic requests counted once');
+ const original=l.grants.find(g=>g.area===p&&g.resource==='money'&&g.status==='待审核');
+ assert.equal(original.amount,x.net);
+ l.refreshPetitions();
+ assert.deepEqual(l.reliefReport(p)[0].money,x);
+ const snap=l.saveState();
+ snap.books[k].status='独立';
+ assert(l.loadState(snap));
+ assert(l.reliefReport(p)[0].money.pending<x.pending);
+}
+{
+ const {l}=setup();
+ const s=l.saveState();
+ for(const p of ['直隶','雍州','凉州']){
+  s.books[p].money=0;s.current[p].money.opening=0;
+  s.books[p].arrears.money=200000;
+ }
+ assert(l.loadState(s));
+ l.setAutonomy(true);
+ const initial=l.books[E].money;
+ l.advanceQuarter();
+ const committed=l.requests.filter(x=>x.grantId&&x.status==='待审核'&&x.data.resource==='money');
+ const paid=l.grants.filter(g=>g.parent===E&&g.resource==='money'&&g.paid);
+ assert(paid.length+committed.length>=2,'aid spread across provinces');
+ assert(committed.reduce((n,r)=>n+r.data.amount,0)<=l.books[E].money);
+ assert(l.books[E].money<=initial);
+ assert(!l.requests.some(r=>r.reviews.some(x=>x.agency==='皇帝')));
+}
+{
+ // County funds must reach the county even when the province itself has arrears.
+ const {l}=setup(),p='凉州',k='凉州/1',s=l.saveState();
+ s.autonomy=false;
+ for(const a of [p,k]){
+  s.books[a].money=0;s.current[a].money.opening=0;s.books[a].arrears.money=100000;
+ }
+ assert(l.loadState(s));l.refreshPetitions();l.advanceQuarter();
+ const g=l.grants.find(g=>g.area===p&&g.resource==='money'&&g.status==='待审核');
+ const total=l.balanceTotal('money');
+ assert(l.decideGrant(g.id,18000,l.actorFor(E,'户部')).ok);
+ const share=l.reliefReport(p)[0].money.earmarked;
+ assert(share>0&&share<18000);
+ assert.equal(l.books[k].money,0);
+ assert.equal(l.balanceTotal('money'),total);
+ assert(l.loadState(l.saveState()));
+ assert.equal(l.reliefReport(p)[0].money.earmarked,share);
+ l.setAutonomy(true);l.advanceQuarter();
+ assert.equal(l.books[k].money,share);
+ assert.equal(l.reliefReport(p)[0].money.earmarked,0);
+}
+console.log('V0.8 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵三级权限、招募拆建 OK');
