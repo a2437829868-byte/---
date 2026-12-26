@@ -52,10 +52,10 @@ function ensureCash(l,a,minimum){
 }
 {
  const x=setup(),l=x.l,old=x.a.provinces[P].都督.actor,candidate=x.a.unassigned[0];
- const r=req(x,'appointment',P,{role:'都督',candidate});assert.deepEqual(r.chain,['吏部','皇帝']);
- assert.equal(review(l,r).ok,false);advance(l);assert.equal(review(l,r).ok,true);assert.equal(review(l,r).ok,false);
- advance(l);assert.equal(l.caseTiming(r).ready,true);assert.equal(x.a.provinces[P].都督.actor,old);
- assert.equal(review(l,r).ok,true);assert.equal(x.a.provinces[P].都督.actor,candidate);
+ const r=req(x,'appointment',P,{role:'都督',candidate});assert.deepEqual(r.chain,['吏部','中书令','皇帝']);
+ assert.equal(x.a.provinces[P].都督.actor,old);
+ for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTiming(r).ready)review(l,r);else advance(l);}
+ assert.equal(x.a.provinces[P].都督.actor,candidate);
 }
 {
  const x=setup(),l=x.l,r=req(x,'tax',K,{value:0});advance(l,4);

@@ -1,0 +1,84 @@
+
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+require('../ui/map-data.js');
+require('../ui/land-data.js');
+Object.assign(global,require('../ui/building-catalog.js'));
+Object.assign(global,require('../ui/military.js'));
+global.FISCAL_RULES=require('../ui/fiscal-v03.js');
+global.POPULATION_RULES=require('../ui/population-v031.js');
+global.PEOPLE_V04=require('../ui/people-v04.js');
+global.runOfficerAI=require('../ui/officer-ai-v04.js').runOfficerAI;
+const {makeTreasury}=require('../ui/treasury.js');
+const E='帝国',P='直隶',K='直隶/1';
+function setup(){
+ const d=structuredClone(LITE_DATA),seats=d.appointments,officers=Object.fromEntries(d.people.map(p=>[p.id,p]));
+ const l=makeTreasury(d.world,d.commanderies,seats,officers,()=>[]);
+ l.setGeography({connected:()=>true,hasTrade:()=>true,arable:()=>true,water:()=>true,route:()=>[0,1]});
+ return {l,seats,officers};
+}
+function approve(l,r){const a=r.chain[r.step];return l.review(r.id,a,true,l.actorFor(r.area,a));}
+function drain(l,r){for(let i=0;i<12&&r.status==='待审核';i++){if(l.caseTiming(r).ready){approve(l,r);if(r.vetoes)break;}else l.advanceQuarter();}}
+{
+ // 封疆大吏委任：吏部→中书令→皇帝；郡级任用止步吏部+中书令。
+ const x=setup(),l=x.l,cand=x.seats.unassigned[0];
+ const r=l.request('appointment',P,{role:'都督',candidate:cand},l.proposalActor('appointment',P,{}));
+ assert.equal(r.ok,true);assert.deepEqual(l.requests.at(-1).chain,['吏部','中书令','皇帝']);
+ const k=l.request('appointment',K,{role:'郡丞',candidate:x.seats.unassigned[1]},l.proposalActor('appointment',K,{}));
+ assert.equal(k.ok,true);assert.deepEqual(l.requests.at(-1).chain,['吏部','中书令']);
+}
+{
+ // 大额钱粮（≥部银30%）升级：中书令→尚书令→皇帝；小额止步原链。
+ const x=setup(),l=x.l;
+ l.books[E].money=200000;
+ const big=l.request('aid',P,{resource:'money',amount:20000,purpose:'测试大额请拨'},l.proposalActor('aid',P,{}));
+ assert.equal(big.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部','中书令','尚书令','皇帝']);
+ const small=l.request('aid',P,{resource:'grain',amount:1000,purpose:'测试小额请拨'},l.proposalActor('aid',P,{}));
+ assert.equal(small.ok,true);assert.deepEqual(l.requests.at(-1).chain,['户部']);
+}
+{
+ // 门下封驳：侍中高廉洁时驳回一次大额御批，违谏强推伤其忠诚。
+ const x=setup(),l=x.l;
+ l.books[E].money=200000;l.books[P].risk=60;
+ const shi=x.seats.court.find(s=>s.office==='侍中').actor;
+ Object.assign(x.officers[shi].dims,{廉洁:90,悟性:80});
+ const r=l.request('aid',P,{resource:'money',amount:20000,purpose:'封驳测试'},l.proposalActor('aid',P,{}));
+ assert.equal(r.ok,true);const c=l.requests.at(-1);
+ drain(l,c);
+ assert.equal(c.status,'待审核');assert.equal(c.vetoes,1,'门下对大额风险案封驳一次');
+ assert.ok(/门下封驳/.test(c.message));
+ const before=l.relationships.loyalty(shi,x.seats.court.find(s=>s.office==='皇帝').actor);
+ drain(l,c);
+ assert.notEqual(c.status,'待审核','二次批红强行通过');
+ assert.ok(l.relationships.loyalty(shi,x.seats.court.find(s=>s.office==='皇帝').actor)<before,'违谏强推降低门下主官忠诚');
+}
+{
+ // 全国税负上限：户部拟→中书令审→生效，超限税案被拒。
+ const x=setup(),l=x.l;
+ const cap=l.request('taxCap',E,{value:1},l.proposalActor('taxCap',E,{}));
+ assert.equal(cap.ok,true);const capCase=l.requests.at(-1);assert.deepEqual(capCase.chain,['中书令']);
+ drain(l,capCase);assert.equal(capCase.status,'已完成');
+ const bad=l.request('tax',K,{value:2},l.proposalActor('tax',K,{}));
+ assert.equal(bad.ok,false);assert.ok(/税负上限/.test(bad.message));
+ const ok=l.request('tax',K,{value:0},l.proposalActor('tax',K,{}));
+ assert.equal(ok.ok,true);
+}
+{
+ // 礼部礼制：经中书审结后，州主官对朝廷忠诚上升。
+ const x=setup(),l=x.l;
+ const r=l.request('rite',P,{},l.proposalActor('rite',P,{}));
+ assert.equal(r.ok,true);const riteCase=l.requests.at(-1);assert.deepEqual(riteCase.chain,['中书令']);
+ const chief=x.seats.provinces[P].州牧.actor,before=l.relationships.courtLoyalty(chief);
+ drain(l,riteCase);
+ assert.equal(riteCase.status,'已完成');
+ assert.ok(l.relationships.courtLoyalty(chief)>before,'礼制提升州主官朝廷忠诚');
+}
+{
+ // 兵部调兵：羽林卫（大军团跨州）链=兵部→尚书令→皇帝。
+ const x=setup(),l=x.l;
+ const r=l.request('move',E,{destination:'冀州/1'},l.proposalActor('move',E,{}));
+ assert.equal(r.ok,true);assert.deepEqual(l.requests.at(-1).chain,['尚书令','皇帝']);
+
+}
+console.log('V0.7 ministerial powers: 中书审议、尚书财权、门下封驳、税上限、礼制、调兵权限 OK');

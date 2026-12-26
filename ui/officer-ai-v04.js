@@ -229,6 +229,23 @@ const OFFICER_AI_V04=(()=>{
     ()=>api.request('build',a,{building:best.id,edges:[]},best.actor));
    if(r?.ok)spent[a]=(spent[a]||0)+best.q.cost;
   }
+  // 礼部安抚州主官：对朝廷忠诚偏低的州行礼制教化（真实政令，走审批链）
+  function rites(){
+   const actor=court('礼部尚书');
+   if(!actor||actor===emperor||isLocked('rite',EMPIRE))return;
+   const t=attr(actor);
+   if(t.行政<40&&t.外交<60)return;
+   for(const p of provinces){
+    if(api.realm(p)!==EMPIRE)continue;
+    const chief=leader(p);
+    if(!chief||chief===emperor)continue;
+    const cl=courtLoyal(chief);
+    if(cl>=70||hasRequest(p,'rite'))continue;
+    attempt('rite',p,actor,'礼部尚书','礼制教化 '+p,
+     '州主官对朝廷忠诚 '+cl.toFixed(0)+'，行礼安其心；外交 '+t.外交.toFixed(0)+'、行政 '+t.行政.toFixed(0),
+     ()=>api.request('rite',p,{},actor));
+   }
+  }
   function roleGrade(actor,role){
    const t=attr(actor);
    if(['都督','护州中郎将','都尉'].includes(role))return .70*t.军事+.30*t.廉洁;
@@ -430,6 +447,7 @@ const OFFICER_AI_V04=(()=>{
    for(const a of countyKeys)if(!tax(a))build(a);
    for(const a of [EMPIRE,...provinces])build(a);
    for(const p of provinces)nomination(p,[p,...children(p)]);
+  rites();
    for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
    annualProvinceRemit();if(!reviewedAlready)reviewAll();memoranda();
   }
