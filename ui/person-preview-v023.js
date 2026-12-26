@@ -22,8 +22,8 @@
   const person=BY[id],seat=roleAccess.visibleSeat(id);if(!person||!seat)return null;
   const current=roleAccess.get(),self=current.actor===id,emperor=roleAccess.isEmpire(current);
   const full=self||emperor||(typeof r11VisibleSeats==='function'&&r11VisibleSeats(id,self).length===(ledger.officeSeats?.(id)||[]).length);
-  const d=ledger.developmentProfile?.(id),mods=d?.modifiers||{},modKeys={军事:'military',行政:'administration',廉洁:'integrity',外交:'diplomacy'};
-  const stats=Object.entries(PEOPLE_V04.stats(person)).map(([name,base])=>[name,Math.max(0,Math.min(100,base+(mods[modKeys[name]]||0)))]);
+  const d=ledger.developmentProfile?.(id),mods=d?.modifiers||{};
+  const stats=Object.entries(PEOPLE_V04.effectiveStats(person,mods));
   const title=full&&typeof ledger.conclusion==='function'?ledger.conclusion(id):typeof r11SeatTitle==='function'?r11SeatTitle(seat):seat.office;
   const where=seat.area==='全国'||seat.area==='帝国'?'长安朝廷':seat.area?(typeof nameOf==='function'?nameOf(seat.area):seat.area):'暂无实任';
   // The exact same complete-power rule as the full dossier; no private treasury or pay data.
@@ -46,10 +46,10 @@
   details.append(node('div','v023-preview-office',m.title));
   details.append(node('small','v023-preview-meta',[p.age!=null?p.age+' 岁':'',p.sex,p.era,m.where].filter(Boolean).join(' · ')));
   header.append(portrait,details);box.append(header);
-  const stats=node('div','v023-preview-stats');stats.setAttribute('aria-label','人物六维能力（含特质修正）');
+  const stats=node('div','v023-preview-stats');stats.setAttribute('aria-label','人物六维能力（含特质修正；100点为条形参考，成长无上限）');
   for(const [label,value] of m.stats){
-   const stat=node('div','v023-preview-stat'), bar=node('span','v023-preview-bar');
-   bar.style.setProperty('--v023-progress',value+'%');stat.append(node('small','',label),node('b','',value),bar);stats.append(stat);
+   const stat=node('div','v023-preview-stat'+(value>100?' r24-stat-over':'')), bar=node('span','v023-preview-bar');
+   bar.style.setProperty('--v023-progress',Math.min(100,value)+'%');stat.append(node('small','',label),node('b','',value),bar);stats.append(stat);
   }
   box.append(stats);
   const metrics=node('div','v023-preview-metrics');
@@ -61,7 +61,7 @@
    const list=node('div','v023-preview-traitlist');for(const trait of m.traits.slice(0,4))list.append(node('span','',trait.name||trait.id||'未名'));
    if(m.traits.length>4)list.append(node('span','v023-preview-more','另 '+(m.traits.length-4)+' 项'));traits.append(list);box.append(traits);
   }
-  box.append(node('small','v023-preview-foot','点击人物查阅完整档案'));
+  box.append(node('small','v023-preview-foot','条形以100点为基准 · 点击查阅完整档案'));
   return box;
  }
  function place(){

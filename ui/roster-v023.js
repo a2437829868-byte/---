@@ -1,6 +1,6 @@
 /* V0.23: scope-aware people register; only currently visible seats enter the browse index. */
 const R23Roster={page:1,size:60,actorKey:null};
-const R23_GROUPS=[['中央','中央 · 朝廷'],['州','州级官署'],['郡','郡级官署'],['要津','关隘渡口'],['未任','候任在野']];
+const R23_GROUPS=[['中央','中央 · 朝廷'],['州','诸州 · 州府'],['郡','诸郡 · 郡府'],['要津','关隘渡口'],['未任','候任在野']];
 function r23RosterRows(){
  return roleAccess.withSnapshot(()=>{
   const s=roleCurrent(),ranks=OFFICIAL_ORDER_V012.gradeOrder,provinceNames=W.provinces.map(p=>p.name);
@@ -20,7 +20,7 @@ function r23RosterRows(){
 }
 function r23RosterCard(r){
  const p=r.p,portrait=r13PortraitMini(p,'r23-portrait',(p.name||'无').slice(0,1));
- const office=r.group==='未任'?'候任在野':r.office,subtitle=[r.grade,r.area].filter(Boolean).join(' · '),identity=[Number.isFinite(p.age)?p.age+'岁':'',p.home?'籍 '+p.home:''].filter(Boolean).join(' · ');
+ const office=r.group==='未任'?'候任在野':r.office,subtitle=[r.grade,r.area,typeof courtPlaceV024==='function'&&r.group!=='未任'?courtPlaceV024(r.office):''].filter(Boolean).join(' · '),identity=[Number.isFinite(p.age)?p.age+'岁':'',p.home?'籍 '+p.home:''].filter(Boolean).join(' · ');
  return '<button type="button" class="r23-person-card'+(r.self?' r23-self':'')+'" data-person="'+esc(p.id)+'">'+portrait+'<span class="r23-person-text"><span class="r23-person-name"><b>'+esc(p.name)+'</b>'+(r.self?'<small>当前人物</small>':'')+'</span><span class="r23-person-office">'+esc(office)+'</span><span class="r23-person-rank">'+esc(subtitle)+'</span><small class="r23-person-identity">'+esc(identity)+'</small></span><i class="r23-person-arrow" aria-hidden="true">›</i></button>';
 }
 function renderRosterV023(resetPage=false){

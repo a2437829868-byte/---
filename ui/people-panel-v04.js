@@ -91,6 +91,6 @@ function bindV04Governance(root,a,act){
 function v04CandidateOptions(roleSelect,candidateSelect){
  if(!roleSelect||!candidateSelect)return;const [area,role]=roleSelect.value.split('|'),nominee=ledger.proposalActor('appointment',area,{}),r=ledger.relationships;
  const candidates=[...A.unassigned].sort((a,b)=>(r?.appointmentScore(b,nominee,role)??BY[b].admin)-(r?.appointmentScore(a,nominee,role)??BY[a].admin));
- const old=candidateSelect.value;candidateSelect.innerHTML=candidates.map(id=>{const p=BY[id],stats=PEOPLE_V04.stats(p),favor=r?r.favor(nominee,id):50;return '<option value="'+esc(id)+'">'+esc(p.name)+' · 行政 '+stats.行政+' 军事 '+stats.军事+' · 好感 '+favor+'</option>';}).join('');
+ const old=candidateSelect.value;candidateSelect.innerHTML=candidates.map(id=>{const p=BY[id],stats=PEOPLE_V04.effectiveStats(p),favor=r?r.favor(nominee,id):50;return '<option value="'+esc(id)+'">'+esc(p.name)+' · 行政 '+stats.行政+' 军事 '+stats.军事+' · 好感 '+favor+'</option>';}).join('');
  if(candidates.includes(old))candidateSelect.value=old;
 }

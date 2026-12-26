@@ -29,3 +29,5 @@
 .r102-preview-avatar-button{background:none!important;padding:0!important;border:0!important;border-radius:0!important;min-width:0!important;flex:none!important;line-height:1!important}
 .r102-preview-avatar-button:focus-visible{outline:2px solid #aa8750;outline-offset:3px}
 @media(max-width:450px){.v023-preview{width:min(318px,calc(100vw - 20px));padding:10px}.v023-preview-portrait{flex-basis:62px;height:62px}.v023-preview h3{font-size:22px}.v023-preview-header{gap:9px}.v023-preview-stats{gap:7px 10px}}
+/* V0.24: overflow above the opening reference is gold, not clipped numerically. */
+.v023-preview-stat.r24-stat-over b{color:#fbd57c}.v023-preview-stat.r24-stat-over .v023-preview-bar::after{background:linear-gradient(90deg,#b18d3e,#f6ce72)}

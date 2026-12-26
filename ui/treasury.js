@@ -194,7 +194,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  }
  function noteSalary(id,area,office,due,paid,detail=null){const l=salaryEntry(id,area,office);l.annual=due;l.paid+=paid;l.arrears+=due-paid;if(detail)Object.assign(l,detail);creditPersonal(id,area,office,paid,false,detail?.payer??homeOf(area));}
  function mark(kind,area){if(!inAI)manualLocks.add(kind+':'+area);}
- const stat=(p,k,d=50)=>clamp((p?.stats?.[k]??d)+(p&&traitModel?traitModel.modifiers(p)[{'行政':'administration','军事':'military','外交':'diplomacy','廉洁':'integrity'}[k]]||0:0),0,100);
+ const stat=(p,k,d=50)=>Math.max(0,(p?.stats?.[k]??d)+(p&&traitModel?traitModel.modifiers(p)[{'行政':'administration','军事':'military','外交':'diplomacy','廉洁':'integrity'}[k]]||0:0));
  function developmentProfile(id){const p=officers[id];if(!p||!traitModel)return null;return {...traitModel.profile(p),reason:p.npcStudyReason||(p.development?.path?'本人选择或沿用旧档主修':'待本人选择')};}
  function chooseStudy(path){if(!playerActor||!traitModel)return fail('先选择扮演人物');const p=officers[playerActor],r=traitModel.select(p,path,year);if(r.ok){delete p.npcStudyReason;playerLocked=true;}return r;}
  function chooseNPCStudy(p){
@@ -203,7 +203,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const office=p.office||'',a=p.area==='全国'?EMPIRE:homeOf(p.area),b=books[a],stats=p.stats||{},paths=traitModel.paths;
   const military=['都督','都尉','关将','渡将','渡尉','兵部尚书'].includes(office),diplomatic=['礼部尚书','中书令','侍中','吏部尚书'].includes(office),chief=['皇帝','州牧','太守','尚书令'].includes(office);
   const base=military?'军事':diplomatic?'外交':office?'行政':p.kind==='武'?'军事':paths.slice().sort((x,y)=>(stats[y]??50)-(stats[x]??50))[0];
-  const score=Object.fromEntries(paths.map(k=>[k,(100-(stats[k]??50))*.22+(k===base?45:0)-(stats[k]===100?18:0)]));
+  const score=Object.fromEntries(paths.map(k=>[k,(100-(stats[k]??50))*.22+(k===base?45:0)]));
   const reasons={[base]:office?'本职 '+office+' 需要'+base+'能力':'按个人现有专长择业'};
   if(b&&office){if((b.financeHealth??100)<65&&(chief||!military&&!diplomatic)){score.行政+=(65-b.financeHealth)*.55;reasons.行政=(reasons.行政?reasons.行政+'；':'')+'辖地财政状况需改善';}
    if((b.militaryHealth??100)<65&&(chief||military)){score.军事+=(65-b.militaryHealth)*.65;reasons.军事=(reasons.军事?reasons.军事+'；':'')+'辖地军务状况需改善';}}
@@ -212,7 +212,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const d=traitModel.ensure(p);
   // Once all twelve slots are filled, favor a subject with remaining trainable ranks.
   if(Array.isArray(d.traits)&&d.traits.length>=12){
-   for(const k of paths){const trainable=d.traits.some(t=>traitModel.catalog[t.id]?.path===k&&(t.level??1)<(traitModel.catalog[t.id]?.maxLevel??3));if(trainable){score[k]+=22;reasons[k]=(reasons[k]?reasons[k]+'；':'')+'已有特性仍可升阶';}else if((stats[k]??50)>=100)score[k]-30;}
+   for(const k of paths){const trainable=d.traits.some(t=>traitModel.catalog[t.id]?.path===k&&(t.level??1)<(traitModel.catalog[t.id]?.maxLevel??3));if(trainable){score[k]+=22;reasons[k]=(reasons[k]?reasons[k]+'；':'')+'已有特性仍可升阶';}}
   }
   const path=paths.slice().sort((x,y)=>score[y]-score[x]||paths.indexOf(x)-paths.indexOf(y))[0];
   return {path,score,reason:reasons[path]||'弥补当前能力短板'};
@@ -954,7 +954,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   const officeBase=isCounty?{'太守署':6000,'郡丞署':5000,'都尉署':3000}:isState?{'州牧署':30000,'别驾署':24000,'都督署':18000,'刺史署':12000}:Object.fromEntries(seats.court.map(x=>[x.office+'署',officeBudgetBase(x.office)]));
   for(const [name,cost] of Object.entries(officeBase)){offices[name]=round(cost*scale);officeGrain[name]=round(cost*scale*.0857);}
   const inspector=isState?officers[house(a,'刺史').actor]:null;
-  const auditSaving=isState&&plans[a].audit==='州府'?round(offices['都督署']*(inspector?.stats?(.65*inspector.stats.行政+.35*inspector.stats.廉洁):(inspector?.dims.洞察||0))/700):0;
+  const auditSaving=isState&&plans[a].audit==='州府'?round(offices['都督署']*clamp((inspector?.stats?(.65*stat(inspector,'行政')+.35*stat(inspector,'廉洁')):(inspector?.dims.洞察||0)),0,100)/700):0;
   if(auditSaving)offices['都督署']-=auditSaving;
   if(career||officialOrder)for(const t of Object.values(seats.posts||{}))if(homeOf(t.area)===a)offices["要津俸 · "+t.area]=roleSalary(t.office);
   const entitlements=officialOrder?personalPayRoster(a):[];
@@ -964,7 +964,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   let tax=null,baseRevenue=0,baseFood=0,buildingRevenue=0,tradeLoss=0,affected=[],risk=0,relief=0;
   if(isCounty){
     const c=house(a,'郡丞'),p=prov(a),civilQuality=stat(officers[c.actor],'行政',officers[c.actor]?.admin??c.admin),integrity=stat(officers[c.actor],'廉洁',civilQuality),nominal=officers[c.actor]?.stats?.廉洁===undefined?.5+.5*civilQuality/100:.50+.30*civilQuality/100+.20*integrity/100;
-    const ins=officers[house(p,'刺史').actor],auditSkill=ins?.stats?(.65*ins.stats.行政+.35*ins.stats.廉洁):(ins?.dims.洞察||0);
+    const ins=officers[house(p,'刺史').actor],auditSkill=ins?.stats?(.65*stat(ins,'行政')+.35*stat(ins,'廉洁')):(ins?.dims.洞察||0);
     const oversight=parent(a)===p&&plans[p].audit===a?Math.min(.04,auditSkill/2000):0;
     const standard=clamp(nominal*(.65+.35*admin.value/100)+oversight+bonus(a,'tax')/100,.25,1);
     const road=getBuilding(a,'county_road'),roadBenefit=road.condition>=40&&road.level&&road.edges?.some(geo.edgeOpen)?[0,3,5,8][road.level]*road.operating:0;

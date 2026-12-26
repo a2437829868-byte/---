@@ -8,7 +8,7 @@ const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));const copy=x=>JSON.parse(JSON.str
 const people=()=>root.PEOPLE_V04||(typeof module!=='undefined'&&typeof require==='function'?require('./people-v04.js'):null);
 const historical=()=>root.HISTORICAL_TRAITS_V020||(typeof module!=='undefined'&&typeof require==='function'?require('./historical-traits-v020.js').HISTORICAL_TRAITS_V020:null);
 const historicalEntry=p=>{const row=historical()?.[p?.id];return row&&row.name===p.name?row:null;};
-const stats=p=>people()?.stats(p)||Object.fromEntries(['军事','行政','野心','廉洁','悟性','外交'].map(k=>[k,clamp(Number(p?.stats?.[k])||0,0,100)]));
+const stats=p=>people()?.stats(p)||Object.fromEntries(['军事','行政','野心','廉洁','悟性','外交'].map(k=>[k,Math.max(0,Math.round(Number.isFinite(+p?.stats?.[k])?+p.stats[k]:0))]));
 function random(key){let h=2166136261;for(const ch of String(key)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)/4294967296;}
 const identity=p=>String(p?.id??p?.name??'未辨识人物');
 const axes=[
@@ -143,7 +143,7 @@ function has(p,name){
 }
 function modifiers(p){return derived(p).modifiers;}
 function chances(p){const s=stats(p),mod=modifiers(p);
- return {annualChance:clamp(Math.round(15+.65*s.悟性+mod.studyChance),5,90),traitChance:clamp(Math.round(10+.45*s.悟性+mod.studyChance*.5),5,65),bonusChance:Math.round(.15*s.悟性)};
+ return {annualChance:clamp(Math.round(15+.65*s.悟性+mod.studyChance),5,90),traitChance:clamp(Math.round(10+.45*s.悟性+mod.studyChance*.5),5,65),bonusChance:clamp(Math.round(.15*s.悟性),0,100)};
 }
 function options(p,path){
  const d=ensure(p),found=derived(p).lookup;const valid=paths.includes(path);
@@ -176,7 +176,7 @@ function annual(p,year){
  let gain=0,trait=null,action=null,note='';
  if(random(key+'ability')*100<chance.annualChance){
   const amount=1+(random(key+'bonus')*100<chance.bonusChance?1:0);
-  gain=Math.min(100-s[path],amount);
+  gain=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER-s[path],amount));
   if(gain>0){const api=people();if(api?.normalize)api.normalize(p);else p.stats=s;p.stats[path]+=gain;if(api?.normalize)api.normalize(p);}
  }
  if(d.years%3===0){const v=options(p,path);

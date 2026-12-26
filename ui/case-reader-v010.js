@@ -65,7 +65,7 @@ const R10_CASE_READER=(()=>{
   return {label:'据已保存的案情整理（非奏疏原文）',text:facts[r.kind]||'此案未保存具体根由。下方仅列已记录的申请内容，不能据此推断发起人动机。'};
  }
  function plainSummary(r,type,why,rec){
-  const d=r.data||{},a=area(r.area),sender=type==='grant'?a+'官署':person(r.actor),u=resUnit(d.resource);
+  const d=r.data||{},a=area(r.area),sender=type==='grant'?(typeof courtAreaPlaceV024==='function'?courtAreaPlaceV024(a,ledgerNow()?.scope?.(r.area)):a+'官署'):person(r.actor),u=resUnit(d.resource);
   if(type==='memo')return sender+'上呈这份意见，尚不是正式政令。以下保留具名建议与原始理由，供有权官员判断。';
   if(type==='grant')return a+'报告财政缺口，拟由'+area(r.parent)+'拨付'+resName(r.resource)+' '+amt(r.amount,resUnit(r.resource))+'，尚未实拨 '+amt(Math.max(0,(r.amount||0)-(r.paid||0)),resUnit(r.resource))+'。';
   if(r.kind==='impeachment')return sender+'呈请弹劾'+person(d.expected)+'，涉及'+a+clean(d.role,'官员')+'；由法定机关审核，不直接罢免。';
@@ -147,7 +147,7 @@ const R10_CASE_READER=(()=>{
  function trail(r,type){
   if(type==='memo')return facts([['奏议状态',memoStatus[r.status]||r.status],['结案时间',time(r.closedTick)],['转呈案号',r.requestId!=null?'#'+r.requestId:'无']]);
   const l=ledgerNow(),timing=typeof l?.caseTiming==='function'?l.caseTiming(r):{},status=clean(r.status);
-  const chain=type==='grant'?[r.parent==='帝国'?'户部':'上级官署']:r.chain||[];
+  const chain=type==='grant'?[r.parent==='帝国'?'户部':'上级治所']:r.chain||[];
   let chainHtml='<ol class="r10-reader-chain">'+chain.map((x,i)=>'<li class="'+(type==='request'&&i<r.step?'done':i===r.step||type==='grant'?'current':'')+'">'+h(x)+(type==='request'&&i<r.step?'<span>已办理</span>':type==='request'&&i===r.step&&status==='待审核'?'<span>当前审签</span>':'')+'</li>').join('')+'</ol>';
   if(!chain.length)chainHtml='<p class="r10-reader-note">无待审链条（按规则直办或旧档未保存）。</p>';
   const reviews=Array.isArray(r.reviews)?r.reviews:[];
@@ -160,8 +160,8 @@ const R10_CASE_READER=(()=>{
   if(!r)return '<div class="r10-case-reader"><p>未找到案卷。</p></div>';
   type=typeOf(r,type);
   const rec=type==='request'?aiRecord(r):null,why=reason(r,type,rec),source=type==='grant'?'财政自动汇总':type==='memo'?'官员奏议':clean(r.source,'旧档来文');
-  const applicant=type==='grant'?(r.actor?person(r.actor):area(r.area)+'官署（自动汇总）'):clean(r.name||rec?.name,person(r.actor));
-  const post=type==='grant'?'地方官署':rec?.office||r.office||r.applicantOffice;
+  const applicant=type==='grant'?(r.actor?person(r.actor):(typeof courtAreaPlaceV024==='function'?courtAreaPlaceV024(area(r.area),ledgerNow()?.scope?.(r.area)):area(r.area)+'官署')+'（自动汇总）'):clean(r.name||rec?.name,person(r.actor));
+  const post=type==='grant'?'地方治所':rec?.office||r.office||r.applicantOffice;
   return '<article class="r10-case-reader"><header class="r10-reader-banner"><div class="r10-reader-eyebrow">中華帝國 · '+h(type==='memo'?'奏议':type==='grant'?'财政请拨':'具名奏案')+' #'+h(r.id)+'</div><h2>'+h(title(r,type))+'</h2><div class="r10-reader-meta"><span>'+h(applicant)+(post?' · '+h(post):'')+'</span><span>'+h(source)+'</span><span>'+h(filed(r))+'</span></div></header>'+
    block('根由与呈报内容','<p class="r10-reader-summary">'+h(plainSummary(r,type,why,rec))+'</p><div class="r10-reader-reason"><b>'+h(why.label)+'</b><p>'+h(why.text)+'</p>'+(rec?.detail?'<small>呈报摘要：'+h(rec.detail)+'</small>':'')+'</div>')+
    block('申请事项与预期作用',describe(r,type))+block('呈递、审签与执行',trail(r,type))+'</article>';

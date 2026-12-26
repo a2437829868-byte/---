@@ -3,8 +3,8 @@ const FISCAL_RULES=(()=>{
  const clamp=(x,a=0,b=100)=>Math.min(b,Math.max(a,Number.isFinite(x)?x:a));
  const int=x=>Math.floor(Math.max(0,x)+1e-9);
  function assessment({chief,finance,military}) {
-  chief=clamp(chief);finance=clamp(finance);military=clamp(military);
-  return {chief,finance,military,value:Math.round(.5*chief+.25*finance+.25*military)};
+  chief=Math.max(0,Number.isFinite(chief)?chief:0);finance=clamp(finance);military=clamp(military);
+  return {chief,finance,military,value:Math.round(clamp(.5*chief+.25*finance+.25*military))};
  }
  function taxReceipt(land,policy,grainEfficiency,moneyEfficiency) {
   const levy=[.78,1,1.26][policy]??1,Q=land.cultivated*land.fertility*1.2,

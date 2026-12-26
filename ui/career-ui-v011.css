@@ -244,8 +244,8 @@ main #info .r17-person-shell{--r17-gold:#b59a60;--r17-ink:#203b37;--r17-muted:#8
 .r19-tooltip-glyph .r21-trait-badge-svg{width:31px;height:31px}
 .r19-trait-tile{position:relative}
 @media(max-width:450px){.r21-duty-chip{padding:4px 6px}.r21-duty-chip b{font-size:14px}.r21-duty-chip small{font-size:9px}.r19-trait-glyph:has(.r21-trait-badge-svg){width:25px;height:25px}.r19-compact .r19-trait-glyph:has(.r21-trait-badge-svg){width:21px;height:21px}}
-/* V0.22: unframed emblems and condensed career summary; only keyboard focus gets a ring. */
-.r10-shell .r19-trait-tile,.r10-shell .r19-trait-tile[data-r19-category],.r10-shell .r19-trait-tile[data-r19-rarity],.r10-shell .r19-trait-tile[data-r19-level],.r10-shell .r19-trait-tile[data-r19-category]:hover,.r10-shell .r19-trait-tile[aria-describedby]{background:transparent;border:0;box-shadow:none;border-radius:0;outline:none;width:42px;height:42px;min-width:42px;padding:0 0 2px;gap:0;grid-template-rows:minmax(0,1fr) 5px}
+/* Unframed emblems: geometry NEVER depends on hover/focus/ARIA state. Only keyboard focus gets a ring. */
+.r10-shell .r19-trait-tile,.r10-shell .r19-trait-tile[data-r19-category],.r10-shell .r19-trait-tile[data-r19-rarity],.r10-shell .r19-trait-tile[data-r19-level]{background:transparent;border:0;box-shadow:none;border-radius:0;outline:none;width:42px;height:42px;min-width:42px;padding:0 0 2px;gap:0;grid-template-rows:minmax(0,1fr) 5px}
 .r10-shell .r19-trait-tile:hover .r19-trait-glyph{filter:brightness(1.13)}
 .r10-shell .r19-trait-tile:focus-visible{outline:2px dotted #ad8b53;outline-offset:1px}
 .r10-shell .r19-trait-tile.r19-compact{width:35px;height:36px;min-width:35px;padding:0}

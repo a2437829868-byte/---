@@ -230,10 +230,12 @@ const KEYS=['军事','行政','野心','廉洁','悟性','外交'];
 const clamp=(n,lo=0,hi=100)=>Math.max(lo,Math.min(hi,n));
 const num=(n,d=50)=>Number.isFinite(+n)?+n:d;
 const integer=(n,d=50)=>Math.round(clamp(num(n,d)));
+// Ability points may grow beyond 100; only the legacy bounded indices use integer().
+const ability=(n,d=50)=>Math.round(Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,num(n,d))));
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function stats(p){
  const q=p?.stats,d=p?.dims||{},adm=num(p?.admin,50);
- if(q&&KEYS.every(k=>Number.isFinite(+q[k])))return Object.fromEntries(KEYS.map(k=>[k,integer(q[k])]));
+ if(q&&KEYS.every(k=>Number.isFinite(+q[k])))return Object.fromEntries(KEYS.map(k=>[k,ability(q[k])]));
  return {
   军事:integer(.45*num(d.意志,adm)+.30*num(d.洞察,adm)+.25*num(d.思辨,adm)),
   行政:integer(adm),野心:integer(30+hash((p?.id||'旧档')+'野心')%56),
@@ -241,11 +243,15 @@ function stats(p){
   外交:integer(.6*num(d.洞察,adm)+.4*num(d.思辨,adm))
  };
 }
+function effectiveStats(p,mods){
+ const s=stats(p),m=mods??(p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{});
+ return {...s,行政:ability(s.行政+(m.administration||0)),军事:ability(s.军事+(m.military||0)),外交:ability(s.外交+(m.diplomacy||0)),廉洁:ability(s.廉洁+(m.integrity||0))};
+}
 function normalize(p){
  if(!p)return p;const s=p.stats=stats(p),old=p.dims||{};
  p.admin=s.行政;
  const progress=p.learningProgress;
- p.learningProgress=Object.fromEntries(KEYS.map(k=>[k,s[k]>=100?0:Math.max(0,Math.min(.999999,num(progress?.[k],0)))]));
+ p.learningProgress=Object.fromEntries(KEYS.map(k=>[k,Math.max(0,Math.min(.999999,num(progress?.[k],0)))]));
  // Legacy engine aliases, not displayed as independent abilities.
  p.dims={悟性:s.悟性,记忆:s.悟性,思辨:s.军事,洞察:s.廉洁,意志:s.军事,体质:integer(old.体质,60)};
  return p;
@@ -282,8 +288,8 @@ function learn(p,stat,amount){
  normalize(p);const s=p.stats,old=s[stat];
  const accumulated=p.learningProgress[stat]+amount*(.5+s.悟性/100);
  const gain=Math.floor(accumulated+1e-9);
- s[stat]=integer(old+gain);
- p.learningProgress[stat]=s[stat]>=100?0:Math.max(0,Math.round((accumulated-gain)*1e6)/1e6);
+ s[stat]=ability(old+gain,old);
+ p.learningProgress[stat]=Math.max(0,Math.round((accumulated-gain)*1e6)/1e6);
  normalize(p);return s[stat]-old;
 }
 function makeRelationships(data){
@@ -308,7 +314,7 @@ function makeRelationships(data){
   return undefined;
  }
  const trait=p=>p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{};
- const effective=p=>{const s=stats(p),m=trait(p);return {...s,行政:clamp(s.行政+(m.administration||0)),军事:clamp(s.军事+(m.military||0)),外交:clamp(s.外交+(m.diplomacy||0)),廉洁:clamp(s.廉洁+(m.integrity||0))};};
+ const effective=p=>effectiveStats(p,trait(p));
  const known=id=>typeof id==='string'&&!!person(id);
  const getA=()=>data.appointments||{};
  const courtId=office=>getA().court?.find(s=>s.office===office)?.actor||null;
@@ -416,7 +422,7 @@ function makeRelationships(data){
  return {favor,loyalty,adjustFavor:(a,b,d)=>adjust('favor',a,b,d),adjustLoyalty:(a,b,d)=>adjust('loyalty',a,b,d),
   superiorOf,courtLoyalty,adjustCourtLoyalty,superiorLoyalty,appointmentScore,rankCandidates,onAppointment,save,load,snapshot:save,reset:()=>load({})};
 }
-const api={HISTORICAL,KEYS,apply,stats,normalize,migratePerson,learn,makeRelationships};
+const api={HISTORICAL,KEYS,apply,stats,effectiveStats,normalize,migratePerson,learn,makeRelationships};
 global.PEOPLE_V04=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis,
 __HISTORICAL__);

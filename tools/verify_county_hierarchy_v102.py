@@ -31,7 +31,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('[data-county-dashboard="直隶/1"]')
  body=p.locator('[data-county-dashboard]').inner_text()
  assert not any(word in body for word in ['undefined','NaN','null'])
- for k in ['钱粮收支','户口与田赋','郡城守备','郡署政务','太守','郡丞','都尉']:
+ for k in ['钱粮收支','户口与田赋','郡城守备','郡府政务','太守','郡丞','都尉']:
   assert k in body,k
  assert p.evaluate("""() => {
  const b=ledger.books['直隶/1'], f=ledger.fiscal('直隶/1').forecast;

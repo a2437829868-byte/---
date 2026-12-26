@@ -7,7 +7,7 @@ const POPULATION_RULES=(()=>{
  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
  const effective=x=>typeof x==='number'&&Number.isFinite(x)?Math.max(0,x):0;
  function components(civilQuality,benefits={}){
-  const quality=clamp(typeof civilQuality==='number'&&Number.isFinite(civilQuality)?civilQuality:50,0,100);
+  const quality=Math.max(0,typeof civilQuality==='number'&&Number.isFinite(civilQuality)?civilQuality:50);
   benefits=benefits||{};
   const civilBonus=(quality-50)*.00012;
   const buildingBonus=Math.min(.004,(effective(benefits.farm)+effective(benefits.water)+effective(benefits.market))*.00007);

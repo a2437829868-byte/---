@@ -78,8 +78,8 @@ function directory(){
 }
 function officerCards(list){
  return '<div class="official-grid">'+list.map(([a,duty,dim])=>{
-  const p=BY[a.actor],grade=D.catalog.find(x=>x.name===a.office)?.grade||'',v=dim?PEOPLE_V04.stats(p)[dim]:a.admin;
-  return '<div class="official-card"><div class="official-mark">'+a.office.slice(-2)+'</div><div class="official-body"><div class="official-role">'+a.office+' <span>'+grade+'</span></div><div class="official-name">'+personLink(a)+'</div><small>'+duty+'</small><div class="ability"><span>'+(dim||'行政')+'</span><i><em style="width:'+v+'%"></em></i><b>'+v+'</b></div></div></div>';
+  const p=BY[a.actor],grade=D.catalog.find(x=>x.name===a.office)?.grade||'',v=p?PEOPLE_V04.effectiveStats(p)[dim||'行政']:a.admin;
+  return '<div class="official-card"><div class="official-mark">'+a.office.slice(-2)+'</div><div class="official-body"><div class="official-role">'+a.office+' <span>'+grade+'</span></div><div class="official-name">'+personLink(a)+'</div><small>'+duty+'</small><div class="ability'+(v>100?' r24-stat-over':'')+'"><span>'+(dim||'行政')+'</span><i><em style="width:'+Math.min(100,v)+'%"></em></i><b>'+v+'</b></div></div></div>';
  }).join('')+'</div>';
 }
 function kpi(label,value,sub,klass=''){

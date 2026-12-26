@@ -85,7 +85,7 @@ assert.equal(engine.profile('mil').records[0].score,null);
 // Published catalog values are precisely the components actually applied to a person.
 const model=CAREER_POWER_V015;
 assert.equal(model.office('州牧','从三品','州'),65);
-assert.equal(model.office('皇帝','不入品','帝国'),300);
+assert.equal(model.office('皇帝','不入品','帝国'),1000);
 assert.ok(model.rank('正一品')>model.rank('从九品'));
 assert.equal(model.rank('未定品'),0);
 assert.equal(model.noble(0),0);

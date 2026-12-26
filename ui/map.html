@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 王爵与群英名录 V0.23</title>
+<title>庙堂与江湖 · 天威与修业 V0.24</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -105,6 +105,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
   </div>
 </main>
 <script src="map-data.js"></script>
+<script src="court-flavor-v024.js"></script>
 <script src="people-v04.js"></script>
 <script src="historical-traits-v020.js"></script>
 <script src="traits-v018.js"></script>
@@ -756,10 +757,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 function personCard(p) {
   const rank=D.catalog.find(o=>o.name===p.office)?.grade||'';
 
-  const dims = Object.entries(PEOPLE_V04.stats(p)).map(([k, v]) => `<div class="dim"><span>${k}</span>${bar(v)}<b>${v}</b></div>`).join('');
+  const effective=PEOPLE_V04.effectiveStats(p),dims = Object.entries(effective).map(([k, v]) => `<div class="dim${v>100?" r24-stat-over":""}"><span>${k}</span>${bar(Math.min(100,v))}<b>${v}</b></div>`).join('');
   return `${v04Identity(p)}<div class="kv"><span>姓名：<b>${esc(p.name)}</b>（${p.sex}，${p.age} 岁）</span><span>架空归属：<b>${esc(p.home)}</b></span><span>类别：${esc(p.kind)}</span><span>任职：<span class="pill ${p.office ? '' : 'empty'}">${esc(p.office || '未任')} ${rank}</span></span><span>辖区：${esc(CM[p.area]?.name || p.area || '—')}</span></div>
-    <div class="kv"><span>行政能力：<b>${p.admin} / 100</b></span><span>预期寿命：<b>${p.life_expectancy} 岁</b></span><span>余寿估计：<b>${p.remaining_years} 岁</b></span></div>
-    ${p.troops?"<p>统兵 "+fmt(p.troops)+" 人　战马 "+fmt(p.horses)+" 匹</p>":""}<h3 class="v04-title">人物六维</h3><div class="dims">${dims}</div>${v04Relations(p)}${v04PersonLog(p)}`;
+    <div class="kv"><span>行政能力：<b>${effective.行政}</b></span><span>预期寿命：<b>${p.life_expectancy} 岁</b></span><span>余寿估计：<b>${p.remaining_years} 岁</b></span></div>
+    ${p.troops?"<p>统兵 "+fmt(p.troops)+" 人　战马 "+fmt(p.horses)+" 匹</p>":""}<h3 class="v04-title">人物六维 · 无上限（100点基准）</h3><div class="dims">${dims}</div>${v04Relations(p)}${v04PersonLog(p)}`;
 }
 function renderPeople() { renderRosterV023(); }
 function renderCourt(){document.getElementById('court').innerHTML = A.court.filter(c=>roleAccess.canSeePerson(c.actor)).map(c => {

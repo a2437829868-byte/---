@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  assert p.locator('.r22-list-head').is_visible(), 'missing unified column headings'
  assert p.locator('.r14-grade h3').first.is_visible(), 'missing visible grade group'
  rows=p.locator('.r14-office-row'); assert rows.count()>10
+ emperor=rows.filter(has=p.locator('h4',has_text='皇帝')).first; assert '1,000' in emperor.locator('.r15-power-cell b').inner_text()
  assert rows.nth(0).bounding_box()['width']>rows.nth(0).bounding_box()['height']*5
  assert abs(rows.nth(0).bounding_box()['x']-rows.nth(1).bounding_box()['x'])<2
  p.fill('#r14RegistrySearch','州牧')

@@ -17,7 +17,7 @@ function makeInteractionsV018({
   const p=officers?.[id];if(!p)return fallback;
   let supplied={};try{supplied=typeof traits==='function'?(traits(p)||{}):{};}catch(_){}
   const bag={...p,...p.dims,...p.stats,...p.attributes,...supplied};
-  for(const k of keys){const v=bag[k];if(Number.isFinite(v))return clamp(v,0,100);}
+  for(const k of keys){const v=bag[k];if(Number.isFinite(v))return Math.max(0,v);}
   return fallback;
  }
  const integrity=id=>score(id,['廉洁','integrity','honesty','probity']);

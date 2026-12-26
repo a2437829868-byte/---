@@ -16,12 +16,12 @@ function v22Val(n,u=''){return Number.isFinite(n)?v03Fmt(n)+(u?' '+u:''):'—';}
 function v22Percent(n){return Number.isFinite(n)?v03Pct(n):'—';}
 function v22AdminDetail(x){
  if(!x||![x.chief,x.finance,x.military,x.value].every(Number.isFinite))return '';
- const base=Math.round(.5*x.chief+.25*x.finance+.25*x.military);
- return ['主官素质：'+x.chief+' × 50% = '+v03Fmt(x.chief*.5),'财政状况：'+x.finance+' × 25% = '+v03Fmt(x.finance*.25),'军队状况：'+x.military+' × 25% = '+v03Fmt(x.military*.25),'基础行政效率（取整）：'+base+'%','有效营造等加成（受100%上限限制）：'+v03Signed(x.value-base)+' 个百分点','有效行政效率：'+x.value+'%'].join('\n');
+ const raw=.5*x.chief+.25*x.finance+.25*x.military,base=Math.round(Math.max(0,Math.min(100,raw)));
+ return ['主官素质：'+x.chief+' × 50% = '+v03Fmt(x.chief*.5),'财政状况：'+x.finance+' × 25% = '+v03Fmt(x.finance*.25),'军队状况：'+x.military+' × 25% = '+v03Fmt(x.military*.25),'基础行政效率（取整，0–100%）：'+base+'%','有效营造等加成（受100%上限限制）：'+v03Signed(x.value-base)+' 个百分点','有效行政效率：'+x.value+'%'].join('\n');
 }
 function v22BudgetDetail(q,unit){
  if(!q||!Number.isFinite(q.totalIncome)||!Number.isFinite(q.totalExpense))return '';
- const entries=(obj)=>v03Rows(obj).filter(([,v])=>Number.isFinite(v)&&v!==0).map(([k,v])=>k+'：'+v22Val(v,unit));
+ const entries=(obj)=>v03Rows(obj).filter(([,v])=>Number.isFinite(v)&&v!==0).map(([k,v])=>(typeof courtFiscalLabelV024==='function'?courtFiscalLabelV024(k):k)+'：'+v22Val(v,unit));
  return ['预计收入：'+v22Val(q.totalIncome,unit),...entries(q.income),'','预计支出：'+v22Val(q.totalExpense,unit),...entries(q.expense),'','预计净额：'+v22Val(q.totalIncome-q.totalExpense,unit),'预算未实际结算。'].join('\n');
 }
 function v22RatioDetail(n,d,u=''){
@@ -57,8 +57,8 @@ function v22FullPayDetail(u){
  if(!allowed)return '';
  const integrity=p?.stats?.廉洁,bonus=typeof TRAITS_V018!=='undefined'&&p?TRAITS_V018.modifiers(p).integrity:0;
  if(allowed&&Number.isFinite(integrity)){
-  const eff=Math.min(100,Math.max(0,integrity+bonus));
-  return '有效军事：'+u.militaryQuality+'\n有效廉洁：'+eff+'\n满饷率 = 20 + 0.8 × (军事 × 40% + 廉洁 × 60%)\n取整结果：'+u.fullPayRate+'%';
+  const eff=Math.max(0,integrity+bonus);
+  return '有效军事：'+u.militaryQuality+'\n有效廉洁：'+eff+'\n满饷率 = 20 + 0.8 × (军事 × 40% + 廉洁 × 60%)（最终0–100%）\n取整结果：'+u.fullPayRate+'%';
  }
  return allowed?'有效军事：'+u.militaryQuality+'\n满饷率由军事、廉洁综合计算。': '';
 }
@@ -90,7 +90,7 @@ function v03Expense(r){return r?.totalExpense??v03Total(r?.expense);}
 function v03Net(r){return r?.balance??(v03Income(r)-v03Expense(r));}
 function v03RowsHtml(obj,unit,klass){
  const rows=v03Rows(obj);
- return rows.length?rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="'+klass+'">'+v03Amount(v,unit)+'</td></tr>').join(''):'<tr><td class="v03-muted" colspan="2">本期无此类入账</td></tr>';
+ return rows.length?rows.map(([k,v])=>'<tr><td>'+esc(typeof courtFiscalLabelV024==='function'?courtFiscalLabelV024(k):k)+'</td><td class="'+klass+'">'+v03Amount(v,unit)+'</td></tr>').join(''):'<tr><td class="v03-muted" colspan="2">本期无此类入账</td></tr>';
 }
 function v03LedgerBlock(resource,r,actual=false){
  if(!r)return '';

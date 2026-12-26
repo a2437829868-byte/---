@@ -13,8 +13,8 @@ const OFFICER_AI_V04=(()=>{
  const pending=r=>['待审核','待资金','待生效','执行中'].includes(r.status);
  const openGrant=r=>['待审核','待款','部分拨付'].includes(r.status);
  function traits(person={}){
-  const d={...(person?.dims||{}),...(person?.attributes||{}),...(person?.stats||{})}, admin=clamp(scalar(d.行政,scalar(person?.admin,50)));
-  const at=(k,fallback)=>clamp(scalar(d[k],scalar(person?.[k],fallback)));
+  const d={...(person?.dims||{}),...(person?.attributes||{}),...(person?.stats||{})}, admin=Math.max(0,scalar(d.行政,scalar(person?.admin,50)));
+  const at=(k,fallback)=>Math.max(0,scalar(d[k],scalar(person?.[k],fallback)));
   return {
    军事:at('军事',.45*at('意志',admin)+.30*at('洞察',admin)+.25*at('思辨',admin)),
    行政:at('行政',admin),野心:at('野心',50),
@@ -53,7 +53,7 @@ const OFFICER_AI_V04=(()=>{
   // Six dimensions and personality are immutable during one AI decision pass;
   // annual learning happens after the pass. Rebuild the cache on each invocation.
   const attrs=new Map();
-  function attr(actor){if(attrs.has(actor))return attrs.get(actor);const base=traits(person(actor));let effective=base;if(actor&&officers[actor])try{const m=traitModule?.modifiers?.(person(actor))||{};effective={...base,军事:clamp(base.军事+scalar(m.military,0)),行政:clamp(base.行政+scalar(m.administration,0)),廉洁:clamp(base.廉洁+scalar(m.integrity,0)),外交:clamp(base.外交+scalar(m.diplomacy,0))};}catch(_){}attrs.set(actor,effective);return effective;}
+  function attr(actor){if(attrs.has(actor))return attrs.get(actor);const base=traits(person(actor));let effective=base;if(actor&&officers[actor])try{const m=traitModule?.modifiers?.(person(actor))||{};effective={...base,军事:Math.max(0,base.军事+scalar(m.military,0)),行政:Math.max(0,base.行政+scalar(m.administration,0)),廉洁:Math.max(0,base.廉洁+scalar(m.integrity,0)),外交:Math.max(0,base.外交+scalar(m.diplomacy,0))};}catch(_){}attrs.set(actor,effective);return effective;}
   // V0.18 personalities steer legal decisions; never grant authority.
   const traitModule=ctx.traitModule||globalThis.TRAITS_V018;
   const traitNames=['忠信','徇私','廉正','贪婪','勤勉','懈怠','果敢','谨慎','善交','孤介'];

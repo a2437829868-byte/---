@@ -180,3 +180,6 @@ dialog.r10-petition-dialog::backdrop{background:#102825aa;backdrop-filter:blur(2
 .gov .r114-empire-dashboard .r102-office-list button:hover{background:#e4d6b7}
 .gov .r114-empire-dashboard .r102-sheet-head h3{font:700 21px/1.25 KaiTi,STKaiti,serif;color:#214340}
 @media(max-width:560px){.r114-empire-dashboard .r102-quickstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.r114-empire-dashboard .r112-empire-actions button{font-size:11px;padding:6px 7px}.gov .r114-empire-dashboard .r102-link{padding:6px 7px}}
+/* V0.24: a full gold bar marks ability >100, without limiting actual points. */
+.r10-stat.r24-stat-over b{color:#986018}.r10-stat.r24-stat-over i em{background:linear-gradient(90deg,#b48345,#e2bd64)}
+.ability.r24-stat-over b,.dim.r24-stat-over b{color:#986018}.ability.r24-stat-over i em,.dim.r24-stat-over .bar i{background:linear-gradient(90deg,#b48345,#e2bd64)}

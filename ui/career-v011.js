@@ -8,7 +8,7 @@ const gradeOrder=['正一品','从一品','正二品','从二品','正三品','�
 const gradeIndex=grade=>gradeOrder.indexOf(grade);
 // V0.17 substantive authority is deliberately not a disguised grade scale.
 // Same-grade seats may command very different parts of the empire.
-const substantivePower=Object.freeze({'皇帝':300,'中书令':180,'侍中':180,'门下侍中':180,'尚书令':180,'吏部尚书':120,'户部尚书':120,'礼部尚书':120,'兵部尚书':120,'刑部尚书':120,'工部尚书':120,'州牧':65,'刺史':52,'州别驾':45,'别驾':45,'都督':45,'太守':25,'都尉':16,'郡丞':14,'关将':7,'渡将':6,'渡尉':6});
+const substantivePower=Object.freeze({'皇帝':1000,'中书令':180,'侍中':180,'门下侍中':180,'尚书令':180,'吏部尚书':120,'户部尚书':120,'礼部尚书':120,'兵部尚书':120,'刑部尚书':120,'工部尚书':120,'州牧':65,'刺史':52,'州别驾':45,'别驾':45,'都督':45,'太守':25,'都尉':16,'郡丞':14,'关将':7,'渡将':6,'渡尉':6});
 const CAREER_POWER_V015={
  office(office,grade,level){return Object.hasOwn(substantivePower,office)?substantivePower[office]:0;},
  rank(grade){const i=gradeIndex(grade);return i<0?0:Math.round((18-i)*.75);},

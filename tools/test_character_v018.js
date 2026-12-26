@@ -13,7 +13,7 @@ const {l,s,o}=setup(),em=s.court.find(t=>t.office==='皇帝').actor,li=s.court.f
 // Study/personality modifiers must affect real military forecasts and loyalty, not just labels.
 const mil=o[s.staff['豫州/1'].都尉.actor],md=TRAITS_V018.ensure(mil);
 md.traits=md.traits.filter(t=>!['bold','circumspect','study:军事:core'].includes(t.id));md.traits.push({id:'bold',level:1},{id:'study:军事:core',level:2});
-assert.equal(l.militaryInfo('豫州/1').militaryQuality,Math.min(100,mil.stats.军事+TRAITS_V018.modifiers(mil).military));
+assert.equal(l.militaryInfo('豫州/1').militaryQuality,Math.max(0,mil.stats.军事+TRAITS_V018.modifiers(mil).military));
 const cp=o[c],cd=TRAITS_V018.ensure(cp);cd.traits=cd.traits.filter(t=>!['ambitious','faithful'].includes(t.id));cd.traits.push({id:'faithful',level:1});
 const loyal=l.relationships.loyalty(c,g);cd.traits=cd.traits.map(t=>t.id==='faithful'?{id:'ambitious',level:1}:t);
 assert(l.relationships.loyalty(c,g)<loyal,'personality loyalty directly affects relationship');

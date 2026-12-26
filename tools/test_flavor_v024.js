@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+require('../ui/map-data.js');
+const {courtPlaceV024:place,courtFiscalLabelV024:fiscal,courtAreaPlaceV024:area}=require('../ui/court-flavor-v024.js');
+const offices=LITE_DATA.catalog.filter(x=>x.level).map(x=>x.name);
+for(const office of offices)assert.notEqual(place(office),office,office+' missing venue');
+assert.equal(place('皇帝'),'皇宫');
+assert.equal(place('门下侍中'),'门下省');
+assert.equal(place('州别驾'),'别驾厅');
+assert.equal(place('太守'),'太守府');
+for(const [raw,display] of [['皇帝署','皇宫 · 岁给'],['皇帝署经费','皇宫 · 经费'],['皇帝署俸粮','皇宫 · 俸粮'],['别驾署','别驾厅 · 岁给'],['州牧署经费','州牧府 · 经费'],['太守署','太守府 · 岁给'],['刑部尚书署','刑部 · 岁给'],['要津俸 · 函谷关','函谷关 · 守备俸给'],['爵禄经费','爵禄经费'],['工程 · 劝农署','工程 · 劝农署']])assert.equal(fiscal(raw),display);
+assert.equal(area('帝国'),'朝廷');assert.equal(area('豫州','州'),'豫州府');assert.equal(area('京兆','郡'),'京兆郡府');assert.equal(area('陈留郡','郡'),'陈留郡府');assert.equal(area('函谷关','要津'),'函谷关');
+console.log('V0.24 all actual offices, exact fiscal aliases, historic key preservation, local venue PASS');

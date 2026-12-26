@@ -26,7 +26,7 @@ def preview(p,trigger,keyboard=False):
     assert str(expected['age']) in tip.inner_text()
     assert tip.locator('.v023-preview-stat').count()==6
     # Six values must match the actual full dossier's effective-stat calculation.
-    actual=p.evaluate("""id=>{const p=BY[id],d=ledger.developmentProfile?.(id),mods=d?.modifiers||{},keys={军事:'military',行政:'administration',廉洁:'integrity',外交:'diplomacy'};return Object.fromEntries(Object.entries(PEOPLE_V04.stats(p)).map(([k,v])=>[k,Math.max(0,Math.min(100,v+(mods[keys[k]]||0)))]))}""",aid)
+    actual=p.evaluate("""id=>{const p=BY[id],d=ledger.developmentProfile?.(id),mods=d?.modifiers||{};return PEOPLE_V04.effectiveStats(p,mods)}""",aid)
     for stat in tip.locator('.v023-preview-stat').all():
         assert float(stat.locator('b').inner_text())==actual[stat.locator('small').inner_text()]
     traits=(expected['profile'] or {}).get('traits',[])
