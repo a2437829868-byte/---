@@ -24,14 +24,16 @@ assert.deepEqual(engine.appraiser({area:'州',office:'州别驾',actor:'v'}),['g
 assert.deepEqual(engine.appraiser({area:'关',office:'关将',actor:'gate'}),['war']);
 assert.deepEqual(engine.appraiser({area:'渡',office:'渡将',actor:'ferry'}),['war']);
 requests.push({status:'已完成',reviews:[{actor:'hr',agency:'吏部尚书',year:1}]});
-for(let y=1;y<=3;y++){
+for(let y=1;y<=9;y++){
+ if(y===2||y===3)requests.push({status:'已完成',reviews:[{actor:'hr',agency:'吏部尚书',year:y}]});
  for(const a of Object.keys(books))archives[a].push(rec(y,a));
- const ctx={archives,forecasts,expectedRemit,playerActor:y===1?'c2':null,
+ const ctx={archives,forecasts,expectedRemit,playerActor:y===3?'c2':null,
  beforeMilitary:{州:{training:50},'州/大郡':{training:60}},
  afterMilitary:{州:{receivedRate:88,grainRate:90,training:65},'州/大郡':{receivedRate:1,grainRate:100,training:61}}};
  engine.assessAnnual(y,ctx);
  assert.equal(engine.assessAnnual(y,ctx).length,0);
- if(y===1){
+ if(y%3!==0){assert.equal(engine.profile('hr').records.length,Math.floor(y/3));}
+ if(y===3){
   const r=engine.profile('hr').records[0];
   assert.equal(r.status,'待考定');
   assert.equal(engine.reviewAssessment(r.id,80,'c2').ok,false);
@@ -41,15 +43,39 @@ for(let y=1;y<=3;y++){
  }
 }
 assert.equal(engine.profile('s').performance,engine.profile('l').performance);
-assert.equal(engine.profile('l').tenureYears,3);
+assert.equal(engine.profile('l').tenureYears,9);
 assert.ok(engine.profile('l').network>engine.profile('s').network);
 assert.equal(engine.profile('mil').records[0].metrics[0].value,1);
 assert.equal(engine.profile('v').records[0].metrics[0].value,80);
 assert.equal(engine.profile('v').records[0].reviewers[0].actor,'g');
 assert.equal(engine.canImpeach('州/小郡','太守','i').ok,true);
+assert.equal(engine.profile('l').records.length,3);
+assert.equal(engine.profile('l').records[0].periodStart,1);
+assert.equal(engine.rotationEligible('州/大郡','太守',6),true);
+assert.equal(engine.rotationEligible('州/大郡','太守',9),false);
+assert.ok(engine.profile('v').power>100);
 assert.equal(engine.canImpeach('州','州牧','i').ok,true);
 assert.equal(engine.canImpeach('州','州牧','em').ok,false);
 const power=engine.power('l');officers.l.nobleLevel=3;assert.ok(engine.power('l')>power);
 const state=engine.save();engine.load(null);assert.equal(engine.profile('l').tenureYears,0);
 assert.equal(engine.load(state),true);assert.deepEqual(engine.save(),state);
-console.log('V0.11 career tests passed');
+// V0.11 annual assessments migrate only once; they are historical, not three-year exams.
+const old={version:1,lastYear:8,tenure:{l:8},records:state.records.filter(x=>x.actor==='l').map((r,i)=>({...r,id:'old'+i,year:i+6}))};
+assert.equal(engine.load(old),true);
+assert.equal(engine.profile('l').records.every(r=>r.legacy),true);
+assert.equal(engine.profile('l').poorStreak,0);
+const migrated=engine.save();const before=engine.power('l');
+assert.equal(engine.load(migrated),true);assert.equal(engine.power('l'),before);
+assert.equal(engine.canImpeach('州/大郡','太守','i').ok,false);
+// Mid-cycle save preserves real annual evidence without emitting a premature record.
+engine.load(null);
+for(let y=1;y<=3;y++){
+ const ctx={archives,forecasts,expectedRemit};
+ const result=engine.assessAnnual(y,ctx);
+ if(y<3){assert.equal(result.length,0);const mid=engine.save();assert.equal(mid.samples.some(s=>s.year===y),true);assert.equal(engine.load(mid),true);}
+}
+assert.equal(engine.profile('l').records.length,1);
+assert.equal(engine.profile('l').records[0].sampleYears.length,3);
+assert.equal(engine.profile('mil').records[0].status,'资料不足');
+assert.equal(engine.profile('mil').records[0].score,null);
+console.log('V0.12 career tests passed');

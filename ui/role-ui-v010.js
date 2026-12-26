@@ -12,7 +12,7 @@ const ROLE_DUTIES={
  兵部尚书:'提出中央军务、募兵、机动军调令、军事工程，审核到部军案。',
  礼部尚书:'呈请州府礼制教化，办理到部礼案。',
  刑部尚书:'刑名监督与司法。本版尚未实现独立刑狱操作。',
- 州牧:'统辖本州与直属郡，审核州级案牍、拨付预算、荐任属官、呈请钱粮与征解。',
+ 州牧:'统辖本州与直属郡，审核州级案牍、拨付预算、举荐候选、呈请钱粮与征解。',
  州别驾:'负责州及直属郡民政、税赋与民用建设；税案依法报批。',
  都督:'负责州军训练、军事营造，查阅辖内守军。不直接调郡军或干预赋税。',
  刺史:'监察州郡，本职可确定监察对象；不代主官下达预算或军事命令。',
@@ -23,7 +23,7 @@ const ROLE_DUTIES={
  渡尉:'负责本人驻守渡口的通行控制，固定驻防。',
  未任:'当前人物不占实任官职。旧职权已解除，可推进时间等待新的任命。'};
 const roleTitle=s=>s.office==='未任'?'候任在野':s.office;
-const r11SeatTitle=s=>s?.office==='州牧'?'领'+s.area+'牧':s?.level==='郡'?'领'+nameOf(s.area)+s.office:roleTitle(s);
+const r11SeatTitle=s=>{if(!s)return '候任';return typeof r12OfficeTitle==='function'?r12OfficeTitle({...s,area:s.area==='全国'?'帝国':s.area}):s.office==='州牧'?s.area+'牧':s.office==='太守'?nameOf(s.area).replace(/郡$/,'')+'太守':roleTitle(s);};
 const roleAreaName=a=>a==='帝国'?'帝国 · 长安':nameOf(a);
 const roleCurrent=()=>roleAccess.get();
 const rolePrimary=s=>roleAccess.areaOf(s)||'帝国';
@@ -105,14 +105,14 @@ function r10Select(n,rows,label){return '<label>'+label+'<select name="'+n+'">'+
 function r10Number(n,label,value=1000,min=1){return '<label>'+label+'<input name="'+n+'" type="number" value="'+value+'" min="'+min+'" step="1" required></label>';}
 function r11CandidateChoices(exclude=[]){
  const open=A.unassigned.filter(id=>!exclude.includes(id));
- const active=typeof ledger.career?.power==='function'?roleAccess.list().map(o=>o.actor).filter(id=>!exclude.includes(id)&&BY[id]?.office!=='皇帝'&&roleAccess.canSeePerson(id)&&ledger.career.power(id)>=80):[];
+ const active=typeof ledger.career?.power==='function'?roleAccess.list().map(o=>o.actor).filter(id=>!exclude.includes(id)&&BY[id]?.office!=='皇帝'&&roleAccess.canSeePerson(id)&&Number.isFinite(ledger.career.power(id))):[];
  return [...new Set([...open,...active])].sort((a,b)=>(ledger.career?.power(b)||0)-(ledger.career?.power(a)||0)||BY[b].admin-BY[a].admin).map(id=>[id,BY[id].name+(typeof ledger.career?.power==='function'?' · 权势 '+fmt(ledger.career.power(id)):'')+(BY[id].office?'（现任）':'')]);
 }
 function r11AppointmentMode(){
  if(!ledger.career)return '';
- return r10Select('mode',[['ordinary','普通任命（候任）'],['concurrent','兼任（高权势，吏部审核）'],['transfer','擢调（原职须有接任人）']],'任用方式')+r10Select('replacement',[['','仅擢调时选择'],...A.unassigned.map(id=>[id,BY[id].name])],'原职接任人');
+ return r10Select('mode',[['ordinary','举荐候任'],['concurrent','建议兼领（吏部审核）'],['transfer','建议擢调（原职须有接任人）']],'任用方式')+r10Select('replacement',[['','仅擢调时选择'],...A.unassigned.map(id=>[id,BY[id].name])],'原职接任人');
 }
-function roleImperialAppointment(a=null){const states=W.provinces.filter(p=>ledger.parent(p.name)==='帝国'&&(!a||p.name===a)).map(p=>[p.name,p.name+' · 现任 '+BY[A.provinces[p.name].州牧.actor].name]);if(!states.length||!A.unassigned.length)return '<p class="r10-muted">当前无适用州府或候选。</p>';return roleForm('imperialAppointment','诏荐州牧',r10Select('target',states,'直辖州府')+r10Select('candidate',r11CandidateChoices([ledger.playerActor]),'候选人')+r11AppointmentMode(),'仅朝廷直属州牧。仍由吏部、中书令审核，最后本人御批；郡级任免不得越级。','帝国');}
+function roleImperialAppointment(a=null){const states=W.provinces.filter(p=>ledger.parent(p.name)==='帝国'&&(!a||p.name===a)).map(p=>[p.name,p.name+' · 现任 '+BY[A.provinces[p.name].州牧.actor].name]);if(!states.length||!A.unassigned.length)return '<p class="r10-muted">当前无适用州府或候选。</p>';return roleForm('imperialAppointment','举荐州牧',r10Select('target',states,'直辖州府')+r10Select('candidate',r11CandidateChoices([ledger.playerActor]),'候选人')+r11AppointmentMode(),'仅举荐朝廷直属州牧，登记候铨；六年一铨，由吏部核议，涉及州牧升贬须御批。','帝国');}
 function roleOperations(a){
  const s=roleCurrent(),own=rolePrimary(s),parts=[],kids=a==='帝国'?W.provinces.map(p=>p.name).filter(k=>ledger.parent(k)===a):ledger.subordinates(a),targets=kids.map(k=>[k,nameOf(k)]),tax=['轻徭','常赋','加征'];
  const same=a===own,form=(k,t,f,n)=>parts.push(roleForm(k,t,f,n,a));
@@ -125,7 +125,7 @@ function roleOperations(a){
  }
  if((s.office==='州牧'&&same||s.office==='太守'&&same&&ledger.realm(a)===a)){
   const areas=s.office==='州牧'?[a,...kids]:[a];const posts=areas.flatMap(k=>(ledger.scope(k)==='州'?['州别驾','都督','刺史']:k===a?['郡丞','都尉']:['太守','郡丞','都尉']).map(o=>[k+'|'+o,nameOf(k)+' · '+o]));
-  if(posts.length&&A.unassigned.length)form('appointment','荐任属官',r10Select('target',posts,'职位')+r10Select('candidate',r11CandidateChoices([ledger.playerActor]),'候选')+r11AppointmentMode(),'按现行吏部、中书令与御批权限，不直接任免。');
+  if(posts.length&&A.unassigned.length)form('appointment','举荐候选',r10Select('target',posts,'职位')+r10Select('candidate',r11CandidateChoices([ledger.playerActor]),'候选')+r11AppointmentMode(),'本职只举荐候选，吏部统一铨选并依法审核，不直接任免。');
  }
  const taxAreas=s.office==='州别驾'&&same?kids:s.office==='郡丞'&&same?[a]:s.office==='州别驾'&&ledger.parent(a)===own?[a]:[];
  if(taxAreas.length)form('tax','赋税奏案',r10Select('target',taxAreas.map(k=>[k,nameOf(k)]),'目标郡')+r10Select('value',tax.map((v,i)=>[i,v]),'税制'),'核准后新年度生效，须符合朝廷税负上限。');

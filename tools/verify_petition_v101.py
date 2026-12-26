@@ -17,18 +17,18 @@ with sync_playwright() as pw:
  p.click('#emperorInbox')
  assert not p.locator('.r10-case h4').all_inner_texts().count('null')
  assert not any(x.lower()=='null' for x in p.locator('.r10-case h4').all_inner_texts())
- rid=p.evaluate("ledger.requests.find(r=>r.kind==='appointment'&&roleAccess.canReview(r))?.id")
- assert rid is not None,'expected adjudicable nomination on summer'
+ rid=p.evaluate("ledger.requests.find(r=>roleAccess.canReview(r)&&r.filingReason)?.id || ledger.requests.find(r=>roleAccess.canReview(r))?.id")
+ assert rid is not None,'expected adjudicable case on summer'
  before=p.evaluate(f"ledger.requests.find(r=>r.id==={rid}).step")
  p.locator(f'[data-role-read="{rid}"][data-case-type="request"]').click()
  p.wait_for_selector('#r10PetitionDialog[open]')
  text=p.locator('.r10-petition-scroll').inner_text()
- print('APPOINTMENT',p.locator('#r10PetitionTitle').inner_text(),text[:700])
+ print('PETITION',p.locator('#r10PetitionTitle').inner_text(),text[:700])
  assert 'null' not in p.locator('#r10PetitionTitle').inner_text().lower()
  assert '根由' in text or '理由' in text or '缘由' in text
- assert '任' in text and '中书令' in text
+ assert '中书令' in text
  r=p.evaluate(f"ledger.requests.find(r=>r.id==={rid})")
- assert r['filingReason'] in text
+ assert not r.get('filingReason') or r['filingReason'] in text
  p.screenshot(path=str(qa/'petition-desktop.png'))
  p.keyboard.press('Escape')
  assert p.locator('#r10PetitionDialog').count()==0

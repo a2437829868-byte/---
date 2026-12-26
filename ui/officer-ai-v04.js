@@ -488,12 +488,12 @@ const OFFICER_AI_V04=(()=>{
    if(typeof ctx.canImpeach==='function')for(const p of provinces){
     const actor=seats.provinces[p]?.刺史?.actor;if(!canAct('impeachment',p,actor))continue;
     const targets=[...['州牧','州别驾','都督'].map(role=>({a:p,role})),...children(p).flatMap(a=>['太守','郡丞','都尉'].map(role=>({a,role})))].filter(t=>!hasRequest(t.a,'impeachment')).map(t=>({...t,...ctx.canImpeach(t.a,t.role,actor)})).filter(t=>t.ok).sort((a,b)=>a.power-b.power||b.streak-a.streak);
-    if(targets.length){const t=targets[0];attempt('impeachment',t.a,actor,'刺史','弹劾 '+t.role,'连续失职 '+t.streak+' 年，权势 '+t.power+'，达到法定弹劾门槛',()=>api.request('impeachment',t.a,{role:t.role},actor));}
+    if(targets.length){const t=targets[0];attempt('impeachment',t.a,actor,'刺史','弹劾 '+t.role,'连续失职 '+t.streak+' 考次（三年一考），权势 '+t.power+'，达到法定弹劾门槛',()=>api.request('impeachment',t.a,{role:t.role},actor));}
    }
    for(const a of [EMPIRE,...provinces,...countyKeys])train(a);
    for(const a of countyKeys)if(!tax(a))build(a);
    for(const a of [EMPIRE,...provinces])build(a);
-   for(const p of provinces)nomination(p,[p,...children(p)]);
+   if(!ctx.rotationManaged||year%6===0)for(const p of provinces)nomination(p,[p,...children(p)]);
   rites();
    for(const k of countyKeys)if(actualParent(k)===null&&api.realm(k)===k)nomination(k,[k]);
    annualProvinceRemit();if(!reviewedAlready)reviewAll();memoranda();

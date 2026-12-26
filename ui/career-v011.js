@@ -1,11 +1,10 @@
-
 (function(root){
 'use strict';
 const clamp=(x,l=0,h=100)=>Math.max(l,Math.min(h,x)), num=(x)=>Number.isFinite(x)?x:null, avg=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
 const copy=x=>JSON.parse(JSON.stringify(x)), percent=x=>num(x)===null?null:clamp(x);
 function makeCareerV011(o){
  const {seats,officers,relationships,realm,parent,scope,prov,books,plans,orders=[],requests=[],grants=[]}=o;
- let tenure={},records=[],lastYear=0;
+ let tenure={},records=[],samples=[],legacyCredit={},lastYear=0;
  const court=()=>Array.isArray(seats.court)?seats.court:[];
  const imperial=()=>'帝国';
  const list=()=>{
@@ -60,14 +59,16 @@ function makeCareerV011(o){
   return central(s)?s.office.endsWith('尚书')?27:23:scope(s.area)==='州'?(s.office==='州牧'?28:21):s.office==='太守'?18:11;
  }
  function profile(id){
-  const slots=list().filter(s=>s.actor===id),all=records.filter(r=>r.actor===id),finals=all.filter(r=>r.score!==null);
+  const slots=list().filter(s=>s.actor===id),all=records.filter(r=>r.actor===id),finals=all.filter(r=>r.score!==null&&!r.legacy);
   const recent=finals.length?Math.max(...finals.map(r=>r.year)):0;
-  const performance=avg(finals.filter(r=>r.year===recent).map(r=>r.score))??50;
+  const previous=all.filter(r=>r.legacy&&r.score!==null);const legacyYear=previous.length?Math.max(...previous.map(r=>r.year)):0;
+  const performance=avg(finals.filter(r=>r.year===recent).map(r=>r.score))??avg(previous.filter(r=>r.year===legacyYear).map(r=>r.score))??50;
   const years=tenure[id]||0,network=Math.round(avg(slots.map(networkSeat))??50),officeBonus=slots.length?Math.max(...slots.map(rankBonus))+Math.min(10,(slots.length-1)*4):0,titleBonus=clamp(Number(officers[id]?.nobleLevel)||0,0,5)*4;
   let poorStreak=0;
-  for(let y=recent;y>0;y--){const a=finals.filter(r=>r.year===y);if(!a.length||avg(a.map(r=>r.score))>=45)break;poorStreak++;}
-  const value=slots.some(s=>s.office==='皇帝')?100:clamp(Math.round(Math.min(20,years*2)+network*.25+performance*.35+officeBonus+titleBonus-Math.min(25,poorStreak*7)));
-  return {power:value,tenureYears:years,network,performance,officeBonus,titleBonus,poorStreak,records:copy(all)};
+  for(let y=recent;y>0;y-=3){const a=finals.filter(r=>r.year===y);if(!a.length||avg(a.map(r=>r.score))>=45)break;poorStreak++;}
+  const cycles=[...new Set(finals.map(r=>r.year))];const assessmentBalance=(legacyCredit[id]||0)+cycles.reduce((sum,y)=>sum+(avg(finals.filter(r=>r.year===y).map(r=>r.score))-60)*.5,0);
+  const value=Math.max(0,Math.round(years*4+network*.5+officeBonus+titleBonus+assessmentBalance));
+  return {power:value,tenureYears:years,network,performance,officeBonus,titleBonus,assessmentBalance,poorStreak,records:copy(all)};
  }
  const power=id=>profile(id).power;
  const archived=(a,y,ctx)=>{const v=ctx.archives?.[a];return Array.isArray(v)?v.find(r=>r.year===y):v?.year===y?v:null;};
@@ -128,16 +129,35 @@ function makeCareerV011(o){
  }
  function assessAnnual(year,ctx={}){
   if(!Number.isInteger(year)||year<=lastYear)return [];
-  for(const r of records)if(r.status==='待考定'){for(const v of r.reviewers)if(v.score===null){v.score=r.recommended;v.source='逾期按案核定';}finalize(r);}
   const slots=list(),created=[];
   for(const id of uniq(slots.map(s=>s.actor)).filter(id=>!ctx.tenureActors||ctx.tenureActors.includes(id)))tenure[id]=(tenure[id]||0)+1;
   for(const s of slots){
    if(s.office==='皇帝')continue;
-   const ev=ctx.eligibleSeats&&!ctx.eligibleSeats.includes([s.area,s.office,s.actor].join('|'))?{recommended:null,metrics:[{name:'在任完整年度',value:null,weight:0,detail:'本年转任或旧档缺少在任起点，不以他人实绩考定。'}]}:evaluate(s,year,ctx),reviewers=appraiser(s).map(actor=>({actor,score:ctx.playerActor===actor?null:ev.recommended,source:ctx.playerActor===actor?'待核定':'按案核定'}));
-   const r={id:[year,s.area,s.office,s.actor].join('|'),year,area:s.area,office:s.office,actor:s.actor,recommended:ev.recommended,score:null,status:'',reviewers,metrics:ev.metrics};
+   const ev=ctx.eligibleSeats&&!ctx.eligibleSeats.includes([s.area,s.office,s.actor].join('|'))?{recommended:null,metrics:[{name:'在任完整年度',value:null,weight:0,detail:'本年转任或旧档缺少在任起点，不以他人实绩考定。'}]}:evaluate(s,year,ctx);
+   samples.push({year,area:s.area,office:s.office,actor:s.actor,recommended:ev.recommended,metrics:ev.metrics});
+  }
+  lastYear=year;
+  if(year%3!==0)return [];
+  for(const r of records)if(r.status==='待考定'){for(const v of r.reviewers)if(v.score===null){v.score=r.recommended;v.source='届期按案核定';}finalize(r);}
+  const start=year-2;
+  for(const s of slots){
+   if(s.office==='皇帝')continue;
+   const hist=samples.filter(x=>x.year>=start&&x.year<=year&&x.area===s.area&&x.office===s.office&&x.actor===s.actor);
+   const valid=hist.filter(x=>x.recommended!==null);
+   const names=[...new Set(hist.flatMap(x=>x.metrics.map(m=>m.name)))];
+   const metrics=names.map(name=>{
+    const entries=hist.flatMap(x=>x.metrics.filter(m=>m.name===name).map(m=>({year:x.year,...m})));
+    const value=avg(entries.filter(m=>m.value!==null).map(m=>m.value));
+    return {name,value:value===null?null:Math.round(value),weight:entries[0]?.weight||0,detail:entries.map(m=>m.year+'年：'+m.detail).join('；')};
+   });
+   const complete=hist.length===3&&new Set(hist.map(x=>x.year)).size===3;
+   const recommended=complete&&valid.length===3?Math.round(avg(valid.map(x=>x.recommended))):null;
+   if(recommended===null)metrics.push({name:'考期资料完整度',value:null,weight:0,detail:'三年中有 '+valid.length+' 年可据；不以缺失资料定功过'});
+   const reviewers=appraiser(s).map(actor=>({actor,score:ctx.playerActor===actor?null:recommended,source:ctx.playerActor===actor?'待核定':'按案核定'}));
+   const r={id:[year,s.area,s.office,s.actor].join('|'),year,periodStart:start,periodEnd:year,sampleYears:valid.map(x=>x.year),area:s.area,office:s.office,actor:s.actor,recommended,score:null,status:'',reviewers,metrics};
    finalize(r);records.push(r);created.push(r);
   }
-  lastYear=year;records=records.filter(r=>r.year>=year-9);return copy(created);
+  samples=[];return copy(created);
  }
  function reviewAssessment(id,score,actor){
   const r=records.find(x=>x.id===id),v=r?.reviewers.find(x=>x.actor===actor);
@@ -149,17 +169,24 @@ function makeCareerV011(o){
  function canImpeach(area,role,actor){
   const p=province(area),ins=seatAt(p,'刺史'),s=seatAt(area,role);
   if(!s||!ins||ins.actor!==actor||s.actor===actor||!same(p,area)||!['州牧','太守','州别驾','别驾','都督','郡丞','都尉'].includes(role))return {ok:false,reason:'不在刺史可监察职权内'};
-  const rs=records.filter(r=>r.area===area&&r.office===role&&r.actor===s.actor&&r.score!==null).sort((a,b)=>b.year-a.year);
+  const rs=records.filter(r=>r.area===area&&r.office===role&&r.actor===s.actor&&r.score!==null&&!r.legacy).sort((a,b)=>b.year-a.year);
   const extreme=role==='州牧',limit=extreme?25:45,required=extreme?3:2;
-  let streak=0;for(let i=0;i<rs.length;i++){if(rs[i].year!==lastYear-i||rs[i].score>=limit)break;streak++;}
+  let streak=0;for(let i=0;i<rs.length;i++){if(rs[i].year!==Math.floor(lastYear/3)*3-i*3||rs[i].score>=limit)break;streak++;}
   const currentPower=power(s.actor);
   return {ok:streak>=required&&currentPower<=(extreme?40:52),reason:streak>=required&&currentPower<=(extreme?40:52)?'连续失职且权势降至弹劾门槛':'尚未达到连续失职和权势门槛',streak,power:currentPower};
  }
- function save(){return copy({version:1,lastYear,tenure,records});}
- function load(data){if(data==null){tenure={};records=[];lastYear=0;return true;}if(data.version!==1||!Number.isInteger(data.lastYear)||data.lastYear<0||!Array.isArray(data.records)||!data.tenure||typeof data.tenure!=='object')return false;
+ function rotationEligible(area,office,year=lastYear){return Number.isInteger(year)&&year>0&&year%6===0&&office!=='皇帝'&&!!seatAt(area,office)?.actor;}
+ function rotationScore(actor){return power(actor);}
+ function save(){return copy({version:2,lastYear,tenure,records,samples,legacyCredit});}
+ function load(data){if(data==null){tenure={};records=[];samples=[];legacyCredit={};lastYear=0;return true;}if(![1,2].includes(data.version)||!Number.isInteger(data.lastYear)||data.lastYear<0||!Array.isArray(data.records)||!data.tenure||typeof data.tenure!=='object')return false;
   if(Object.values(data.tenure).some(x=>!Number.isInteger(x)||x<0)||data.records.some(r=>!r||!Number.isInteger(r.year)||typeof r.id!=='string'||!Array.isArray(r.metrics)||!Array.isArray(r.reviewers)||!(r.score===null||(Number.isInteger(r.score)&&r.score>=0&&r.score<=100))))return false;
-  ({tenure,records,lastYear}=copy(data));return true;}
- return {power,profile,appraiser,assessAnnual,reviewAssessment,canImpeach,save,load};
+  if(data.version===2&&(!Array.isArray(data.samples)||!data.legacyCredit||Object.values(data.legacyCredit).some(v=>!Number.isFinite(v))||data.samples.some(s=>!s||!Number.isInteger(s.year)||!Array.isArray(s.metrics))))return false;
+  ({tenure,records,lastYear}=copy(data));samples=copy(data.samples||[]);legacyCredit=copy(data.legacyCredit||{});
+  if(data.version===1){for(const r of records){r.legacy=true;if(r.status==='待考定'){for(const v of r.reviewers)if(v.score===null){v.score=r.recommended;v.source='旧制按案核定';}finalize(r);}}
+   for(const id of uniq(records.map(r=>r.actor))){const rows=records.filter(r=>r.actor===id&&r.score!==null);const y=rows.length?Math.max(...rows.map(r=>r.year)):0;const prior=avg(rows.filter(r=>r.year===y).map(r=>r.score));if(prior!==null)legacyCredit[id]=(prior-60)*.5;}
+  }
+  return true;}
+ return {power,profile,appraiser,assessAnnual,reviewAssessment,canImpeach,rotationEligible,rotationScore,save,load};
 }
 root.makeCareerV011=makeCareerV011;if(typeof module!=='undefined')module.exports={makeCareerV011};
 })(typeof globalThis==='undefined'?this:globalThis);
