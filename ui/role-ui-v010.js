@@ -50,7 +50,9 @@ function rolePersonBody(p,s=roleAccess.get(p.id),self=p.id===ledger.playerActor)
  const info=[p.era,p.originEra,p.dynasty,p.sourceType,p.historicalType].filter(x=>typeof x==='string'&&x);
  const desc=p.profile||p.bio||p.description||p.notes||'历史人物档案';
  const relations=ledger.relationships;
- return '<div class="r10-profile'+(typeof portraitV013==='function'&&portraitV013(p)?' r13-profile-illustrated':'')+'"><div class="r10-profile-art">'+(typeof r13PortraitArt==='function'?r13PortraitArt(p,s):'<div class="r10-art-frame"><div class="r10-monogram">'+esc(p.name.slice(0,1))+'</div><small>'+esc(s.office||'候任')+'</small></div><span class="r10-art-caption">人物印记 · 暂无专属立绘</span>')+'</div><div class="r10-profile-text"><div class="r10-overline">'+(self?'当前扮演':'人物档案')+' · '+esc(info.join(' / ')||'群英会')+'</div><h2>'+esc(p.name)+'</h2><p class="r10-rank">'+esc(typeof ledger.conclusion==='function'&&(self||roleEmperor())?ledger.conclusion(p.id):r11SeatTitle(s))+'　'+esc(rank)+'　'+esc(s.area==='全国'?'长安朝廷':nameOf(s.area||p.home||'—'))+'</p><p>'+esc(p.sex||'')+' · '+p.age+' 岁　籍贯 '+esc(p.home||'不详')+'</p><div class="r10-bio">'+esc(typeof desc==='string'?desc:'')+'</div><div class="r10-badge">'+esc(p.identity||p.kind||'历史人物')+'</div></div></div>'+
+ const privateVault=self&&typeof ledger.personalTreasury==='function'?ledger.personalTreasury(p.id):null;
+ const privateChip=privateVault?'<button type="button" class="r16-private-chip" data-role-scroll="r16-personal-treasury" aria-label="查看个人金库明细"><span class="r16-private-seal">私</span><span><small>个人金库 · 实际可用</small><b>'+fmt(privateVault.balance)+' 贯</b></span><em>账簿 ›</em></button>':'';
+ return '<div class="r10-profile'+(typeof portraitV013==='function'&&portraitV013(p)?' r13-profile-illustrated':'')+'"><div class="r10-profile-art">'+(typeof r13PortraitArt==='function'?r13PortraitArt(p,s):'<div class="r10-art-frame"><div class="r10-monogram">'+esc(p.name.slice(0,1))+'</div><small>'+esc(s.office||'候任')+'</small></div><span class="r10-art-caption">人物印记 · 暂无专属立绘</span>')+'</div><div class="r10-profile-text"><div class="r10-overline">'+(self?'当前扮演':'人物档案')+' · '+esc(info.join(' / ')||'群英会')+'</div><h2>'+esc(p.name)+'</h2><p class="r10-rank">'+esc(typeof ledger.conclusion==='function'&&(self||roleEmperor())?ledger.conclusion(p.id):r11SeatTitle(s))+'　'+esc(rank)+'　'+esc(s.area==='全国'?'长安朝廷':nameOf(s.area||p.home||'—'))+'</p><p>'+esc(p.sex||'')+' · '+p.age+' 岁　籍贯 '+esc(p.home||'不详')+'</p>'+privateChip+'<div class="r10-bio">'+esc(typeof desc==='string'?desc:'')+'</div><div class="r10-badge">'+esc(p.identity||p.kind||'历史人物')+'</div></div></div>'+
  '<div class="r10-six">'+attrs+'</div>'+(typeof r11CareerCard==='function'?r11CareerCard(p,self):'')+'<section class="r10-block"><h3>职权与忠诚</h3><p>'+esc(ROLE_DUTIES[s.office]||(s.level==='要津'?ROLE_DUTIES.关将:ROLE_DUTIES.未任))+'</p>'+
  (p.id!==A.court.find(x=>x.office==='皇帝')?.actor?'<div class="r10-relation"><span>对朝廷忠诚</span><b>'+fmt(relations?.courtLoyalty(p.id)??50)+'</b><small>野心与忠诚分别记录</small></div>':'')+'</section>'+roleDirectHierarchy(p);
 
@@ -150,7 +152,7 @@ function roleAreaSummary(a){
  const s=roleCurrent(),d=roleAccess.domains(s),b=ledger.books[a],rows=[];
  if(a==='帝国'&&roleAccess.isCentral(s)&&roleAccess.managed(a,s))return roleEmpireDashboard(a);
  if(CM[a]&&['fiscal','land','military','people','audit'].every(k=>d.includes(k))&&roleAccess.managed(a,s))return roleCountyDashboard(a);
- if(ledger.scope(a)==='州'&&s.office==='州牧'&&roleAccess.managed(a,s)&&['fiscal','land','military','people','audit'].every(k=>roleAccess.canRead(a,k,s)))return roleProvinceDashboard(a);
+ if(ledger.scope(a)==='州'&&roleAccess.managed(a,s)&&['fiscal','land','military','people','audit'].every(k=>roleAccess.canRead(a,k,s)))return roleProvinceDashboard(a);
  if(!b)return '<p>公开地理信息。驻防详情请查阅要津。</p><button data-role-post="'+esc(a)+'">驻地详情</button>';
  if(d.includes('fiscal')){const f=ledger.forecast(a);rows.push(['本级钱库',fmt(b.money)+' 贯'],['本级粮仓',fmt(b.grain)+' 石'],['年度钱余',signed(f.cash)+' 贯'],['年度粮余',signed(f.grain)+' 石']);}
  if(d.includes('land')&&CM[a]){const x=ledger.land(a);rows.push(['人口',fmt(x.population)],['耕地',fmt(x.cultivated)+' 亩']);}
@@ -181,6 +183,7 @@ function roleArea(a,tab='summary'){
  else data=roleAreaSummary(a);
  roleFrame(roleAreaName(a)+' · '+roleTitle(s),r103AreaHeading(a,s)+'<div class="r103-toolbar"><button data-role-home>‹ 人物</button><button data-role-directory>辖域</button><button data-role-inbox>案牍</button><small>仅列本职可阅事项</small></div><nav class="r10-area-tabs r103-tabs" aria-label="辖区管理">'+tabs.map(t=>'<button data-role-area="'+esc(a)+'" data-role-tab="'+t+'" class="'+(t===tab?'on':'')+'" aria-current="'+(t===tab?'page':'false')+'">'+esc(t==='remit'?'征解方案':ROLE_LABEL[t]||t)+'</button>').join('')+'</nav><div class="r10-area-content">'+data+'</div>','area');
  const root=$('detail'),act=f=>roleAction(f);
+ r16BindAreaSummary(root);
  if(ledger.books[a]){
   bindV03Panel(root,a,act);bindV07(root,a,act);roleFilterActions(root,a);r103BindPanelLinks(root,a);
  }
@@ -300,39 +303,34 @@ function roleOpenPetition(id,type='request'){
 }
 
 /* 郡治总览：复用国家账本、田籍、军册，不另造统计。 */
-function roleCountyDashboard(a){
- const s=roleCurrent(),b=ledger.books[a],x=ledger.land(a),f=ledger.fiscal(a),r=ledger.forecast(a),m=ledger.militaryInfo(a),c=CM[a],chief=A.commanderies[a],staff=A.staff[a]||{};
- const val=(n,u='')=>Number.isFinite(n)?fmt(n)+(u?' '+u:''):'—';
- const perc=n=>Number.isFinite(n)?Math.round(n*10)/10+'%':'—';
- const width=n=>Math.min(100,Math.max(0,Number(n)||0));
- const go=(tab,label)=>'<button class="r102-link" data-role-area="'+esc(a)+'" data-role-tab="'+tab+'">'+label+' ›</button>';
- const metric=(label,num,sub,tone='')=>'<div class="r102-metric '+tone+'"><small>'+esc(label)+'</small><strong>'+esc(num)+'</strong><span>'+esc(sub||'')+'</span></div>';
- const gauge=(label,n,sub='')=>'<div class="r102-gauge"><div><span>'+esc(label)+'</span><b>'+esc(perc(n))+'</b></div><i><em style="width:'+width(n)+'%"></em></i>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';
- const box=(title,sub,tab,link,body)=>'<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>'+title+'</h3><small>'+sub+'</small></div>'+go(tab,link)+'</div>'+body+'</section>';
- const status=b.status||'安定',warn=[],out=[];
- if(r.unpaid||b.arrears.money>0)warn.push(['钱款待补','fiscal']);
- if(r.hungry||b.arrears.grain>0)warn.push(['粮饷告急','fiscal']);
- if(m?.mutiny)warn.push(['守军哗变','military']);else if(m?.lowPayYears>0)warn.push(['连续低饷','military']);
- if(status!=='安定')warn.push([status,'summary']);
-
- const summary='<div class="r102-overview-status">'+(warn.length?warn.map(([v,t])=>go(t,esc(v))).join(''):'<b>当前运行平稳</b><span>未发现现行欠付、哗变或基本开支缺口</span>')+'</div>';
- const cap=ledger.capacity(a),fill=cap?100*b.grain/cap:0;
- function fiscalCard(key,label,u,stock){
-  const q=f.forecast[key],net=q.balance,arrears=f.arrears[key],max=Math.max(q.totalIncome,q.totalExpense,1);
-  const line=(tag,n,cl)=>'<div class="r102-budget-line"><span>'+tag+'</span><div><i class="'+cl+'" style="width:'+width(n/max*100)+'%"></i></div><b>'+esc(val(n,u))+'</b></div>';
-  return '<article class="r102-budget"><div class="r102-budget-top"><span>'+label+'实存</span><small class="'+(net<0?'r102-loss':'r102-gain')+'">预计岁计 '+esc(signed(net))+' '+u+'</small></div><strong>'+esc(fmt(stock))+' <i>'+u+'</i></strong>'+line('预计收入',q.totalIncome,'in')+line('预计支出',q.totalExpense,'out')+'<small class="'+(arrears?'r102-loss':'r102-muted')+'">累计欠付 '+esc(val(arrears,u))+'</small>'+(key==='grain'?gauge('仓容使用',fill,val(b.grain,'石')+' / '+val(cap,'石')):'')+'</article>';
- }
- out.push(box('钱粮收支','实存与本年预计收支分开列示（含预计上解）','fiscal','查钱粮簿','<div class="r102-budget-grid">'+fiscalCard('money','郡库钱','贯',b.money)+fiscalCard('grain','粮仓粮','石',b.grain)+'</div>'));
- const growth=Number.isFinite(x.growthRate)?((x.growthRate*100).toFixed(2)+'%'):'—';
- out.push(box('户口与田赋','民政、税制与行政能力','land','查田籍','<div class="r102-metrics">'+metric('本郡人口',val(x.population,'人'),'预计年增长 '+growth)+metric('已耕田地',val(x.cultivated,'亩'),'可垦上限 '+val(x.arableCap,'亩'))+metric('土地肥力',Number.isFinite(x.fertility)?x.fertility.toFixed(2):'—','现行税制 · '+(['轻徭','常赋','加征'][b.tax]||'未知'))+'</div><div class="r102-gauge-grid">'+gauge('行政效率',f.admin.value,'影响征税、营造与操练')+gauge('民心',b.support,'地方秩序与支持')+'</div>'));
- if(m)out.push(box('郡城守备','固定驻防 · 军事主官负责操练','military','查军务','<div class="r102-metrics">'+metric('驻军兵员',val(m.troops,'人'),m.mutiny?'军队哗变':'固定驻地')+metric('操练度',val(m.training),['休整','常备','强化操练'][m.mode]||'军务方针')+metric('战斗经验',val(m.experience),'仅实战增长')+'</div><div class="r102-gauge-grid">'+gauge(m.hasSettlement?'上期实领军饷率':'预计满饷率',m.hasSettlement?m.receivedRate:m.fullPayRate,m.hasSettlement?'实付军饷按已结算账册':'尚未完成年度结算')+gauge('军队战备',m.readiness,'受操练、经验、饷粮影响')+'</div>'));
- const active=ledger.orders.filter(o=>o.area===a&&o.status==='施工中'),current=ledger.requests.filter(q=>q.area===a&&['待审核','待资金','执行中','待生效'].includes(q.status)&&roleAccess.canSeeCase(q));
- const officials=[chief,staff.郡丞,staff.都尉].filter(o=>o&&roleAccess.canSeePerson(o.actor));
- out.push('<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>郡署政务</h3><small>现任主官、民政与军事</small></div>'+go('orders','本职政令')+'</div><div class="r102-office-list">'+officials.map(o=>'<button data-person="'+esc(o.actor)+'"><span class="r102-office-seal">'+esc(o.office.slice(-1))+'</span><span><small>'+esc(o.office)+'</small><b>'+esc(BY[o.actor]?.name||o.name)+'</b></span><span class="r102-office-role">'+esc(o.actor===s.actor?'当前扮演':o.office==='郡丞'?'民政':o.office==='都尉'?'军务':'本郡主官')+'</span></button>').join('')+'</div><div class="r102-duty-links">'+go('build','在建工程 '+active.length+' 项')+'<button class="r102-link" data-role-inbox>待办与执行 '+current.length+' 案 ›</button></div></section>');
- const quick='<div class="r102-quickstrip"><div><small>人口</small><b>'+esc(val(x.population,'人'))+'</b></div><div><small>驻军</small><b>'+esc(val(m?.troops,'人'))+'</b></div><div><small>行政效率</small><b>'+esc(perc(f.admin.value))+'</b></div><div><small>民心</small><b>'+esc(perc(b.support))+'</b></div></div>';
- return '<div class="r102-county-dashboard" data-county-dashboard="'+esc(a)+'">'+quick+summary+out.join('')+'</div>';
+/* 州郡行政总览：高频政务在首屏，下折财年预算。数据来源仍为原有财政、田籍军册。 */
+function r16DashboardParts(a,s=roleCurrent()){
+ const value=(n,u='')=>Number.isFinite(n)?fmt(Math.round(n))+(u?' '+u:''):'—';
+ const percentage=n=>Number.isFinite(n)?(Math.round(n*100)/100)+'%':'—';
+ const change=(n,u)=>Number.isFinite(n)?signed(n)+' '+u:'尚未结算';
+ const go=(area,tab,label)=>roleAccess.canRead(area,['summary','orders'].includes(tab)?'summary':tab,s)?'<button class="r102-link" data-role-area="'+esc(area)+'" data-role-tab="'+esc(tab)+'">'+esc(label)+' ›</button>':'';
+ const kpi=(label,n,sub='')=>'<div class="r16-kpi"><span>'+esc(label)+'</span><strong>'+esc(n)+'</strong><small>'+esc(sub)+'</small></div>';
+ const row=(label,num,cls='')=>'<div class="r16-row"><span>'+esc(label)+'</span><b class="'+cls+'">'+esc(num)+'</b></div>';
+ const gauge=(label,n)=>'<div class="r16-gauge"><div><span>'+esc(label)+'</span><b>'+esc(percentage(n))+'</b></div><i><em style="width:'+Math.max(0,Math.min(100,Number(n)||0))+'%"></em></i></div>';
+ const box=(id,title,sub,tab,label,body)=>'<section id="r16-'+id+'" class="r102-sheet r16-card r16-'+id+'"><div class="r102-sheet-head"><div><h3>'+esc(title)+'</h3><small>'+esc(sub)+'</small></div>'+go(a,tab,label)+'</div>'+body+'</section>';
+ const budget=(f,b,labels)=>'<div class="r16-money-grid">'+['money','grain'].map((k,i)=>{const q=f.forecast[k],u=i?'石':'贯';return '<div class="r16-money"><span>'+labels[i]+'实存</span><strong>'+esc(value(b[k]))+' <small>'+u+'</small></strong><div><small>预计岁计</small><b class="'+(q.balance<0?'r102-loss':'r102-gain')+'">'+esc(change(q.balance,u))+'</b></div></div>';}).join('')+'</div><details class="r16-budget-detail"><summary>展开年度预算及上年实绩</summary><div class="r16-budget-grid">'+['money','grain'].map((k,i)=>{const q=f.forecast[k],u=i?'石':'贯',last=f.last?.[k];return '<div><strong>'+labels[i]+'</strong>'+row('预计收入',value(q.totalIncome,u))+row('预计支出',value(q.totalExpense,u))+row('上年实收',last?value(last.totalIncome,u):'尚未结算')+row('上年实支',last?value(last.totalExpense,u):'尚未结算')+row('上年结余',change(last?.balance,u))+row('累计欠付',value(f.arrears[k],u),f.arrears[k]?'r102-loss':'')+'</div>';}).join('')+'</div></details>';
+ const officers=(off,labels)=>'<div class="r16-officer-list">'+off.filter(o=>o?.actor&&roleAccess.canSeeSeat(o,s)&&roleAccess.canSeePerson(o.actor,s)).map(o=>'<button data-person="'+esc(o.actor)+'"><span class="r102-office-seal">'+esc(o.office.slice(-1))+'</span><span><small>'+esc(o.office)+'</small><b>'+esc(BY[o.actor]?.name||o.name||'—')+'</b></span><small>'+esc(o.actor===s.actor?'当前扮演':labels[o.office]||'官署')+'</small><i>›</i></button>').join('')+'</div>';
+ return {value,percentage,change,go,kpi,row,gauge,box,budget,officers};
 }
-/* 州牧总览：州库与辖郡分别统计，合并预算采用财政引擎的去重报表。 */
+function roleCountyDashboard(a){
+ const s=roleCurrent(),b=ledger.books[a],x=ledger.land(a),f=ledger.fiscal(a),r=ledger.forecast(a),m=ledger.militaryInfo(a),staff=A.staff[a]||{};
+ const {value:v,percentage:p,change,go,kpi,row,gauge,box,budget,officers}=r16DashboardParts(a,s);
+ const warn=[];if(r.unpaid||b.arrears.money>0)warn.push(go(a,'fiscal','钱款待补'));if(r.hungry||b.arrears.grain>0)warn.push(go(a,'fiscal','粮饷告急'));if(m?.mutiny||m?.lowPayYears>0)warn.push(go(a,'military',m.mutiny?'守军哗变':'低饷待查'));if(b.status!=='安定')warn.push(go(a,'summary',b.status));
+ const active=ledger.orders.filter(o=>o.area===a&&o.status==='施工中'),cases=ledger.requests.filter(q=>q.area===a&&['待审核','待资金','执行中','待生效'].includes(q.status)&&roleAccess.canSeeCase(q));
+ const fill=ledger.capacity(a)?100*b.grain/ledger.capacity(a):null;
+ const finance=box('fiscal','钱粮收支','郡库实存 · 当年预算','fiscal','查钱粮簿',budget(f,b,['郡库钱','粮仓粮'])+gauge('仓容使用',fill));
+ const land=box('land','户口与田赋','本郡田籍与民生','land','查田籍',row('在籍人口',v(x.population,'人'))+row('预计人口年增',p(x.growthRate*100))+row('已耕田地',v(x.cultivated,'亩'))+row('土地肥力',Number.isFinite(x.fertility)?x.fertility.toFixed(2):'—')+row('预计全年粮产',v(x.grainPotential,'石'))+gauge('田地开发率',x.arableCap?100*x.cultivated/x.arableCap:null));
+ const military=box('military','郡城守备','固定驻防 · 不含中央移动军','military','查军务',row('驻军兵员',v(m?.troops,'人'))+row('操练方针',['休整','常备','强化操练'][m?.mode]||'—')+row('战斗经验',v(m?.experience))+gauge('军队操练度',m?.training)+gauge(m?.hasSettlement?'上期实领军饷率':'预计满饷率',m?.hasSettlement?m?.receivedRate:m?.fullPayRate)+gauge('军队战备',m?.readiness));
+ const admin=box('admin','行政与民情','本郡秩序及官署运转','orders','本职政令',gauge('行政效率',f.admin.value)+gauge('民心',b.support)+row('地方秩序',b.status||'安定')+row('现行税制',['轻徭','常赋','加征'][b.tax]||'未知'));
+ const personnel=box('officers','郡署政务','三司分职 · 点击官员查看档案','orders','本职政令',officers([A.commanderies[a],staff.郡丞,staff.都尉],{太守:'主官',郡丞:'民政',都尉:'军务'})+'<div class="r16-quick-actions">'+go(a,'build','在建工程 '+active.length+' 项')+'<button class="r102-link" data-role-inbox>待办与执行 '+cases.length+' 案 ›</button></div>');
+ const high='<div class="r16-overview">'+kpi('在籍人口',v(x.population,'人'),'预计年增 '+p(x.growthRate*100))+kpi('行政效率',p(f.admin.value),'官署施政')+kpi('民心',p(b.support),b.status||'安定')+kpi('守军人数',v(m?.troops,'人'),'固定驻防')+'<div class="r16-status">'+(warn.length?'<b>待处置</b>'+warn.join(''):'<b>运行平稳</b><small>未见当前欠付、哗变或开支缺口</small>')+'<button class="r102-link" data-role-scroll="r16-officers">查看郡署 ›</button></div></div>';
+ return '<div class="r102-county-dashboard r16-board r16-county" data-county-dashboard="'+esc(a)+'">'+high+'<div class="r16-primary">'+finance+land+military+'</div><div class="r16-secondary">'+admin+personnel+'</div></div>';
+}
 /* 帝国总览：按实际朝廷统辖范围及当前官职逐项授权，钱粮合并直接使用财政引擎。 */
 function roleEmpireDashboard(a='帝国'){
  const s=roleCurrent(),can=(domain,area=a)=>roleAccess.isCentral(s)&&roleAccess.canRead(area,domain,s);
@@ -411,33 +409,29 @@ function roleProvinceDashboard(a){
  const scopes=['fiscal','land','military','audit','people'];
  const counties=ledger.subordinates(a).filter(k=>CM[k]&&ledger.parent(k)===a&&ledger.realm(k)===ledger.realm(a)&&scopes.every(d=>roleAccess.canRead(k,d,s)));
  const data=counties.map(k=>({key:k,b:ledger.books[k],x:ledger.land(k),f:ledger.fiscal(k),r:ledger.forecast(k),m:ledger.militaryInfo(k)}));
- const total=(fn)=>data.reduce((n,row)=>n+(Number(fn(row))||0),0);
- const weighted=(fn,weight)=>{const denominator=total(weight);return denominator?total(row=>(Number(fn(row))||0)*(Number(weight(row))||0))/denominator:null;};
- const pop=total(r=>r.x.population),farm=total(r=>r.x.cultivated),cap=total(r=>r.x.arableCap),troops=total(r=>r.m?.troops),expectedGrowth=total(r=>r.x.annualGrowth);
- const val=(n,u='')=>Number.isFinite(n)?fmt(Math.round(n))+(u?' '+u:''):'—',pct=n=>Number.isFinite(n)?(Math.round(n*100)/100)+'%':'—',ratio=n=>Math.max(0,Math.min(100,Number(n)||0));
- const go=(area,tab,label,cls='r102-link')=>roleAccess.canRead(area,tab==='summary'?'summary':tab==='orders'?'summary':tab,s)?'<button class="'+cls+'" data-role-area="'+esc(area)+'" data-role-tab="'+esc(tab)+'">'+esc(label)+' ›</button>':'';
- const metric=(label,num,sub='')=>'<div class="r102-metric"><small>'+esc(label)+'</small><strong>'+esc(num)+'</strong><span>'+esc(sub)+'</span></div>';
- const gauge=(label,n,sub='')=>'<div class="r102-gauge"><div><span>'+esc(label)+'</span><b>'+esc(pct(n))+'</b></div><i><em style="width:'+ratio(n)+'%"></em></i><small>'+esc(sub)+'</small></div>';
- const sheet=(title,sub,tab,link,body)=>'<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>'+title+'</h3><small>'+sub+'</small></div>'+go(a,tab,link)+'</div>'+body+'</section>';
- const block=(key,label,unit)=>{const q=f.forecast[key],stock=b[key],net=q.balance,actual=f.last?.[key]?.balance,max=Math.max(q.totalIncome,q.totalExpense,1);
-   const line=(tag,n,cl)=>'<div class="r102-budget-line"><span>'+tag+'</span><div><i class="'+cl+'" style="width:'+ratio(n/max*100)+'%"></i></div><b>'+esc(val(n,unit))+'</b></div>';
-   return '<article class="r102-budget"><div class="r102-budget-top"><span>'+label+'实存</span><small class="'+(net<0?'r102-loss':'r102-gain')+'">预计岁计 '+esc(signed(net))+' '+unit+'</small></div><strong>'+esc(val(stock))+' <i>'+unit+'</i></strong>'+line('预计收入',q.totalIncome,'in')+line('预计支出',q.totalExpense,'out')+'<div class="r112-year-row"><span>上一年结余</span><b>'+esc(Number.isFinite(actual)?signed(actual)+' '+unit:'尚未结算')+'</b></div><div class="r112-year-row"><span>累计欠付</span><b class="'+(f.arrears[key]?'r102-loss':'')+'">'+esc(val(f.arrears[key],unit))+'</b></div></article>';
- };
- const all=ledger.subordinates(a).filter(k=>CM[k]&&ledger.parent(k)===a&&ledger.realm(k)===ledger.realm(a));
- const combined=data.length&&all.length===data.length?f.consolidated?.forecast:null;
- const warnings=data.filter(r=>r.b.status!=='安定'||r.b.arrears.money>0||r.b.arrears.grain>0||r.r.unpaid||r.r.hungry||r.m?.mutiny);
- const areaWarnings=b.status!=='安定'||b.arrears.money>0||b.arrears.grain>0||own.unpaid||own.hungry||m?.mutiny;
- const high='<div class="r102-quickstrip"><div><small>直属郡</small><b>'+val(data.length,'处')+'</b></div><div><small>辖郡人口</small><b>'+val(pop,'人')+'</b></div><div><small>州府守军</small><b>'+val(m?.troops,'人')+'</b></div><div><small>辖郡守军</small><b>'+val(troops,'人')+'</b></div></div><div class="r102-overview-status">'+(areaWarnings||warnings.length?'<b>州郡有待处置事项</b>'+go(a,'fiscal','本级钱粮')+go(a,'military','本级军务')+'<span>辖郡告警 '+warnings.length+' 处</span>':'<b>州郡运行平稳</b><span>现行欠付、基本开支缺口及军队哗变均未见异常</span>')+'</div>';
- const regionalFiscal=combined?'<div class="r112-subtitle">州郡合并预计岁计 <small>内部上解及拨付已抵消</small></div><div class="r102-metrics r112-two">'+metric('合并钱余',signed(combined.money.balance)+' 贯','不等于州库实存')+metric('合并粮余',signed(combined.grain.balance)+' 石','不等于州仓实存')+'</div>':'';
- const finance=sheet('州府钱粮','本级实存、预计预算、上年实绩','fiscal','查钱粮簿','<div class="r102-budget-grid">'+block('money','州库钱','贯')+block('grain','州仓粮','石')+'</div><div class="r112-subtitle">直属郡各库合计 <small>不属于州府可直接支用的库存</small></div><div class="r102-metrics r112-two">'+metric('郡库钱实存',val(total(r=>r.b.money),'贯'),'各直属郡库余额之和')+metric('郡仓粮实存',val(total(r=>r.b.grain),'石'),'各直属郡仓存粮之和')+'</div>'+regionalFiscal);
- const demographics=sheet('辖境田籍','只计现行直属郡；人口与产能统计','land','查田籍','<div class="r102-metrics">'+metric('辖郡人口',val(pop,'人'),'预计年增 '+val(expectedGrowth,'人'))+metric('已耕田地',val(farm,'亩'),'可垦上限 '+val(cap,'亩'))+metric('预计全年粮产',val(total(r=>r.x.grainPotential),'石'),'民间总产估计，非赋粮收入')+'</div><div class="r102-gauge-grid">'+gauge('田地开发率',cap?farm/cap*100:null,'各直属郡已垦田合计 / 可垦上限')+gauge('人口年增长率',weighted(r=>r.x.growthRate*100,r=>r.x.population),'以在籍人口加权估计')+'</div>');
- const governance=sheet('州郡行政与民情','本级数据与直属郡加权概览','orders','本职政令','<div class="r112-subtitle">州府本级</div><div class="r102-gauge-grid">'+gauge('州府行政效率',f.admin.value,'影响税收、营造与操练')+gauge('州府民心',b.support,'州府运行状态')+'</div><div class="r112-subtitle">辖郡综合 <small>按人口加权</small></div><div class="r102-gauge-grid">'+gauge('辖郡行政效率',weighted(r=>r.f.admin.value,r=>r.x.population),'仅计直属郡')+gauge('辖郡民心',weighted(r=>r.b.support,r=>r.x.population),'不代表州府本级')+'</div>');
- const guard=sheet('州郡守备','州府守军与各郡守军各自编制；不计移动军队','military','查军务','<div class="r102-metrics">'+metric('州府守军',val(m?.troops,'人'),'本级驻防')+metric('各郡守军合计',val(troops,'人'),'分驻各直属郡')+metric('州郡驻军合计',val((m?.troops||0)+troops,'人'),'不含移动军团与要津驻军')+'</div><div class="r102-gauge-grid">'+gauge(m?.hasSettlement?'州府实领军饷率':'州府预计满饷率',m?.hasSettlement?m.receivedRate:m?.fullPayRate,m?.hasSettlement?'按已结算账册':'尚未完成年度结算')+gauge('州府战备',m?.readiness,'军事主官、操练及饷粮影响')+'</div><div class="r112-subtitle">属郡兵务 <small>按兵员人数加权</small></div><div class="r102-gauge-grid">'+gauge('辖郡操练度',weighted(r=>r.m?.training,r=>r.m?.troops),'守军操练')+gauge('辖郡战备',weighted(r=>r.m?.readiness,r=>r.m?.troops),'战备不代表战争经验')+'</div>');
- const list='<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>直属郡治</h3><small>'+data.length+' 郡 · 可分别查阅概览、钱粮及军务</small></div></div><div class="r112-county-list">'+(data.length?data.map(r=>'<article class="r112-county-card" data-province-county="'+esc(r.key)+'"><div class="r112-county-head"><div><b>'+esc(roleAreaName(r.key))+'</b><small>'+esc(r.b.status||'安定')+'</small></div>'+go(r.key,'summary','概览')+'</div><div class="r112-county-metrics"><div><span>人口</span><b>'+esc(val(r.x.population,'人'))+'</b></div><div><span>预计钱余</span><b class="'+(r.f.forecast.money.balance<0?'r102-loss':'r102-gain')+'">'+esc(signed(r.f.forecast.money.balance)+' 贯')+'</b></div><div><span>守军</span><b>'+esc(val(r.m?.troops,'人'))+'</b></div><div><span>行政效率</span><b>'+esc(pct(r.f.admin.value))+'</b></div></div><div class="r112-county-actions">'+go(r.key,'fiscal','钱粮')+go(r.key,'land','田籍')+go(r.key,'military','军务')+'</div></article>').join(''):'<p class="r10-muted">当前无可阅直属郡。</p>')+'</div></section>';
- const officials=Object.values(A.provinces[a]||{}).filter(o=>o?.actor&&o.office&&roleAccess.canSeeSeat(o,s));
+ const total=fn=>data.reduce((n,r)=>n+(Number(fn(r))||0),0),weighted=(fn,weight)=>{const d=total(weight);return d?total(r=>(Number(fn(r))||0)*(Number(weight(r))||0))/d:null;};
+ const {value:v,percentage:p,change,go,kpi,row,gauge,box,budget,officers}=r16DashboardParts(a,s);
+ const pop=total(r=>r.x.population),farm=total(r=>r.x.cultivated),cap=total(r=>r.x.arableCap),troops=total(r=>r.m?.troops);
+ const trouble=r=>r.b.status!=='安定'||r.b.arrears.money>0||r.b.arrears.grain>0||r.r.unpaid||r.r.hungry||r.m?.mutiny;
+ const warnings=data.filter(trouble);const areaWarn=b.status!=='安定'||b.arrears.money>0||b.arrears.grain>0||own.unpaid||own.hungry||m?.mutiny;
+ const all=ledger.subordinates(a).filter(k=>CM[k]&&ledger.parent(k)===a&&ledger.realm(k)===ledger.realm(a)),combined=data.length&&all.length===data.length?f.consolidated?.forecast:null;
+ const finance=box('fiscal','州府钱粮','本级实存 · 当年预算','fiscal','查钱粮簿',budget(f,b,['州库钱','州仓粮'])+'<div class="r16-rule">直属郡库合计 <small>非州府可直接支取</small></div>'+row('各郡钱实存',v(total(r=>r.b.money),'贯'))+row('各郡粮实存',v(total(r=>r.b.grain),'石'))+(combined?'<div class="r16-rule">州郡合并预计岁计 <small>已抵消内部上解</small></div>'+row('钱余',change(combined.money.balance,'贯'),combined.money.balance<0?'r102-loss':'r102-gain')+row('粮余',change(combined.grain.balance,'石'),combined.grain.balance<0?'r102-loss':'r102-gain'):''));
+ const land=box('land','辖境田籍','现辖直属郡 · 不计独立郡','land','查田籍',row('辖郡人口',v(pop,'人'))+row('预计人口年增',v(total(r=>r.x.annualGrowth),'人'))+row('已耕田地',v(farm,'亩'))+row('可垦上限',v(cap,'亩'))+row('预计粮产',v(total(r=>r.x.grainPotential),'石'))+gauge('田地开发率',cap?100*farm/cap:null)+gauge('人口年增长率',weighted(r=>100*r.x.growthRate,r=>r.x.population)));
+ const guard=box('military','州郡守备','州府与郡城守军分列','military','查军务',row('州府守军',v(m?.troops,'人'))+row('直属郡守军',v(troops,'人'))+row('州郡合计',v((m?.troops||0)+troops,'人'))+gauge(m?.hasSettlement?'州府实领军饷率':'州府预计满饷率',m?.hasSettlement?m.receivedRate:m?.fullPayRate)+gauge('州府战备',m?.readiness)+gauge('辖郡操练度',weighted(r=>r.m?.training,r=>r.m?.troops))+gauge('辖郡战备',weighted(r=>r.m?.readiness,r=>r.m?.troops)));
+ const admin=box('admin','州郡行政与民情','本级及人口加权直属郡','orders','本职政令','<div class="r16-dual-gauges"><div><h4>州府本级</h4>'+gauge('行政效率',f.admin.value)+gauge('民心',b.support)+'</div><div><h4>辖郡综合</h4>'+gauge('行政效率',weighted(r=>r.f.admin.value,r=>r.x.population))+gauge('民心',weighted(r=>r.b.support,r=>r.x.population))+'</div></div>');
+ const officials=Object.values(A.provinces[a]||{}).filter(o=>o?.actor&&o.office);
  const active=ledger.orders.filter(o=>o.area===a&&o.status==='施工中'),cases=ledger.requests.filter(q=>(q.area===a||counties.includes(q.area))&&['待审核','待资金','执行中','待生效'].includes(q.status)&&roleAccess.canSeeCase(q));
- const officers='<section class="r102-sheet"><div class="r102-sheet-head"><div><h3>州府官署</h3><small>州牧、民政、军事、监察</small></div>'+go(a,'orders','本职政令')+'</div><div class="r102-office-list r112-state-offices">'+officials.map(o=>'<button data-person="'+esc(o.actor)+'"><span class="r102-office-seal">'+esc(o.office.slice(-1))+'</span><span><small>'+esc(o.office)+'</small><b>'+esc(BY[o.actor]?.name||o.name)+'</b></span><span class="r102-office-role">'+esc(o.actor===s.actor?'当前扮演':({州别驾:'民政',都督:'军务',刺史:'监察'}[o.office]||'州府主官'))+'</span></button>').join('')+'</div><div class="r102-duty-links">'+go(a,'build','州府在建 '+active.length+' 项')+'<button class="r102-link" data-role-inbox>辖区待办与执行 '+cases.length+' 案 ›</button></div></section>';
- return '<div class="r102-county-dashboard r112-province-dashboard" data-province-dashboard="'+esc(a)+'">'+high+finance+demographics+governance+guard+list+officers+'</div>';
+ const personnel=box('officers','州府官署','四职分务 · 点击官员查看档案','orders','本职政令',officers(officials,{州牧:'主官',州别驾:'民政',都督:'军务',刺史:'监察'})+'<div class="r16-quick-actions">'+go(a,'build','州府在建 '+active.length+' 项')+'<button class="r102-link" data-role-inbox>待办与执行 '+cases.length+' 案 ›</button></div>');
+ const list='<section id="r16-counties" class="r102-sheet r16-card r16-counties"><div class="r102-sheet-head"><div><h3>直属郡治</h3><small>在册 '+data.length+' 郡 · 独立郡不计入</small></div><div class="r16-filters"><input type="search" data-r16-county-search placeholder="搜郡名" aria-label="按郡名筛选"><select data-r16-county-state aria-label="郡况筛选"><option value="">全部郡况</option><option value="alert">待处置</option><option value="stable">运行平稳</option></select><span data-r16-county-count>'+data.length+' / '+data.length+'</span></div></div><div class="r16-county-list">'+(data.length?data.map(r=>'<article class="r112-county-card r16-county-shortcut" data-province-county="'+esc(r.key)+'" data-name="'+esc(roleAreaName(r.key))+'" data-state="'+(trouble(r)?'alert':'stable')+'"><div class="r112-county-head"><div><b>'+esc(roleAreaName(r.key))+'</b><small class="'+(trouble(r)?'r102-loss':'')+'">'+(trouble(r)?'待处置':esc(r.b.status||'安定'))+'</small></div>'+go(r.key,'summary','概览')+'</div><div class="r112-county-metrics"><div><span>人口</span><b>'+esc(v(r.x.population,'人'))+'</b></div><div><span>预计钱余</span><b class="'+(r.f.forecast.money.balance<0?'r102-loss':'r102-gain')+'">'+esc(change(r.f.forecast.money.balance,'贯'))+'</b></div><div><span>守军</span><b>'+esc(v(r.m?.troops,'人'))+'</b></div><div><span>行政效率</span><b>'+esc(p(r.f.admin.value))+'</b></div></div><div class="r112-county-actions">'+go(r.key,'fiscal','钱粮')+go(r.key,'land','田籍')+go(r.key,'military','军务')+'</div></article>').join(''):'<p class="r10-muted">当前无可阅直属郡。</p>')+'</div></section>';
+ const high='<div class="r16-overview">'+kpi('直属郡',v(data.length,'处'),'实际统辖')+kpi('辖郡人口',v(pop,'人'),'田籍统计')+kpi('州府行政效率',p(f.admin.value),'本级施政')+kpi('州郡驻军',v((m?.troops||0)+troops,'人'),'固定驻防')+'<div class="r16-status">'+(areaWarn||warnings.length?'<b>待处置</b><small>辖郡告警 '+warnings.length+' 处</small>'+go(a,'fiscal','钱粮'):'<b>运行平稳</b><small> '+data.length+' 郡无欠付或哗变告警</small>')+'<button class="r102-link" data-role-scroll="r16-counties">查看直属郡 ›</button></div></div>';
+ return '<div class="r102-county-dashboard r112-province-dashboard r16-board r16-province" data-province-dashboard="'+esc(a)+'">'+high+'<div class="r16-primary">'+finance+land+guard+'</div><div class="r16-secondary">'+admin+personnel+'</div>'+list+'</div>';
+}
+function r16BindAreaSummary(root){
+ const q=root.querySelector('[data-r16-county-search]'),state=root.querySelector('[data-r16-county-state]'),count=root.querySelector('[data-r16-county-count]');
+ if(!q||!state||!count)return;
+ const cards=[...root.querySelectorAll('[data-province-county]')];
+ const update=()=>{let n=0;for(const c of cards){c.hidden=!c.dataset.name.includes(q.value.trim())||(state.value&&c.dataset.state!==state.value);if(!c.hidden)n++;}count.textContent=n+' / '+cards.length;};
+ q.oninput=state.onchange=update;
 }
 function roleDirectHierarchy(p){
  const rel=ledger.relationships,id=p.id,seat=id===ledger.playerActor?roleCurrent():roleAccess.visibleSeat(id),upper=roleAccess.superiorForSeat?roleAccess.superiorForSeat(seat):rel?.superiorOf(id),sup=BY[upper&&typeof upper==='object'?upper.actor:upper],all=roleAccess.list(),children=(roleAccess.directSubordinates?roleAccess.directSubordinates(seat):all.filter(o=>o.actor!==id&&rel?.superiorOf(o.actor)===id)).filter(o=>o.actor!==id&&roleAccess.canSeePerson(o.actor));

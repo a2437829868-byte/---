@@ -31,11 +31,15 @@ function distribute(amounts,principal,funded){
 }
 // Every substantive office is an institution of its own. Anonymous clerks
 // and advisers are an operating expense, never a named officer's salary.
-function institutionDistribute(total,funded=total){
+// Named officials have a fixed statutory net salary, never a percentage
+// of an institution's population-scaled appropriation.
+const fixedOfficeSalaries=Object.freeze({'皇帝':10000,'中书令':5500,'尚书令':5500,'侍中':5500,'州牧':3600,'刺史':3000,'州别驾':2600,'都督':2600,'太守':2000,'都尉':1400,'郡丞':1300,'关将':300,'渡将':250,'渡尉':250});
+const officeNetSalary=office=>fixedOfficeSalaries[office]??(office.endsWith('尚书')?4500:office.endsWith('侍郎')?3200:0);
+function institutionDistribute(total,funded=total,personalFixed=0){
  total=Math.max(0,Math.round(total||0));funded=Math.max(0,Math.min(total,Math.floor(funded||0)));
- const staffDue=Math.floor(total*60/100),personalDue=total-staffDue;
+ const personalDue=Math.min(total,Math.max(0,Math.round(personalFixed||0))),staffDue=total-personalDue;
  const staff=Math.min(staffDue,funded),retained=funded-staff;
- return {total,funded,staffDue,personalDue,staff,retained,staffArrears:staffDue-staff,personalArrears:personalDue-retained,staffRatio:60,personalRatio:40};
+ return {total,funded,staffDue,personalDue,staff,retained,staffArrears:staffDue-staff,personalArrears:personalDue-retained};
 }
 function plan(cycle,candidates){
  if(!Number.isInteger(cycle)||cycle<6||cycle%6)return [];
@@ -55,6 +59,6 @@ function plan(cycle,candidates){
  }
  return rows;
 }
-const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,institutionDistribute,plan,rankSalary,rankCatalog:()=>gradeOrder.flatMap((grade,i)=>[{grade,track:'文',name:civil[i],salary:rankSalary(grade)},{grade,track:'武',name:military[i],salary:rankSalary(grade)}])};
+const OFFICIAL_ORDER_V012={gradeOf,gradeOrder,trackFor,rank,seatTitle,distribute,institutionDistribute,officeNetSalary,plan,rankSalary,rankCatalog:()=>gradeOrder.flatMap((grade,i)=>[{grade,track:'文',name:civil[i],salary:rankSalary(grade)},{grade,track:'武',name:military[i],salary:rankSalary(grade)}])};
 root.OFFICIAL_ORDER_V012=OFFICIAL_ORDER_V012;if(typeof module!=='undefined')module.exports={OFFICIAL_ORDER_V012};
 })(typeof globalThis==='undefined'?this:globalThis);

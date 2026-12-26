@@ -1,20 +1,14 @@
 /* Universal management workspace. Position and extent do not depend on page content. */
-main{--workspace-gap:16px;--workspace-side:min(760px,48vw)}
+main{--workspace-gap:16px}
 main>#info[data-workspace-panel],main>#directory[data-workspace-panel],main>#roster[data-workspace-panel],main>#central[data-workspace-panel]{
  position:absolute;inset:var(--workspace-gap) var(--workspace-gap) var(--workspace-gap) var(--workspace-gap);
  width:auto;max-width:none;height:auto;min-height:0;max-height:none;z-index:4;overflow:hidden;
  display:flex;flex-direction:column;background:#f8f0dc;box-shadow:0 12px 48px #10232077;container-type:inline-size;
 }
-main>[data-workspace-panel][data-workspace-dock="left"]{left:var(--workspace-gap)!important;right:auto!important;width:var(--workspace-side)!important}
-main>[data-workspace-panel][data-workspace-dock="right"]{right:var(--workspace-gap)!important;left:auto!important;width:var(--workspace-side)!important}
 main>[data-workspace-panel][hidden]{display:none!important}
 main>[data-workspace-panel]>.row{flex:0 0 auto;position:relative;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 15px;background:linear-gradient(100deg,#172f31,#24453e);border-bottom:1px solid #b99b66;z-index:2}
 main>[data-workspace-panel]>.row>h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f9dfaa;font:700 19px/1.3 KaiTi,serif;letter-spacing:1px}
 .workspace-title-tools{display:flex;align-items:center;gap:12px;flex:none}
-.workspace-dock-controls{display:flex;align-items:center;gap:2px;padding:2px;background:#112e2c;border:1px solid #708072;border-radius:5px}
-main .workspace-dock-controls button{font:12px/1.4 "Microsoft YaHei",sans-serif;color:#e3d3aa;border:1px solid transparent;border-radius:3px;padding:5px 10px;white-space:nowrap;background:transparent}
-main .workspace-dock-controls button:hover,main .workspace-dock-controls button.on{color:#fff1cc;border-color:#c2a776;background:#42665a}
-main .workspace-dock-controls button:disabled{cursor:default;color:#8b9c91;opacity:.55;background:transparent;border-color:transparent}
 main .workspace-title-tools [data-close]{min-width:30px;color:#ffe5b1;background:transparent;border:1px solid transparent;padding:1px 6px;font:22px/1.2 Arial}
 main .workspace-title-tools [data-close]:hover{border-color:#c4916a;background:#93412c}
 main>#info[data-workspace-panel]>#detail{flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
@@ -22,11 +16,6 @@ main>#info[data-workspace-panel]:has(.gov)>#detail,main>#info[data-workspace-pan
 main>#roster[data-workspace-panel]>.tools{flex:0 0 auto}
 main>#roster[data-workspace-panel]>.scroll,main>#central[data-workspace-panel]>.scroll,main>#directory[data-workspace-panel]>#regions{flex:1;min-height:0;overflow:auto;max-height:none;overscroll-behavior:contain}
 main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="full"]>.float,main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="full"]>#rose{visibility:hidden}
-main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="right"]>#zoom{right:auto!important;left:20px;bottom:170px}
-main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#zoom{right:20px!important;left:auto}
-main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#layers{left:auto;right:20px}
-main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#legend{left:auto;right:20px;bottom:170px}
-main[data-workspace-active]:not([data-workspace-active=""])[data-workspace-dock="left"]>#planner{left:auto;right:20px;bottom:14px}
 main[data-workspace-active]:not([data-workspace-active=""])>#rose{display:none}
 /* Wide workspace: real multi-column content, without scaling the document or stretching text lines. */
 @container (min-width: 980px){
@@ -75,11 +64,76 @@ main[data-workspace-active]:not([data-workspace-active=""])>#rose{display:none}
  main>#info[data-workspace-panel],main>#directory[data-workspace-panel],main>#roster[data-workspace-panel],main>#central[data-workspace-panel]{inset:8px;width:auto!important}
  main>[data-workspace-panel]>.row{padding:7px 9px;gap:4px;min-height:44px}
  main>[data-workspace-panel]>.row>h2{font-size:17px;letter-spacing:0}
- .workspace-title-tools{gap:4px}main .workspace-dock-controls button{padding:4px 6px;font-size:11px}
+ .workspace-title-tools{gap:4px}
  main .workspace-title-tools [data-close]{padding:1px 3px;min-width:24px;font-size:20px}
 }
 @media(max-width:440px){
- main .workspace-dock-controls button[disabled]{display:none}
- main .workspace-dock-controls button{padding:5px 9px}
  main>#roster[data-workspace-panel]>.tools input{width:100%;max-width:100%}
 }
+/* V0.16 administrative workbench: compact, consistent information cards, no side docking. */
+.r102-county-dashboard.r16-board{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:12px;min-width:0;color:#344339;line-height:1.45}
+.r16-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(140px,.9fr);gap:9px;align-items:stretch}
+.r16-kpi,.r16-status{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid #d4c29d;border-radius:5px;background:#faf4e5;padding:10px 13px}
+.r16-kpi>span{font-size:11px;color:#817354;letter-spacing:.4px}
+.r16-kpi>strong{font:700 23px/1.12 Georgia,"Microsoft YaHei",serif;color:#285347;overflow-wrap:anywhere}
+.r16-kpi>small{font:11px/1.35 "Microsoft YaHei",sans-serif;color:#8e7b58}
+.r16-status{background:#e5edda;border-color:#bdc9aa;color:#395b46;align-items:flex-start}
+.r16-status>b{font:700 17px/1.2 KaiTi,serif}.r16-status>small{color:#6e795e;font-size:11px}.r16-status button{font-size:11px;padding:4px 6px}
+.r16-primary,.r16-secondary{display:grid;gap:12px;align-items:start;min-width:0}
+.r16-primary{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.r16-secondary{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.r16-board .r16-card{min-width:0;margin:0;padding:14px 15px;border:1px solid #cdbb96;border-radius:7px;background:#fff9ec;box-shadow:0 2px 6px #493c2710}
+.r16-board .r16-card .r102-sheet-head{position:relative;margin:0 0 11px;padding:0 0 10px 11px;border-bottom:1px solid #e1d4b8;gap:7px;align-items:center}
+.r16-board .r102-sheet-head:before{content:"";position:absolute;left:0;top:2px;bottom:11px;width:3px;background:#b39458;border-radius:2px}
+.r16-board .r102-sheet-head h3{font:700 22px/1.2 KaiTi,STKaiti,serif;color:#244a41;margin:0 0 4px}
+.r16-board .r102-sheet-head small{display:block;color:#8b7858;font-size:11px;line-height:1.4}
+.r16-board .r102-link,.gov .r16-board .r102-link{border:1px solid #c5ae83;background:#f1e6cd;color:#325449;border-radius:4px;padding:7px 10px;white-space:nowrap;font:12px/1.35 "Microsoft YaHei",sans-serif;flex:none}
+.r16-board .r102-link:hover,.gov .r16-board .r102-link:hover{background:#31584b;color:#fff1d2;border-color:#31584b}
+.r16-money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.r16-money{min-width:0;border:1px solid #d9c8a4;border-radius:5px;padding:9px 11px;background:#f4ecd8}
+.r16-money>span{display:block;color:#7d6d50;font-size:11px}
+.r16-money>strong{display:block;margin:6px 0 10px;font:700 24px/1.1 Georgia,"Microsoft YaHei",serif;color:#2c5247;overflow-wrap:anywhere}
+.r16-money>strong small{font:11px "Microsoft YaHei",sans-serif;color:#8d7a59}
+.r16-money>div{padding-top:7px;border-top:1px solid #ddcead;display:flex;gap:4px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.r16-money>div small{font-size:10px;color:#837054}.r16-money>div b{font-size:12px;color:#345e4a;overflow-wrap:anywhere}
+.r16-budget-detail{margin:10px 0 6px;padding:0;border:1px solid #ddcfac;background:#f7efdc;border-radius:4px}
+.r16-budget-detail summary{padding:8px 10px;cursor:pointer;color:#3e6152;font-size:12px;font-weight:600}
+.r16-budget-detail[open] summary{border-bottom:1px solid #ddd0b2}
+.r16-budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}
+.r16-budget-grid>div{min-width:0}.r16-budget-grid>div>strong{font-size:12px;color:#49604c}
+.r16-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #ede2cb;padding:6px 0;min-width:0}
+.r16-row>span{font-size:12px;color:#6e6550;flex:1}
+.r16-row>b{font:700 13px/1.3 "Microsoft YaHei",sans-serif;color:#2e5648;text-align:right;overflow-wrap:anywhere;min-width:0;max-width:60%}
+.r16-row:last-child{border-bottom:0}
+.r16-budget-grid .r16-row>span,.r16-budget-grid .r16-row>b{font-size:10px}
+.r16-rule{display:flex;justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap;font-weight:700;font-size:11px;color:#57705b;padding-top:9px;margin-top:5px;border-top:1px solid #e4d6b6}
+.r16-rule small{font-weight:400;font-size:10px;color:#998761}
+.r16-gauge{min-width:0;margin:8px 0 2px}
+.r16-gauge>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#6a604b;font-size:11px}
+.r16-gauge b{color:#335a4b;font-size:13px}.r16-gauge>i{display:block;height:5px;background:#e3d6b7;border-radius:4px;overflow:hidden;margin:5px 0}
+.r16-gauge em{display:block;height:100%;background:linear-gradient(90deg,#a68c54,#437c67);border-radius:4px}
+.r16-dual-gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.r16-dual-gauges>div{min-width:0;background:#f5ecd7;border:1px solid #dfd1b1;border-radius:4px;padding:10px}
+.r16-dual-gauges h4{font:700 15px KaiTi,serif;color:#4c624e;margin:0 0 6px}
+.r16-officer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.r16-board .r16-officer-list button,.gov .r16-board .r16-officer-list button{display:flex;gap:8px;align-items:center;min-width:0;text-align:left;border:1px solid #d4c19c;background:#f4ecd7;color:#36594b;border-radius:4px;padding:7px}
+.r16-board .r16-officer-list button:hover{background:#e8dbc1;color:#24483e}
+.r16-officer-list button>span:nth-child(2){min-width:0;flex:1}.r16-officer-list small{display:block;font-size:10px;color:#817052}
+.r16-officer-list b{display:block;font-size:14px;overflow-wrap:anywhere}.r16-officer-list button>small{flex:none;text-align:right}.r16-officer-list i{font-style:normal;font-size:17px;flex:none;color:#947948}
+.r16-quick-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.r16-counties .r102-sheet-head{flex-wrap:wrap}
+.r16-filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.r16-filters input,.r16-filters select{font:12px "Microsoft YaHei",sans-serif;background:#fffaf0;color:#315149;border:1px solid #c9b792;border-radius:4px;padding:6px 8px;width:auto;max-width:100%;min-width:0}
+.r16-filters [data-r16-county-count]{font:11px "Microsoft YaHei",sans-serif;color:#817459}
+.r16-county-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.r16-county-shortcut{background:#f5ecd8;padding:9px 10px}.r16-county-shortcut .r112-county-metrics{padding:7px 0;gap:5px}
+.r16-board [hidden]{display:none!important}
+@container (min-width: 1500px){.r16-board .r16-officer-list{grid-template-columns:repeat(4,minmax(0,1fr))}.r16-county .r16-officer-list{grid-template-columns:repeat(3,minmax(0,1fr))}.r16-county-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@container (max-width: 1060px){.r16-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.r16-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.r16-overview{grid-template-columns:repeat(4,minmax(0,1fr))}.r16-status{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center}.r16-county-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width: 720px){.r16-primary,.r16-secondary{grid-template-columns:1fr}.r16-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.r16-county-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width: 420px){.r16-board .r16-card{padding:11px}.r16-overview{gap:6px}.r16-kpi,.r16-status{padding:8px 9px}.r16-kpi>strong{font-size:19px}.r16-money>strong{font-size:20px}.r16-board .r102-sheet-head h3{font-size:20px}.r16-board .r102-link{padding:6px 7px;font-size:11px}.r16-county-list,.r16-officer-list{grid-template-columns:1fr}.r16-filters input{max-width:114px}.r16-status>small{font-size:10px}}
+
+.r16-board .r16-status>.r102-link{padding:4px 7px;font-size:11px;align-self:flex-start}
+.r16-board .r16-status{padding:8px 11px;gap:3px}
+.r103-area-shell:has(.r16-board)>.r10-area-content>.r10-notice{padding:5px 10px;margin:0 0 8px;font-size:11px}
+.r16-board .r16-card{scroll-margin-top:6px}

@@ -12,11 +12,12 @@ const p=O.distribute({太守署:6000,郡丞署:5000,都尉署:3000},'太守署',
 assert.equal(p.total,14000);assert.equal(p.funded,10000);assert.equal(p.staff,8000);assert.equal(p.retained,2000);assert.equal(Object.values(p.lines).reduce((a,b)=>a+b,0),10000);
 const q=O.distribute({太守署:6000,郡丞署:5000,都尉署:3000},'太守署',4000);
 assert.equal(q.staff,4000);assert.equal(q.retained,0);assert.equal(q.lines.郡丞署,2500);assert.equal(q.lines.都尉署,1500);
-const own=O.institutionDistribute(32453);
-assert.equal(own.total,32453);assert.equal(own.staff,19471);assert.equal(own.personalDue,12982);assert.equal(own.retained,12982);
-const scarce=O.institutionDistribute(32453,9000);
-assert.equal(scarce.funded,9000);assert.equal(scarce.staff,9000);assert.equal(scarce.retained,0);assert.equal(scarce.staffArrears,10471);assert.equal(scarce.personalArrears,12982);
-const part=O.institutionDistribute(32453,25000);assert.equal(part.staff,19471);assert.equal(part.retained,5529);assert.equal(part.staffArrears,0);assert.equal(part.personalArrears,7453);
+const own=O.institutionDistribute(32453,32453,3600);
+assert.equal(own.total,32453);assert.equal(own.staff,28853);assert.equal(own.personalDue,3600);assert.equal(own.retained,3600);
+const scarce=O.institutionDistribute(32453,9000,3600);
+assert.equal(scarce.funded,9000);assert.equal(scarce.staff,9000);assert.equal(scarce.retained,0);assert.equal(scarce.staffArrears,19853);assert.equal(scarce.personalArrears,3600);
+const part=O.institutionDistribute(32453,30000,3600);assert.equal(part.staff,28853);assert.equal(part.retained,1147);assert.equal(part.staffArrears,0);assert.equal(part.personalArrears,2453);
+assert(O.officeNetSalary('中书令')>O.officeNetSalary('州牧'));assert(O.officeNetSalary('户部尚书')>O.officeNetSalary('州牧'));
 const rows=O.plan(6,[
  {actor:'good',area:'郡A',office:'太守',score:86,power:190},
  {actor:'poor',area:'州A',office:'州牧',score:30,power:45},

@@ -9,3 +9,12 @@
 .r13-picker-thumb{position:absolute;left:8px;top:8px;width:48px;height:48px;border-radius:3px}
 @media(max-width:850px){.r10-profile.r13-profile-illustrated{grid-template-columns:122px minmax(0,1fr)}}
 @media(max-width:450px){.r10-profile.r13-profile-illustrated{grid-template-columns:101px minmax(0,1fr)}.r10-picker-list button.r13-picker-illustrated{padding-left:42px;min-height:53px}.r13-picker-thumb{left:4px;top:8px;width:33px;height:33px}}
+
+/* Private cash is visible only on the controlled character; separate from public treasury. */
+.r10-shell .r16-private-chip{display:flex;align-items:center;gap:10px;width:100%;max-width:330px;margin:9px 0 7px;padding:8px 10px;text-align:left;background:#e7e9d3;border:1px solid #a9b28d;color:#204b3f}
+.r16-private-seal{display:grid;place-items:center;width:34px;height:34px;flex:none;background:#426958;color:#fff0c8;border:1px solid #c1a76c;font:700 22px KaiTi,serif}
+.r16-private-chip small,.r16-private-chip b{display:block}.r16-private-chip small{font-size:11px;color:#6b6d51}
+.r16-private-chip b{font:700 20px Georgia,KaiTi,serif;color:#244d43;margin-top:2px}
+.r16-private-chip em{margin-left:auto;font:12px "Microsoft YaHei",sans-serif;color:#65734b;white-space:nowrap}
+.r10-shell .r16-private-chip:hover{background:#d8e0c8}
+@media(max-width:450px){.r10-shell .r16-private-chip{gap:5px;padding:5px 6px}.r16-private-seal{width:26px;height:26px;font-size:17px}.r16-private-chip b{font-size:16px}.r16-private-chip em{font-size:10px}}
