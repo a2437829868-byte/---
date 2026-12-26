@@ -118,3 +118,20 @@
 /* Single numeric outcome spans the row; groups of three conditions use balanced columns. */
 .v027-rich-tooltip .v027-rich-grid-single{grid-template-columns:1fr}
 .v027-rich-building .v027-rich-grid-tight:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* V0.27.2 regional coats and seals: unframed art, consistent between lists and heading. */
+.r27-region-seal:has(.r272-region-badge){flex:0 0 38px;width:38px;height:38px;background:none;border:0;outline:0;overflow:visible}
+.r27-region-seal .r272-region-badge{width:36px;height:36px;display:block}
+.r103-area-seal.r272-heading-seal:has(.r272-region-badge){background:none;border:0;outline:0;min-width:62px;height:62px}
+.r103-area-seal.r272-heading-seal .r272-region-badge{display:block;width:60px;height:60px}
+.v027-rich-region .v027-rich-icon:has(.r272-region-badge){width:48px;height:48px;border:0;background:none}
+.v027-rich-region .v027-rich-icon .r272-region-badge{width:46px;height:46px;display:block}
+.v027-rich-region .v027-rich-grid:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.r10-directory button:has(.r272-directory-badge){padding-left:54px;min-height:47px;justify-content:center}
+.r10-directory .r272-directory-badge{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:36px;height:36px}
+@media(max-width:650px){.r27-region-seal:has(.r272-region-badge){flex-basis:32px;width:32px;height:32px}.r27-region-seal .r272-region-badge{width:32px;height:32px}.r103-area-seal.r272-heading-seal:has(.r272-region-badge){min-width:44px;height:44px}.r103-area-seal.r272-heading-seal .r272-region-badge{width:44px;height:44px}.v027-rich-region .v027-rich-icon:has(.r272-region-badge){width:36px;height:36px}.v027-rich-region .v027-rich-icon .r272-region-badge{width:36px;height:36px}}
+
+.gov .r27-compact-board .r27-region-jump:hover,.r10-shell .r27-compact-board .r27-region-jump:hover,.gov .r27-compact-board .r27-region-jump:focus-visible,.r10-shell .r27-compact-board .r27-region-jump:focus-visible{background:#355e54;color:#f6dfad;outline:1px solid #b59c67;outline-offset:-1px}
+.gov .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>div>b,.r10-shell .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>div>b{color:#ffe1a7}
+.gov .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>div>small,.r10-shell .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>div>small{color:#f0dec0}
+.gov .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>.r27-region-arrow,.r10-shell .r27-compact-board .r27-region-jump:is(:hover,:focus-visible)>.r27-region-arrow{color:#f6d194}

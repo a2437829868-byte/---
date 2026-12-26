@@ -224,7 +224,7 @@ function bindGov(a){
   if(b.dataset.tab==='papers')v05ResetDesk(a,a==='帝国'?'emperor':'local');
   renderGov(a,b.dataset.tab);
  });
- each('[data-state]',b=>showProvince(b.dataset.state));
+ each('button[data-state],a[data-state]',b=>{if(A.provinces[b.dataset.state])showProvince(b.dataset.state);});
  each('[data-nav]',b=>{govNotice='';const nav=b.dataset.nav;nav==='directory'?openPanel('directory'):nav==='empire'?showEmpire(b.dataset.reqArea?'papers':'summary'):showProvince(b.dataset.reqArea||p,'papers')});
  root.querySelectorAll('[data-road]').forEach(sel=>sel.onchange=()=>{const id=sel.dataset.road,q=ledger.quote(a,id),btn=root.querySelector('[data-build="'+id+'"]');if(!q||!btn)return;const why=ledger.eligible(a,id,roadPlan(a,id,q.level,sel.value));btn.disabled=!!why;btn.title=why;btn.textContent=why|| (ledger.getBuilding(a,id).level?'呈请扩建':'呈请营造');});
  each('[data-build]',b=>act(()=>{const id=b.dataset.build,q=ledger.quote(a,id),road=root.querySelector('[data-road="'+id+'"]'),edges=roadPlan(a,id,q.level,road?.value);return ledger.request('build',a,{building:id,edges},ledger.proposalActor('build',a,{building:id}));}));

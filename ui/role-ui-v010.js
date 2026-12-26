@@ -126,7 +126,7 @@ function roleAreaRows(s=roleCurrent()){
  return candidates.filter(a=>roleAccess.managed(a,s));
 }
 function roleDirectory(){return r19ReadSnapshot(roleDirectorySnapshot);}
-function roleDirectorySnapshot(){const rows=roleAreaRows(),s=roleCurrent();roleFrame('辖区与情报','<div class="r10-lead"><small>'+esc(roleTitle(s))+' · 权限内报告</small><h2>辖域图籍</h2><p>舆图公开地理不等于官署内部情报。只显示当前职权范围。</p></div><input id="roleDirSearch" type="search" placeholder="查找州、郡、关隘渡口"><div id="roleDirRows" class="r10-directory">'+rows.map(a=>'<button data-role-area="'+esc(a)+'" data-search="'+esc(roleAreaName(a))+'"><b>'+esc(roleAreaName(a))+'</b><small>'+esc(ledger.scope(a)||'要津')+' · '+esc(roleAccess.domains(s).map(x=>ROLE_LABEL[x]||x).slice(0,3).join(' / '))+'</small><span>查阅 ›</span></button>').join('')+'</div><button data-role-home>返回人物</button>','directory');$('roleDirSearch').oninput=e=>{for(const b of $('roleDirRows').children)b.hidden=!b.dataset.search.includes(e.target.value.trim());};}
+function roleDirectorySnapshot(){const rows=roleAreaRows(),s=roleCurrent();roleFrame('辖区与情报','<div class="r10-lead"><small>'+esc(roleTitle(s))+' · 权限内报告</small><h2>辖域图籍</h2><p>舆图公开地理不等于官署内部情报。只显示当前职权范围。</p></div><input id="roleDirSearch" type="search" placeholder="查找州、郡、关隘渡口"><div id="roleDirRows" class="r10-directory">'+rows.map(a=>'<button data-role-area="'+esc(a)+'" data-search="'+esc(roleAreaName(a))+'">'+(typeof regionBadgeV0272==='function'&&(CM[a]||A.provinces[a]||a==='帝国')?regionBadgeV0272(a,{size:36,className:'r272-directory-badge'}):'')+'<b>'+esc(roleAreaName(a))+'</b><small>'+esc(ledger.scope(a)||'要津')+' · '+esc(roleAccess.domains(s).map(x=>ROLE_LABEL[x]||x).slice(0,3).join(' / '))+'</small><span>查阅 ›</span></button>').join('')+'</div><button data-role-home>返回人物</button>','directory');$('roleDirSearch').oninput=e=>{for(const b of $('roleDirRows').children)b.hidden=!b.dataset.search.includes(e.target.value.trim());};}
 function roleInbox(){return r19ReadSnapshot(roleInboxSnapshot);}
 function roleInboxSnapshot(){
  const filing=new Map(ledger.aiHistory().filter(x=>x.requestId!=null&&!x.advisory&&x.kind!=='review').map(x=>[x.requestId,x]));
@@ -493,7 +493,7 @@ function r103AreaHeading(a,s=roleCurrent(),options={}){
  const role=options.legacy?'朝廷查阅':roleTitle(s);
  const status=b&&roleAccess.canRead(a,'audit')?(b.status||'安定'):'';
  const score=scope==='帝国'?'國':scope==='州'?'州':'郡';
- return '<div class="r103-area-heading" data-fixed-area-title="'+esc(a)+'"><div class="r103-area-seal">'+score+'<small>印</small></div><div class="r103-area-name"><div class="r103-area-kicker">'+esc(basis)+' · '+esc(v05DateLabel())+'</div><h2>'+esc(name)+'</h2><p>'+esc(region||'辖区政务')+'</p></div><div class="r103-area-role"><span>'+esc(role)+'</span>'+(status?'<small class="'+(status==='安定'?'ok':'warn')+'">'+esc(status)+'</small>':'')+'</div></div>';
+ return '<div class="r103-area-heading" data-fixed-area-title="'+esc(a)+'"><div class="r103-area-seal r272-heading-seal">'+(typeof regionBadgeV0272==='function'?regionBadgeV0272(a,{name,size:64}):score+'<small>印</small>')+'</div><div class="r103-area-name"><div class="r103-area-kicker">'+esc(basis)+' · '+esc(v05DateLabel())+'</div><h2>'+esc(name)+'</h2><p>'+esc(region||'辖区政务')+'</p></div><div class="r103-area-role"><span>'+esc(role)+'</span>'+(status?'<small class="'+(status==='安定'?'ok':'warn')+'">'+esc(status)+'</small>':'')+'</div></div>';
 }
 function r103BindPanelLinks(root,a){
  const bind=(q,fn)=>root.querySelectorAll(q).forEach(b=>{if(!b.hidden)b.onclick=e=>{e?.preventDefault?.();e?.stopPropagation?.();fn(b);};});

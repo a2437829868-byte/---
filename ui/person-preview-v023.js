@@ -5,7 +5,7 @@
  const selector='[data-person]', tooltipId='v023-person-preview', competing='[data-v021-tip],[data-r19-trait]';
  let active=null,tip=null,pending=null,timer=null,origin=null,modality='keyboard';
  const inside=(el,target)=>!!el&&target instanceof Node&&el.contains(target);
- const trigger=e=>e.target instanceof Element?e.target.closest(selector):null;
+ const trigger=e=>e.target instanceof Element&&!e.target.closest('#atlas')?e.target.closest(selector):null;
  const native=e=>e.matches('button,a[href],input,select,textarea,summary');
  const readable=el=>!!el?.isConnected&&!el.closest('[hidden],[aria-hidden="true"]')&&!el.disabled&&el.getClientRects().length>0;
  function cancel(){if(timer!==null)clearTimeout(timer);timer=null;pending=null;}
@@ -87,7 +87,7 @@
  function prepare(base){
   const rows=[];if(base instanceof Element&&base.matches(selector))rows.push(base);
   if(base?.querySelectorAll)rows.push(...base.querySelectorAll(selector));
-  for(const el of rows){if(!native(el)){if(!el.hasAttribute('tabindex'))el.tabIndex=0;if(!el.hasAttribute('role')&&el.tagName!=='TR')el.setAttribute('role','button');}}
+  for(const el of rows){if(el.closest('#atlas'))continue;if(!native(el)){if(!el.hasAttribute('tabindex'))el.tabIndex=0;if(!el.hasAttribute('role')&&el.tagName!=='TR')el.setAttribute('role','button');}}
  }
  function mount(){
   prepare(document.body);

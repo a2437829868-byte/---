@@ -83,7 +83,7 @@ function appendMapMarker(parent,where,scale,units,el){
   if(i===0)el('line',{x1:where.x,y1:where.y,x2:x+8/scale,y2:y+40/scale,stroke:'#67543a','stroke-width':1.1/scale,opacity:.75,'pointer-events':'none'},parent);
   const g=el('g',{'data-v027-unit':u.area,'class':'r27-map-flag'+(u.mutiny?' r27-mutiny':''),role:'button',tabindex:'0',transform:'translate('+x+' '+y+') scale('+(1/scale)+')','aria-label':u.name+' · '+label(safe(u.flag,u.area))+' · '+u.troops+' 人'},parent);
   g.innerHTML='<rect x="0" y="0" width="44" height="44" rx="5" fill="transparent" pointer-events="all"/>'+svg(safe(u.flag,u.area));
-  el('title',{},g).textContent=u.name+' · '+nameOf(u.location)+' · '+fmt(u.troops)+' 人 · '+label(safe(u.flag,u.area))+(u.mutiny?' · 哗变':'');
+  g.setAttribute('aria-label',u.name+' · '+nameOf(u.location)+' · '+fmt(u.troops)+' 人 · '+label(safe(u.flag,u.area))+(u.mutiny?' · 哗变':''));
   if(u.mutiny)el('circle',{cx:36,cy:36,r:4.5,fill:'#9d3829',stroke:'#f3d5aa','stroke-width':1.2},g);
   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open(u.area);}};
  });

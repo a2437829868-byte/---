@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 旌旗百工 V0.27.1</title>
+<title>庙堂与江湖 · 旌旗百工 V0.27.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -66,6 +66,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="flag-v027.css">
 <link rel="stylesheet" href="equipment-ui-v027.css">
 <link rel="stylesheet" href="compact-ui-v027.css">
+<link rel="stylesheet" href="region-badges-v0272.css">
 <header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button id="officeRegistryButton">官职表</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
@@ -79,7 +80,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <div class="trip"><select id="posts" aria-label="关隘渡口"></select></div><div class="trip"><button id="reopen" title="解除所有封关">全开</button><div id="closures"></div></div>
 <small>实线 官道　虚线 支路 ×1.35　朱线 所选路线　点关楼或舟船查看驻防</small></div>
 <div id="legend" class="float"><b>十三州舆图</b><br>★ 长安　● 郡治<br>滚轮缩放 · 拖动平移</div>
-<div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" title="全图复位" aria-label="全图复位">⌖</button></div>
+<div class="float" id="zoom"><button id="plus" aria-label="放大">+</button><small id="ratio"></small><button id="minus" aria-label="缩小">−</button><button id="btnReset" aria-label="全图复位">⌖</button></div>
 <aside hidden id="directory"><div class="row"><h2>十三州 · 地方管理</h2><button data-close>×</button></div><div id="regions"></div></aside>
 <aside hidden id="info"><div class="row"><h2 id="detailTitle"></h2><button data-close>×</button></div><div id="detail"></div></aside>
 <div class="panel" hidden id="roster">
@@ -109,6 +110,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
   </div>
 </main>
 <script src="map-data.js"></script>
+<script src="region-badges-v0272.js"></script>
 <script src="court-flavor-v024.js"></script>
 <script src="people-v04.js"></script>
 <script src="historical-traits-v020.js"></script>
@@ -467,7 +469,7 @@ const seats={
 };
 const provinces={},points=[],labels=el('g',{'pointer-events':'none'});
 for(const name of provinceOrder){
- provinces[name]=el('path',{class:'prov-shape','data-prov':name,d:outline(regions[name])+'Z'});
+ provinces[name]=el('path',{class:'prov-shape','data-prov':name,'aria-label':name,d:outline(regions[name])+'Z'});
  seats[name].forEach(([x,y],i)=>{
   const key=name+'/'+(i+1);
   points.push({key,x,y});
@@ -475,7 +477,7 @@ for(const name of provinceOrder){
 }
 for(const p of points){
  p.dot=el('circle',{class:'cmd-dot',cx:p.x,cy:p.y,'data-cmd':p.key});
- el('title',{},p.dot).textContent=CM[p.key].name;
+ p.dot.setAttribute('aria-label',CM[p.key].name);
 }
 const gates=[
  ['萧关',510,314,'北通安定、陇右'],['大散关',470,403,'西接蜀道，南下汉中'],['武关',578,443,'东南出商洛，通南阳'],['潼关',633,356,'东出河渭，通中原'],
@@ -643,7 +645,7 @@ function drawForts(label){
  for(const i of order){
   const [name,x,y]=sites[i],gate=i<154,hot=route.includes(i)||blocked.has(i)||i===focusedPost;
   const g=el('g',{'data-gate':i,transform:'translate('+x+' '+y+') scale('+1/s+')',style:'cursor:pointer'},forts);
-  el('title',{},g).textContent=name+' · '+(roleAccess.canRead(name,'military')?A.posts[name].name+' · ':'')+(blocked.has(i)?'封锁':'通行');
+  g.setAttribute('aria-label',name+' · '+(roleAccess.canRead(name,'military')?A.posts[name].name+' · ':'')+(blocked.has(i)?'封锁':'通行'));
   el('circle',{r:10,fill:'transparent'},g);
   const symbol=gate?'M-8 7V-3H-5V-7H5V-3H8V7H3V1H-3V7Z':'M-10 1H10L6 7H-6Z M-1 0V-10L7 -1Z';
   el('path',{d:symbol,stroke:'#fff1cb','stroke-width':1.4,fill:blocked.has(i)?'#555':gate?(i<=147?'#992713':'#263c36'):'#125577'},g);

@@ -4,13 +4,14 @@
  if(typeof document==='undefined'||!root||root.V021DetailTooltip)return;
  let active=null,tip=null,pinned=false,timer=null,observer=null;
  const selector='[data-v021-tip]';
- const trigger=e=>e?.target instanceof Element?e.target.closest(selector):null;
+ const trigger=e=>e?.target instanceof Element&&!e.target.closest('#atlas')?e.target.closest(selector):null;
  const native=e=>e.matches('button,input,select,textarea,a[href],summary,[contenteditable="true"]');
- const action=e=>{if(e?.dataset?.r27RegionDecorated&&e.closest('#atlas'))return true;if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
+ const action=e=>{if(!native(e)||e.classList.contains('v021-info-mark'))return false;if(!e.matches('button'))return true;return e.type==='submit'||typeof e.onclick==='function'||Object.keys(e.dataset).some(k=>!k.startsWith('v021Tip'));};
  function prepare(rootNode){
   const nodes=[];if(rootNode instanceof Element&&rootNode.matches(selector))nodes.push(rootNode);
   if(rootNode?.querySelectorAll)nodes.push(...rootNode.querySelectorAll(selector));
   for(const el of nodes){
+   if(el.closest('#atlas'))continue;
    if(!native(el)&&!el.hasAttribute('tabindex'))el.tabIndex=0;
    if(!native(el)&&!el.hasAttribute('role'))el.setAttribute('role','button');
    if(!el.getAttribute('aria-label')&&!el.textContent.trim())el.setAttribute('aria-label',el.dataset.v021TipTitle||'查看说明');
@@ -24,7 +25,6 @@
  function position(){
   if(!active?.isConnected||!tip)return;
   let r=active.getBoundingClientRect();const gap=tip.classList.contains('v027-rich-tooltip')?16:9;
-  if(active.dataset.r27Anchor){try{const a=JSON.parse(active.dataset.r27Anchor);if(Number.isFinite(a.x)&&Number.isFinite(a.y))r={left:a.x-4,right:a.x+4,top:a.y-4,bottom:a.y+4,width:8,height:8};}catch{}}
   if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth){hide();return;}
   // Fit the whole popup above/below if possible, then alongside. Long tooltips
   // must never cover their own trigger: on a narrow viewport use a scrollable

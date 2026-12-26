@@ -66,18 +66,16 @@ with sync_playwright() as pw:
         assert geometry(page)==before
         page.screenshot(path=str(QA/f'{w}-dingtao.png'))
         page.keyboard.press('Escape')
-        # A county military officer cannot see unrelated provinces or civilian money/land.
+        # New V0.27.2 design: never reveal region previews over the atlas, even for own county.
         navigate(page,'兖州/12','都尉')
         page.evaluate("()=>openPanel(null)")
         region=page.locator('#atlas [data-cmd="兖州/12"]')
         if not touch:
-            region.hover(force=True)
-            tooltip.wait_for()
-            assert '守军' in tooltip.inner_text() and '钱库' not in tooltip.inner_text() and '人口' not in tooltip.inner_text()
-            page.keyboard.press('Escape')
-            page.locator('#atlas [data-cmd="豫州/1"]').hover(force=True)
-            tooltip.wait_for()
-            assert '权限' in tooltip.inner_text() and all(x not in tooltip.inner_text() for x in ('钱库','人口','守军'))
+            region.hover(force=True);page.wait_for_timeout(260)
+            assert tooltip.count()==0
+            page.locator('#atlas [data-cmd="豫州/1"]').hover(force=True);page.wait_for_timeout(260)
+            assert tooltip.count()==0
+        assert page.locator('#atlas title').count()==0
         assert not errors,errors
         page.close()
     browser.close()
