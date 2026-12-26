@@ -67,7 +67,7 @@ function r25BuildingCard(a,b,s,order,completed,req){
  }
  const progress=order?Math.max(0,Math.min(100,100*order.progress/order.years)):Math.max(0,Math.min(100,100*c.level/max));
  const icon=typeof buildingIconV025==='function'?buildingIconV025(b):'<span class="v025-icon-fallback">'+(b.category==='军事'?'武':b.category==='基础'?'工':'治')+'</span>';
- const body='<div class="v025-building-main"><div class="v025-building-detail" data-v025-building-detail tabindex="0" role="button" aria-label="'+esc(b.name+'营造明细')+'"'+r21Tip(b.name,detail)+(b.special&&typeof r27WonderCard==='function'?r27RichAttr(r27WonderCard(a,b,c,q,why,order,completed,req,can)):'')+'>'+icon+
+ const body='<div class="v025-building-main"><div class="v025-building-detail" data-v025-building-detail tabindex="0" role="button" aria-label="'+esc(b.name+'营造明细')+'"'+r21Tip(b.name,detail)+(typeof r27BuildingCard==='function'?r27RichAttr(r27BuildingCard(a,b,c,q,road,why,order,completed,req,can)):'')+'>'+icon+
  '<div class="v025-building-name"><strong>'+esc(b.name)+'</strong><small>'+esc(b.special?'山河名胜':c.level?(c.condition<40?'停运':'运转 '+Math.round((c.operating??1)*100)+'%'):'未建')+'</small></div></div>'+
  '<div class="v025-level-wrap"><small>'+(b.special?'期数':'等级')+'</small><b class="v025-level">'+c.level+' / '+max+'</b></div></div>'+
  '<div class="v025-building-progress" aria-label="'+esc(order?'施工进度':'等级进度')+'"><i style="width:'+progress+'%"></i></div>'+
@@ -109,7 +109,8 @@ if(typeof document!=='undefined')document.addEventListener('change',e=>{
  const c=ledger.getBuilding(a,b.id),road=r25RoadChoices(a,b,c,q);road.selected=input.value;road.edges=roadPlan(a,b.id,q.level,input.value);
  const why=ledger.eligible(a,b.id,road.edges);btn.disabled=!!why;btn.title=why||'';
  btn.innerHTML=(why?(why.includes('缺额')?'缺款':'受限'):c.level?'扩建':'营造')+'<span aria-hidden="true"> ›</span>';
- form.querySelector('[data-v025-building-detail]').dataset.v021Tip=r25BuildingDetails(a,b,c,q,road,why,null,null,null,true);
+ const detail=form.querySelector('[data-v025-building-detail]');detail.dataset.v021Tip=r25BuildingDetails(a,b,c,q,road,why,null,null,null,true);
+ if(typeof r27BuildingCard==='function')detail.dataset.v027Card=JSON.stringify(r27BuildingCard(a,b,c,q,road,why,null,null,null,true));
 });
 /* V0.26: public geographic catalogue vs. authorized construction records. */
 function r26CompactEffect(b,v){

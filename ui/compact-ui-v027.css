@@ -114,3 +114,7 @@
 
 /* Four wearable slots in two balanced rows on the narrower dossier rail. */
 #r27-person-equipment .r27-equipment-summary .r27-slot-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Single numeric outcome spans the row; groups of three conditions use balanced columns. */
+.v027-rich-tooltip .v027-rich-grid-single{grid-template-columns:1fr}
+.v027-rich-building .v027-rich-grid-tight:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}

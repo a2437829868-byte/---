@@ -91,18 +91,18 @@ function r27RichLine(parent,cls,text){const n=document.createElement('div');n.cl
 function r27FillRichTooltip(el,tip,title){
  if(!el.dataset.v027Card)return false;
  let m;try{m=JSON.parse(el.dataset.v027Card);}catch{return false;}
- if(!m||!['wonder','region'].includes(m.kind))return false;
+ if(!m||!['building','wonder','region'].includes(m.kind))return false;
  tip.classList.add('v027-rich-tooltip','v027-rich-'+m.kind);
  const head=document.createElement('div');head.className='v027-rich-head';
  const icon=document.createElement('div');icon.className='v027-rich-icon';
- if(m.kind==='wonder'&&BUILDING_BY[m.icon]&&typeof buildingIconV025==='function')icon.innerHTML=buildingIconV025(BUILDING_BY[m.icon]);
+ if(['wonder','building'].includes(m.kind)&&BUILDING_BY[m.icon]&&typeof buildingIconV025==='function')icon.innerHTML=buildingIconV025(BUILDING_BY[m.icon]);
  else icon.textContent=m.icon||'郡';
  const h=document.createElement('div');const h4=document.createElement('h4');h4.textContent=title;h.append(h4);if(m.subtitle)r27RichLine(h,'v027-rich-subtitle',m.subtitle);
  head.append(icon,h);if(m.badge)r27RichLine(head,'v027-rich-badge',m.badge);tip.append(head);
  if(m.flavor)r27RichLine(tip,'v027-rich-flavor',m.flavor);
  const addGrid=(items,cls='v027-rich-grid')=>{
   if(!Array.isArray(items)||!items.length)return;
-  const grid=document.createElement('div');grid.className=cls;
+  const grid=document.createElement('div');grid.className=cls+(items.length===1?' v027-rich-grid-single':'');
   for(const x of items){
    const row=document.createElement('div');row.className='v027-rich-cell'+(x.tone==='bad'?' v027-negative':x.tone==='good'?' v027-positive':'');
    const k=document.createElement('small'),v=document.createElement('b');k.textContent=x.label;v.textContent=x.value;row.append(k,v);grid.append(row);
@@ -136,6 +136,53 @@ function r27EffectItems(text){
   else if(row.trim())items.push({label:'效果',value:row.trim()});
  }
  return items;
+}
+/* V0.27.1: ordinary works and effect-source cards use the same structured surface. */
+function r271EffectParts(text){
+ const items=[],notes=[];
+ const normalized=String(text||'').replace(/（([^）]+)）/g,(_,x)=>{notes.push(x);return '';});
+ for(const fragment of normalized.split(/[；。]|[，、](?=[^；。]*?[+−-]\s*\d)/)){
+  const part=fragment.trim();if(!part)continue;
+  const m=part.match(/^(.+?)\s*([+−-]?\s*\d[\d,.]*(?:万石|个百分点|%|点|年|季|亩|件|项|段|级|名|匹|郡|石)?)(.*)$/);
+  if(!m||!m[1].trim()||m[3].trim().length>14){notes.push(part);continue;}
+  const label=m[1].trim(),value=(m[2]+m[3]).trim();
+  items.push({label,value,tone:/开支|费用|成本.*增加/.test(label)&&/^[+]/.test(value)?'bad':/^[+−-]/.test(value)?'good':undefined});
+ }
+ return {items,text:[...new Set(notes)].join('；')};
+}
+function r271Section(title,text){const parts=r271EffectParts(text);return {title,...parts,compact:true};}
+function r27BuildingCard(a,b,c,q,road,why,order,completed,req,can){
+ if(b.special)return r27WonderCard(a,b,c,q,why,order,completed,req,can);
+ const max=r25LevelMax(b),level=c?.level||0,source=req||((order||completed)?ledger.requests.find(r=>r.id===(order||completed).id&&roleAccess.canSeeCase(r)):null),filed=source?.quote||q;
+ const metrics=[],sections=[],notes=[];
+ if(b.enabled&&q){metrics.push({label:'下阶造价',value:money(filed?.cost??q.cost)},{label:'基准工期',value:(filed?.quarters??(filed?.years??q.years)*4)+' 季'},{label:'下阶维护 / 年',value:money(filed?.upkeep??q.upkeep)});}
+ if(level)metrics.push({label:'当前维护 / 年',value:money(buildingUpkeep(b,level))},{label:'耐久',value:c.condition+'%'},{label:'运转',value:(c.condition<40?0:Math.round((c.operating??1)*100))+'%'});
+ if(!b.enabled){sections.push({title:'规划效果 · 尚未启用',text:r25Nominal(b,1).replace(/^未开放：/,'')});notes.push(b.locked||'关联机制尚未启用','工程造价、工期及维护未启用；不计入结算。');}
+ else{
+  if(level)sections.push(r271Section('当前运转效益',r25Live(a,b,c)));
+  else sections.push({title:'当前',text:'尚未营造 · 无当前收益'});
+  if(q){sections.push(r271Section('下阶收益 · 第 '+q.level+' 级',r25Nominal(b,q.level)));}
+  if(!q||q.level!==max)sections.push(r271Section('最高等级 · '+max+' 级',r25Nominal(b,max)));
+  if(q&&road?.choices?.length){const cap=typeof buildingRoadLimit==='function'?buildingRoadLimit(b,q.level):1;sections.push({title:'路线规划',items:[{label:road.label,value:road.choices.find(e=>e.id===String(road.selected))?.label||'待选择'},{label:'既有道路上限',value:cap+' 段'}],compact:true});}
+  if(order)sections.push({title:'工程施工',items:[{label:'进度',value:Math.round(100*order.progress/order.years)+'%'},{label:'目标等级',value:order.target+' 级'},{label:'剩余工程款',value:money(order.remaining)}],compact:true});
+  if(completed)notes.push('已完工 · 第 '+completed.activationYear+' 年春投运');
+  if(req)notes.push('呈案 #'+req.id+' · '+req.status);
+  if(source?.source)notes.push('呈案来源：'+source.source);
+  if(why&&!order&&!completed&&!req&&q)notes.push(why);
+  if(!can)notes.push('非本职呈案权限');
+  if(level&&c.condition<40)notes.push('耐久低于40，停运待修。');
+  if(!q)notes.push('已达最高等级，无升级工期。');
+  notes.push('实际结算按运转、辖属、行政效率及各项上限折算。');
+ }
+ const repeated=new Map();
+ for(const section of sections){if(section.items?.length&&section.text)repeated.set(section.text,(repeated.get(section.text)||0)+1);}
+ for(const [rule,count] of repeated){if(count>1){for(const section of sections)if(section.text===rule)section.text='';notes.unshift(rule);}}
+ return {kind:'building',icon:b.id,subtitle:b.scope+'级营造 · '+b.category,badge:'当前 '+level+' / 最高 '+max+'级',flavor:(b.description||'').replace(/。$/,''),metrics,sections,note:[...new Set(notes)].join(' · ')};
+}
+function r271SourceCard(a,area,b,x,restricted,detail){
+ const sections=[r271Section(restricted?'本地所得增益':'当前运转效益',detail)];
+ const scope=restricted?'来源受限':(area===a?'本级来源':'上级 / 关联来源');
+ return {kind:b.special?'wonder':'building',icon:b.id,subtitle:b.category+' · '+scope,badge:restricted?'权限内收益':'当前 '+x.level+' / '+r25LevelMax(b)+'级',metrics:restricted?[]:[{label:'运转',value:Math.round((x.operating||0)*100)+'%'},{label:'当前维护 / 年',value:money(buildingUpkeep(b,x.level))}],sections,note:'所示为对本地的运转增益；实效按辖属、行政效率及各项上限折算。'};
 }
 function r27WonderCard(a,b,c,q,why,order,completed,req,can){
  const max=r25LevelMax(b),isCentral=b.funding==='central',source=req||((order||completed)?ledger.requests.find(r=>r.id===(order||completed).id&&roleAccess.canSeeCase(r)):null);

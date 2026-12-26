@@ -151,12 +151,12 @@ function buffPanel(a){
    const canVisit=roleAccess.canRead(area,'build')||roleAccess.canRead(area,'milBuild');
    return '<article><div class="v025-buff-heading"><b>'+span+' · '+esc(nameOf(area))+'</b>'+(canVisit?'<button data-v09-build="'+esc(area)+'">前往营造 ›</button>':'<small>来源限阅</small>')+'</div>'+
     (list.length?list.map(x=>{
-      const def=BUILDING_BY[x.id],statLabel=x.stat&&labels[x.stat],restricted=!!def?.special&&!roleAccess.canRead(area,def.category==='军事'?'milBuild':'build');
+      const def=BUILDING_BY[x.id],statLabel=x.stat&&labels[x.stat],restricted=!!def&&!roleAccess.canRead(area,def.category==='军事'?'milBuild':'build');
       let detail=r25EffectString(x.effect);
       if(restricted){detail=def.benefitRules?r26CompactEffect(def,detail):statLabel?'本地折算：'+statLabel+' '+amount(x.stat,x.amount):'本地折算：'+detail.replace(/^朝廷辖.*?驻防守军战力/,'驻防守军战力');}
       const name=x.name+(restricted?'':' · 第 '+x.level+' 阶'),state=restricted?'本地折算 · 来源限阅':x.operating?'运转 '+Math.round(x.operating*100)+'%':'已停运';
       const tip=[name,state,detail,'名义运转收益仍受实际行政、地理、容量和效率限制。'].filter(Boolean).join('\n');
-      return '<div class="v09-source v025-buff-source"'+r21Tip(x.name,tip)+'><div class="v025-buff-name">'+(typeof buildingIconV025==='function'&&def?buildingIconV025(def):'')+'<div><b>'+esc(name)+'</b><small>'+esc(state)+'</small></div></div><span>'+
+      return '<div class="v09-source v025-buff-source"'+r21Tip(x.name,tip)+(def&&typeof r271SourceCard==='function'?r27RichAttr(r271SourceCard(a,area,def,x,restricted,detail)):'')+'><div class="v025-buff-name">'+(typeof buildingIconV025==='function'&&def?buildingIconV025(def):'')+'<div><b>'+esc(name)+'</b><small>'+esc(state)+'</small></div></div><span>'+
        (statLabel?statLabel+' <b>'+amount(x.stat,x.amount)+'</b>':x.operating?esc(detail.split('；')[0]):restricted?'本地当前无收益':'停运期间无加成')+'</span></div>';
      }).join(''):
      '<p>暂无生效建筑。兴建学府、公廨、水利、武备或官仓，可惠及'+span+'。</p>')+'</article>';
