@@ -1,3 +1,3 @@
 /* V0.27.2 独立地域徽记；无占位边框，兼容深浅两套官署底色。 */
 .r272-region-badge{display:inline-block;flex:none;vertical-align:middle;overflow:visible;max-width:100%;filter:drop-shadow(0 1px 1px #14282533)}
-.r272-region-badge .r272-seal-char{font-family:KaiTi,STKaiti,SimSun,serif;fill:#ffe6b5;stroke:none;paint-order:normal;letter-spacing:0;pointer-events:none}
+.r272-region-badge .r272-seal-char{font-family:FZShuTi,方正舒体,STXingkai,华文行楷,KaiTi,SimSun,serif;fill:#ffe6b5;stroke:none;paint-order:normal;letter-spacing:0;pointer-events:none}

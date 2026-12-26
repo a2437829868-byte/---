@@ -150,21 +150,18 @@ function knownCounty(area){
  return cm&&Object.hasOwn(cm,area)&&typeof cm[area]?.name==='string'?cm[area].name:'';
 }
 function seal(name){
- const original=Array.from(name).slice(0,8);
- const chars=original.length===2?[...original,'之','印']:original.length===3?[...original,'印']:original.slice();
- if(chars.length===1)chars.push('印');
- if(chars.length%2&&chars.length<8)chars.push('印');
- const cols=Math.ceil(chars.length/2),pitch=42/cols,fs=Math.min(22,Math.floor(pitch+1.5));
- // White-letter red-ground county seals (白文): read each column top to
- // bottom, columns from right to left. CSS/map text styles cannot override.
- return '<rect x="3.5" y="3.5" width="57" height="57" rx="4.5" fill="#8b382a" stroke="#e5bc7a" stroke-width="1.6"/>'+
- '<rect x="7" y="7" width="50" height="50" rx="1.6" fill="#9f4735" stroke="#f0cb94" stroke-width="1.2"/>'+
- '<path d="M7 20H9M54 44H57M17 7V9M47 55V57" stroke="#d8aa76" stroke-width=".8"/>'+
- chars.map((char,i)=>{
-  const x=53-pitch/2-Math.floor(i/2)*pitch,y=21.7+(i%2)*21;
-  return '<text class="r272-seal-char" x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" style="font:'+fs+'px KaiTi,STKaiti,SimSun,serif;font-weight:700;fill:#ffe6b5;stroke:none;paint-order:normal;letter-spacing:0;pointer-events:none">'+escapeMarkup(char)+'</text>';
- }).join('');
+ // 郡徽采用地方简称：仅剥去末尾“郡”，不添加任何其他字。
+ const shortName=name.endsWith('郡')&&name.length>1?name.slice(0,-1):name;
+ const chars=Array.from(shortName).slice(0,8),n=chars.length;
+ const size=n===1?31:n===2?25:n===3?18.5:Math.max(8,Math.floor(52/n));
+ // 方正舒体是真实的本机行草风书法字体；仅按名称使用，不复制字体。
+ // 横向朱红匾额的外形仍适配既有64×64徽记容器。
+ return '<path d="M7 12H57L62 17V47L57 52H7L2 47V17Z" fill="#783528" stroke="#e0b77c" stroke-width="1.5" stroke-linejoin="round"/>'+
+ '<path d="M8 16H56L58 19V45L56 48H8L6 45V19Z" fill="#a14735" stroke="#f0ca91" stroke-width="1.1" stroke-linejoin="round"/>'+
+ '<path d="M9 18H20M44 46H55" stroke="#f5d5a3" stroke-width=".8" stroke-linecap="round"/>'+
+ '<text class="r272-seal-char" x="32" y="32" text-anchor="middle" dominant-baseline="central" style="font-family:FZShuTi,方正舒体,STXingkai,华文行楷,KaiTi,SimSun,serif;font-size:'+size+'px;font-weight:400;fill:#ffe6b5;stroke:none;paint-order:normal;letter-spacing:0;pointer-events:none">'+escapeMarkup(chars.join(''))+'</text>';
 }
+
 function regionBadgeV0272(area,options={}){
  const o=options&&typeof options==='object'?options:{},key=typeof area==='string'?area:'';
  const numeric=Number(o.size),size=Number.isFinite(numeric)&&numeric>0?Math.max(16,Math.min(128,Math.round(numeric))):44;

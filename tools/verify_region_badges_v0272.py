@@ -17,8 +17,8 @@ with sync_playwright() as pw:
           const temp=document.createElement('div');temp.id='badge-qa';temp.style='position:fixed;left:-10000px;top:0';temp.innerHTML=html;document.body.append(temp);
         }""")
         assert page.locator('#badge-qa svg').count()==157
-        assert page.locator('#badge-qa svg').evaluate_all("""icons=>icons.every(e=>e.getBBox().height>40&&e.getBBox().width>40&&e.getBoundingClientRect().width===+e.getAttribute('width'))""")
-        assert page.locator('#badge-qa [data-r272-region-kind="seal"] .r272-seal-char').evaluate_all("""nodes=>nodes.every(e=>getComputedStyle(e).stroke==='none'&&getComputedStyle(e).fill==='rgb(255, 230, 181)'&&e.getBBox().width>0)""")
+        assert page.locator('#badge-qa svg').evaluate_all("""icons=>icons.every(e=>e.getBBox().height>=40&&e.getBBox().width>40&&e.getBoundingClientRect().width===+e.getAttribute('width'))""")
+        assert page.locator('#badge-qa [data-r272-region-kind="seal"] .r272-seal-char').evaluate_all("""nodes=>nodes.every(e=>getComputedStyle(e).fontFamily.includes('FZShuTi')&&getComputedStyle(e).stroke==='none'&&getComputedStyle(e).fill==='rgb(255, 230, 181)'&&e.getBBox().width>0)""")
         page.evaluate("()=>document.getElementById('badge-qa').remove()")
         # Actual province / county headings and actual seals in the role interface.
         for key,kind,title in [('帝国','province','帝国 · '),('益州','province','益州 · '),('益州/1','seal','蜀郡')]:
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             assert badge.evaluate("""e=>{const r=e.getBoundingClientRect();return r.width>=32&&r.height>=32&&r.left>=0&&r.right<=innerWidth}""")
             if kind=='seal':
                 content=''.join(badge.locator('.r272-seal-char').all_text_contents())
-                assert content=='蜀郡之印',content
+                assert content=='蜀',content
             page.screenshot(path=str(QA/f'{width}-{key.replace("/","-")}.png'))
         assert not errors,errors
         page.close()
