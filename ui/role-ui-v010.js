@@ -32,7 +32,7 @@ function rolePersonalCase(r){return roleAccess.canSeeCase(r);}
 function roleCaseCounts(){const rows=ledger.requests.filter(r=>roleAccess.canReview(r)),grants=ledger.grants.filter(g=>roleAccess.canGrant(g));return {ready:rows.filter(r=>ledger.caseTiming(r).ready).length+grants.filter(g=>ledger.caseTiming(g).ready).length,all:rows.length+grants.length};}
 function roleHeader(){
  const s=roleEnsure(),p=BY[s.actor],b=$('playerButton'),c=roleCaseCounts();
- if(b){b.innerHTML='<span class="r10-mini-seal">'+esc((p?.name||'无').slice(0,1))+'</span><span><b>'+esc(p?.name||'选择人物')+'</b><small>'+esc(roleTitle(s))+'</small></span>';b.title='当前扮演人物 · '+roleTitle(s);}
+ if(b){b.innerHTML='<span class="r10-mini-seal">'+esc((p?.name||'无').slice(0,1))+'</span><span><b>'+esc(p?.name||'选择人物')+'</b><small>'+esc(roleTitle(s))+'</small></span>';b.title='当前扮演人物 · '+roleTitle(s)+' · 可随时切换';}
  $('emperorInbox').innerHTML=(s.office==='皇帝'?'御前案牍':'本职案牍')+' <span id="emperorInboxCount">'+c.ready+'</span>';
  $('imperialGov').textContent='我的官署';const central=document.querySelector('[data-open="central"]');if(central)central.hidden=!roleAccess.isCentral(s);
  $('reopen').hidden=true;
@@ -61,40 +61,42 @@ function roleFrame(title,markup,screen){
  roleBind($('detail'));if(changed||screen==='area'||screen==='person')$('detail').scrollTop=0;
 }
 function roleShowPicker(){
- const s=roleCurrent();if(ledger.playerLocked){roleNotice='当前局已锁定扮演人物；请保存后在设置里重新开始。';roleHome();return;}
+ const s=roleCurrent();
  const all=roleAccess.list().sort((a,b)=>({中央:0,州:1,郡:2,要津:3}[a.level]??4)-({中央:0,州:1,郡:2,要津:3}[b.level]??4));
- roleFrame('开局 · 选择扮演人物','<div class="r10-lead"><small>群英会 · 请选择你的官员</small><h2>执笔天下，或守一方</h2><p>从任意实任官员开始。第一道政令或推进一季后，身份锁定；其他官员依原有规则自主处理政务。人物调任以后，视角随人物而非岗位改变。</p></div><div class="r10-picker-tools"><input id="roleSearch" type="search" placeholder="姓名、官职或辖区"><select id="roleLevel"><option value="">全部层级</option><option>中央</option><option>州</option><option>郡</option><option>要津</option></select><span id="rolePickerCount"></span></div><div id="rolePickerList" class="r10-picker-list">'+all.map(o=>'<button data-role-choose="'+esc(o.actor)+'" data-level="'+esc(o.level)+'" data-search="'+esc(o.name+' '+o.office+' '+o.area+' '+nameOf(o.area))+'"><b>'+esc(BY[o.actor]?.name||o.name)+'</b><span>'+esc(o.office)+'</span><small>'+esc(nameOf(o.area))+'</small>'+(o.actor===s.actor?'<i>当前</i>':'')+'</button>').join('')+'</div><button data-role-home>返回当前人物</button>','picker');
+ roleFrame('同局 · 切换扮演人物','<div class="r10-lead"><small>群英会 · 切换你要扮演的官员</small><h2>执笔天下，或守一方</h2><p>随时切换到任意实任官员，不重开、不推进时间、不改变已办政务。新身份立即获得对应职权与情报，原人物交回自主政务。</p></div><div class="r10-picker-tools"><input id="roleSearch" type="search" placeholder="姓名、官职或辖区"><select id="roleLevel"><option value="">全部层级</option><option>中央</option><option>州</option><option>郡</option><option>要津</option></select><span id="rolePickerCount"></span></div><div id="rolePickerList" class="r10-picker-list">'+all.map(o=>'<button data-role-choose="'+esc(o.actor)+'" data-level="'+esc(o.level)+'" data-search="'+esc(o.name+' '+o.office+' '+o.area+' '+nameOf(o.area))+'"><b>'+esc(BY[o.actor]?.name||o.name)+'</b><span>'+esc(o.office)+'</span><small>'+esc(nameOf(o.area))+'</small>'+(o.actor===s.actor?'<i>当前</i>':'')+'</button>').join('')+'</div><button data-role-home>返回当前人物</button>','picker');
  const update=()=>{const q=$('roleSearch').value.trim(),l=$('roleLevel').value;let n=0;for(const e of $('rolePickerList').children){e.hidden=!!(q&&!e.dataset.search.includes(q)||l&&l!==e.dataset.level);if(!e.hidden)n++;}$('rolePickerCount').textContent=n+' 位可选';};$('roleSearch').oninput=$('roleLevel').onchange=update;update();
 }
 function roleHome(){
  const s=roleEnsure(),p=BY[s.actor],a=rolePrimary(s),c=roleCaseCounts(),own=roleAccess.domains(s);
  const areas=roleAreaRows(s);
- roleFrame('我的人物 · '+(p?.name||'候任'),'<div class="r10-topnav"><button class="on" data-role-home>人物</button><button data-role-scroll="r10-relation-tree">权属</button><button data-role-scroll="r10-history-log">履职</button>'+(s.office==='皇帝'?'<button data-role-scroll="r10-imperial-appoint">封疆任用</button>':'')+'<button data-role-inbox>本职案牍 <b>'+c.ready+'</b></button>'+ (s.area?'<button data-role-area="'+esc(a)+'">官署与辖区</button>':'')+(!ledger.playerLocked?'<button data-role-picker>选择开局人物</button>':'')+'</div>'+
+ roleFrame('我的人物 · '+(p?.name||'候任'),'<div class="r10-topnav"><button class="on" data-role-home>人物</button><button data-role-scroll="r10-relation-tree">权属</button><button data-role-scroll="r10-history-log">履职</button>'+(s.office==='皇帝'?'<button data-role-scroll="r10-imperial-appoint">封疆任用</button>':'')+'<button data-role-inbox>本职案牍 <b>'+c.ready+'</b></button>'+ (s.area?'<button data-role-area="'+esc(a)+'">官署与辖区</button>':'')+'<button data-role-picker>切换人物</button>'+'</div>'+
  (p?rolePersonBody(p,s,true):'<p>未找到人物。</p>')+
  '<section class="r10-block"><h3>当前职责 <span>本职权限与可见情报</span></h3><div class="r10-scope-chips">'+own.map(x=>'<span>'+esc(ROLE_LABEL[x]||x)+'</span>').join('')+'</div><div class="r10-tiles"><button data-role-inbox><small>到案 / 在途</small><strong>'+c.ready+' / '+c.all+'</strong><span>本人待办案牍 ›</span></button>'+(s.area?'<button data-role-area="'+esc(a)+'" data-role-tab="orders"><small>职司政务</small><strong>'+esc(roleTitle(s))+'</strong><span>办理本职政令 ›</span></button>':'')+'<button data-role-directory><small>依法可见</small><strong>'+areas.length+'</strong><span>辖区与报告 ›</span></button></div></section>'+
  (s.office==='皇帝'?'<section id="r10-imperial-appoint" class="r10-block"><h3>封疆任用 · 皇帝直辖</h3>'+roleImperialAppointment()+'</section>':'')+'<section id="r10-history-log" class="r10-block"><h3>个人履职</h3>'+roleHistory(p?.id)+'</section>','home');
 }
 function roleShowPerson(id){if(!roleAccess.canSeePerson(id)){roleNotice='无权查阅其他岗位的内部人物档案。';roleHome();return;}const p=BY[id];if(!p)return;if(id===ledger.playerActor){roleHome();return;}rolePersonId=id;roleFrame(p.name+' · 人物档案','<div class="r10-topnav"><button data-role-home>‹ 我的人物</button><button data-role-directory>辖区</button></div>'+rolePersonBody(p,roleAccess.get(id),false)+'<section class="r10-block"><h3>履职记录</h3>'+roleHistory(id)+'</section>','person');}
-function roleHistory(id){const p=BY[id];if(!p||!roleAccess.canSeePerson(id))return '';const rows=ledger.aiHistory().filter(x=>x.actor===id).slice(-6).reverse();const manual=ledger.requests.filter(r=>r.actor===id||r.reviews?.some(x=>x.actor===id)).slice(-6).reverse();return (manual.length?manual.map(r=>'<div class="r10-history"><b>#'+r.id+' · '+esc(v06RequestTitle(r))+'</b><small>'+esc(r.status)+' · '+esc(nameOf(r.area))+'</small></div>').join(''):'')+(rows.length?rows.map(d=>'<div class="r10-history"><b>'+esc(d.detail||d.kind)+'</b><small>'+esc(d.year+'年'+d.quarter+'季 · '+(d.ok?'已办理':'未执行'))+'</small></div>').join(''):'')+(!manual.length&&!rows.length?'<p class="r10-muted">尚无可查履职记录。</p>':'');}
+function roleHistory(id){const p=BY[id];if(!p||!roleAccess.canSeePerson(id))return '';const rows=ledger.aiHistory().filter(x=>x.actor===id).slice(-6).reverse();const manual=ledger.requests.filter(r=>r.actor===id||r.reviews?.some(x=>x.actor===id)).slice(-6).reverse();return (manual.length?manual.map(r=>'<div class="r10-history"><b>#'+r.id+' · '+esc(r10CaseTitle(r,'request'))+'</b><small>'+esc(r.status)+' · '+esc(nameOf(r.area))+'</small>'+(roleAccess.canSeeCase(r)?'<button data-role-read="'+r.id+'" data-case-type="request">阅卷</button>':'')+'</div>').join(''):'')+(rows.length?rows.map(d=>'<div class="r10-history"><b>'+esc(d.detail||d.kind)+'</b><small>'+esc(d.year+'年'+d.quarter+'季 · '+(d.ok?'已办理':'未执行'))+'</small></div>').join(''):'')+(!manual.length&&!rows.length?'<p class="r10-muted">尚无可查履职记录。</p>':'');}
 function roleAreaRows(s=roleCurrent()){
  const candidates=['帝国',...W.provinces.map(p=>p.name),...Object.keys(CM),...Object.keys(A.posts)];
  return candidates.filter(a=>roleAccess.managed(a,s));
 }
 function roleDirectory(){const rows=roleAreaRows(),s=roleCurrent();roleFrame('辖区与情报','<div class="r10-lead"><small>'+esc(roleTitle(s))+' · 权限内报告</small><h2>辖域图籍</h2><p>舆图公开地理不等于官署内部情报。只显示当前职权范围。</p></div><input id="roleDirSearch" type="search" placeholder="查找州、郡、关隘渡口"><div id="roleDirRows" class="r10-directory">'+rows.map(a=>'<button data-role-area="'+esc(a)+'" data-search="'+esc(roleAreaName(a))+'"><b>'+esc(roleAreaName(a))+'</b><small>'+esc(ledger.scope(a)||'要津')+' · '+esc(roleAccess.domains(s).map(x=>ROLE_LABEL[x]||x).slice(0,3).join(' / '))+'</small><span>查阅 ›</span></button>').join('')+'</div><button data-role-home>返回人物</button>','directory');$('roleDirSearch').oninput=e=>{for(const b of $('roleDirRows').children)b.hidden=!b.dataset.search.includes(e.target.value.trim());};}
 function roleInbox(){
+ const filing=new Map(ledger.aiHistory().filter(x=>x.requestId!=null&&!x.advisory&&x.kind!=='review').map(x=>[x.requestId,x]));
  const s=roleCurrent(),own=ledger.requests.filter(r=>roleAccess.canSeeCase(r)),review=own.filter(r=>roleAccess.canReview(r)),other=own.filter(r=>!roleAccess.canReview(r)),grants=ledger.grants.filter(g=>roleAccess.canSeeGrant(g));
  const caseRow=r=>{
   const timing=ledger.caseTiming(r),active=roleAccess.canReview(r),mine=r.actor===s.actor,candidate=r.data?.candidate;
-  const title=v06RequestTitle(r),detail=r.kind==='aid'?fmt(r.data.amount)+(r.data.resource==='money'?'贯':'石')+' · '+r.data.purpose:r.kind==='build'?BUILDING_BY[r.data.building]?.name:r.kind==='appointment'?r.data.role+' · '+(BY[candidate]?.name||candidate):r.kind==='tax'?['轻徭','常赋','加征'][r.data.value]:r.kind==='remit'?'分辖征解 '+r.data.rates?.length+' 项':r.message||'';
-  return '<article class="r10-case"><div><small>#'+r.id+' · '+esc(nameOf(r.area))+'</small><h4>'+esc(title)+'</h4><span>'+esc(r.status)+' · '+esc(r.chain[r.step]||'已终结')+'</span></div><p>'+esc(detail||'')+'</p><p class="r10-muted">呈报人 '+esc(BY[r.actor]?.name||r.actor)+' · 审批链 '+esc(r.chain.join(' → '))+(r.status==='待审核'?' · '+(timing.ready?'已到案':'尚在途'):'')+'</p>'+
-   (active?'<div class="r10-case-actions"><button data-role-review="'+r.id+'" '+(!timing.ready?'disabled':'')+'>准予</button><button data-role-reject="'+r.id+'" '+(!timing.ready?'disabled':'')+'>驳回</button></div>':'')+
-   (r.message?'<p class="r10-muted">'+esc(r.message)+'</p>':'')+(mine&&['待审核','待资金','执行中'].includes(r.status)?'<button data-role-cancel="'+r.id+'">撤案</button>':'')+(mine&&r.status==='待资金'?'<button data-role-retry="'+r.id+'">重提待款</button>':'')+'</article>';
+  const reason=r.filingReason||((filing.get(r.id)?.actor===r.actor&&filing.get(r.id)?.kind===r.kind)?filing.get(r.id).reason:'')||'',title=r10CaseTitle(r,'request'),detail=r.kind==='aid'?fmt(r.data.amount)+(r.data.resource==='money'?'贯':'石')+' · '+r.data.purpose:r.kind==='build'?BUILDING_BY[r.data.building]?.name:r.kind==='appointment'?r.data.role+' · '+(BY[candidate]?.name||candidate):r.kind==='tax'?['轻徭','常赋','加征'][r.data.value]:r.kind==='remit'?'分辖征解 '+r.data.rates?.length+' 项':r.message||'';
+  return '<article class="r10-case"><div><small>#'+r.id+' · '+esc(nameOf(r.area))+'</small><h4>'+esc(title)+'</h4><span>'+esc(r.status)+' · '+esc(r.chain[r.step]||'已终结')+'</span></div><p>'+esc(detail||'')+'</p>'+(reason?'<p class="r10-case-reason">根由：'+esc(reason.length>110?reason.slice(0,110)+'…':reason)+'</p>':'<p class="r10-muted">未单独填写根由，详见奏疏案情。</p>')+'<p class="r10-muted">呈报人 '+esc(BY[r.actor]?.name||r.actor)+' · 审批链 '+esc(r.chain.join(' → '))+(r.status==='待审核'?' · '+(timing.ready?'已到案':'尚在途'):'')+'</p>'+
+   '<div class="r10-case-actions"><button data-role-read="'+r.id+'" data-case-type="request">'+(active&&timing.ready?'阅奏并裁决 ›':'查阅奏疏 ›')+'</button></div>'+(r.message?'<p class="r10-muted">'+esc(r.message)+'</p>':'')+'</article>';
  };
- const grantRow=g=>'<article class="r10-case"><div><small>#'+g.id+' · '+esc(nameOf(g.area))+'</small><h4>财政缺口请拨</h4><span>'+esc(g.status)+'</span></div><p>'+fmt(g.amount-g.paid)+(g.resource==='money'?' 贯':' 石')+' 未拨 · 上级 '+esc(g.parent)+'</p>'+(roleAccess.canGrant(g)?'<form data-role-command="grant" data-id="'+g.id+'" class="r10-form"><input name="amount" type="number" min="1" max="'+(g.amount-g.paid)+'" value="'+(g.amount-g.paid)+'"><button '+(!ledger.caseTiming(g).ready?'disabled':'')+'>下拨</button><button type="button" data-role-grant-reject="'+g.id+'" '+(!ledger.caseTiming(g).ready?'disabled':'')+'>驳回</button></form>':'')+'</article>';
- roleFrame('本职案牍 · '+esc(roleTitle(s)),'<div class="r10-topnav"><button data-role-home>‹ 我的人物</button><button class="on" data-role-inbox>本职案牍</button></div><div class="r10-lead"><small>只可由本人依法核准</small><h2>案牍与来文</h2><p>已到案 '+roleCaseCounts().ready+' 项；未到处理季度不可越过审批时限。他人案件只能按照职权阅览。</p></div><section class="r10-block"><h3>本人审核 · '+review.length+'</h3>'+(review.length?review.map(caseRow).join(''):'<p class="r10-muted">暂无待本人审核的奏案。</p>')+'</section><section class="r10-block"><h3>财政请拨</h3>'+(grants.length?grants.slice(-25).reverse().map(grantRow).join(''):'<p class="r10-muted">暂无本职请拨案件。</p>')+'</section><section class="r10-block"><h3>呈办与可阅案卷</h3>'+(other.length?other.slice(-40).reverse().map(caseRow).join(''):'<p class="r10-muted">暂无案卷。</p>')+'</section>','inbox');
+ const grantRow=g=>'<article class="r10-case"><div><small>#'+g.id+' · '+esc(nameOf(g.area))+'</small><h4>'+esc(r10CaseTitle(g,'grant'))+'</h4><span>'+esc(g.status)+'</span></div><p>'+fmt(g.amount-g.paid)+(g.resource==='money'?' 贯':' 石')+' 未拨 · 上级 '+esc(g.parent)+'</p><button data-role-read="'+g.id+'" data-case-type="grant">阅奏与核拨 ›</button></article>';
+ const memos=ledger.memoranda().filter(m=>roleCanSeeMemo(m));
+ const memoRow=m=>'<article class="r10-case"><div><small>'+esc(m.id)+' · '+esc(nameOf(m.area))+'</small><h4>'+esc(r10CaseTitle(m,'memo'))+'</h4><span>'+esc(m.status==='new'?'待阅':'已处理')+'</span></div><p>'+esc(m.detail||'具名奏议')+'</p><p class="r10-case-reason">'+esc((m.reason||'').slice(0,130))+'</p><button data-role-read="'+esc(m.id)+'" data-case-type="memo">阅读奏议全文 ›</button></article>';
+ roleFrame('本职案牍 · '+esc(roleTitle(s)),'<div class="r10-topnav"><button data-role-home>‹ 我的人物</button><button class="on" data-role-inbox>本职案牍</button></div><div class="r10-lead"><small>只可由本人依法核准</small><h2>案牍与来文</h2><p>已到案 '+roleCaseCounts().ready+' 项；未到处理季度不可越过审批时限。他人案件只能按照职权阅览。</p></div><section class="r10-block"><h3>本人审核 · '+review.length+'</h3>'+(review.length?review.map(caseRow).join(''):'<p class="r10-muted">暂无待本人审核的奏案。</p>')+'</section><section class="r10-block"><h3>财政请拨</h3>'+(grants.length?grants.slice(-25).reverse().map(grantRow).join(''):'<p class="r10-muted">暂无本职请拨案件。</p>')+'</section><section class="r10-block"><h3>奏议与陈情</h3>'+(memos.length?memos.slice(-30).reverse().map(memoRow).join(''):'<p class="r10-muted">暂无当前身份可阅的具名奏议。</p>')+'</section><section class="r10-block"><h3>呈办与可阅案卷</h3>'+(other.length?other.slice(-40).reverse().map(caseRow).join(''):'<p class="r10-muted">暂无案卷。</p>')+'</section>','inbox');
 }
 function roleOption(rows){return rows.map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('');}
-function roleForm(kind,title,fields,help='',area=''){return '<form class="r10-form-card" data-role-command="'+kind+'" data-role-command-area="'+esc(area)+'"><h4>'+title+'</h4><div class="r10-form">'+fields+'<button type="submit" class="r10-submit">呈办</button></div>'+(help?'<small>'+help+'</small>':'')+'</form>';}
+function roleForm(kind,title,fields,help='',area=''){return '<form class="r10-form-card" data-role-command="'+kind+'" data-role-command-area="'+esc(area)+'"><h4>'+title+'</h4><div class="r10-form">'+fields+'<label class="r10-reason-field">呈报根由（可选）<textarea name="reason" maxlength="300" rows="2" placeholder="说明缘由或人选考量"></textarea></label><button type="submit" class="r10-submit">呈办</button></div>'+(help?'<small>'+help+'</small>':'')+'</form>';}
 function r10Select(n,rows,label){return '<label>'+label+'<select name="'+n+'">'+roleOption(rows)+'</select></label>';}
 function r10Number(n,label,value=1000,min=1){return '<label>'+label+'<input name="'+n+'" type="number" value="'+value+'" min="'+min+'" step="1" required></label>';}
 function roleImperialAppointment(a=null){const states=W.provinces.filter(p=>ledger.parent(p.name)==='帝国'&&(!a||p.name===a)).map(p=>[p.name,p.name+' · 现任 '+BY[A.provinces[p.name].州牧.actor].name]);if(!states.length||!A.unassigned.length)return '<p class="r10-muted">当前无适用州府或候选。</p>';return roleForm('imperialAppointment','诏荐州牧',r10Select('target',states,'直辖州府')+r10Select('candidate',A.unassigned.map(id=>[id,BY[id].name]),'候选人'),'仅朝廷直属州牧。仍由吏部、中书令审核，最后本人御批；郡级任免不得越级。','帝国');}
@@ -169,9 +171,10 @@ function roleArea(a,tab='summary'){
  }
  if(tab==='buffs')for(const b of root.querySelectorAll('[data-v09-build]'))b.onclick=()=>roleArea(b.dataset.v09Build,'build');
 }
-function roleRerender(){if(roleScreen==='inbox')roleInbox();else if(roleScreen==='area'&&roleSelectedArea)roleArea(roleSelectedArea,roleSelectedTab);else if(roleScreen==='person'&&rolePersonId)roleShowPerson(rolePersonId);else if(roleScreen==='directory')roleDirectory();else roleHome();}
+function roleRerender(){if(roleScreen==='legacy')renderGov(govArea,govTab);else if(roleScreen==='inbox')roleInbox();else if(roleScreen==='area'&&roleSelectedArea)roleArea(roleSelectedArea,roleSelectedTab);else if(roleScreen==='person'&&rolePersonId)roleShowPerson(rolePersonId);else if(roleScreen==='directory')roleDirectory();else roleHome();}
 function roleAction(fn){
- try{const v=fn();roleNotice=v?.ok===false?v.message:v?.message||'政令已记录，请查阅审批进度。';govNotice='';refreshAfterStateChange();roleRerender();}
+ const active=document.getElementById('r10PetitionDialog');const infoScroll=$('detail')?.scrollTop||0;
+ try{const v=fn();if(active?.open)active.close();roleNotice=v?.ok===false?v.message:v?.message||'政令已记录，请查阅审批进度。';govNotice='';refreshAfterStateChange();roleRerender();if(roleScreen==='inbox')$('detail').scrollTop=infoScroll;}
  catch(e){roleNotice=e.message;roleRerender();}
 }
 function roleBind(root){
@@ -180,7 +183,8 @@ function roleBind(root){
  root.querySelectorAll('[data-role-inbox]').forEach(b=>b.onclick=()=>{roleNotice='';roleInbox()});
  root.querySelectorAll('[data-role-directory]').forEach(b=>b.onclick=()=>{roleNotice='';roleDirectory()});
  root.querySelectorAll('[data-role-picker]').forEach(b=>b.onclick=()=>roleShowPicker());
- root.querySelectorAll('[data-role-choose]').forEach(b=>b.onclick=()=>{const r=ledger.selectPlayerActor(b.dataset.roleChoose);roleNotice=r.message||'已选择人物';refreshAfterStateChange();roleHome();});
+ root.querySelectorAll('[data-role-read]').forEach(b=>b.onclick=()=>roleOpenPetition(b.dataset.roleRead,b.dataset.caseType));
+ root.querySelectorAll('[data-role-choose]').forEach(b=>b.onclick=()=>{const r=ledger.selectPlayerActor(b.dataset.roleChoose);roleNotice=r.message||'已切换人物';govNotice='';rolePersonId=null;roleSelectedArea=null;roleSelectedTab='summary';refreshAfterStateChange();roleHome();});
  root.querySelectorAll('[data-role-area]').forEach(b=>b.onclick=()=>{roleNotice='';govNotice='';roleArea(b.dataset.roleArea,b.dataset.roleTab||'summary')});
  root.querySelectorAll('[data-role-post]').forEach(b=>b.onclick=()=>{const i=sites.findIndex(x=>x[0]===b.dataset.rolePost);if(i>=0)showPost(i,true);});
  for(const [key,approve] of [['review',true],['reject',false]])root.querySelectorAll('[data-role-'+key+']').forEach(b=>b.onclick=()=>roleAction(()=>{const r=ledger.requests.find(r=>r.id===Number(b.dataset['role'+key[0].toUpperCase()+key.slice(1)]));return ledger.review(r.id,r.chain[r.step],approve,ledger.playerActor);}));
@@ -190,9 +194,9 @@ function roleBind(root){
  root.querySelectorAll('form[data-role-command]').forEach(f=>f.onsubmit=e=>{
   e.preventDefault();const v=Object.fromEntries(new FormData(f)),a=f.dataset.roleCommandArea,id=ledger.playerActor,k=f.dataset.roleCommand;
   roleAction(()=>{
-   const request=(kind,area,data)=>ledger.request(kind,area,data,id);
+   const request=(kind,area,data)=>ledger.request(kind,area,data,id,v.reason);
    if(k==='grant')return ledger.decideGrant(Number(f.dataset.id),Number(v.amount),id);
-   if(k==='aid')return ledger.requestAid(a,v.resource,Number(v.amount),v.purpose,id);
+   if(k==='aid')return request('aid',a,{resource:v.resource,amount:Number(v.amount),purpose:v.purpose,category:'relief'});
    if(k==='grain')return request('grain',a,{to:v.to,amount:Number(v.amount)});
    if(k==='budget')return ledger.budget(a,v.to,Number(v.amount),id);
    if(k==='imperialAppointment')return request('appointment',v.target,{role:'州牧',candidate:v.candidate});
@@ -230,4 +234,47 @@ function roleFilterActions(root,a){
  for(const b of root.querySelectorAll('[data-v05-grant],[data-v05-reject-grant],[data-v03-grant],[data-v03-reject]')){const g=ledger.grants.find(x=>x.id===Number(b.dataset.v05Grant??b.dataset.v05RejectGrant??b.dataset.v03Grant??b.dataset.v03Reject));if(!roleAccess.canGrant(g)){b.hidden=true;b.disabled=true;}}
  hide('[data-v04-memo-convert],[data-v04-memo-dismiss],#v04-ai-toggle');
  if(!roleEmperor())hide('[data-v07-desk],[data-v07-case],[data-v07-province],[data-v07-remit]');
+}
+
+/* The petition reader is an independent, modal document. The list is not an approval surface. */
+function roleCanSeeMemo(m){
+ if(!m)return false;const id=ledger.playerActor;
+ return roleEmperor()||m.actor===id||ledger.relationships?.superiorOf(m.actor)===id;
+}
+function rolePetitionRecord(id,type){
+ if(type==='memo')return ledger.memoranda().find(m=>String(m.id)===String(id));
+ if(type==='grant')return ledger.grants.find(g=>String(g.id)===String(id));
+ return ledger.requests.find(r=>String(r.id)===String(id));
+}
+function rolePetitionReadable(r,type){
+ return !!r&&(type==='memo'?roleCanSeeMemo(r):type==='grant'?roleAccess.canSeeGrant(r):roleAccess.canSeeCase(r));
+}
+function roleOpenPetition(id,type='request'){
+ const r=rolePetitionRecord(id,type);
+ if(!rolePetitionReadable(r,type)){roleNotice='本身份没有这份奏疏的查阅权限。';roleRerender();return;}
+ const prev=document.getElementById('r10PetitionDialog');if(prev){prev.close();prev.remove();}
+ const d=document.createElement('dialog');d.id='r10PetitionDialog';d.className='r10-petition-dialog';
+ d.setAttribute('aria-labelledby','r10PetitionTitle');
+ let actions='<span class="r10-petition-readonly">查阅档案 · 不改变现有政务</span>';
+ const ready=type!=='memo'&&ledger.caseTiming(r).ready,mine=r.actor===ledger.playerActor;
+ if(type==='request'){
+  const parts=[];
+  if(roleAccess.canReview(r))parts.push(ready?'<button class="r10-petition-approve" data-role-review="'+r.id+'">核准此奏</button><button class="r10-petition-reject" data-role-reject="'+r.id+'">驳回此奏</button>':'<span class="r10-petition-readonly">尚未到案，暂不可批</span>');
+  if(mine&&['待审核','待资金','执行中'].includes(r.status))parts.push('<button data-role-cancel="'+r.id+'">撤回本人奏案</button>');
+  if(mine&&r.status==='待资金')parts.push('<button data-role-retry="'+r.id+'">补款后重提</button>');
+  if(parts.length)actions=parts.join('');
+ }else if(type==='grant'&&roleAccess.canGrant(r)){
+  const left=Math.max(0,r.amount-r.paid);
+  actions=ready&&left?'<form data-role-command="grant" data-id="'+r.id+'" class="r10-petition-grant"><label>准拨额度<input name="amount" type="number" required step="1" min="1" max="'+left+'" value="'+left+'"></label><button type="submit" class="r10-petition-approve">核拨</button><button type="button" class="r10-petition-reject" data-role-grant-reject="'+r.id+'">驳回</button></form>':'<span class="r10-petition-readonly">未到拨款时点或已结清</span>';
+ }else if(type==='memo'&&r.status==='new'){
+  const parts=[];
+  if(mine&&r.suggest?.kind==='aid')parts.push('<button data-role-memo-convert="'+esc(r.id)+'" class="r10-petition-approve">转为正式请拨</button>');
+  if(mine||ledger.relationships?.superiorOf(r.actor)===ledger.playerActor)parts.push('<button data-role-memo-dismiss="'+esc(r.id)+'">阅毕归档</button>');
+  if(parts.length)actions=parts.join('');
+ }
+ d.innerHTML='<header class="r10-petition-head"><div><small>庙堂案牍 · '+(type==='memo'?'具名奏议':type==='grant'?'请拨奏疏':'正式奏案')+' · '+esc(r.id)+'</small><h2 id="r10PetitionTitle">'+esc(r10CaseTitle(r,type))+'</h2></div><button type="button" id="r10PetitionClose" aria-label="关闭奏疏">×</button></header><div class="r10-petition-scroll">'+r10CaseReaderHtml(r,type)+'</div><footer class="r10-petition-foot">'+actions+'<button type="button" id="r10PetitionBack">返回案牍</button></footer>';
+ document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.querySelector('#r10PetitionClose').onclick=d.querySelector('#r10PetitionBack').onclick=()=>d.close();roleBind(d);
+ d.querySelectorAll('[data-role-memo-convert]').forEach(b=>b.onclick=()=>roleAction(()=>ledger.convertMemoranda(b.dataset.roleMemoConvert)));
+ d.querySelectorAll('[data-role-memo-dismiss]').forEach(b=>b.onclick=()=>roleAction(()=>ledger.dismissMemoranda(b.dataset.roleMemoDismiss)));
+ d.showModal();d.querySelector('#r10PetitionClose').focus();
 }

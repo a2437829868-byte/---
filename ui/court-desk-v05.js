@@ -99,6 +99,7 @@ function v05CaseCard(a,c,group){
  if(active&&!ready&&authorized)actions='<button disabled title="奏议仍在传递，须到案后才能审批">尚未到案</button>';
  if(c.caseType==='request'&&group==='progress'&&c.status==='待资金'&&(!ledger.playerActor||c.actor===ledger.playerActor))actions+='<button data-retry="'+c.id+'">补款后重试</button>';
  if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status)&&(!ledger.playerActor||c.actor===ledger.playerActor))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
+ if(ledger.playerActor&&typeof roleOpenPetition==='function'){const type=c.caseType==='grant'?'grant':'request';actions='<button data-v05-open-document="'+esc(c.id)+'" data-case-type="'+type+'">阅奏专窗 ›</button>';}
  const elevated=active&&c.caseType==='grant'&&c.parent==='帝国'&&ledger.threshold&&c.amount>=ledger.threshold('户部',c.resource);
  const grantText=(elevated?'<p class="v05-message">本案累计核拨达到 '+fmt(ledger.threshold('户部',c.resource))+(c.resource==='money'?' 贯':' 石')+' 将转中书令、尚书令审议。</p>':'')+(c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'');
  const reviews=c.reviews||[];
@@ -200,6 +201,7 @@ function bindCaseDesk(root,a,act){
  each('[data-v05-area]',b=>{const k=b.dataset.v05Area;k==='帝国'?showEmpire():CM[k]?showCommandery(k):showProvince(k);});
  each('[data-v05-forward]',b=>v06CaseJump(Number(b.dataset.v05Forward),a));
  each('[data-v05-central-desk]',()=>openEmperorDesk());
+ each('[data-v05-open-document]',b=>roleOpenPetition(b.dataset.v05OpenDocument,b.dataset.caseType));
  const grantActor=()=>a==='帝国'?A.court.find(x=>x.office==='户部尚书')?.actor:A.provinces[a]?.州牧?.actor;
  each('[data-v05-grant]',b=>act(()=>{const id=Number(b.dataset.v05Grant),v=Number(root.querySelector('[data-v05-grant-input="'+id+'"]')?.value);if(!Number.isSafeInteger(v)||v<=0)return {ok:false,message:'请输入正整数拨款金额'};return ledger.decideGrant(id,v,grantActor());}));
  each('[data-v05-reject-grant]',b=>act(()=>ledger.decideGrant(Number(b.dataset.v05RejectGrant),0,grantActor())));

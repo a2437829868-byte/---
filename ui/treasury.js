@@ -430,7 +430,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   return path;
  }
  function targetSeat(a,role){return role==='州牧'?(scope(a)==='州'&&parent(a)===EMPIRE?house(a,role):null):ownIndependentCounty(a)&&role==='太守'?null:house(a,role);}
- function request(kind,a,data,actor){
+ function request(kind,a,data,actor,filingReason=''){
   if(!scope(a)||!data||!actor||actor!==proposalActor(kind,a,data)&&!(kind==='tax'&&scope(a)==='郡'&&!ownIndependentCounty(a)&&actor===house(prov(a),'州别驾')?.actor))return fail('发起人无此职权');
   const duplicate=requests.find(r=>r.kind===kind&&r.area===a&&['待审核','待资金'].includes(r.status)&&JSON.stringify(r.data)===JSON.stringify(data));if(duplicate)return fail('已有相同申请');
   let chain=[],q=null;
@@ -493,7 +493,7 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   }
   if(!annualBase)annualBase=budgetBase();
   const req={id:++seq,kind,area:a,realm:realm(a),actor,data:copy(data),chain,step:0,reviews:[],status:'待审核',year,quote:q,message:''};
-  req.source=inAI?'官员自主':'玩家';initializeTiming(req);requests.push(req);mark(kind,a);
+  req.source=inAI?'官员自主':'玩家';req.applicantOffice=officers[actor]?.office||null;if(typeof filingReason==='string'&&filingReason.trim())req.filingReason=filingReason.trim().slice(0,300);initializeTiming(req);requests.push(req);mark(kind,a);
   if(!chain.length)finish(req);
   return ok({id:req.id,status:req.status,message:req.message||('案牍 #'+req.id+' 已递交 · '+chain.join(' → '))});
  }
@@ -1253,8 +1253,8 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
  function selectPlayerActor(id){
   if(id===playerActor)return ok();
   if(!officers[id]||!isOfficial(id))return fail('只能扮演现任官员');
-  if(playerActor&&(playerLocked||clockTick()>0))return fail('本局已确定人物；请保存后重新开局选择其他官员');
-  playerActor=id;return ok({message:'已选择扮演 '+officers[id].name});
+  // Perspective is a player choice, not an appointment. Switching never alters the world or the clock.
+  playerActor=id;return ok({message:'已切换扮演 '+officers[id].name});
  }
  // Only the public player surface is bound to the selected actor. Internal NPC actions
  // use the original law-checked functions and cannot impersonate the player.

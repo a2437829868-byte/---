@@ -98,6 +98,7 @@ const OFFICER_AI_V04=(()=>{
    if(!result||typeof result!=='object')result={ok:result===true};
    const row={year,quarter,tick,actor,name:person(actor).name||actor,office:office||officeOf(actor),area,kind,detail,reason,ok:result.ok===true,advisory:false,executed:result.ok===true,result:{...result}};
    if(requestId!==undefined||result.id!==undefined)row.requestId=requestId??result.id;
+   if(row.ok&&row.requestId!=null&&typeof reason==='string'&&kind!=='review'){const filing=api.requests.find(r=>r.id===row.requestId&&r.actor===actor&&r.kind===kind);if(filing&&!filing.filingReason)filing.filingReason=reason;}
    rows.push(row);
    if(row.ok){invalidate(area);increment(actor,kind);}
    return row;

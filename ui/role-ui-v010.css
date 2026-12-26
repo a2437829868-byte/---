@@ -59,3 +59,25 @@
 }
 .r10-form-card button.r10-submit{background:#30534c;color:#fff1cc}
 .r10-info .r10-area-tabs{position:sticky;top:0;z-index:2;background:#f5ecd7;padding-top:7px}
+
+/* 独立奏疏窗：单独阅读，不挤压人物档案。 */
+dialog.r10-petition-dialog{width:min(880px,calc(100vw - 28px));max-width:none;height:min(840px,calc(100dvh - 36px));max-height:none;padding:0;border:1px solid #ac965f;border-radius:9px;background:#f8f0dd;color:#2f372c;box-shadow:0 25px 80px #0a211ddd;overflow:hidden}
+dialog.r10-petition-dialog[open]{display:flex;flex-direction:column}
+dialog.r10-petition-dialog::backdrop{background:#102825aa;backdrop-filter:blur(2px)}
+.r10-petition-dialog .r10-petition-head{height:auto;min-height:72px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(110deg,#173b37,#30564d);color:#ffe7ab;border-bottom:2px solid #bca26a}
+.r10-petition-head small{font-size:12px;letter-spacing:1px;color:#d2bf99}.r10-petition-head h2{font:700 26px KaiTi,serif;color:#fff0c6;margin:4px 0 0}
+.r10-petition-head button{font:26px Arial;padding:5px 12px;border:1px solid #a68a56;color:#fff0c6;background:#3d5c50;border-radius:5px}
+.r10-petition-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px}
+.r10-petition-foot{flex:0 0 auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end;padding:12px 20px;background:#e6dac0;border-top:1px solid #bfa77c}
+.r10-petition-foot button{font:14px "Microsoft YaHei";padding:10px 15px;border:1px solid #b6a17b;background:#fbf2dd;color:#24463e;border-radius:4px}
+.r10-petition-foot button:hover{background:#d7cfb6}
+.r10-petition-foot .r10-petition-approve{background:#285b4c;color:#fff2d0;border-color:#285b4c}.r10-petition-foot .r10-petition-reject{background:#a54832;color:#fff0cf;border-color:#87341f}
+.r10-petition-readonly{font-size:12px;color:#7b6b4f;margin-right:auto}
+.r10-petition-grant{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.r10-petition-grant label{display:flex;align-items:center;gap:6px;font-size:12px}.r10-petition-grant input{width:126px;color:#2f372c;background:#fffaf0;border:1px solid #aa9870}
+.r10-case-reason{background:#f9f4e5;border-left:3px solid #b39764;padding:7px 10px;color:#574d38;font-size:13px;line-height:1.5}
+.r10-form .r10-reason-field{flex:1 1 100%;min-width:0}.r10-reason-field textarea{width:100%;resize:vertical;min-height:48px;font:13px "Microsoft YaHei";background:#fffaf0;color:#2e3f36;border:1px solid #cbb892;border-radius:4px;padding:7px}
+@media(max-width:550px){dialog.r10-petition-dialog{width:calc(100vw - 12px);height:calc(100dvh - 16px)}.r10-petition-dialog .r10-petition-head{padding:10px 12px}.r10-petition-head h2{font-size:21px}.r10-petition-scroll{padding:12px}.r10-petition-foot{padding:9px 12px;gap:5px}.r10-petition-foot button{font-size:12px;padding:9px 10px}}
+
+.r10-petition-scroll .r10-reader-banner{padding:9px 14px}
+.r10-petition-scroll .r10-reader-banner h2,.r10-petition-scroll .r10-reader-eyebrow{display:none}
+.r10-reader-summary{font-size:15px;color:#354a40;line-height:1.8;margin:8px 0 15px}

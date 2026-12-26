@@ -24,9 +24,16 @@ def verify():
   for _ in range(3):p.click('#topAdvance')
   p.click('#emperorInbox')
   req=p.evaluate("ledger.requests.find(r=>r.kind==='appointment'&&r.data.role==='州牧').id")
+  assert p.locator(f'[data-role-read="{req}"][data-case-type="request"]').count()==1
+  p.locator(f'[data-role-read="{req}"][data-case-type="request"]').click()
+  p.wait_for_selector('#r10PetitionDialog[open]')
+  assert 'null' not in p.locator('#r10PetitionTitle').inner_text().lower()
+  assert p.locator('.r10-petition-scroll').inner_text().strip()
   assert p.locator(f'[data-role-review="{req}"]').count()==1
   p.locator(f'[data-role-review="{req}"]').click()
-  if p.locator(f'[data-role-review="{req}"]').count():p.locator(f'[data-role-review="{req}"]').click()
+  if p.evaluate(f"ledger.requests.find(r=>r.id==={req}).status==='待审核'"):
+   p.locator(f'[data-role-read="{req}"][data-case-type="request"]').click()
+   p.locator(f'[data-role-review="{req}"]').click()
   assert p.evaluate(f"ledger.requests.find(r=>r.id==={req}).status==='已完成'")
   print('imperial legal state-chief nomination and final approval PASS')
   p.close()

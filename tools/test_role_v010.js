@@ -21,7 +21,7 @@ const E='帝国',P='直隶',K='直隶/1',Q='豫州',J='豫州/1';
  assert(!r.canSeePerson(army));
  assert.equal(l.request('tax',J,{value:0},s.staff[J].郡丞.actor).ok,false);
  assert.equal(l.request('tax',K,{value:0},civil).ok,true);
- assert.equal(l.selectPlayerActor(em).ok,false);
+ const t=l.tick,requestsBefore=JSON.stringify(l.requests),money=l.balanceTotal('money'),grain=l.balanceTotal('grain');assert(l.selectPlayerActor(em).ok);assert(r.canRead(J,'military'));assert(!l.setArmy(K,2,army).ok);assert(l.selectPlayerActor(civil).ok);assert.equal(l.tick,t);assert.equal(JSON.stringify(l.requests),requestsBefore);assert.equal(l.balanceTotal('money'),money);assert.equal(l.balanceTotal('grain'),grain);
  const state=l.saveState();assert.equal(state.playerActor,civil);
  const y=setup();assert(y.l.loadState(state));assert.equal(y.l.playerActor,civil);assert(!y.r.canRead(J,'fiscal'));
  const p=y.l.requests.at(-1);y.l.advanceQuarter();y.l.advanceQuarter();assert(!y.l.aiHistory().some(d=>d.actor===civil&&d.executed));

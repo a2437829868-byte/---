@@ -46,7 +46,12 @@ with sync_playwright() as pw:
  page.reload()
  page.wait_for_selector('.r10-profile')
  assert page.evaluate("roleCurrent().office==='郡丞'")
- assert page.locator('[data-role-picker]').count()==0
+ assert page.locator('[data-role-picker]').count()==1
+ same_tick=page.evaluate('ledger.tick'); before=page.evaluate('JSON.stringify(ledger.requests)')
+ page.click('#playerButton'); em=page.evaluate("A.court.find(x=>x.office==='皇帝').actor"); page.click(f'[data-role-choose="{em}"]')
+ assert page.evaluate('ledger.tick')==same_tick and page.evaluate('JSON.stringify(ledger.requests)')==before
+ page.click('#playerButton'); page.click(f'[data-role-choose="{cid}"]')
+ assert page.evaluate("roleCurrent().office==='郡丞'")
  page.evaluate("showProvince('豫州')")
  assert '不在当前职权范围' in page.locator('#detail').inner_text()
  assert not errors,errors
