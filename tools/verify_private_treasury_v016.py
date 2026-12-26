@@ -12,11 +12,11 @@ with sync_playwright() as pw:
  assert p.evaluate("()=>ledger.officialPayRule('中书令').base>ledger.officialPayRule('吏部尚书').base&&ledger.officialPayRule('吏部尚书').base>ledger.officialPayRule('州牧').base")
  p.click('#officeRegistryButton');p.fill('#r14RegistrySearch','州牧')
  row=p.locator('.r14-office-row').filter(has=p.locator('h4',has_text='州牧')).first
- assert '3,600' in row.locator('.r15-pay-cell').inner_text()
+ assert '2,200' in row.locator('.r15-pay-cell').inner_text()
  assert '本人约' not in row.locator('.r15-pay-cell').inner_text()
- assert p.locator(f'[data-r15-holderpay="{g}"]').inner_text().find('3,600')>=0
+ assert p.locator(f'[data-r15-holderpay="{g}"]').inner_text().find('2,200')>=0
  p.fill('#r14RegistrySearch','中书令')
- assert '5,500' in p.locator('.r14-office-row').filter(has=p.locator('h4',has_text='中书令')).first.locator('.r15-pay-cell').inner_text()
+ assert '7,000' in p.locator('.r14-office-row').filter(has=p.locator('h4',has_text='中书令')).first.locator('.r15-pay-cell').inner_text()
  assert p.evaluate("([id,e])=>ledger.grantNoble(id,3,e).ok",[g,em])
  p.click('#playerButton');p.click(f'[data-role-choose="{g}"]')
  assert '0 贯' in p.locator('.r16-private-chip').inner_text()
@@ -26,7 +26,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(250)
  p.screenshot(path=str(qa/'vault-initial.png'))
  result=p.evaluate("""id=>{const y=ledger.year;while(ledger.year===y)ledger.advanceQuarter();return {cash:ledger.personalTreasury(id),settle:ledger.lastSettlement,comp:ledger.compensation(id)}}""",g)
- assert result['cash']['balance']>0
+ assert result['cash']['balance']==5500 # 2200 + 1500 + 1800 noble
  assert result['settle']['moneyResidual']==result['settle']['grainResidual']==result['settle']['personalResidual']==0
  assert sum(e['amount'] for e in result['cash']['entries'])==result['cash']['balance']
  p.evaluate("roleHome()")

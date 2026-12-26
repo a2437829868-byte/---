@@ -537,24 +537,25 @@ function makeTreasury(world,counties,seats,officers,closedFerries) {
   return ok({id:r.id,status:r.status,message:'荐举 '+r.id+' 已入吏部名册；等待下一轮六年铨调，未直接任免'});
  }
  function rotationPlan(){return copy({cycle:rotationState.cycle,available:rotationState.rows.some(r=>['待吏部','待御批'].includes(r.status)),rows:rotationState.rows,recommendations:rotationState.recommendations});}
- function prepareRotation(cycle){
+ function rotationScore(id){const p=career?.profile(id);return career?.rotationScore?.(id)??p?.personalPower??p?.power??0;}
+  function prepareRotation(cycle){
   if(!officialOrder||!career?.rotationEligible||cycle%6||cycle<=rotationState.cycle)return;
   for(const r of rotationState.rows)if(['待吏部','待御批'].includes(r.status)){r.status='已失效';r.reason+='；新一轮铨调已开始。';}
   const candidates=allSeatRefs().filter(([a,t])=>['州','郡'].includes(scope(a))&&realm(a)===EMPIRE&&officeSeats(t.actor).length===1&&career.rotationEligible(a,t.office,cycle)).map(([area,t])=>{
    const p=career.profile(t.actor),records=p.records.filter(r=>!r.legacy&&r.area===area&&r.office===t.office&&r.actor===t.actor&&r.year>=cycle-3&&r.year<=cycle&&Number.isFinite(r.score??r.recommended));
    const score=records.length===2?Math.round(records.reduce((n,r)=>n+(r.score??r.recommended),0)/2):null;
-   return {area,office:t.office,actor:t.actor,score,power:p.power,basis:records.map(r=>r.id)};
+   return {area,office:t.office,actor:t.actor,score,power:p.power,personalPower:rotationScore(t.actor),basis:records.map(r=>r.id)};
   });
   const rows=officialOrder.plan(cycle,candidates);for(const r of rows)r.basis=[...candidates.find(c=>c.actor===r.actor).basis,...candidates.find(c=>c.actor===r.replacement).basis];const used=new Set(rows.flatMap(r=>[r.actor,r.replacement]));
-  const requestsToUse=rotationState.recommendations.filter(r=>r.status==='候铨').sort((x,y)=>career.power(y.data.candidate)-career.power(x.data.candidate)||x.id.localeCompare(y.id));
+  const requestsToUse=rotationState.recommendations.filter(r=>r.status==='候铨').sort((x,y)=>rotationScore(y.data.candidate)-rotationScore(x.data.candidate)||x.id.localeCompare(y.id));
   for(const j of requestsToUse){
    const d=j.data,t=targetSeat(j.area,d.role);
    if(!t||realm(j.area)!==EMPIRE||appointmentCheck(j.area,d,j.actor)){j.status='已失效';continue;}
    if(used.has(t.actor)||used.has(d.candidate)||d.replacement&&used.has(d.replacement)){j.status='本轮冲突';continue;}
    const prior=officeSeats(d.candidate),current=candidates.find(c=>c.actor===t.actor);
    if(!d.concurrent&&current?.score==null){j.status='考成不足';continue;}
-   if(!d.concurrent&&current.score>=75&&career.power(d.candidate)<=career.power(t.actor)){j.status='未列入本轮';continue;}
-   const r={id:'R'+cycle+'-J'+j.id,cycle,area:j.area,office:d.role,actor:d.candidate,score:career.profile(d.candidate).performance,power:career.power(d.candidate),kind:d.concurrent?'兼领':'荐举任用',targetArea:j.area,targetOffice:d.role,replacement:t.actor,sourceArea:prior[0]?.area,sourceOffice:prior[0]?.office,sourceReplacement:d.replacement||null,requiresEmperor:d.role==='州牧'||(!d.concurrent&&prior.some(t=>t.office==='州牧')),reason:'具名荐举 '+j.id+'；'+(j.reason||'按权势、考成与任职资格列入吏部铨选'),status:'待吏部',recommendation:j.id,basis:d.concurrent?[]:current.basis};
+   if(!d.concurrent&&current.score>=75&&rotationScore(d.candidate)<=rotationScore(t.actor)){j.status='未列入本轮';continue;}
+   const r={id:'R'+cycle+'-J'+j.id,cycle,area:j.area,office:d.role,actor:d.candidate,score:career.profile(d.candidate).performance,power:career.power(d.candidate),personalPower:rotationScore(d.candidate),kind:d.concurrent?'兼领':'荐举任用',targetArea:j.area,targetOffice:d.role,replacement:t.actor,sourceArea:prior[0]?.area,sourceOffice:prior[0]?.office,sourceReplacement:d.replacement||null,requiresEmperor:d.role==='州牧'||(!d.concurrent&&prior.some(t=>t.office==='州牧')),reason:'具名荐举 '+j.id+'；'+(j.reason||'按权势、考成与任职资格列入吏部铨选'),status:'待吏部',recommendation:j.id,basis:d.concurrent?[]:current.basis};
    rows.push(r);used.add(t.actor);used.add(d.candidate);if(d.replacement)used.add(d.replacement);j.status='已列铨案';
   }
   rotationState.cycle=cycle;rotationState.rows.push(...rows);

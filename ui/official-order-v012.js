@@ -33,8 +33,8 @@ function distribute(amounts,principal,funded){
 // and advisers are an operating expense, never a named officer's salary.
 // Named officials have a fixed statutory net salary, never a percentage
 // of an institution's population-scaled appropriation.
-const fixedOfficeSalaries=Object.freeze({'皇帝':10000,'中书令':5500,'尚书令':5500,'侍中':5500,'州牧':3600,'刺史':3000,'州别驾':2600,'都督':2600,'太守':2000,'都尉':1400,'郡丞':1300,'关将':300,'渡将':250,'渡尉':250});
-const officeNetSalary=office=>fixedOfficeSalaries[office]??(office.endsWith('尚书')?4500:office.endsWith('侍郎')?3200:0);
+const fixedOfficeSalaries=Object.freeze({'皇帝':12000,'中书令':7000,'尚书令':7000,'侍中':7000,'州牧':2200,'刺史':1700,'州别驾':1500,'都督':1500,'太守':700,'都尉':450,'郡丞':400,'关将':150,'渡将':120,'渡尉':120});
+const officeNetSalary=office=>fixedOfficeSalaries[office]??(office.endsWith('尚书')?5000:office.endsWith('侍郎')?3200:0);
 function institutionDistribute(total,funded=total,personalFixed=0){
  total=Math.max(0,Math.round(total||0));funded=Math.max(0,Math.min(total,Math.floor(funded||0)));
  const personalDue=Math.min(total,Math.max(0,Math.round(personalFixed||0))),staffDue=total-personalDue;
@@ -44,12 +44,13 @@ function institutionDistribute(total,funded=total,personalFixed=0){
 function plan(cycle,candidates){
  if(!Number.isInteger(cycle)||cycle<6||cycle%6)return [];
  const src=candidates.filter(x=>x.actor&&x.area&&Number.isFinite(x.score)&&idx(x.office)>=0), rows=[],used=new Set();
- const sorted=src.slice().sort((a,b)=>b.score-a.score||b.power-a.power||a.actor.localeCompare(b.actor));
- function add(a,b,kind){used.add(a.actor);used.add(b.actor);rows.push({id:'R'+cycle+'-'+(rows.length+1),cycle,area:a.area,office:a.office,actor:a.actor,score:a.score,power:a.power,kind,targetArea:b.area,targetOffice:b.office,replacement:b.actor,requiresEmperor:kind!=='平调'&&(a.office==='州牧'||b.office==='州牧'),reason:kind==='平调'?'同品同职换任，避免久任一地；两任考成 '+a.score+' / '+b.score:'两任考成 '+a.score+' / '+b.score+'，权势 '+a.power+' / '+b.power+'，按官阶与实际履职升贬互调',status:'待吏部'});}
+ const comparable=x=>Number.isFinite(x.personalPower)?x.personalPower:x.power;
+ const sorted=src.slice().sort((a,b)=>b.score-a.score||comparable(b)-comparable(a)||a.actor.localeCompare(b.actor));
+ function add(a,b,kind){used.add(a.actor);used.add(b.actor);rows.push({id:'R'+cycle+'-'+(rows.length+1),cycle,area:a.area,office:a.office,actor:a.actor,score:a.score,power:a.power,personalPower:comparable(a),replacementPersonalPower:comparable(b),kind,targetArea:b.area,targetOffice:b.office,replacement:b.actor,requiresEmperor:kind!=='平调'&&(a.office==='州牧'||b.office==='州牧'),reason:kind==='平调'?'同品同职换任，避免久任一地；两任考成 '+a.score+' / '+b.score:'两任考成 '+a.score+' / '+b.score+'，个人铨选权势 '+comparable(a)+' / '+comparable(b)+'（不含现职权势），按官阶与实际履职升贬互调',status:'待吏部'});}
  for(const a of sorted.filter(x=>x.score>=75)){
   if(used.has(a.actor))continue;
-  const lower=src.filter(b=>!used.has(b.actor)&&b.actor!==a.actor&&b.score<45&&idx(b.office)<idx(a.office)&&trackFor(b.office)===trackFor(a.office)&&a.power>b.power)
-   .sort((x,y)=>idx(y.office)-idx(x.office)||x.score-y.score||x.power-y.power||x.actor.localeCompare(y.actor));
+  const lower=src.filter(b=>!used.has(b.actor)&&b.actor!==a.actor&&b.score<45&&idx(b.office)<idx(a.office)&&trackFor(b.office)===trackFor(a.office)&&comparable(a)>comparable(b))
+   .sort((x,y)=>idx(y.office)-idx(x.office)||x.score-y.score||comparable(x)-comparable(y)||x.actor.localeCompare(y.actor));
   if(lower.length)add(a,lower[0],'升迁与贬谪');
  }
  for(const a of sorted.filter(x=>x.score>=45&&x.score<75)){

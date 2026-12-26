@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  p.fill('#r14RegistrySearch','州牧')
  row=p.locator('.r14-office-row').filter(has=p.locator('h4',has_text='州牧')).first
  assert row.locator('.r15-rights-list').inner_text().find('核拨预算')>=0
- assert '3,600' in row.locator('.r15-pay-cell').inner_text() and '本人约' not in row.locator('.r15-pay-cell').inner_text()
+ assert '2,200' in row.locator('.r15-pay-cell').inner_text() and '本人约' not in row.locator('.r15-pay-cell').inner_text()
  base=p.evaluate("CAREER_POWER_V015.office('州牧','从三品','州')")
  assert row.locator('.r15-power-cell b').inner_text()==f'+{base}'
  aid=p.evaluate("A.provinces['直隶'].州牧.actor")
@@ -34,6 +34,8 @@ with sync_playwright() as pw:
  p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="commission"]');p.fill('#r14RegistrySearch','都督中外诸军事')
  assert p.locator('.r15-pay-cell b').inner_text()=='未启用'
  assert p.locator('.r15-power-cell b').inner_text()=='不产生'
+ p.fill('#r14RegistrySearch','兼领');assert p.locator('.r15-power-cell b').inner_text()=='按实职累加'
+ assert '逐项累加权势' in p.locator('.r14-office-row').inner_text()
  p.fill('#r14RegistrySearch','');p.click('[data-r14-tab="office"]');p.screenshot(path=str(qa/'full.png'))
  county=p.evaluate("A.commanderies['豫州/1'].actor")
  p.click('#playerButton');p.click(f'[data-role-choose="{county}"]')
