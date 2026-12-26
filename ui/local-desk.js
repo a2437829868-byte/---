@@ -127,16 +127,18 @@ function paintLocalLens(){
   legend.hidden=!mode;
   const labels={cash:'年钱余 · 贯',grain:'年粮余 · 石',support:'民心',troops:'驻军',pop:'人口',admin:'行政效率'};
   const rows=mode?points.map(p=>{
+    const domain={cash:'fiscal',grain:'fiscal',pop:'land',troops:'military',support:'audit',admin:'audit'}[mode];
+    if(typeof roleAccess!=='undefined'&&ledger.playerActor&&!roleAccess.canRead(p.key,domain))return null;
     const r=ledger.forecast(p.key);
     return mode==='admin'?r.admin.value:r[mode];
   }):[];
-  const sorted=rows.slice().sort((x,y)=>x-y);
+  const sorted=rows.filter(x=>x!==null).sort((x,y)=>x-y);
   const net=mode==='cash'||mode==='grain';
-  const lo=net?0:sorted[Math.floor(rows.length/3)],hi=net?0:sorted[Math.floor(2*rows.length/3)];
+  const lo=net?0:sorted[Math.floor(sorted.length/3)]??0,hi=net?0:sorted[Math.floor(2*sorted.length/3)]??0;
   legend.textContent=mode?labels[mode]+'　'+(net?'赤字 · 持平 · 结余':'低于 '+fmt(lo)+' · 中 · 高于 '+fmt(hi)):'';
   points.forEach((p,i)=>{
     const v=rows[i],dot=p.dot;
-    dot.style.fill=!mode?'':v<lo?'#a13622':v>hi?'#006662':'#b68837';
-    dot.querySelector('title').textContent=nameOf(p.key)+(mode?' · '+labels[mode]+' '+fmt(v):'');
+    dot.style.fill=!mode||v===null?'':v<lo?'#a13622':v>hi?'#006662':'#b68837';
+    dot.querySelector('title').textContent=nameOf(p.key)+(mode&&v!==null?' · '+labels[mode]+' '+fmt(v):mode?' · 无此情报':'');
   });
 }

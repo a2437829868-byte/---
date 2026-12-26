@@ -55,6 +55,7 @@ const OFFICER_AI_V04=(()=>{
   const leader=a=>a===EMPIRE?court('皇帝'):seats.provinces?.[a]?.州牧?.actor||seats.commanderies?.[a]?.actor;
   const officeOf=actor=>person(actor).office||seats.court?.find(x=>x.actor===actor)?.office||'官员';
   const emperor=court('皇帝');
+  const automated=actor=>!!actor&&actor!==ctx.playerActor&&(actor!==emperor||!!ctx.playerActor);
   const sameRealm=(a,b)=>api.realm(a)!=null&&api.realm(a)===api.realm(b);
   const actualParent=a=>api.parent(a);
   const own=(p,k)=>actualParent(k)===p&&sameRealm(p,k);
@@ -91,7 +92,7 @@ const OFFICER_AI_V04=(()=>{
   }
   function available(a,res){return Math.max(0,Math.floor(scalar(books[a]?.[res],0)-reserve(a,res)));}
   function attempt(kind,area,actor,office,detail,reason,fn,requestId){
-   if(!actor||actor===emperor)return null;
+   if(!automated(actor))return null;
    let result;
    try{result=fn();}catch(e){result={ok:false,message:String(e.message||e)};}
    if(!result||typeof result!=='object')result={ok:result===true};
@@ -101,7 +102,7 @@ const OFFICER_AI_V04=(()=>{
    if(row.ok){invalidate(area);increment(actor,kind);}
    return row;
   }
-  const canAct=(kind,a,actor)=>!!actor&&actor!==emperor&&!isLocked(kind,a);
+  const canAct=(kind,a,actor)=>automated(actor)&&actor!==emperor&&!isLocked(kind,a);
   const hasRequest=(a,kind)=>api.requests.some(r=>r.area===a&&r.kind===kind&&(pending(r)||r.year===year));
   const activeBuild=a=>api.orders?.some(o=>o.area===a&&o.status==='施工中')||false;
 
@@ -362,9 +363,9 @@ const OFFICER_AI_V04=(()=>{
     let acted=false;
     const open=api.requests.filter(r=>r.status==='待审核'&&!isLocked('review',r.id)).sort((a,b)=>a.id-b.id);
     for(const r of open){
-     const agency=r.chain[r.step];if(!agency||agency==='皇帝'||(r.realm??EMPIRE)!==api.realm(r.area)||api.caseTiming&&!api.caseTiming(r).ready)continue;
+     const agency=r.chain[r.step];if(!agency||agency==='皇帝'&&!ctx.playerActor||(r.realm??EMPIRE)!==api.realm(r.area)||api.caseTiming&&!api.caseTiming(r).ready)continue;
      const actor=api.actorFor(r.area,agency);
-     if(!actor||actor===emperor||isLocked('review',r.id)||count(actor,'review')>=(api.caseTiming?(agency==='州牧'||agency==='太守'?40:180):(agency==='州牧'||agency==='太守'?6:14)))continue;
+     if(!automated(actor)||isLocked('review',r.id)||count(actor,'review')>=(api.caseTiming?(agency==='州牧'||agency==='太守'?40:180):(agency==='州牧'||agency==='太守'?6:14)))continue;
      if(!reviewBudget(r,agency))continue;
      const t=attr(actor),role=agency==='州牧'||agency==='太守'?agency:officeOf(actor);
      const row=attempt('review',r.area,actor,role,'核准 '+r.kind+' #'+r.id,

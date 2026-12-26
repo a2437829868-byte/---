@@ -55,6 +55,7 @@ function v05SearchText(c){
 }
 function v05CaseNumber(c){return '#'+c.id;}
 function v05Authorized(a,c){
+ if(typeof roleAccess!=='undefined'&&ledger.playerActor)return c.caseType==='grant'?roleAccess.canGrant(c):roleAccess.canReview(c);
  const sc=ledger.scope(a),agency=v05CaseAgency(c);
  if(c.caseType==='grant')return c.parent===a;
  if(c.status!=='待审核')return false;
@@ -79,7 +80,7 @@ function v05CaseCard(a,c,group){
  const currentStatus=active?(t.ready?'已到案':'在途'):(t.overdue&&c.status==='待审核'?'逾期':c.status);
  let actions='';
  if(active&&authorized&&ready&&c.caseType==='request'){
-  const label='代行'+agency+' · 准';
+  const label=(ledger.playerActor?'本职':'代行')+agency+' · 准';
   if(agency==='皇帝'){
    actions='<button class="primary" data-v05-review-open="'+c.id+'" data-agency="'+esc(agency)+'"> '+(c.vetoes?'复议封驳':'御批裁决')+' ›</button>';
   }else{
@@ -96,8 +97,8 @@ function v05CaseCard(a,c,group){
   if(target!==a)actions='<button data-v05-jump="'+esc(target)+'" data-v05-jump-group="'+esc(group)+'">前往'+esc(agency||'办理机关')+' ›</button>';
  }
  if(active&&!ready&&authorized)actions='<button disabled title="奏议仍在传递，须到案后才能审批">尚未到案</button>';
- if(c.caseType==='request'&&group==='progress'&&c.status==='待资金')actions+='<button data-retry="'+c.id+'">补款后重试</button>';
- if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
+ if(c.caseType==='request'&&group==='progress'&&c.status==='待资金'&&(!ledger.playerActor||c.actor===ledger.playerActor))actions+='<button data-retry="'+c.id+'">补款后重试</button>';
+ if(c.caseType==='request'&&['待审核','待资金','执行中'].includes(c.status)&&(!ledger.playerActor||c.actor===ledger.playerActor))actions+='<button class="quiet" data-cancel="'+c.id+'">撤销</button>';
  const elevated=active&&c.caseType==='grant'&&c.parent==='帝国'&&ledger.threshold&&c.amount>=ledger.threshold('户部',c.resource);
  const grantText=(elevated?'<p class="v05-message">本案累计核拨达到 '+fmt(ledger.threshold('户部',c.resource))+(c.resource==='money'?' 贯':' 石')+' 将转中书令、尚书令审议。</p>':'')+(c.caseType==='grant'?'<div class="v05-grant-summary">申请 '+fmt(c.amount)+' '+(c.resource==='money'?'贯':'石')+' · 已实拨 '+fmt(c.paid||0)+' · 未拨 '+fmt(Math.max(0,c.amount-(c.paid||0)))+'</div>':'');
  const reviews=c.reviews||[];

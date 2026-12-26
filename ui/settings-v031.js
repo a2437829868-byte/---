@@ -1,7 +1,7 @@
 /* V0.3.1 · 存档设置：手动档、自动档、重开前备档互不混用。 */
 'use strict';
-const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v06';
-const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v06';
+const MANUAL_SETTINGS_KEY='dynasty-lite-han-manual-v010-role';
+const RESTART_BACKUP_KEY='dynasty-lite-han-before-restart-v010-role';
 const saveDate=s=>'第 '+s.year+' 年 · '+['春','夏','秋','冬'][(s.quarter??1)-1]+'季';
 function createSettingsController({storage,ledger,initialState,pack=x=>x,unpack=x=>x,refresh=()=>{},confirm=()=>false}){
  const clone=x=>JSON.parse(JSON.stringify(x));

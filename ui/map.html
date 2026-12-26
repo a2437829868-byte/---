@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庙堂与江湖 · 营造与施政加成 V0.9</title>
+<title>庙堂与江湖 · 人物视角与官署 V0.10</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#183337;color:#f4e5c0;font:14px "Microsoft YaHei",sans-serif;overflow:hidden;--gold:#e3bf7b;--ink:#152e30;--paper:#f5ebd2}
 header,nav,.tools,.kv,.dim,.row{display:flex;align-items:center;gap:14px}
@@ -53,7 +53,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <link rel="stylesheet" href="court-desk-v05.css">
 <link rel="stylesheet" href="remit-v06.css">
 <link rel="stylesheet" href="local-desk.css">
-<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
+<link rel="stylesheet" href="role-ui-v010.css">
+<header id="masthead"><div class="v05-brand"><div class="seal">中華<br>帝國</div><h1>庙堂与江湖</h1></div><div id="stats"></div><div class="v05-top-actions"><button id="playerButton">我的人物</button><div class="v05-clock"><span>帝国纪年<b id="globalDate"></b></span><button id="topAdvance" title="推进一季度；冬季结束核算年度收支">下一季 ›</button></div><nav aria-label="全局管理"><button id="emperorInbox" title="查看御前待批奏议">御前案牍 <span id="emperorInboxCount">0</span></button><button id="imperialGov">国政</button><button data-open="directory">州郡</button><button data-open="roster">人物</button><button data-open="central">朝堂</button><button id="settingsButton">设置</button></nav></div></header>
 <main>
 <svg id="atlas" aria-label="中华帝国十三州舆图">
 <defs><pattern id="waves" width="50" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q12 3 25 12 T50 12" fill="none" stroke="#ebf2d7" opacity=".15"/></pattern></defs>
@@ -105,6 +106,8 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,t
 <script src="military.js"></script>
 <script src="population-v031.js"></script>
 <script src="treasury.js"></script>
+<script src="role-access-v010.js"></script>
+<script src="role-ui-v010.js"></script>
 <script src="save-store-v031.js"></script>
 <script src="remit-v06.js"></script>
 <script src="court-desk-v05.js"></script>
@@ -126,16 +129,17 @@ function ferryBanks(i){
 const ledger=makeTreasury(W,CM,A,BY,key=>[...blocked].filter(i=>
  sites[i][4]==='渡' && ferryBanks(i).some(n=>points[n]?.key===key)
 ).map(i=>sites[i][0]));
+const roleAccess=makeRoleAccess(ledger,A,BY);
 const initialGame=ledger.saveState();restoreGame();
 const fmt = n => Number(n).toLocaleString('zh-CN');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bar = v => `<div class="bar"><i style="width:${v}%"></i></div>`;
 const personLink = a => `<a href="#" data-person="${a.actor}" style="color:#6b2016;text-decoration:none">${esc(a.name)}</a> <span class="tag">${a.actor}</span>`;
 
-function renderStats(){if($("localLens").value)paintLocalLens();document.getElementById('stats').innerHTML = [
+function renderStats(){roleEnsure();if($("localLens").value)paintLocalLens(); if(!roleEmperor()){const s=roleCurrent();$("stats").innerHTML='<div class="stat"><b>'+esc(BY[s.actor]?.name||"候任")+'</b><span>'+esc(s.office)+'</span></div>';$("globalDate").textContent=v05DateLabel();roleHeader();return;}document.getElementById('stats').innerHTML = [
   ['13', '州'], ['143', '郡'], [fmt(W.provinces.reduce((n,p)=>n+p.population,0)), '天下人口'], [fmt(Object.values(A.staff).reduce((n,p)=>n+p.都尉.troops,0)+Object.values(A.provinces).reduce((n,p)=>n+p.都督.troops,0)+Object.values(A.posts).reduce((n,p)=>n+p.troops,0)+ledger.mobileArmies().reduce((n,u)=>n+u.troops,0)), '兵员'],
   [String(D.people.length - A.unassigned.length), '实任官员'], [String(Object.keys(A.posts).length), '要津']
-].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');document.getElementById('globalDate').textContent=v05DateLabel();refreshEmperorBadge();}
+].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');document.getElementById('globalDate').textContent=v05DateLabel();refreshEmperorBadge();roleHeader();}
 
 const $=id=>document.getElementById(id),svg=$('atlas');
 function el(tag,attrs,parent=svg){
@@ -552,13 +556,14 @@ for(let i=144;i<=147;i++){
  $('closures').append(btn);
 }
 function toggleGate(i){
- if(blocked.has(i))blocked.delete(i);else blocked.add(i);
+ if(A.posts[sites[i]?.[0]]?.actor!==ledger.playerActor){roleNotice="无权越级封关；仅驻地官员可操作。";roleHome();return;}
+ ledger.lockPlayerActor();if(blocked.has(i))blocked.delete(i);else blocked.add(i);
  for(const b of $('closures').children){
   const shut=blocked.has(+b.dataset.gate);
   b.classList.toggle('on',shut);
   b.textContent=sites[b.dataset.gate][0]+(shut?' · 封':'');
  }
- traceRoute();syncPosts();if($("controlPost")&&!$("info").hidden)showPost(focusedPost);else render();
+ traceRoute();syncPosts();if($("controlPost")&&!$("info").hidden)showPost(focusedPost);else render();saveGame();
 }
 function military(s){
  return '<div class="garrison"><div>驻防主将 · '+s.office+' · '+D.catalog.find(o=>o.name===s.office).grade+'　'+personLink(s)+'</div><strong>'+fmt(s.troops)+' 兵　'+fmt(s.horses)+' 匹战马</strong></div>';
@@ -572,6 +577,8 @@ function syncPosts(){
 function showPost(i,locate=false){
  focusedPost=i;
  const [name,x,y,note]=sites[i],sentry=A.posts[name];
+ if(!roleAccess.canRead(name,"military")){roleFrame("舆图 · "+name,'<div class="r10-lead"><h2>'+esc(name)+'</h2><p>'+esc(note)+'</p><p>无权查看驻防内部情报。</p></div><button data-role-home>返回人物</button>',"restricted");return;}
+ $("info").classList.remove("r10-info");
  if(locate){
   k=Math.max(k,3.3);
   const scale=Math.min(svg.clientWidth/1390,svg.clientHeight/966)*k;
@@ -585,7 +592,9 @@ function showPost(i,locate=false){
  '<button id="controlPost" class="on">'+(blocked.has(i)?'恢复通行':'封锁此处')+'</button>　<button id="locatePost">定位</button>'+
  (ledger.realm(ledger.recruitPayer(name))==='帝国'?'<button id="raisePost">兵部募军</button>':'')+
  '<p id="statusRoute"></p>'+personCard(BY[sentry.actor]);
+ if($('raisePost'))$('raisePost').hidden=roleCurrent().office!=='兵部尚书';
  if($('raisePost'))$('raisePost').onclick=()=>{v07View.mode='recruit';v07View.base=name;govNotice='';showEmpire('military')};
+ $('controlPost').hidden=sentry.actor!==ledger.playerActor;
  $('controlPost').onclick=()=>toggleGate(i);
  $('locatePost').onclick=()=>showPost(i,true);
  $('statusRoute').textContent='当前路线　'+$('itinerary').textContent;
@@ -600,7 +609,7 @@ function drawForts(label){
  for(const i of order){
   const [name,x,y]=sites[i],gate=i<154,hot=route.includes(i)||blocked.has(i)||i===focusedPost;
   const g=el('g',{'data-gate':i,transform:'translate('+x+' '+y+') scale('+1/s+')',style:'cursor:pointer'},forts);
-  el('title',{},g).textContent=name+' · '+A.posts[name].name+' · '+(blocked.has(i)?'封锁':'通行');
+  el('title',{},g).textContent=name+' · '+(roleAccess.canRead(name,'military')?A.posts[name].name+' · ':'')+(blocked.has(i)?'封锁':'通行');
   el('circle',{r:10,fill:'transparent'},g);
   const symbol=gate?'M-8 7V-3H-5V-7H5V-3H8V7H3V1H-3V7Z':'M-10 1H10L6 7H-6Z M-1 0V-10L7 -1Z';
   el('path',{d:symbol,stroke:'#fff1cb','stroke-width':1.4,fill:blocked.has(i)?'#555':gate?(i<=147?'#992713':'#263c36'):'#125577'},g);
@@ -641,8 +650,8 @@ function render(){
  $('btnNames').classList.toggle('on',names);$('btnProvinces').classList.toggle('on',!names);
  labels.replaceChildren();
  const boxes=[];
- for(const [n,shape] of Object.entries(provinces)){const b=ledger.books[n];shape.classList.toggle('breakaway',b.status==='独立');shape.classList.toggle('revolt',b.status==='叛乱');}
- for(const p of points){p.dot.classList.toggle('breakaway',ledger.books[p.key].status==='独立');p.dot.classList.toggle('revolt',ledger.books[p.key].status==='叛乱');}
+ for(const [n,shape] of Object.entries(provinces)){const b=ledger.books[n],allowed=roleAccess.managed(n);shape.classList.toggle('breakaway',allowed&&b.status==='独立');shape.classList.toggle('revolt',allowed&&b.status==='叛乱');}
+ for(const p of points){p.dot.classList.toggle('breakaway',roleAccess.managed(p.key)&&ledger.books[p.key].status==='独立');p.dot.classList.toggle('revolt',roleAccess.managed(p.key)&&ledger.books[p.key].status==='叛乱');}
  function label(x,y,str,size,color,force=false,anchor='middle'){
   const width=str.length*size, l=x*s-(anchor==='middle'?width/2:0),top=y*s-size*.56;
   const box=[l-3,top-3,l+width+3,top+size+3];
@@ -657,6 +666,7 @@ function render(){
  drawForts(label);
  const forces=new Map();
  for(const unit of ledger.mobileArmies()){
+  if(!roleAccess.canRead('帝国','military')&&!roleAccess.canRead(unit.location,'military'))continue;
   const at=nodeFor(unit.location);
   if(at==null)continue;
   if(!forces.has(at))forces.set(at,[]);
@@ -703,7 +713,8 @@ function render(){
  }
 }
 function openPanel(id){
- if(id==='directory')directory();
+ if(id==='directory'){roleDirectory();return;}
+ if(id==='central'&&!roleAccess.isCentral(roleCurrent())){roleHome();return;}
  if(id!=='info')focusedPost=null;
  document.querySelectorAll('aside,.panel').forEach(n=>{n.hidden=n.id!==id;if(!n.hidden)n.scrollTop=0});
  document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n.dataset.open===id));
@@ -713,8 +724,8 @@ $('regions').onclick=e=>{
  if(row){const tab=e.target.closest('[data-v05-dir-tab]')?.dataset.v05DirTab;if(tab==='papers')v05ResetDesk(row.dataset.name,'local');showProvince(row.dataset.name,tab||'summary');}
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPanel($(b.dataset.open).hidden?b.dataset.open:null));
-$('imperialGov').onclick=()=>showEmpire();$('settingsButton').onclick=()=>showSettings();$('emperorInbox').onclick=()=>openEmperorDesk();
-$('topAdvance').onclick=()=>{try{const r=v05QuarterAction();govNotice=r?.message||'';refreshAfterStateChange();if(!$('directory').hidden)directory();else if(!$('info').hidden&&document.querySelector('.gov-tabs'))renderGov(govArea,govTab);else if(!$('info').hidden&&$('detailTitle').textContent==='设置 · 存档与重开')showSettings();}catch(e){govNotice=e.message;showEmpire();}};
+$('playerButton').onclick=()=>{roleNotice='';roleHome();};$('imperialGov').onclick=()=>{roleNotice='';roleHome();};$('settingsButton').onclick=()=>{$('info').classList.remove('r10-info');showSettings();};$('emperorInbox').onclick=()=>{roleNotice='';roleInbox();};
+$('topAdvance').onclick=()=>{try{const r=v05QuarterAction();govNotice=r?.message||'';refreshAfterStateChange();if(!$('directory').hidden)directory();else if(!$('info').hidden&&document.querySelector('.gov-tabs'))renderGov(govArea,govTab);else if(!$('info').hidden&&$('detailTitle').textContent==='设置 · 存档与重开')showSettings();else if(!$('info').hidden&&$('info').classList.contains('r10-info'))roleRerender();}catch(e){govNotice=e.message;showEmpire();}};
 document.querySelectorAll('[data-close]').forEach(b=>{b.ariaLabel='关闭';b.onclick=()=>openPanel(null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))openPanel(null)});
 function personCard(p) {
@@ -728,6 +739,7 @@ function personCard(p) {
 function renderPeople() {
   const q = document.getElementById('q').value.trim().toLowerCase(), f = document.getElementById('f').value;
   const list = D.people.filter(p => {
+    if(!roleAccess.canSeePerson(p.id))return false;
     if (f === '1' && !p.office) return false;
     if (f === '0' && p.office) return false;
     if (!q) return true;
@@ -738,7 +750,7 @@ function renderPeople() {
     `<tr class="click" data-person="${p.id}"><td>${p.id}</td><td><b>${esc(p.name)}</b></td><td>${p.age}</td><td>${esc(p.home)}</td><td>${esc(p.kind)}</td><td>${p.office ? `<span class="pill">${esc(p.office)}</span>` : '<span class="pill empty">未任</span>'}</td><td>${esc(p.area || '—')}</td><td class="num"><b>${p.admin}</b></td><td class="num">${p.life_expectancy}</td><td class="num">${p.remaining_years}</td><td>${Object.entries(PEOPLE_V04.stats(p)).map(([k, v]) => k + v).join(' ')}</td></tr>`
   ).join('');
 }
-function renderCourt(){document.getElementById('court').innerHTML = A.court.map(c => {
+function renderCourt(){document.getElementById('court').innerHTML = A.court.filter(c=>roleAccess.canSeePerson(c.actor)).map(c => {
   const o = D.catalog.find(x => x.name === c.office && x.level === '中央') || {};
   return `<tr><td>${esc(o.org||'朝廷')}</td><td>${esc(c.office.split('/').pop())}</td><td>${esc(o.grade || '')}</td><td>${personLink(c)}</td><td class="num">${c.admin}</td><td>${esc((o.rights || []).join('|'))}</td></tr>`;
 }).join('');}renderCourt();
@@ -753,7 +765,7 @@ document.getElementById('people').addEventListener('click', e => {
 document.getElementById('court').addEventListener('click', e => {
   const p = e.target.closest('[data-person]'); if (p) { showPerson(p.dataset.person); e.preventDefault(); }
 });
-function showPerson(id) {
+function showPerson(id) { roleNotice="";roleShowPerson(id);return;
   const p = BY[id]; if (!p) return;
   document.getElementById('detailTitle').textContent = `${p.name} · 人物档案`;
   document.getElementById('detail').innerHTML = personCard(p) + `<p style="margin:10px 0 0"><button id="btnBack" style="background:#f0e2c4;border:1px solid #b89b6e;border-radius:3px;padding:5px 12px;cursor:pointer">返回州郡视图</button></p>`;
@@ -809,6 +821,7 @@ svg.onpointerup=e=>{
 };
 window.onresize=render;
 $('reopen').onclick=()=>{
+ if(ledger.playerActor)return;
  blocked.clear();
  for(const b of $('closures').children){b.classList.remove('on');b.textContent=sites[b.dataset.gate][0]}
  traceRoute();syncPosts();if($("controlPost")&&!$("info").hidden)showPost(focusedPost);else render();
@@ -841,7 +854,7 @@ ledger.setGeography({
 });
 function refreshAfterStateChange(){renderStats();renderPeople();renderCourt();paintRoads();if(showRoads)traceRoute();else render();saveGame();}
 $('total').textContent=D.people.length+' 人';renderStats();renderPeople();paintRoads();render();
-if(new URLSearchParams(location.search).get('demo')==='state')showProvince('直隶');
-restoreDatabaseAuto();
+roleHome();
+restoreDatabaseAuto().then(()=>{if(!$('info').hidden&&$('info').classList.contains('r10-info'))roleRerender();});
 
 </script></html>

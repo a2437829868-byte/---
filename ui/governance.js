@@ -1,5 +1,5 @@
 /* Han-style governance panels: one stable window, tabs, explicit approvals and live projections. */
-const SAVE_KEY='dynasty-lite-han-v06';
+const SAVE_KEY='dynasty-lite-han-v010-role';
 let govArea='直隶',govTab='summary',govNotice='',savedNote='自动存档';
 function money(v){return fmt(v)+' 贯'}
 function grain(v){return fmt(v)+' 石'}
@@ -38,7 +38,7 @@ function saveGame(){
  return autoSaveQueue;
 }
 function restoreGame(){
- try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v05')||localStorage.getItem('dynasty-lite-han-v04')||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw){const s=JSON.parse(raw);if(ledger.loadState(unpackArchive(s))){restoredStamp=s.__saveStamp||0;lastSaveStamp=restoredStamp;savedNote='已恢复存档';}}}catch(e){savedNote='正在检查大容量存档';}
+ try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('dynasty-lite-han-v06')||localStorage.getItem('dynasty-lite-han-v05')||localStorage.getItem('dynasty-lite-han-v04')||localStorage.getItem('dynasty-lite-han-v03')||localStorage.getItem('dynasty-lite-han-v02');if(raw){const s=JSON.parse(raw);if(ledger.loadState(unpackArchive(s))){restoredStamp=s.__saveStamp||0;lastSaveStamp=restoredStamp;savedNote='已恢复存档';}}}catch(e){savedNote='正在检查大容量存档';}
 }
 async function restoreDatabaseAuto(){
  const serial=autoSaveSerial;
@@ -51,7 +51,7 @@ async function restoreDatabaseAuto(){
  }catch(e){if(savedNote==='正在检查大容量存档')savedNote='未能恢复存档';}
 }
 function exportGame(){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-V0.6-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ledger.saveState(),null,2)],{type:'application/json'}));a.download='庙堂与江湖-V0.10-第'+ledger.year+'年-'+v05Quarter()+'季.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
 }
 function yearText(){return '帝国纪年 · '+v05DateLabel()}
 const v05DirectoryState={query:'',filter:'',sort:'province'};
@@ -205,6 +205,9 @@ function requestTitle(r){
 }
 function papers(a){return caseDeskPanel(a);}
 function renderGov(a,tab='summary'){
+ if(!roleEmperor())return roleArea(a,tab);
+ if(A.posts[a]){const i=sites.findIndex(x=>x[0]===a);if(i>=0)showPost(i,true);return;}
+ roleScreen='legacy';$('info').classList.remove('r10-info');
  if(a!==govArea||tab!==govTab||$('info').hidden)govNotice='';
  govArea=a;govTab=tab;
  const sc=ledger.scope(a),p=ledger.prov(a);
@@ -216,7 +219,7 @@ function renderGov(a,tab='summary'){
  const subtitle=sc==='帝国'?'三省六部 · 实领 '+W.provinces.filter(p=>ledger.realm(p.name)==='帝国').length+' 州':(sc==='州'?A.provinces[a].region+' · '+ledger.subordinates(a).length+' 郡':CM[a].geography)+(ledger.realm(a)!=='帝国'?' · 自治政权 '+nameOf(ledger.realm(a)):'');
  const data=(tab==='summary'&&sc==='帝国'?v05QuickNav(a):'')+{summary,build:buildCards,buffs:buffPanel,orders:ordersTab,papers,land:landPanel,fiscal:fiscalPanel,military:militaryPanel,ai:v04GovernancePanel}[tab](a);
  $('detail').innerHTML='<div class="gov gov-'+sc+'">'+hero(a,sc==='帝国'?'中华帝国':nameOf(a),subtitle)+tabs(a,tab)+'<div class="gov-content">'+(govNotice?'<div role="status" class="note notice">'+esc(govNotice)+'</div>':'')+(ledger.realm(a)!=='帝国'?'<div class="note warning">自治政权 '+esc(nameOf(ledger.realm(a)))+' · 此处操作以当地官职身份办理；不受朝廷节制。</div>':'')+data+'</div><div class="finish"><div><b>'+yearText()+'</b><small>'+savedNote+' · 冬季结束核算年度收支</small></div><button id="settle" class="primary">推进一季度 ›</button></div></div>';
- bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);$('info').scrollTop=0;
+ bindGov(a);if(sc!=='帝国')bindLocalDesk($('detail'),a);if(tab==='orders'&&(sc==='帝国'||sc==='州'&&ledger.parent(a)==='帝国')){$('detail').querySelector('.gov-content').insertAdjacentHTML('afterbegin',roleImperialAppointment(sc==='帝国'?null:a));roleBind($('detail'));}roleFilterActions($('detail'),a);$('info').scrollTop=0;
 }
 function showProvince(a,tab='summary'){renderGov(a,tab)}
 function showCommandery(a,tab='summary'){renderGov(a,tab)}
