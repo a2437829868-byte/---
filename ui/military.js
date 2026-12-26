@@ -22,9 +22,9 @@ function makeMilitary(seats,officers,opts={}){
   const p=officers[seat(area)?.actor],base=clamp(num(p?.admin,50),0,100);
   const dim=k=>clamp(num(p?.dims?.[k],base),0,100);
   // Military judgment and discipline measured from existing character stats.
-  return p?.stats?.军事!==undefined?clamp(Math.round(p.stats.军事),0,100):Math.round(.45*dim('意志')+.30*dim('洞察')+.25*dim('思辨'));
+  return p?.stats?.军事!==undefined?clamp(Math.round(p.stats.军事+(typeof TRAITS_V018!=='undefined'?TRAITS_V018.modifiers(p).military:0)),0,100):Math.round(.45*dim('意志')+.30*dim('洞察')+.25*dim('思辨'));
  }
- const fullPay=area=>{const p=officers[seat(area)?.actor],q=militaryQuality(area);return Math.round(20+.80*(p?.stats?.廉洁!==undefined?.40*q+.60*clamp(p.stats.廉洁,0,100):q));};
+ const fullPay=area=>{const p=officers[seat(area)?.actor],q=militaryQuality(area);return Math.round(20+.80*(p?.stats?.廉洁!==undefined?.40*q+.60*clamp(p.stats.廉洁+(typeof TRAITS_V018!=='undefined'?TRAITS_V018.modifiers(p).integrity:0),0,100):q));};
  function makeUnit(area,kind,name,troops,horses,training,location){
   const n=integer(troops)?troops:0,h=integer(horses)?horses:0;
   units[area]={

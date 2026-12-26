@@ -46,7 +46,7 @@ with sync_playwright() as pw:
   opt=pending.locator('select[name=record] option').nth(1).get_attribute('value')
   rec=page.evaluate("id=>ledger.saveState().career.records.find(r=>r.id===id)",opt)
   pending.locator('select[name=record]').select_option(opt)
-  pending.locator('input[name=score]').fill(str(rec['recommended']))
+  pending.locator('input[name=score]').fill(str(next(x.get('suggested',rec['recommended']) for x in rec['reviewers'] if x['actor']==g)))
   pending.locator('button[type=submit]').click()
   assert page.evaluate("id=>ledger.saveState().career.records.find(r=>r.id===id).status==='已考定'",opt)
  # Run through a full six-year cycle; turn off autonomous approval only to inspect the actual board.

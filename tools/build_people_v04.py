@@ -299,6 +299,8 @@ function makeRelationships(data){
   return index;
  }
  const person=id=>refresh()[id];
+ const trait=p=>p&&global.TRAITS_V018?global.TRAITS_V018.modifiers(p):{};
+ const effective=p=>{const s=stats(p),m=trait(p);return {...s,行政:clamp(s.行政+(m.administration||0)),军事:clamp(s.军事+(m.military||0)),外交:clamp(s.外交+(m.diplomacy||0)),廉洁:clamp(s.廉洁+(m.integrity||0))};};
  const known=id=>typeof id==='string'&&!!person(id);
  const getA=()=>data.appointments||{};
  const courtId=office=>getA().court?.find(s=>s.office===office)?.actor||null;
@@ -338,15 +340,15 @@ function makeRelationships(data){
  function valid(a,b){return known(a)&&known(b)&&a!==b;}
  function defaultFavor(a,b){
   if(a===b)return 100;if(!valid(a,b))return 50;
-  const p=person(a),q=person(b),ps=stats(p),qs=stats(q);
+  const p=person(a),q=person(b),ps=effective(p),qs=effective(q);
   return integer(48+(p.home===q.home?9:0)+(p.era===q.era?5:0)
           +(qs.外交-50)*.22+(ps.外交-50)*.10-Math.abs(ps.野心-qs.野心)*.10+hashPair(a,b,'favor')%29-14);
  }
  function defaultLoyalty(a,b){
   if(a===b)return 100;if(!valid(a,b))return 50;
-  const s=stats(person(a));
+  const p=person(a),s=effective(p);
   // Ambition reduces baseline allegiance. Superior and court are distinct edges.
-  return integer(81-.38*s.野心+.13*s.廉洁+(defaultFavor(a,b)-50)*.15+hashPair(a,b,'loyalty')%21-10);
+  return integer(81-.38*s.野心+.13*s.廉洁+(defaultFavor(a,b)-50)*.15+hashPair(a,b,'loyalty')%21-10+(trait(p).loyalty||0));
  }
  const favor=(a,b)=>favors[key(a,b)]??defaultFavor(a,b);
  const loyalty=(a,b)=>loyalties[key(a,b)]??defaultLoyalty(a,b);
@@ -357,7 +359,7 @@ function makeRelationships(data){
  function defaultCourtLoyalty(id){
   if(!known(id))return null;
   if(id===emperor())return 100;
-  const s=stats(person(id));return integer(81-.38*s.野心+.15*s.廉洁+hash(id+'|朝廷制度')%21-10);
+  const p=person(id),s=effective(p);return integer(81-.38*s.野心+.15*s.廉洁+hash(id+'|朝廷制度')%21-10+(trait(p).loyalty||0));
  }
  function courtLoyalty(id){return courtLoyalties[id]??defaultCourtLoyalty(id);}
  function adjustCourtLoyalty(id,delta){
@@ -366,10 +368,13 @@ function makeRelationships(data){
  }
  function superiorLoyalty(id){const s=superiorOf(id);return s?loyalty(id,s):null;}
  function appointmentScore(candidate,nominee,role){
-  const p=person(candidate);if(!p)return 0;const s=stats(p);
+  const p=person(candidate);if(!p)return 0;const s=effective(p);
   let ability=['都督','护州中郎将','都尉','关将','渡将','兵部尚书','兵部侍郎'].includes(role)?s.军事
                     :['刺史','给事中','刑部尚书','刑部侍郎'].includes(role)?(.55*s.行政+.45*s.廉洁)
                     :(.75*s.行政+.15*s.外交+.10*s.悟性);
+  const assessor=person(nominee),model=global.TRAITS_V018;
+  if(assessor&&model?.has(assessor,'忠信'))return Math.round(.77*ability+.08*favor(nominee,candidate)+.15*loyalty(candidate,nominee));
+  if(assessor&&model?.has(assessor,'徇私'))return Math.round(.30*ability+.55*favor(nominee,candidate)+.15*loyalty(candidate,nominee));
   return Math.round(.55*ability+.25*favor(nominee,candidate)+.20*loyalty(candidate,nominee));
  }
  const rankCandidates=(ids,nominee,role)=>[...ids].sort((a,b)=>appointmentScore(b,nominee,role)-appointmentScore(a,nominee,role)||a.localeCompare(b));

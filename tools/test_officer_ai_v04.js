@@ -189,3 +189,65 @@ assert.equal(traits({dims:{军事:10,行政:20},stats:{军事:90,行政:91}}).�
  x2.api.runAnnualAI(false);
  assert.equal(x2.api.memoranda().find(m=>m.id===m2.id).status,'expired','two-year-old ignored advice expires');
 }
+/* V0.18 traits change legal choices rather than merely annotating a portrait. */
+{
+ const candidates=['果敢','谨慎','勤勉','懈怠'].map(trait=>{
+  const x=setup();rich(x);const actor=x.seats.staff[k].都尉.actor;
+  give(x.officers,actor,{...strong,军事:60,野心:50});
+  x.officers[actor].fixtureTraits=[trait];
+  const rows=invoke(x,(kind,area)=>kind==='army'&&area===k,{traitModule:{has:(p,t)=>(p.fixtureTraits||[]).includes(t)}});
+  return {mode:x.api.books[k].army,rows};
+ });
+ assert.equal(candidates[0].mode,2,'果敢 strengthens training with equal military skills and ample finance');
+ assert.equal(candidates[1].mode,1,'谨慎 avoids discretionary intensive training');
+ assert.equal(candidates[2].mode,2,'勤勉 prioritizes active training');
+ assert.equal(candidates[3].mode,1,'懈怠 keeps routine training');
+ const x=setup();rich(x);const actor=x.seats.staff[k].都尉.actor;
+ give(x.officers,actor,strong);x.officers[actor].fixtureTraits=['果敢','勤勉'];x.api.books[k].money=0;x.api.books[k].grain=0;x.api.books[k].arrears.money=100000;
+ invoke(x,(kind,area)=>kind==='army'&&area===k,{traitModule:{has:(p,t)=>(p.fixtureTraits||[]).includes(t)}});
+ assert.equal(x.api.books[k].army,0,'traits cannot bypass the financial guard');
+}
+{
+ const nominees=trait=>{
+  const x=setup(),gov=x.seats.provinces[p].州牧.actor,weak=x.seats.provinces[p].都督.actor;
+  give(x.officers,gov,{...strong,廉洁:55,野心:50});x.officers[gov].fixtureTraits=[trait];
+  give(x.officers,weak,{军事:10,行政:10,野心:20,廉洁:10,悟性:10,外交:10});
+  const candidates=[...x.seats.unassigned].sort(),favorite=candidates.at(-1),courtLoyal=candidates[0];
+  for(const id of candidates)give(x.officers,id,strong);
+  invoke(x,(kind,area)=>kind==='appointment'&&area===p,{traitModule:{has:(p,t)=>(p.fixtureTraits||[]).includes(t)},relation:(a,b)=>b===favorite?80:0,
+    courtLoyalty:a=>a===gov||a===courtLoyal?100:10,loyalty:()=>50});
+  return {choice:x.api.requests.find(r=>r.kind==='appointment'&&r.area===p)?.data.candidate,favorite,courtLoyal};
+ };
+ const faithful=nominees('忠信'),partial=nominees('徇私');
+ assert.equal(faithful.choice,faithful.courtLoyal,'equally qualified but loyal nominee preferred by faithful official');
+ assert.equal(partial.choice,partial.favorite,'equally qualified favorite preferred by partial official');
+}
+{
+ const x=setup(),player=x.seats.staff[k].都尉.actor,actors=Object.values(x.officers).filter(p=>p.office).map(p=>p.id);
+ for(const id of actors){give(x.officers,id,strong);x.officers[id].fixtureTraits=['善交'];}
+ let calls=[];const interaction={profile:()=>({sway:null,logs:[]}),contacts:id=>actors.filter(a=>a!==id).slice(0,2).map(id=>({id})),act:(...args)=>{calls.push(args);return {ok:true};}};
+ const allow=kind=>kind==='interaction';
+ const rows=invoke(x,allow,{playerActor:player,traitModule:{has:(p,t)=>(p.fixtureTraits||[]).includes(t)},interaction});
+ assert(calls.length>0&&calls.length<=12,'bounded annual private interactions');
+ assert.equal(new Set(calls.map(c=>c[0])).size,calls.length,'at most one attempt per actor');
+ assert(calls.every(c=>c[0]!==player&&c[2]==='sway'),'no human actor and no money spent');
+ assert(!rows.some(r=>r.kind==='interaction'),'private interactions never appear in public quarter reports');
+ invoke(x,allow,{playerActor:player,interaction});assert(calls.length<=12);
+}
+console.log('V0.18 personality differences, legal guards and bounded private NPC interactions passed.');
+{
+ const review=trait=>{
+  const x=setup(),gov=x.seats.provinces[p].州牧.actor,candidate=x.seats.unassigned[0],minister=x.seats.court.find(s=>s.office==='吏部尚书').actor;
+  give(x.officers,candidate,{军事:8,行政:10,野心:90,廉洁:8,悟性:10,外交:8});
+  x.officers[minister].fixtureTraits=trait?[trait]:[];x.api.setAutonomy(false);
+  assert(x.api.request('appointment',p,{role:'都督',candidate},gov).ok);
+  const req=x.api.requests.at(-1);
+  for(let i=0;i<3&&req.status==='待审核';i++){
+   x.api.advanceQuarter();
+   invoke(x,kind=>kind==='review',{traitModule:{has:(p,t)=>(p.fixtureTraits||[]).includes(t)},reviewOnly:true});
+  }
+  return req.status;
+ };
+ assert.equal(review('廉正'),'驳回','upright reviewer rejects a legally submitted but demonstrably unsuitable military nominee');
+ assert.notEqual(review(null),'驳回','legacy neutral reviewer keeps the usual legal chain');
+}
