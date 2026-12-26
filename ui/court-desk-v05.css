@@ -138,3 +138,40 @@ main{height:calc(100dvh - var(--v05-masthead))}
 .v05-directory-rows{max-width:100%;overflow-x:auto}
 .v05-dir-status{display:block;font:10px "Microsoft YaHei",sans-serif;color:#7e6b4f}.v05-dir-status.loss{color:#9a412e}
 @media(max-width:650px){#regions .v05-directory-rows th:nth-child(n+4):nth-child(-n+7),#regions .v05-directory-rows td:nth-child(n+4):nth-child(-n+7){display:none}#regions .v05-directory-rows th,#regions .v05-directory-rows td{padding:7px 5px;white-space:normal}#regions .v05-dir-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 御前批奏弹窗 */
+.v05-modal-backdrop{position:fixed;inset:0;background:rgba(30,22,12,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.v05-imperial-modal{width:min(560px,100%);max-height:86vh;overflow:auto;background:#fff9ea;border:1px solid #b2955e;border-top:4px solid #913c2b;box-shadow:0 12px 40px rgba(20,14,4,.45);border-radius:4px}
+.v05-imperial-modal header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(105deg,#23483f,#1a3432);color:#ffeac0;border-bottom:1px solid #b2955e}
+.v05-imperial-modal header h3{margin:0;font:22px KaiTi,serif;letter-spacing:2px;color:#f7e1b0}
+.v05-imperial-modal header p{margin:4px 0 0;font-size:12px;color:#ecdab6}
+.v05-imperial-modal .v05-seal{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #c0392b;color:#f7dfab;font:18px KaiTi,serif;background:rgba(145,60,43,.35)}
+.v05-modal-body{padding:16px}
+.v05-modal-origin{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#725336;margin-bottom:10px}.v05-modal-origin b{font:17px KaiTi,serif;color:#4d3824}
+.v05-modal-chain{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.v05-modal-chain .v05-step{padding:3px 8px;font-size:11px;border:1px solid #c8b38a;color:#7f6948;background:#eee5d0;border-radius:2px}
+.v05-modal-chain .v05-step.current{border-color:#a14a30;color:#fff8ea;background:#913c2b}
+.v05-modal-chain .v05-step.done{border-color:#a7ba9e;color:#3c6549;background:#e9eddc}
+.v05-modal-chain i{color:#a18a55;font-style:normal}
+.v05-modal-detail{padding:12px;background:#f3ead5;border:1px solid #e0d0b0;border-radius:3px;font-size:13px;line-height:1.7;color:#4d3824}
+.v05-modal-detail b{color:#913c2b}
+.v05-veto-warning{margin-top:12px;padding:10px 12px;border-left:3px solid #a14a30;background:#f6e7d5;color:#7a3b25;font-size:12px;line-height:1.6}
+.v05-modal-time{margin:12px 0 0;font-size:11px;color:#8a7151}
+.v05-imperial-modal footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px dashed #d6c39d;background:#f7efdc}
+.v05-imperial-modal footer button{padding:8px 16px;font-size:13px;border:1px solid #baa479;border-radius:3px;background:#f5ecd4;color:#503c26;cursor:pointer}
+.v05-imperial-modal footer button:hover{border-color:#913c2b}
+.v05-imperial-modal footer .primary{background:#913c2b;color:#fff8ea;border-color:#6f2c1e}
+.v05-imperial-modal footer .quiet{background:transparent;border-color:transparent;color:#8a7151}
+
+/* 州郡总览表格优化：数字右对齐、盈亏着色、状态点、待办角标 */
+#regions .v05-directory-rows .v05-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#regions .v05-directory-rows th.v05-num{text-align:right}
+#regions .v05-num-ok{color:#3c6549}
+#regions .v05-num-bad{color:#9a412e;font-weight:600}
+#regions .v05-money{color:#4d3824;font-weight:600}
+#regions .v05-dir-status{padding-left:10px;position:relative}
+#regions .v05-dir-status::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#6c8f6a}
+#regions .v05-dir-status.v05-st-bad::before{background:#c0392b}
+#regions .v05-dir-status.v05-st-ind::before{background:#a18a55}
+#regions .v05-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#913c2b;color:#fff8ea;font-size:10px;font-weight:600}
+.v05-quick-nav .v05-badge{background:#913c2b;color:#fff8ea}

@@ -80,7 +80,11 @@ function v05CaseCard(a,c,group){
  let actions='';
  if(active&&authorized&&ready&&c.caseType==='request'){
   const label=agency==='皇帝'?'御批 · 准':'代行'+agency+' · 准';
-  actions='<button class="primary" data-review="'+c.id+'" data-agency="'+esc(agency)+'">'+esc(label)+'</button><button data-reject="'+c.id+'" data-agency="'+esc(agency)+'">'+(agency==='皇帝'?'御批 · 驳':'驳回')+'</button>';
+  if(agency==='皇帝'){
+   actions='<button class="primary" data-v05-review-open="'+c.id+'" data-agency="'+esc(agency)+'">御批裁决 ›</button>';
+  }else{
+   actions='<button class="primary" data-review="'+c.id+'" data-agency="'+esc(agency)+'">'+esc(label)+'</button><button data-reject="'+c.id+'" data-agency="'+esc(agency)+'">驳回</button>';
+  }
  }
  if(active&&authorized&&ready&&c.caseType==='grant'){
   const left=Math.max(0,Number(c.amount)-Number(c.paid)),b=ledger.books?.[a]?.[c.resource],cap=Math.max(0,Math.min(left,Number.isFinite(b)?b:left));
@@ -127,6 +131,40 @@ function caseDeskPanel(a,view){
  '<details class="v05-transfer-history"><summary>近年拨款记录 · 最近12条</summary><div class="journal">'+(ledger.journal||[]).filter(x=>x.type==='调拨'&&(a==='帝国'||x.from===a||x.to===a)).slice(-12).reverse().map(j=>'<div><span>第'+j.year+'年 · '+esc(j.detail)+'</span><b>'+esc(nameOf(j.from))+' → '+esc(nameOf(j.to))+' '+fmt(j.amount)+(j.resource==='money'?'贯':'石')+'</b></div>').join('')+'</div></details></section>';
 }
 const MAX_SAFE_INTEGER_V05=Number.MAX_SAFE_INTEGER;
+
+/* 御前批奏弹窗：完整案牍 + 门下封驳风险提示，玩家批红或驳回 */
+let v05ReviewTarget=null;
+function v05ImperialReviewModal(c){
+ const agency=v05CaseAgency(c),t=v05CaseTiming(c);
+ const veto=ledger.vetoRisk?ledger.vetoRisk(c):null;
+ const summary=v05CaseSummaryText(c);
+ return '<div class="v05-modal-backdrop" data-v05-modal-close>'
+  +'<section class="v05-modal v05-imperial-modal" role="dialog" aria-modal="true" aria-label="御前批奏">'
+  +'<header><div class="v05-seal" aria-hidden="true">敕</div><div><h3>御前批奏</h3><p>'+v05CaseNumber(c)+' · '+esc(v05CaseTitle(c))+'</p></div></header>'
+  +'<div class="v05-modal-body">'
+  +'<div class="v05-modal-origin"><b>'+esc(nameOf(c.area))+'</b><span>呈报 '+esc(BY[c.actor]?.name||c.actor||'')+' · '+esc(c.source||'政务申报')+'</span></div>'
+  +'<div class="v05-modal-chain">'+(c.chain||[]).map((v,i)=>'<span class="v05-step '+(i<c.step?'done':'current')+'">'+esc(v)+(i<c.step?' ✓':'')+'</span>').join('<i>›</i>')+'</div>'
+  +'<div class="v05-modal-detail">'+summary+'</div>'
+  +(veto?'<div class="v05-veto-warning">门下封驳预警：'+esc(veto.reason)+'。强行批红（违谏）将降侍中对陛下忠诚。</div>':'')
+  +'<p class="v05-modal-time">呈递 '+v05Date(v05CaseSubmitted(c))+' · 时限 '+v05Date(t.deadlineTick)+(Number.isInteger(t.remaining)?' · 余 '+t.remaining+' 季':'')+'</p>'
+  +'</div>'
+  +'<footer><button class="quiet" data-v05-modal-cancel>暂不裁决</button><button data-v05-review-reject>驳回</button><button class="primary" data-v05-review-approve>准 · 朱批</button></footer>'
+  +'</section></div>';
+}
+function v05CaseSummaryText(c){
+ const d=c.data||{};
+ if(c.kind==='appointment')return '任用 <b>'+esc(d.role)+'</b>：'+(BY[d.candidate]?.name||esc(d.candidate||''))+'（'+(BY[d.candidate]?.home||'')+'）';
+ if(c.kind==='build'){const b=ledger.getBuilding?ledger.getBuilding(c.area,d.building):null;return '营造 <b>'+esc(d.building)+'</b>（'+(b?.level+1||'')+'级） · 造价 '+(c.quote?fmt(c.quote.cost):'—')+' 贯';}
+ if(c.kind==='aid')return '请拨 <b>'+fmt(d.amount)+'</b> '+(d.resource==='money'?'贯':'石')+' · 用途 '+esc(d.purpose||'');
+ if(c.kind==='remit')return '上解比例调整：'+(d.rates||[]).map(r=>esc(r.area)+' 钱'+r.money*100+'% / 粮'+r.grain*100+'%').join('、');
+ if(c.kind==='tax')return '税赋调整：'+(['减赋','常赋','加赋'][d.value]||d.value);
+ if(c.kind==='taxCap')return '全国税负上限调整为 <b>'+(d.value)+'</b> 级';
+ if(c.kind==='rite')return '礼制教化 <b>'+esc(nameOf(c.area))+'</b>（提升州主官对朝廷忠诚）';
+ if(c.kind==='grain')return '调粮 <b>'+fmt(d.amount)+'</b> 石 → '+esc(nameOf(d.to));
+ if(c.kind==='move')return '调兵：'+(d.unit&&d.unit!=='帝国'?'新募军 '+esc(d.unit):'羽林卫')+' → '+esc(nameOf(d.destination));
+ if(c.kind==='recruit')return '招募 <b>'+fmt(d.troops)+'</b> 人（'+esc(nameOf(d.area))+'，拆建独立军）';
+ return (c.message?'':'奏议事项')+esc(c.message||'');
+}
 function openEmperorDesk(group='emperor'){govNotice='';v05ResetDesk('帝国',group);showEmpire('papers');}
 function refreshEmperorBadge(){
  const e=document.getElementById('emperorInboxCount');if(!e)return;
@@ -151,6 +189,25 @@ function bindCaseDesk(root,a,act){
  const grantActor=()=>a==='帝国'?A.court.find(x=>x.office==='户部尚书')?.actor:A.provinces[a]?.州牧?.actor;
  each('[data-v05-grant]',b=>act(()=>{const id=Number(b.dataset.v05Grant),v=Number(root.querySelector('[data-v05-grant-input="'+id+'"]')?.value);if(!Number.isSafeInteger(v)||v<=0)return {ok:false,message:'请输入正整数拨款金额'};return ledger.decideGrant(id,v,grantActor());}));
  each('[data-v05-reject-grant]',b=>act(()=>ledger.decideGrant(Number(b.dataset.v05RejectGrant),0,grantActor())));
+ // 御批弹窗
+ each('[data-v05-review-open]',b=>{const req=ledger.requests.find(r=>r.id===+b.dataset.v05ReviewOpen);if(!req)return;v05ReviewTarget=req;document.body.insertAdjacentHTML('beforeend',v05ImperialReviewModal(req));});
+ document.addEventListener('click',e=>{
+  const modal=document.querySelector('.v05-imperial-modal');if(!modal)return;
+  const t=e.target;
+  if(t.closest('[data-v05-modal-close]')&&t.closest('.v05-imperial-modal')===null){closeModal();}
+  if(t.closest('[data-v05-modal-cancel]')){closeModal();}
+  if(t.closest('[data-v05-review-approve]')){decideImperial(true);}
+  if(t.closest('[data-v05-review-reject]')){decideImperial(false);}
+ },true);
+ function closeModal(){document.querySelector('.v05-modal-backdrop')?.remove();v05ReviewTarget=null;}
+ function decideImperial(approve){
+  const req=v05ReviewTarget;if(!req)return;
+  const agency='皇帝';
+  const r=ledger.review(req.id,agency,approve,ledger.actorFor(req.area,agency));
+  closeModal();
+  govNotice=r?.ok===false?r.message:(r?.vetoed?'门下封驳：'+r.message:(r?.message||(approve?'已朱批准行':'已驳回')));
+  saveGame();renderStats();renderGov(a,'papers');renderPeople();renderCourt();
+ }
 }
 function v05QuarterAction(){
  const before=v05DateLabel(),r=ledger.advanceQuarter();
