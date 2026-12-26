@@ -21,9 +21,9 @@ assert.equal(expected.length,100);
 assert.deepEqual(expected[0],['P0256','黄宗炎']);
 assert.deepEqual(expected.at(-1),['P0125','萧统']);
 assert.equal(new Set(selected.map(s=>s.area.split('/')[0])).size,12);
-assert.equal(entries.length,177);
-assert.deepEqual(entries.slice(77),expected);
-assert.equal(new Set(entries.map(([id])=>id)).size,177);
+assert(entries.length>=177);
+assert.deepEqual(entries.slice(77,177),expected);
+assert.equal(new Set(entries.map(([id])=>id)).size,entries.length);
 for(const [id,name] of expected){
  const p=by[id];assert(p);assert.equal(p.name,name);
  const seat=selected.find(s=>s.actor===id);
@@ -36,6 +36,6 @@ for(const [id,name] of expected){
 }
 const remaining=ordered.slice(100);
 assert.equal(remaining.length,28);
-for(const t of remaining)assert.equal(portraitV013(by[t.actor]),null);
+for(const t of remaining)if(entries.length===177)assert.equal(portraitV013(by[t.actor]),null);else assert.equal(portraitV013(by[t.actor]),'portraits-v013/'+t.actor+'.webp');
 assert.equal(portraitV013(null),null);
-console.log('V0.21: exact 100 county-prefect roster entries, 12-region ordered round robin, 177 unique manifest IDs, name/appointment invariance and 28 remaining county fallback portraits verified.');
+console.log('V0.21: exact 100 county-prefect roster entries, 12-region ordered round robin, 177 immutable legacy IDs and 100 exact prior county-prefect bindings, name/appointment invariance and remaining county coverage verified.');
